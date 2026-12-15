@@ -20,9 +20,10 @@ export default defineConfig({
       injectRegister: 'script',
       manifest,
       manifestFilename: 'manifest.webmanifest',
-      includeAssets: ['icons/*.png', 'fonts/licenses/*.txt'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest,txt}'],
+        // The manifest and its icons are precached by vite-plugin-pwa from the
+        // manifest itself; globbing them again would duplicate precache URLs.
+        globPatterns: ['**/*.{js,css,html,woff2,txt}'],
       },
       devOptions: {
         enabled: false,

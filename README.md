@@ -6,7 +6,7 @@ A quiet corner for stories, made for children and their grown-ups.
 
 ## What it is
 
-Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It ships a minimal branded start screen on a single design-token source, with self-hosted open-licence fonts and no runtime dependencies.
+Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It ships a minimal branded start screen on a single design-token source, with self-hosted open-licence fonts, no runtime services and no third-party network requests.
 
 ## Stack
 
@@ -82,7 +82,7 @@ Unit tests check the starter modules and asset validator. Assets are checked by 
 │   ├── lib/content.ts       # start-screen copy
 │   ├── styles/
 │   │   ├── fonts.css        # @font-face declarations
-│   │   ├── global.css       # base styles and reduced-motion defaults
+│   │   ├── global.css       # base styles
 │   │   └── tokens.css       # design tokens (single source)
 │   ├── App.svelte           # start screen
 │   └── main.ts              # app entry

@@ -79,21 +79,21 @@ Checks were reused because `git diff --name-only 4b9afff..HEAD -- . ':!conductor
 
 ### Low
 
-- **F1 — README misstates where reduced-motion defaults live**
+- **F1 — README misstates where reduced-motion defaults live** — fixed in R1
   - **File:** `README.md:85`
   - **What:** The structure comment says `global.css # base styles and reduced-motion defaults`, but `src/styles/global.css` has no reduced-motion rules; the override lives in `src/App.svelte:130-134`.
   - **Why:** Future components could assume a global rule that does not exist.
   - **Fix:** Change the comment to `# base styles`.
   - **Requirement:** FR-12, AC-11
   - **Test gap:** none (doc only)
-- **F2 — README claims “no runtime dependencies” while Svelte is a dependency**
+- **F2 — README claims “no runtime dependencies” while Svelte is a dependency** — fixed in R1
   - **File:** `README.md:9`
   - **What:** `package.json:23-25` declares `svelte` under `dependencies`.
   - **Why:** The statement is inaccurate as a package statement; the intended meaning is no runtime services or third-party network requests.
   - **Fix:** Reword to “no runtime services or third-party requests”.
   - **Requirement:** FR-12, AC-11
   - **Test gap:** none (doc only)
-- **F3 — Duplicate Workbox precache entries**
+- **F3 — Duplicate Workbox precache entries** — fixed in R1
   - **File:** `vite.config.ts:23-25`
   - **What:** `includeAssets` overlaps `workbox.globPatterns`; `dist/sw.js` lists every icon, both OFL texts and `manifest.webmanifest` twice with identical revisions.
   - **Why:** Redundant precache entries bloat the worker and are fragile if revision generation ever differs between the two paths.
@@ -129,4 +129,4 @@ None observed. No reader, story schema, Motion, Zod, audio/narration, SVG kit, r
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 3 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 3 | 3 |

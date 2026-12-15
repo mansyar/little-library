@@ -68,7 +68,11 @@ test.describe('production PWA artifacts', () => {
 
     const swPath = join(process.cwd(), 'dist', 'sw.js');
     expect(existsSync(swPath)).toBe(true);
-    expect(readFileSync(swPath, 'utf8').length).toBeGreaterThan(100);
+    const sw = readFileSync(swPath, 'utf8');
+    expect(sw.length).toBeGreaterThan(100);
+    const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1]);
+    expect(precacheUrls.length).toBeGreaterThan(0);
+    expect(new Set(precacheUrls).size).toBe(precacheUrls.length);
     const html = readFileSync(join(process.cwd(), 'dist', 'index.html'), 'utf8');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('registerSW.js');
