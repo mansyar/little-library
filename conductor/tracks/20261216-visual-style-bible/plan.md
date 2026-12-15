@@ -84,4 +84,16 @@
 - [x] **R1.T1: Convert new and edited docs and plate annotations to US English and trim trailing blank line** — covers: F1, F8
 - [x] **R1.T2: Align plates 4 and 5 lighting/parallax guidance with the style bible and asset conventions; regenerate previews** — covers: F2
 - [x] **R1.T3: Tighten XML entity/attribute validation, restrict external resource scanning to markup/style, ignore local fragment refs in raw-color scan, and add negative tests** — covers: F3, F4, F7
-- [x] **R1.T4: Harden Playwright plate/dist checks and import shared plate constants in the renderer** — covers: F5, F6
+- [x] **R1.T4: Harden Playwright plate/dist checks and import shared plate constants in the renderer** - covers: F5, F6
+
+## Phase R2: Review Fixes (Round 2)
+
+- **Goal:** Resolve the round-2 delta review findings: finish the US English cleanup (including the `Optimiztic` typo and residual spellings in art docs, product guidelines and art tokens), keep review state accurate, and correct evidence/metadata drift from Phase R1.
+- **Depends on:** Phase R1
+- **Covers:** F1-R2, M1-New, L1-New
+- **Touches:** `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `conductor/product-guidelines.md`, `src/styles/art-tokens.css`, `conductor/tracks/20261216-visual-style-bible/verification/phase-4.md`, `conductor/tracks/20261216-visual-style-bible/verification/phase-R1.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R2.T1: Fix residual US English spellings and the `Optimiztic` typo; re-scan changed docs** - covers: F1-R2
+- [ ] **R2.T2: Correct Phase 4/Phase R1 evidence accuracy and metadata progress for R1, and record the review-record restoration and other deviations** - covers: M1-New, L1-New
