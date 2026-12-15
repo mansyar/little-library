@@ -2,14 +2,14 @@
   "id": "20261216-kokoro-narration-pipeline",
   "title": "Build the Kokoro narration pipeline with voice audition, sentence clips, word timings, loudness, and licence metadata",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-fable-selection-manuscript"
   ],
-  "created_at": "2026-12-15T22:45:28.820Z",
-  "updated_at": "2026-12-15T22:45:28.820Z",
+  "created_at": "2026-12-15T22:45:28.82Z",
+  "updated_at": "2026-12-15T22:47:05.977Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-kokoro-narration-pipeline",
