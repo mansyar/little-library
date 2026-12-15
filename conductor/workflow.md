@@ -323,29 +323,36 @@ A track is complete when:
 
 ## Deployment
 
-Cloudflare Pages is connected to the Git repository through the dashboard (human-only initial setup).
+Cloudflare Pages is Git-connected to the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library) and serves production from `main` at the authoritative custom domain <https://little-library.ansyar.dev/>. GitHub Actions (`.github/workflows/ci.yml`) runs parallel `verify`, `e2e` and `visual` jobs on pull requests to `main`, pushes to `main`, and `workflow_dispatch`. The complete runbook — prerequisites, remote setup, Cloudflare Pages settings, preview flow, branch protection, rollback and troubleshooting — lives in [docs/deployment.md](../docs/deployment.md).
 
 ### Pre-Deployment Checklist
 
-- [ ] PR is approved and `pnpm verify:full` passes
+- [ ] PR is approved and `pnpm verify:full` passes locally; PR CI checks `verify`, `e2e` and `visual` are green
 - [ ] Coverage gate met
-- [ ] Cloudflare Pages build settings confirmed: build command `pnpm build`, output directory `dist/`
-- [ ] No secrets or environment variables required; no third-party runtime requests introduced
+- [ ] PR preview deployment verified at the URL Cloudflare reports for the PR/branch: HTTP 200 start screen, assets 200, deep link returns app HTML
+- [ ] Cloudflare Pages settings confirmed: Git integration, production branch `main`, build command `pnpm build`, output directory `dist`, root `/`, no framework preset, `NODE_VERSION=24.22.2` and `PNPM_VERSION=12.21.0` for **both** Production and Preview, preview deployments enabled
+- [ ] Branch protection on `main` active (required checks `verify`, `e2e`, `visual`; force pushes and deletions blocked; no required approving review) — applied with user approval after checks exist and pass
+- [ ] No secrets or runtime environment variables required; no third-party runtime requests introduced
 - [ ] PWA precache/version updated so returning readers receive the quiet update on next launch or page turn
 - [ ] Rollback path confirmed (Cloudflare Pages deployment history)
 
 ### Deployment Steps
 
-1. Merge the track PR into `main` with a merge commit.
-2. Cloudflare Pages builds `pnpm build` → `dist/` and deploys automatically. PR branches get preview URLs when preview deployments are enabled.
-3. Check the production URL on desktop plus one quick physical-iPad smoke pass (cover → story → end, offline replay after first load).
-4. Share the URL; no tag or manual upload is required.
+1. Merge the track PR into `main` with a merge commit once CI checks and review pass.
+2. Cloudflare Pages builds `pnpm build` → `dist/` and deploys `main` automatically. Pull requests get preview deployments using the Preview environment variables; locate the preview URL from Cloudflare's dashboard/PR status (never guess a hostname).
+3. Verify the PR preview and production deployment against the post-merge checklist in [docs/deployment.md](../docs/deployment.md#post-merge-production-verification-checklist): production URL HTTP 200, Little Library start screen, asset responses 200, deep-link fallback returns app HTML, clean console.
+4. Check the production URL on desktop plus one quick physical-iPad smoke pass (cover → story → end, offline replay after first load).
+5. Share the URL; no tag or manual upload is required.
 
 ### Post-Deployment
 
 1. Ask the user to complete the real iPad Safari QA and family walkthrough.
 2. Gather feedback in the walkthrough; record follow-ups as roadmap items or new tracks.
 3. No analytics or error-tracking service is used; observations are manual and private.
+
+### Rollback
+
+Use Cloudflare Pages deployment history to roll back to the last known-good production deployment, then re-run the production verification checklist; follow up with a `git revert` PR so repository history matches what is deployed. Details and hotfix steps are in [docs/deployment.md](../docs/deployment.md#rollback).
 
 ## Continuous Improvement
 

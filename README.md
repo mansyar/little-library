@@ -67,13 +67,21 @@ Useful focused loops:
 
 Unit tests check the starter modules and asset validator. Assets are checked by `pnpm validate:assets`. Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks) and the Chromium-only visual baseline. The browser scripts manage their own preview server and stop it when done.
 
+The visual baseline is Linux-canonical and compared with a small documented cross-OS tolerance (`threshold: 0.2`, `maxDiffPixelRatio: 0.002`) so Windows and Ubuntu agree without hiding real visual changes. Regeneration command, provenance and tolerance policy are in [Deployment and operations](docs/deployment.md#visual-baseline-regeneration-and-tolerance-policy).
+
+## CI and deployment
+
+GitHub Actions (`.github/workflows/ci.yml`) runs three parallel jobs on pull requests to `main`, pushes to `main`, and manual dispatch: `verify` (`pnpm verify`), `e2e` (Chromium + WebKit, axe included) and `visual` (Chromium). Failing browser jobs upload Playwright `test-results/` artifacts for 7 days.
+
+Cloudflare Pages is connected to the GitHub repository and serves the production site from `main` at **<https://little-library.ansyar.dev/>**, with preview deployments for pull requests. The full runbook — prerequisites, remote setup, Cloudflare Pages settings (`pnpm build` → `dist/`, `NODE_VERSION`, `PNPM_VERSION=12.21.0` for both Production and Preview), PR previews, branch protection, rollback and production verification — is in [docs/deployment.md](docs/deployment.md).
+
 ## Project structure
 
 ```text
 .
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
-├── docs/                    # project notes, including dependency licences
+├── docs/                    # deployment runbook and dependency licences
 ├── public/                  # static assets served as-is (icons, font licence texts)
 │   ├── fonts/licenses/      # Andika-OFL.txt, Fredoka-OFL.txt
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
@@ -131,7 +139,7 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 ## Pre-alpha caveats and out of scope
 
-This is the foundation track. There is no story content, reader shell, page navigation, audio or narration, art pipeline, router, backend or accounts yet. There is no CI workflow, deployment configuration or remote setup in this repository. Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
+This is the foundation track. There is no story content, reader shell, page navigation, audio or narration, art pipeline, router, backend or accounts yet. CI runs on GitHub Actions and the app is deployed from GitHub to Cloudflare Pages at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
 ## Licence
 
