@@ -4,7 +4,7 @@
 - **Date:** 2026-12-15
 - **Branch:** `chore/20261215-github-remote-cloudflare-pages`
 - **Base commit:** `9466ed3cc6542802a3977bab07acd3fba440504e` (`main`)
-- **Verified head:** `6da78b0` (all three phases complete)
+- **Verified head:** `6da78b0` (all three phases complete); re-verified after review fixes at `b57fb1e` (`pnpm verify:full` exit 0, same results)
 - **Result:** pass (local and live-production checks); live PR preview, CI checks on the PR, branch protection, merge, and post-merge production smoke are deferred to the tower merge gate.
 
 ## Commands
@@ -46,6 +46,10 @@
 - `conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-1.md`
 - `conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-2.md`
 - `conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-3.md`
+
+## Post-review verification rerun
+
+After review fix Round 1 (`b57fb1e`: `docs/deployment.md` prerequisite wording and `tests/e2e/deploy-artifacts.spec.ts` clarifying comment), `pnpm verify:full` was rerun on the same code tree and exited 0 with identical results (format, lint, svelte-check, Vitest 22/22 coverage 98.36%/94.95%, assets 5/5, build, E2E 20 passed/2 skipped, visual 1 passed). Evidence: `verification/phase-R1.md`.
 
 ## Deferred to the tower merge gate
 

@@ -112,7 +112,7 @@ Deferred to the tower merge gate (documented in `verification/integrated.md` and
 
 ## Doc sync
 
-`pending` — to be updated after review fixes.
+`updated` — review fix F1 reworded Node prerequisite wording in `docs/deployment.md`; no product or guideline changes. Post-review verification rerun: `pnpm verify:full` exit 0 at `b57fb1e` (recorded in `verification/integrated.md`).
 
 ## History
 
