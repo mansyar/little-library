@@ -58,16 +58,19 @@
 - **Covers:** FR-7, FR-8, FR-9, FR-10 (runbook), FR-11, NFR-5, NFR-6, AC-6, AC-7, AC-8 (production portion), AC-9 (runbook), AC-10, AC-11
 - **Touches:** `docs/deployment.md`, `README.md`, `conductor/tech-stack.md`, `conductor/workflow.md`
 - **Verification:** `pnpm verify:full`, markdown link check, and read-only live checks (`gh repo view`, production URL HTTP 200 + start-screen content)
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** fd16a76
+- **Evidence:** conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-3.md
 
-- [ ] **P3.T1: Write the deployment and operations runbook** - covers: FR-7, FR-9, FR-10, FR-11, NFR-5
-  - Create `docs/deployment.md` with: prerequisites; GitHub repo + remote setup; CI workflow overview, triggers, jobs, failure artifacts, and local equivalents; Cloudflare Pages dashboard settings table (Git integration, authoritative production URL `https://little-library.ansyar.dev/`, production branch `main`, build `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` for **both** Production and Preview, preview deployments enabled; no `pages.dev` hostname documented or guessed); visual-baseline regeneration command and tolerance policy; PR preview flow and how to locate preview URLs; `_redirects` SPA fallback rationale; branch protection settings and `gh api` commands; rollback via Cloudflare deployment history; post-merge production verification checklist; troubleshooting (v3 Node/pnpm defaults, per-environment variables, preview propagation delay, SPA rewrite vs assets, Git-integration cannot switch to Direct Upload, Workers Builds note).
-- [ ] **P3.T2: Update README and sync Conductor documentation** - covers: FR-7, NFR-5, AC-6
+- [x] **P3.T1: Write the deployment and operations runbook** - covers: FR-7, FR-9, FR-10, FR-11, NFR-5
+  - Create `docs/deployment.md` with: prerequisites; GitHub repo + remote setup; CI workflow overview, triggers, jobs, failure artifacts, and local equivalents; Cloudflare Pages dashboard settings table (Git integration, authoritative production URL `https://little-library.ansyar.dev/`, production branch `main`, build `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` for **both** Production and Preview, preview deployments enabled; no default Pages hostname documented or guessed); visual-baseline regeneration command and tolerance policy; PR preview flow and how to locate preview URLs; `_redirects` SPA fallback rationale; branch protection settings and `gh api` commands; rollback via Cloudflare deployment history; post-merge production verification checklist; troubleshooting (v3 Node/pnpm defaults, per-environment variables, preview propagation delay, SPA rewrite vs assets, Git-integration cannot switch to Direct Upload, Workers Builds note).
+- [x] **P3.T2: Update README and sync Conductor documentation** - covers: FR-7, NFR-5, AC-6
   - README: add a short CI/deployment section linking `docs/deployment.md`; replace the "no CI workflow, deployment configuration or remote setup" caveat with current state; mention the visual baseline policy/regeneration docs location; keep existing pre-alpha scope honest.
   - `conductor/tech-stack.md`: hosting/testing section reflects live GitHub + Cloudflare Pages setup, CI commands, and the authoritative production URL `https://little-library.ansyar.dev/`.
   - `conductor/workflow.md` `Deployment` section: reflects CI workflow, branch protection, preview deploy verification, post-merge production smoke, and rollback runbook pointer.
   - Check all relative Markdown links resolve.
-- [ ] **P3.T3: Run integrated verification and record live baseline evidence** - covers: FR-8, FR-9, FR-11, NFR-4, NFR-5, NFR-6, AC-7, AC-8 (production), AC-11
+- [x] **P3.T3: Run integrated verification and record live baseline evidence** - covers: FR-8, FR-9, FR-11, NFR-4, NFR-5, NFR-6, AC-7, AC-8 (production), AC-11
   - Run `pnpm verify` and `pnpm verify:full`; confirm coverage gate and visual negative check remain valid.
   - Read-only live checks: `gh repo view mansyar/little-library` (public, default branch `main`, origin matches); request the authoritative production URL `https://little-library.ansyar.dev/` and confirm HTTP 200 plus Little Library start-screen content and successful asset responses.
   - Confirm no secrets, `dist/`, `test-results/`, or Playwright reports are staged/committed; link check passes; record all outputs in phase evidence.
