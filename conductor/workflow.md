@@ -34,7 +34,7 @@ coverage:
 verification:
   layers: ["static", "unit", "asset", "e2e", "a11y", "visual"]
   retry: 2
-  manual_exceptions: ["real iPad Safari QA", "initial GitHub remote and Cloudflare Pages project/domain setup", "final art and narration voice approval"]
+  manual_exceptions: ["real iPad Safari QA", "Cloudflare Workers Builds project/domain dashboard setup", "final art and narration voice approval"]
 git:
   base_branch: "main"
   fetch: true
@@ -236,7 +236,7 @@ Include: title; track, phase, date, branch, base and head commits; result (`veri
 ### Human-Only Exceptions
 
 - **Real iPad Safari QA:** audio unlock, silent switch, PWA install/offline, touch feel and 60 fps smoothness on a physical tablet.
-- **Account setup:** creating the GitHub remote and connecting the Cloudflare Pages project, custom domain and any rollback in the Cloudflare dashboard.
+- **Account setup:** creating the GitHub remote and connecting the Cloudflare Workers Builds Worker, custom domain and any rollback in the Cloudflare dashboard.
 - **Final art and narration approval:** auditioning Kokoro voice clips and signing off the finished story's art and sound as art director.
 
 ## Quality Gates
@@ -306,7 +306,7 @@ A track is complete when:
 2. Write a failing regression test.
 3. Implement the minimal fix.
 4. Run `pnpm verify:full`.
-5. Open a PR immediately; do not batch unrelated work. After merge, confirm the Cloudflare Pages build and that the PWA update notice delivers the fix on next launch or page turn; if a broken service worker is stuck, ask the user to roll back the deployment in Cloudflare Pages.
+5. Open a PR immediately; do not batch unrelated work. After merge, confirm the Cloudflare Workers Builds build/deploy and that the PWA update notice delivers the fix on next launch or page turn; if a broken service worker is stuck, ask the user to roll back the deployment in Workers Version History/Deployments.
 
 ### Data Loss
 
@@ -323,29 +323,37 @@ A track is complete when:
 
 ## Deployment
 
-Cloudflare Pages is connected to the Git repository through the dashboard (human-only initial setup).
+Cloudflare Workers Builds is Git-connected to the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library) as the static-assets Worker `little-library` (no Worker script) and serves production from `main` at the authoritative custom domain <https://little-library.ansyar.dev/>. Root `wrangler.jsonc` configures `assets.directory: "./dist"` and `assets.not_found_handling: "single-page-application"`, plus the required top-level `"previews": {}` block for `wrangler preview` (empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level; asserted by the deploy-artifact test), with no `_redirects` file. GitHub Actions (`.github/workflows/ci.yml`) runs parallel `verify`, `e2e` and `visual` jobs on pull requests to `main`, pushes to `main`, and `workflow_dispatch`. The complete runbook — prerequisites, remote setup, Workers Builds dashboard settings, preview flow, branch protection, rollback and troubleshooting — lives in [docs/deployment.md](../docs/deployment.md). Production was manually uploaded before Git connection and the first Workers Build for PR #1 failed; the next push after the config/settings are in place triggers a new build.
 
 ### Pre-Deployment Checklist
 
-- [ ] PR is approved and `pnpm verify:full` passes
+- [ ] PR is approved and `pnpm verify:full` passes locally; PR CI checks `verify`, `e2e` and `visual` are green
 - [ ] Coverage gate met
-- [ ] Cloudflare Pages build settings confirmed: build command `pnpm build`, output directory `dist/`
-- [ ] No secrets or environment variables required; no third-party runtime requests introduced
+- [ ] Offline Worker validation passes: `pnpm build && pnpm exec wrangler deploy --dry-run`; `wrangler.jsonc` has the required top-level `"previews": {}` block for `wrangler preview` (asserted by the deploy-artifact test)
+- [ ] PR Worker Preview deployment verified manually at the preview URL Cloudflare reports for the PR/branch: HTTP 200 start screen, assets 200, deep link returns app HTML, console clean
+- [ ] Workers Builds dashboard settings confirmed: Worker `little-library` (static-assets, no Worker script), Git connected to `mansyar/little-library`, production branch `main`, root directory blank, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, preview command `pnpm exec wrangler preview`, preview builds enabled; Workers Builds image defaults Node `24.22.1` reading `.nvmrc` `24` and `packageManager` pnpm `12.21.0`, no `NODE_VERSION`/`PNPM_VERSION` build variables
+- [ ] Branch protection on `main` active (required checks `verify`, `e2e`, `visual`; force pushes and deletions blocked; no required approving review) — applied with user approval after checks exist and pass; Workers build/preview verified manually at merge gate
+- [ ] No secrets or runtime environment variables required; no third-party runtime requests introduced
 - [ ] PWA precache/version updated so returning readers receive the quiet update on next launch or page turn
-- [ ] Rollback path confirmed (Cloudflare Pages deployment history)
+- [ ] Rollback path confirmed (Workers Version History/Deployments and `wrangler deployments`/`versions`)
 
 ### Deployment Steps
 
-1. Merge the track PR into `main` with a merge commit.
-2. Cloudflare Pages builds `pnpm build` → `dist/` and deploys automatically. PR branches get preview URLs when preview deployments are enabled.
-3. Check the production URL on desktop plus one quick physical-iPad smoke pass (cover → story → end, offline replay after first load).
-4. Share the URL; no tag or manual upload is required.
+1. Merge the track PR into `main` with a merge commit once CI checks and review pass.
+2. Workers Builds runs `pnpm build` and deploys `main` with `pnpm exec wrangler deploy`. Pull requests get Worker Previews via `pnpm exec wrangler preview` when preview builds are enabled; `wrangler.jsonc` must keep the required top-level `"previews": {}` block (empty is valid; `assets` and `compatibility_date` stay top-level). Locate the real preview URL from the Cloudflare PR check/comment/log or dashboard (never guess a hostname).
+3. Verify the PR preview and production deployment against the post-merge checklist in [docs/deployment.md](../docs/deployment.md#post-merge-production-verification-checklist): production URL HTTP 200, Little Library start screen, asset responses 200, deep-link fallback returns app HTML, clean console.
+4. Check the production URL on desktop plus one quick physical-iPad smoke pass (cover → story → end, offline replay after first load).
+5. Share the URL; no tag or manual upload is required.
 
 ### Post-Deployment
 
 1. Ask the user to complete the real iPad Safari QA and family walkthrough.
 2. Gather feedback in the walkthrough; record follow-ups as roadmap items or new tracks.
 3. No analytics or error-tracking service is used; observations are manual and private.
+
+### Rollback
+
+Use Workers Version History/Deployments (or authenticated `wrangler deployments`/`versions`/`rollback`) to roll back to the last known-good production version, then re-run the production verification checklist; follow up with a `git revert` PR so repository history matches what is deployed. Details and hotfix steps are in [docs/deployment.md](../docs/deployment.md#rollback).
 
 ## Continuous Improvement
 

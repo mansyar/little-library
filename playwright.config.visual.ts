@@ -14,7 +14,13 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: {
       animations: 'disabled',
-      maxDiffPixels: 0,
+      // The baseline is captured on Linux (CI). Windows renders the same text
+      // with slightly different glyph antialiasing: measured 1609 differing
+      // pixels (0.157% of 1280x800) inside the title/tagline bounds, with zero
+      // layout shift. Allow 0.2% at Playwright's default 0.2 per-pixel YIQ
+      // threshold so cross-OS AA noise passes while real visual changes fail.
+      maxDiffPixelRatio: 0.002,
+      threshold: 0.2,
     },
   },
   use: {

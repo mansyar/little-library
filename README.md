@@ -15,6 +15,7 @@ Little Library is a static single-page progressive web app built with Vite, Svel
 - Vitest with v8 coverage for unit tests
 - Playwright for Chromium and WebKit end-to-end tests, axe accessibility checks and a Chromium visual baseline
 - oxlint, oxfmt and `svelte-check` for static checks
+- Wrangler (exact-pinned) and a static-assets Worker config for Cloudflare Workers Builds, including the required `previews` block for Worker Previews
 - pnpm with exact version pins
 
 ## Prerequisites
@@ -33,23 +34,24 @@ The second command downloads the Playwright browser engines used by `pnpm test:e
 
 ## Commands
 
-| Command                | What it does                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm dev`             | Start the Vite development server with HMR. Does not register a service worker.                   |
-| `pnpm build`           | Build the production app into `dist/`, including the manifest, icons, fonts and service worker.   |
-| `pnpm preview`         | Serve the production build locally.                                                               |
-| `pnpm test`            | Run unit tests once.                                                                              |
-| `pnpm test:watch`      | Run unit tests in watch mode.                                                                     |
-| `pnpm test:coverage`   | Run unit tests with v8 coverage and enforce the 80% gate.                                         |
-| `pnpm lint`            | Lint with oxlint.                                                                                 |
-| `pnpm format`          | Format files with oxfmt.                                                                          |
-| `pnpm format:check`    | Check formatting without writing.                                                                 |
-| `pnpm check`           | Typecheck Svelte and TypeScript with `svelte-check`.                                              |
-| `pnpm validate:assets` | Validate tokens, manifest, icons, fonts and licence files.                                        |
-| `pnpm test:e2e`        | Build, preview and run Playwright E2E and axe checks on Chromium and WebKit.                      |
-| `pnpm test:visual`     | Build, preview and compare the start screen against the Chromium visual baseline.                 |
-| `pnpm verify`          | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `build`. |
-| `pnpm verify:full`     | Run `verify`, then `test:e2e` and `test:visual`.                                                  |
+| Command                                             | What it does                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                          | Start the Vite development server with HMR. Does not register a service worker.                   |
+| `pnpm build`                                        | Build the production app into `dist/`, including the manifest, icons, fonts and service worker.   |
+| `pnpm preview`                                      | Serve the production build locally.                                                               |
+| `pnpm test`                                         | Run unit tests once.                                                                              |
+| `pnpm test:watch`                                   | Run unit tests in watch mode.                                                                     |
+| `pnpm test:coverage`                                | Run unit tests with v8 coverage and enforce the 80% gate.                                         |
+| `pnpm lint`                                         | Lint with oxlint.                                                                                 |
+| `pnpm format`                                       | Format files with oxfmt.                                                                          |
+| `pnpm format:check`                                 | Check formatting without writing.                                                                 |
+| `pnpm check`                                        | Typecheck Svelte and TypeScript with `svelte-check`.                                              |
+| `pnpm validate:assets`                              | Validate tokens, manifest, icons, fonts and licence files.                                        |
+| `pnpm test:e2e`                                     | Build, preview and run Playwright E2E and axe checks on Chromium and WebKit.                      |
+| `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                 |
+| `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `build`. |
+| `pnpm verify:full`                                  | Run `verify`, then `test:e2e` and `test:visual`.                                                  |
+| `pnpm build && pnpm exec wrangler deploy --dry-run` | Validate `wrangler.jsonc` and built `dist/` assets offline without deploying.                     |
 
 Useful focused loops:
 
@@ -67,13 +69,21 @@ Useful focused loops:
 
 Unit tests check the starter modules and asset validator. Assets are checked by `pnpm validate:assets`. Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks) and the Chromium-only visual baseline. The browser scripts manage their own preview server and stop it when done.
 
+The visual baseline is Linux-canonical and compared with a small documented cross-OS tolerance (`threshold: 0.2`, `maxDiffPixelRatio: 0.002`) so Windows and Ubuntu agree without hiding real visual changes. Regeneration command, provenance and tolerance policy are in [Deployment and operations](docs/deployment.md#visual-baseline-regeneration-and-tolerance-policy).
+
+## CI and deployment
+
+GitHub Actions (`.github/workflows/ci.yml`) runs three parallel jobs on pull requests to `main`, pushes to `main`, and manual dispatch: `verify` (`pnpm verify`), `e2e` (Chromium + WebKit, axe included) and `visual` (Chromium). Failing browser jobs upload Playwright `test-results/` artifacts for 7 days.
+
+Cloudflare Workers Builds is connected to the GitHub repository and serves the production site from `main` as the static-assets Worker `little-library` at **<https://little-library.ansyar.dev/>**, with Worker Preview builds for pull requests. Root `wrangler.jsonc` serves `./dist` with `assets.not_found_handling: "single-page-application"` and includes the required top-level `"previews": {}` block for `wrangler preview` (the block may be empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level, and the deploy-artifact test asserts the block is present; no Worker script and no `_redirects`). Workers Builds dashboard settings use production branch `main`, root directory blank, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, preview command `pnpm exec wrangler preview`, and preview builds enabled; the Workers Builds image provides Node `24.22.1` (reading `.nvmrc` `24`) and reads pnpm `12.21.0` from `packageManager`, so no `NODE_VERSION`/`PNPM_VERSION` variables are needed. The full runbook — prerequisites, remote setup, dashboard settings, PR preview flow, branch protection, rollback via Workers Version History/Deployments and `wrangler deployments`/`versions`, and production verification — is in [docs/deployment.md](docs/deployment.md).
+
 ## Project structure
 
 ```text
 .
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
-├── docs/                    # project notes, including dependency licences
+├── docs/                    # deployment runbook and dependency licences
 ├── public/                  # static assets served as-is (icons, font licence texts)
 │   ├── fonts/licenses/      # Andika-OFL.txt, Fredoka-OFL.txt
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
@@ -94,6 +104,7 @@ Unit tests check the starter modules and asset validator. Assets are checked by 
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
+├── wrangler.jsonc           # Workers static-assets config, SPA fallback, Previews block
 ├── vite.config.ts
 └── vitest.config.ts / playwright.config.ts / playwright.config.visual.ts
 ```
@@ -131,7 +142,7 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 ## Pre-alpha caveats and out of scope
 
-This is the foundation track. There is no story content, reader shell, page navigation, audio or narration, art pipeline, router, backend or accounts yet. There is no CI workflow, deployment configuration or remote setup in this repository. Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
+This is the foundation track. There is no story content, reader shell, page navigation, audio or narration, art pipeline, router, backend or accounts yet. CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
 ## Licence
 
