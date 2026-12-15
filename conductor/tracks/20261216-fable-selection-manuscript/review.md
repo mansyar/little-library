@@ -5,7 +5,7 @@
 - **Branch:** `feat/20261216-fable-selection-manuscript`
 - **Range:** `ee8a32620ef2997bbcd96ba7c06b5a099a4e7252..afc788d`
 - **Date:** `2026-12-16`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -111,3 +111,4 @@ The track delivers its full stated scope as original prose. `stories/tortoise-an
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 0 |
+| 1 (review fixes) | PASS | 0 | 0 | 0 | 0 | 2 |
