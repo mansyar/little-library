@@ -1,0 +1,86 @@
+/*
+ * Little Library art tokens — the single source of truth for illustration,
+ * reference plates and accessibility-checked art UI pairs.
+ *
+ * Art tokens are deliberately separate from the app's --color-* theme tokens
+ * so illustration palettes can evolve without touching the start screen or
+ * dusk theme overrides. Every token is an --art-* custom property; reference
+ * plates repeat these exact values as CSS var() fallbacks so a standalone
+ * SVG renders identically without an external stylesheet.
+ */
+:root {
+  /* Meadow palette — paper, flowers, leaves, sky and path tones */
+  --art-meadow-paper: #fbf3e4;
+  --art-meadow-paper-deep: #f3e4cc;
+  --art-meadow-cream: #fffaf1;
+  --art-meadow-buttercup: #ffe27a;
+  --art-meadow-sunflower: #f6c445;
+  --art-meadow-gold: #e0a12e;
+  --art-meadow-leaf: #6fae58;
+  --art-meadow-leaf-deep: #3f7a48;
+  --art-meadow-olive: #93a64e;
+  --art-meadow-clover: #4f9a6a;
+  --art-meadow-sky: #a9d8e8;
+  --art-meadow-sky-deep: #6fa9c4;
+  --art-meadow-blue: #4b8eab;
+  --art-meadow-terracotta: #c66a45;
+  --art-meadow-path: #d9b382;
+  --art-meadow-path-deep: #b88b5c;
+  --art-meadow-shell: #b9855a;
+  --art-meadow-shell-deep: #8a5a3c;
+  --art-meadow-blossom: #f6b7b0;
+  --art-meadow-white: #fffdf7;
+
+  /* Light and shadow — warm highlight, indigo-violet shadow and dapple */
+  --art-light-highlight: #fff1c9;
+  --art-light-sunbeam: #ffe9a8;
+  --art-light-rim: #ffd97a;
+  --art-light-dapple: #d9e7a6;
+  --art-light-shadow: #5b4a80;
+  --art-light-shadow-soft: #7d6b9e;
+
+  /* Character colours — Tortoise, Hare and meadow friends */
+  --art-char-tortoise-skin: #8fbf8a;
+  --art-char-tortoise-skin-deep: #5f9367;
+  --art-char-tortoise-shell: #b9855a;
+  --art-char-tortoise-shell-deep: #8a5a3c;
+  --art-char-tortoise-belly: #f3dfa8;
+  --art-char-hare-fur: #e8d3b0;
+  --art-char-hare-fur-deep: #c2a57c;
+  --art-char-hare-belly: #fff2dc;
+  --art-char-hare-inner-ear: #f2b4a6;
+  --art-char-hare-nose: #d97c7c;
+  --art-char-squirrel: #d98e54;
+  --art-char-squirrel-deep: #b96f3e;
+  --art-char-rabbit: #f4e6d0;
+  --art-char-rabbit-deep: #d7c2a4;
+  --art-char-robin: #8a6a52;
+  --art-char-robin-breast: #e9855a;
+  --art-char-bluebird: #5f9fd0;
+  --art-char-bluebird-deep: #3e79a8;
+  --art-char-butterfly: #ffe27a;
+  --art-char-butterfly-deep: #f6c445;
+  --art-char-snail-shell: #c79a6b;
+  --art-char-snail-body: #e7c9a0;
+  --art-char-eye: #2b2118;
+
+  /* Depth and atmosphere — sky, distance, foreground and weather overlays */
+  --art-depth-sky-top: #bfe3ef;
+  --art-depth-sky-low: #e9f3d8;
+  --art-depth-far: #8fbfa0;
+  --art-depth-mid: #6fa86a;
+  --art-depth-foreground: #3f7a48;
+  --art-depth-haze: #f4efd8;
+  --art-depth-overlay: #ffcf87;
+  --art-depth-evening: #f2b48a;
+
+  /* Text-safe and UI art pairs — light palette, WCAG-checked in validation */
+  --art-ui-ink: #2b2118;
+  --art-ui-ink-soft: #574535;
+  --art-ui-surface: #fffaf1;
+  --art-ui-accent: #a6432a;
+  --art-ui-accent-strong: #7f2f1d;
+  --art-ui-on-accent: #fffaf1;
+  --art-ui-focus: #1f5fa8;
+  --art-ui-cue: #7a315f;
+}
