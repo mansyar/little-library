@@ -4,7 +4,7 @@ Little Library is a static single-page PWA hosted on **Cloudflare Workers Builds
 
 Build and hosting configuration lives in the GitHub workflow (`.github/workflows/ci.yml`), the root `wrangler.jsonc`, and the Cloudflare Workers Builds dashboard settings. There is no Worker application code, no runtime service and no repository secret.
 
-**Platform status:** Production was manually uploaded as Worker versions before the repository was connected to Workers Builds. The first Workers Build for PR #1 failed; the next push after this `wrangler.jsonc` and the Workers Builds dashboard settings are in place triggers a new build. Dashboard settings are owned by the user/tower; this repository documents the expected values.
+**Platform status:** Production was manually uploaded as Worker versions before the repository was connected to Workers Builds. The first Workers Build for PR #1 failed; a later PR #1 build (`8a06a81d-f7cd-4ccf-95bc-fc94f3c7d4ae` at head `19b69e3`) succeeded install, `pnpm run build` and `dist` output but failed on `npx wrangler preview` because `wrangler.jsonc` was missing the required top-level `previews` block. The config now includes `"previews": {}` and tests assert it. The next push after this `wrangler.jsonc` and the Workers Builds dashboard settings are in place triggers a new build. Dashboard settings are owned by the user/tower; this repository documents the expected values.
 
 ## Prerequisites
 
@@ -87,26 +87,26 @@ Failure artifacts contain Playwright traces, screenshots and visual diff images.
 | Full track/PR gate           | `pnpm verify:full`                                                   |
 | Offline Worker config check  | `pnpm build && pnpm exec wrangler deploy --dry-run`                  |
 
-`pnpm exec wrangler deploy --dry-run` validates `wrangler.jsonc` and the built `dist/` assets without uploading or deploying anything; it requires no Cloudflare login. Do not run a real `wrangler deploy` from a PR task — Workers Builds performs deploys.
+`pnpm exec wrangler deploy --dry-run` validates `wrangler.jsonc` and the built `dist/` assets without uploading or deploying anything; it requires no Cloudflare login. It does not exercise `wrangler preview`, so the deploy-artifact E2E test additionally asserts the required top-level `previews` block. Do not run a real `wrangler deploy` from a PR task — Workers Builds performs deploys.
 
 ## Cloudflare Workers Builds dashboard settings
 
 The static-assets Worker `little-library` is connected to `mansyar/little-library` through Workers Builds and serves the authoritative custom domain <https://little-library.ansyar.dev/>. Confirm these settings in the Cloudflare dashboard (Workers & Pages → `little-library` → Settings → Builds & deployments):
 
-| Setting           | Value                                                     |
-| ----------------- | --------------------------------------------------------- |
-| Worker            | `little-library` (static-assets Worker, no Worker script) |
-| Git integration   | Connected to `mansyar/little-library`                     |
-| Production branch | `main`                                                    |
-| Authoritative URL | `https://little-library.ansyar.dev/`                      |
-| Root directory    | Blank (repository root)                                   |
-| Build command     | `pnpm build`                                              |
-| Deploy command    | `pnpm exec wrangler deploy`                               |
-| Preview command   | `pnpm exec wrangler preview`                              |
-| Preview builds    | Enabled                                                   |
-| Build variables   | None required — no `NODE_VERSION` or `PNPM_VERSION`       |
-| Worker config     | Root `wrangler.jsonc` (`assets.directory: "./dist"`)      |
-| Runtime variables | None — no backend and no third-party runtime requests     |
+| Setting           | Value                                                                |
+| ----------------- | -------------------------------------------------------------------- |
+| Worker            | `little-library` (static-assets Worker, no Worker script)            |
+| Git integration   | Connected to `mansyar/little-library`                                |
+| Production branch | `main`                                                               |
+| Authoritative URL | `https://little-library.ansyar.dev/`                                 |
+| Root directory    | Blank (repository root)                                              |
+| Build command     | `pnpm build`                                                         |
+| Deploy command    | `pnpm exec wrangler deploy`                                          |
+| Preview command   | `pnpm exec wrangler preview`                                         |
+| Preview builds    | Enabled                                                              |
+| Build variables   | None required — no `NODE_VERSION` or `PNPM_VERSION`                  |
+| Worker config     | Root `wrangler.jsonc` (`assets.directory: "./dist"`, `previews: {}`) |
+| Runtime variables | None — no backend and no third-party runtime requests                |
 
 Notes:
 
@@ -180,9 +180,12 @@ Root `wrangler.jsonc` configures `little-library` as a static-assets Worker:
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "previews": {}
 }
 ```
+
+The top-level `"previews": {}` block is required for `npx wrangler preview` / `pnpm exec wrangler preview` to create a Worker Preview; the block may be empty because this static-assets Worker has no Preview-specific variables or bindings. Keep `assets` and `compatibility_date` at the top level — they are not moved into `previews` (see the [Cloudflare Worker Previews configuration documentation](https://developers.cloudflare.com/workers/previews/configuration/)). Omitting the block fails the preview build with `Your Wrangler configuration is missing a previews block to run this command`. `tests/e2e/deploy-artifacts.spec.ts` asserts `previews: {}` is present so this cannot regress silently.
 
 There is no `main` Worker script and no `_redirects` file. Cloudflare Workers Static Assets serves existing files emitted into `dist/` directly (hashed `/assets/*` JS/CSS and fonts, `/manifest.webmanifest`, `/registerSW.js`, icons), and `assets.not_found_handling: "single-page-application"` serves `/index.html` with HTTP 200 for unknown paths so client-side deep links work. `tests/e2e/deploy-artifacts.spec.ts` asserts the `wrangler.jsonc` name, `assets.directory`, `assets.not_found_handling`, absence of a Worker script entry, and required built artifacts (`index.html`, manifest and icons, service worker, hashed asset paths). Verify live preview and production deep links and assets after deploys.
 
@@ -285,7 +288,7 @@ Get-Content "$env:TEMP\ll.html"
 - **Workers Build fails on the PR:** production was manually uploaded before Git connection and the first Workers Build for PR #1 failed. Confirm `wrangler.jsonc` is valid JSON with `assets.directory: "./dist"` and no `main`; confirm dashboard settings match the table above (root directory blank, build `pnpm build`, deploy `pnpm exec wrangler deploy`, preview `pnpm exec wrangler preview`); push again to trigger a new Workers Build. Workers Builds logs are read from the Cloudflare dashboard or PR check by the user/tower; if the API returns 403 for the build log, report the Cloudflare-reported build status and PR evidence to the user/tower. Do not manually deploy or guess credentials from a PR task.
 - **Toolchain mismatch:** Workers Builds image defaults provide Node `24.22.1` and read `.nvmrc` `24`; pnpm `12.21.0` comes from `packageManager`. Do not add `NODE_VERSION` or `PNPM_VERSION` build variables; check the build log for the detected versions.
 - **Root directory misconfigured:** leave root directory blank (repository root) so `pnpm build` and `pnpm exec wrangler deploy` find `package.json`, `pnpm-lock.yaml` and `wrangler.jsonc`.
-- **Preview command failure:** `pnpm exec wrangler preview` requires Wrangler `>=4.135.0` (pinned `4.173.1`). Worker Previews are open beta; check the PR check/comment or Cloudflare dashboard log for the reported error and preview URL.
+- **Preview command failure:** `pnpm exec wrangler preview` requires Wrangler `>=4.135.0` (pinned `4.173.1`) and a top-level `previews` block in `wrangler.jsonc`; add `"previews": {}` if missing while keeping `assets` and `compatibility_date` top-level. The missing-block failure reads `Your Wrangler configuration is missing a previews block to run this command`. Worker Previews are open beta; check the PR check/comment or Cloudflare dashboard log for the reported error and preview URL.
 - **Preview propagation delay:** preview deployments queue and build; the PR status/comment and dashboard link can trail the push. Poll with a bounded wait/retry and record the Cloudflare-reported URL rather than guessing a hostname.
 - **Deep link 404 or asset returns HTML:** confirm `wrangler.jsonc` has `assets.not_found_handling: "single-page-application"` and `assets.directory: "./dist"`, and that `pnpm build` emitted `dist/index.html`, manifest, service worker, icons and hashed assets. Verify live preview/production asset URLs return 200 with the right content types.
 - **Missing `wrangler.jsonc`/dist in build:** run `pnpm build` before `pnpm exec wrangler deploy --dry-run` locally; Workers Builds runs `pnpm build` as the build command before the deploy command.

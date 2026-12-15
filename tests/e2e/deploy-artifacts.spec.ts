@@ -6,7 +6,7 @@ const rootDir = process.cwd();
 const distDir = join(rootDir, 'dist');
 
 test.describe('deploy artifacts', () => {
-  test('wrangler config targets the static-assets Worker with SPA fallback', () => {
+  test('wrangler config targets the static-assets Worker with SPA fallback and Previews block', () => {
     const configPath = join(rootDir, 'wrangler.jsonc');
     expect(existsSync(configPath)).toBe(true);
     const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
@@ -14,6 +14,7 @@ test.describe('deploy artifacts', () => {
       main?: string;
       compatibility_date?: string;
       assets?: { directory?: string; not_found_handling?: string };
+      previews?: Record<string, unknown>;
     };
 
     expect(config.name).toBe('little-library');
@@ -21,6 +22,7 @@ test.describe('deploy artifacts', () => {
     expect(config.main).toBeUndefined();
     expect(config.assets?.directory).toBe('./dist');
     expect(config.assets?.not_found_handling).toBe('single-page-application');
+    expect(config.previews).toEqual({});
   });
 
   test('build emits required dist artifacts and built asset paths', async ({ page }) => {

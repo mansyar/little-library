@@ -79,24 +79,26 @@
 
 ## Phase 4: Cloudflare Workers Builds Platform Correction (Rework)
 
-- **Goal:** Replace all earlier Cloudflare Pages assumptions with the live Cloudflare Workers Builds static-assets Worker setup: root `wrangler.jsonc`, exact-pinned Wrangler, updated deploy-artifact tests, rewritten deployment docs/README/Conductor docs, refreshed spec/plan/ACs/evidence, and local validation including offline `wrangler deploy --dry-run`.
+- **Goal:** Replace all earlier Cloudflare Pages assumptions with the live Cloudflare Workers Builds static-assets Worker setup: root `wrangler.jsonc` (including the required top-level `previews: {}` block for Worker Previews), exact-pinned Wrangler, updated deploy-artifact tests, rewritten deployment docs/README/Conductor docs, refreshed spec/plan/ACs/evidence, and local validation including offline `wrangler deploy --dry-run`.
 - **Depends on:** Phase 1, Phase 2, Phase 3; user/tower-approved platform correction on 2026-12-15
 - **Covers:** FR-6, FR-7, FR-9, FR-11, NFR-3, NFR-5, NFR-6, NFR-7, AC-5, AC-6, AC-8, AC-10, AC-11
 - **Touches:** `wrangler.jsonc`, `public/_redirects` (removed), `tests/e2e/deploy-artifacts.spec.ts`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `docs/dependency-licenses.md`, `.gitignore`, `.oxfmtrc.json`, `docs/deployment.md`, `README.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `conductor/archive/20261215-github-remote-cloudflare-pages/**`, `conductor/tracks.md`
 - **Verification:** `pnpm build`, `pnpm exec wrangler deploy --dry-run`, `pnpm verify:full`, markdown link check, read-only live repo/production checks, forbidden-host grep
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** 58a54c0
+- **Checkpoint:** 58a54c0 (initial correction); Worker Previews follow-up P4.T4 committed after build-log finding
 - **Evidence:** conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-4.md
 
 - [x] **P4.T1: Add Workers Builds static-assets config and remove redirect fallback** - covers: FR-6, NFR-6, NFR-7
-  - Add valid root `wrangler.jsonc` with Worker `little-library`, compatibility date `2026-12-15`, `assets.directory: "./dist"`, `assets.not_found_handling: "single-page-application"`, and no Worker script.
+  - Add valid root `wrangler.jsonc` with Worker `little-library`, compatibility date `2026-12-15`, `assets.directory: "./dist"`, `assets.not_found_handling: "single-page-application"`, top-level `"previews": {}` required by `wrangler preview` (assets and compatibility settings stay top-level), and no Worker script.
   - Pin exact `wrangler` devDependency `>=4.135.0` (4.173.1), update lockfile, allow required build scripts, update dependency licences, ignore `.wrangler/`.
   - Remove `public/_redirects`; rewrite `tests/e2e/deploy-artifacts.spec.ts` to assert the Workers config and required `dist/` artifacts without Pages-only assumptions.
 - [x] **P4.T2: Rewrite deployment docs and project docs for Workers Builds** - covers: FR-7, NFR-5, AC-6
-  - Rewrite `docs/deployment.md` for Workers Builds dashboard settings, toolchain defaults, local `wrangler deploy --dry-run`, Worker Preview flow, `assets.not_found_handling` SPA fallback, Version History/Deployments rollback and `wrangler deployments`/`versions`, branch protection script, post-merge production smoke at `https://little-library.ansyar.dev/`, and platform history (manual upload before Git connection; first PR #1 Workers Build failed; next push triggers new build).
+  - Rewrite `docs/deployment.md` for Workers Builds dashboard settings, toolchain defaults, local `wrangler deploy --dry-run`, Worker Preview flow including the required top-level `wrangler.jsonc` `previews` block, `assets.not_found_handling` SPA fallback, Version History/Deployments rollback and `wrangler deployments`/`versions`, branch protection script, post-merge production smoke at `https://little-library.ansyar.dev/`, and platform history (manual upload before Git connection; first PR #1 Workers Build failed; next push triggers new build).
   - Rewrite `README.md`, `conductor/tech-stack.md`, and `conductor/workflow.md` for Workers Builds; never mention any default Pages hostname or guessed project/hostname.
 - [x] **P4.T3: Validate locally, refresh evidence, review, and push rework** - covers: FR-9, FR-11, NFR-3, NFR-4, AC-5, AC-8, AC-10, AC-11
   - Run `pnpm build`, `pnpm exec wrangler deploy --dry-run` (offline validation; do not deploy), and `pnpm verify:full`; check markdown links, forbidden hosts, and read-only live production/repo checks.
   - Update spec/plan/ACs, phase evidence, integrated evidence, review artifact, metadata, and archived PR body; rerun `conductor-review` for changed code/docs; fix findings within allowed rounds.
   - Push commits and report awaiting-merge with the new head for PR https://github.com/mansyar/little-library/pull/1.
+- [ ] **P4.T4: Fix Worker Previews configuration after build-log finding** - covers: FR-6, FR-7, NFR-7, AC-5, AC-6, AC-8, AC-11
+  - Build `8a06a81d-f7cd-4ccf-95bc-fc94f3c7d4ae` at head `19b69e3` succeeded install, `pnpm run build` and `dist` output, but `npx wrangler preview` failed with a missing `previews` block. Add top-level `"previews": {}` to `wrangler.jsonc` (empty valid; keep `assets`/`compatibility_date` top-level), assert it in `tests/e2e/deploy-artifacts.spec.ts`, document it in `docs/deployment.md`, `README.md`, `conductor/tech-stack.md`, and `conductor/workflow.md`, and refresh phase-4/integrated evidence with the finding and fix.

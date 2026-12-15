@@ -15,7 +15,7 @@ Little Library is a static single-page progressive web app built with Vite, Svel
 - Vitest with v8 coverage for unit tests
 - Playwright for Chromium and WebKit end-to-end tests, axe accessibility checks and a Chromium visual baseline
 - oxlint, oxfmt and `svelte-check` for static checks
-- Wrangler (exact-pinned) and a static-assets Worker config for Cloudflare Workers Builds
+- Wrangler (exact-pinned) and a static-assets Worker config for Cloudflare Workers Builds, including the required `previews` block for Worker Previews
 - pnpm with exact version pins
 
 ## Prerequisites
@@ -75,7 +75,7 @@ The visual baseline is Linux-canonical and compared with a small documented cros
 
 GitHub Actions (`.github/workflows/ci.yml`) runs three parallel jobs on pull requests to `main`, pushes to `main`, and manual dispatch: `verify` (`pnpm verify`), `e2e` (Chromium + WebKit, axe included) and `visual` (Chromium). Failing browser jobs upload Playwright `test-results/` artifacts for 7 days.
 
-Cloudflare Workers Builds is connected to the GitHub repository and serves the production site from `main` as the static-assets Worker `little-library` at **<https://little-library.ansyar.dev/>**, with Worker Preview builds for pull requests. Root `wrangler.jsonc` serves `./dist` with `assets.not_found_handling: "single-page-application"` (no Worker script and no `_redirects`). Workers Builds dashboard settings use production branch `main`, root directory blank, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, preview command `pnpm exec wrangler preview`, and preview builds enabled; the Workers Builds image provides Node `24.22.1` (reading `.nvmrc` `24`) and reads pnpm `12.21.0` from `packageManager`, so no `NODE_VERSION`/`PNPM_VERSION` variables are needed. The full runbook — prerequisites, remote setup, dashboard settings, PR preview flow, branch protection, rollback via Workers Version History/Deployments and `wrangler deployments`/`versions`, and production verification — is in [docs/deployment.md](docs/deployment.md).
+Cloudflare Workers Builds is connected to the GitHub repository and serves the production site from `main` as the static-assets Worker `little-library` at **<https://little-library.ansyar.dev/>**, with Worker Preview builds for pull requests. Root `wrangler.jsonc` serves `./dist` with `assets.not_found_handling: "single-page-application"` and includes the required top-level `"previews": {}` block for `wrangler preview` (the block may be empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level, and the deploy-artifact test asserts the block is present; no Worker script and no `_redirects`). Workers Builds dashboard settings use production branch `main`, root directory blank, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, preview command `pnpm exec wrangler preview`, and preview builds enabled; the Workers Builds image provides Node `24.22.1` (reading `.nvmrc` `24`) and reads pnpm `12.21.0` from `packageManager`, so no `NODE_VERSION`/`PNPM_VERSION` variables are needed. The full runbook — prerequisites, remote setup, dashboard settings, PR preview flow, branch protection, rollback via Workers Version History/Deployments and `wrangler deployments`/`versions`, and production verification — is in [docs/deployment.md](docs/deployment.md).
 
 ## Project structure
 
@@ -104,7 +104,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
-├── wrangler.jsonc           # Workers static-assets config and SPA fallback
+├── wrangler.jsonc           # Workers static-assets config, SPA fallback, Previews block
 ├── vite.config.ts
 └── vitest.config.ts / playwright.config.ts / playwright.config.visual.ts
 ```
