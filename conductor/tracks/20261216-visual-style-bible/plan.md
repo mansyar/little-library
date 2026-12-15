@@ -1,0 +1,58 @@
+# Author the visual style bible, fidelity checklist, art tokens, and asset conventions — Implementation Plan
+
+> **Branch:** `chore/20261216-visual-style-bible`
+> **Base:** `main` @ `6157257492eb7af68b63474990d5e77a1da8686c`
+>
+> Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
+> Only the primary agent writes this file. Phase subagents report results and the
+> primary records them.
+
+## Phase 1: Art Tokens and Visual System Documents
+
+- **Goal:** The art-token foundation exists and is wired into the app token entry point without changing the start-screen look, and the three art guides (global + Sunny Meadow chapter, fidelity checklist, asset conventions) are complete and mutually consistent.
+- **Depends on:** none
+- **Covers:** FR-1, FR-2, FR-4, FR-5, FR-6, NFR-1, NFR-3, NFR-7, AC-1, AC-3, AC-4, AC-5 (token part)
+- **Touches:** `src/styles/art-tokens.css`, `src/styles/tokens.css`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `docs/art/asset-conventions.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **P1.T1: Create and wire the art token layer** — covers: FR-6
+- [ ] **P1.T2: Write the global visual system and the Sunny Meadow Race chapter with 10 page art beat maps in `docs/art/style-bible.md`** — covers: FR-1, FR-2
+- [ ] **P1.T3: Write `docs/art/fidelity-checklist.md` and `docs/art/asset-conventions.md`** — covers: FR-4, FR-5
+
+## Phase 2: Reference Plates and Previews
+
+- **Goal:** All five token-based SVG reference plates and their PNG previews are authored, visually reviewed, embedded in the style bible with alt text, and reproducible from a documented local render tool; nothing ships in the app bundle.
+- **Depends on:** Phase 1
+- **Covers:** FR-3, NFR-4, AC-2, AC-7 (plate artefact part), AC-9 (docs-only part)
+- **Touches:** `docs/art/reference/**`, `docs/art/style-bible.md`, `tools/assets/render-art-plates.ts`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **P2.T1: Author plates 1–3 — palette/light/type swatch sheet, Tortoise + Hare model sheet, meadow friends + props/landmarks sheet** — covers: FR-3, FR-4
+- [ ] **P2.T2: Author plates 4–5 — Sunny Meadow world style frame and parallax depth-layer/motion-cue study** — covers: FR-3, FR-4
+- [ ] **P2.T3: Add the reproducible plate render tool, generate PNG previews, embed previews in `style-bible.md` with alt text, inspect renders and refine plates** — covers: FR-3
+
+## Phase 3: Automated Validation and Render Checks
+
+- **Goal:** `pnpm validate:assets` and unit tests enforce art token groups, contrast pairs, plates/previews and token-fallback consistency with actionable errors, and Playwright renders every plate in Chromium and WebKit with no console errors or external requests, writing review screenshots; the full gate passes.
+- **Depends on:** Phase 2
+- **Covers:** FR-7, NFR-5, AC-6, AC-7, AC-9
+- **Touches:** `tools/assets/validate-assets.ts`, `tests/unit/validate-assets.test.ts`, `tests/e2e/art-plates.spec.ts`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **P3.T1: Extend the asset validator and unit tests for art token groups, WCAG contrast pairs, plate/preview presence and structure, art-token usage and fallback consistency, with negative cases** — covers: FR-7
+- [ ] **P3.T2: Add the Playwright art-plates render test across Chromium and WebKit with review screenshots and no console errors/external requests** — covers: FR-7
+
+## Phase 4: Docs Sync and Stale-Docs Debt Cleanup
+
+- **Goal:** README and Conductor docs link the art guides, product open questions reflect the defined style system, all stale Cloudflare Pages and pre-Workers-builds status wording is corrected while preserving real history, and internal links resolve.
+- **Depends on:** Phase 3
+- **Covers:** FR-8, NFR-1, NFR-2, AC-8, AC-10
+- **Touches:** `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `docs/deployment.md`
+- **Verification:** `pnpm verify`
+- **Status:** pending
+
+- [ ] **P4.T1: Update README and `conductor/product-guidelines.md` with art-doc links, accurate project status and current PWA/story caveats** — covers: FR-8
+- [ ] **P4.T2: Fix stale hosting/status wording and update open questions/assumptions across `product.md`, `tech-stack.md`, `workflow.md` and `docs/deployment.md`; verify internal links** — covers: FR-8
