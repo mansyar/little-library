@@ -55,14 +55,17 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
 - **Touches:** `stories/tortoise-and-hare/story-brief.md`, `stories/tortoise-and-hare/manuscript.md`, `conductor/product.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Run deterministic manuscript checks and final copy edit** — covers: FR-4, FR-5, FR-6, FR-7, AC-2, AC-3, AC-4
-  - Run a deterministic check for exactly 10 ordered page sections, 12–24 words in every story-page `Read-aloud` block, non-empty required notes, and exactly one `Tap moment` per story page.
+- [x] **P3.T1: Run deterministic manuscript checks and final copy edit** - covers: FR-4, FR-5, FR-6, FR-7, AC-2, AC-3, AC-4
+  - Run a deterministic check for exactly 10 ordered page sections, 12-24 words in every story-page `Read-aloud` block, non-empty required notes, and exactly one `Tap moment` per story page.
   - Fix any failures and record the check output in phase evidence.
-- [ ] **P3.T2: Sync product open questions** — covers: FR-9, AC-7
+- [x] **P3.T2: Sync product open questions** - covers: FR-9, AC-7
   - Update only `conductor/product.md` Open Questions & Assumptions with the chosen fable, original title and 10-page format.
   - Confirm no stale claims contradict the approved manuscript.
-- [ ] **P3.T3: Final creative QA and provenance audit** — covers: FR-1, FR-2, FR-3, FR-8, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-1, AC-5, AC-6, AC-7, AC-8
+- [x] **P3.T3: Final creative QA and provenance audit** - covers: FR-1, FR-2, FR-3, FR-8, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-1, AC-5, AC-6, AC-7, AC-8
   - Re-read the brief and manuscript against `conductor/product-guidelines.md`: tone, friendly-rivals-to-friends arc, no shaming/scary beats, US English consistency, accessible tap cues, real checkable references and originality statement.
   - Record the QA checklist and confirm the diff touches only allowed story/product files and `pnpm verify` passes.
+- **Result:** verified
+- **Checkpoint:** 638725e
+- **Evidence:** conductor/tracks/20261216-fable-selection-manuscript/verification/phase-3.md
