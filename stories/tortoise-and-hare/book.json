@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "tortoise-and-hare",
+  "title": "The Sunny Meadow Race",
+  "subtitle": "A Tortoise and Hare Story",
+  "credit": "An original retelling of Aesop's fable The Tortoise and the Hare.",
+  "language": "en-US",
+  "source": {
+    "fable": "Aesop's The Tortoise and the Hare (Perry Index 226)",
+    "attribution": "Aesop's fables, an ancient Greek oral and written tradition attributed to Aesop (c. 620-560 BCE).",
+    "publicDomain": true
+  },
+  "pages": [
+    {
+      "kind": "cover",
+      "id": "cover",
+      "sceneKey": "tortoise-and-hare-cover",
+      "readAloud": "The Sunny Meadow Race. A Tortoise and Hare Story. An original retelling of Aesop's fable The Tortoise and the Hare.",
+      "title": "The Sunny Meadow Race",
+      "tagline": "A Tortoise and Hare Story",
+      "credit": "An original retelling of Aesop's fable The Tortoise and the Hare."
+    },
+    {
+      "kind": "story",
+      "id": "page-1",
+      "sceneKey": "tortoise-and-hare-page-1",
+      "readAloud": "In a sunny meadow, Tortoise walked slowly and Hare hopped high. \"Let's have a friendly race!\" said Hare.",
+      "tapMoment": {
+        "id": "page-1-tap",
+        "cue": "A yellow butterfly with wide, gently shimmering wings rests on a tall wildflower beside the path.",
+        "response": "The butterfly lifts into a small fluttering loop around the flower, a soft wing-flick sound plays if Sound is on, and it settles back on the flower; the response is optional, repeatable, and no-fail, with a gentle static glow for reduced motion.",
+        "caption": "A butterfly flutters by!",
+        "accessibleLabel": "Butterfly on the wildflower"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-2",
+      "sceneKey": "tortoise-and-hare-page-2",
+      "readAloud": "Tortoise smiled. \"I would love to race.\" The meadow friends lined the winding path and cheered.",
+      "tapMoment": {
+        "id": "page-2-tap",
+        "cue": "A round bluebird with a bright eye and bobbing head sits on the wooden signpost at the start of the path.",
+        "response": "The bluebird bobs, spreads its wings, and sings a short three-note tweet accompanied by three tiny musical notes rising above it; the sound is optional, and the response is repeatable and no-fail.",
+        "caption": "Tweet, tweet! Ready, set, go!",
+        "accessibleLabel": "Bluebird on the signpost"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-3",
+      "sceneKey": "tortoise-and-hare-page-3",
+      "readAloud": "Off they went! Hare zoomed ahead, zipping past flowers. \"I'm super speedy!\" he called. Tortoise took one steady step, then another, humming softly.",
+      "tapMoment": {
+        "id": "page-3-tap",
+        "cue": "A patch of three daisies with round yellow centers and white petals leans gently beside the path where Hare zips past.",
+        "response": "The daisies bob and sway in a happy wave, two petals drift upward like confetti, and a soft rustle plays if Sound is on; the response is optional, repeatable, and no-fail.",
+        "caption": "The daisies wave hello!",
+        "accessibleLabel": "Daisies beside the path"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-4",
+      "sceneKey": "tortoise-and-hare-page-4",
+      "readAloud": "Whoosh! Hare spotted a cozy spot beneath the big oak tree. \"I'll rest just a minute,\" he yawned.",
+      "tapMoment": {
+        "id": "page-4-tap",
+        "cue": "A cluster of broad oak leaves above Hare swaying gently beside a warm patch of sunlight.",
+        "response": "The branches shiver, a few leaves twirl down in a slow spiral, and a soft leaf-rustle plays if Sound is on; the response is optional, repeatable, and no-fail, and the leaves settle back on the branch.",
+        "caption": "Shh... the big oak tree keeps the shade cool and cozy.",
+        "accessibleLabel": "Oak leaves above Hare"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-5",
+      "sceneKey": "tortoise-and-hare-page-5",
+      "readAloud": "A butterfly floated by. Hare's eyes grew sleepy in the dappled shade. Step by step, Tortoise passed the oak, calm and steady.",
+      "tapMoment": {
+        "id": "page-5-tap",
+        "cue": "A small snail with a curly spiral shell sitting on a broad leaf beside Tortoise's path.",
+        "response": "The snail peeks out, stretches its feelers in a friendly greeting, and leaves a tiny sparkling trail; a soft chime plays if Sound is on, and the response is optional, repeatable, and no-fail.",
+        "caption": "Hello, little snail!",
+        "accessibleLabel": "Little snail on the leaf"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-6",
+      "sceneKey": "tortoise-and-hare-page-6",
+      "readAloud": "Hare woke with a stretch. The meadow was quiet, and Tortoise was near the finish line. Hare hopped quick as a breeze!",
+      "tapMoment": {
+        "id": "page-6-tap",
+        "cue": "A bell-shaped blue wildflower with a round open blossom swinging gently on a stem near the finish line.",
+        "response": "The flower swings like a tiny bell, three soft sparkle rings pulse outward, and a gentle ding plays if Sound is on; the response is optional, repeatable, and no-fail.",
+        "caption": "Ding! The meadow bell rings hello!",
+        "accessibleLabel": "Bell flower by the finish line"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-7",
+      "sceneKey": "tortoise-and-hare-page-7",
+      "readAloud": "Tortoise crossed the finish line with a smile. The meadow friends cheered! Hare arrived, clapping. \"Hooray for steady steps!\" he called.",
+      "tapMoment": {
+        "id": "page-7-tap",
+        "cue": "A small basket of daisies sitting beside the finish-line post, with petals peeking over the rim.",
+        "response": "A gentle shower of daisies and soft green leaves floats up and settles like confetti, a warm three-note cheer chime plays if Sound is on, and the friends bounce once with joy; the response is optional, repeatable, and no-fail.",
+        "caption": "Hooray for Tortoise!",
+        "accessibleLabel": "Daisy basket at the finish line"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-8",
+      "sceneKey": "tortoise-and-hare-page-8",
+      "readAloud": "Hare beamed. \"You kept going! You're steady and true.\" Tortoise smiled. \"And you hop like sunshine!\" They shared sweet clover together.",
+      "tapMoment": {
+        "id": "page-8-tap",
+        "cue": "A four-leaf clover with rounded heart-shaped leaves nestled in the grass between Tortoise and Hare.",
+        "response": "The clover glows with a soft golden shimmer, tiny sparkles drift upward, and a gentle bell-like chime plays if Sound is on; the response is optional, repeatable, and no-fail.",
+        "caption": "Sweet clover and a new friend.",
+        "accessibleLabel": "Four-leaf clover in the grass"
+      }
+    },
+    {
+      "kind": "end",
+      "id": "end",
+      "sceneKey": "tortoise-and-hare-end",
+      "readAloud": "The sun dipped low over the meadow, and two friends walked home together: one steady step, one happy hop. Move at your own pace, and cheer for your friends along the way.",
+      "moral": "Move at your own pace, and cheer for your friends along the way."
+    }
+  ]
+}

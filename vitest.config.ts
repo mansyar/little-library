@@ -8,7 +8,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
-      include: ['src/lib/**/*.ts', 'tools/assets/**/*.ts'],
+      include: ['src/lib/**/*.ts', 'tools/assets/**/*.ts', 'tools/content/**/*.ts'],
       exclude: ['**/*.d.ts'],
       thresholds: {
         branches: 80,
