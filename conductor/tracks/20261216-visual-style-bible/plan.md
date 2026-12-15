@@ -76,9 +76,12 @@
 - **Covers:** F1, F2, F3, F4, F5, F6, F7, F8
 - **Touches:** `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `docs/art/asset-conventions.md`, `docs/art/reference/**`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `docs/deployment.md`, `tools/assets/validate-assets.ts`, `tools/assets/render-art-plates.ts`, `tests/unit/validate-assets.test.ts`, `tests/e2e/art-plates.spec.ts`, `conductor/tracks/20261216-visual-style-bible/verification/phase-1.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `e5bda66`
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-R1.md`
 
-- [ ] **R1.T1: Convert new and edited docs and plate annotations to US English and trim trailing blank line** — covers: F1, F8
-- [ ] **R1.T2: Align plates 4 and 5 lighting/parallax guidance with the style bible and asset conventions; regenerate previews** — covers: F2
-- [ ] **R1.T3: Tighten XML entity/attribute validation, restrict external resource scanning to markup/style, ignore local fragment refs in raw-color scan, and add negative tests** — covers: F3, F4, F7
-- [ ] **R1.T4: Harden Playwright plate/dist checks and import shared plate constants in the renderer** — covers: F5, F6
+- [x] **R1.T1: Convert new and edited docs and plate annotations to US English and trim trailing blank line** — covers: F1, F8
+- [x] **R1.T2: Align plates 4 and 5 lighting/parallax guidance with the style bible and asset conventions; regenerate previews** — covers: F2
+- [x] **R1.T3: Tighten XML entity/attribute validation, restrict external resource scanning to markup/style, ignore local fragment refs in raw-color scan, and add negative tests** — covers: F3, F4, F7
+- [x] **R1.T4: Harden Playwright plate/dist checks and import shared plate constants in the renderer** — covers: F5, F6
