@@ -1,0 +1,31 @@
+{
+  "id": "20261215-scaffold-pwa-foundation",
+  "title": "Scaffold the Vite + Svelte + TypeScript PWA foundation with pinned tooling, fonts, tokens, and verify scripts",
+  "type": "chore",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [],
+  "created_at": "2026-12-15T09:15:50.380Z",
+  "updated_at": "2026-12-15T09:15:50.380Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261215-scaffold-pwa-foundation",
+  "base_branch": "main",
+  "base_sha": "b2ad06e581c10be871d621f4b09dfe460c68f4dd",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 13,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
