@@ -20,7 +20,7 @@
 | AC | Evidence | Status |
 | --- | --- | --- |
 | AC-8 — README and Conductor docs link art docs; project status, story/art caveats and open questions/assumptions are accurate; stale Cloudflare Pages/pre-Workers status wording is rewritten with historical context preserved; internal links resolve | `README.md` status/caveats, command table, Project structure, Design tokens and new Art direction section link the style bible, fidelity checklist, asset conventions and reference plates. `conductor/product-guidelines.md` tokens/kits style-guide bullets and open questions reference the art docs without restricting creative permission. `conductor/product.md` replaces Cloudflare Pages wording, updates style-guide/font/story assumptions and links the art docs. `conductor/tech-stack.md`, `conductor/workflow.md` and `docs/deployment.md` rewrite stale pre-Git-connection/next-push status text to reflect live Workers Builds production deploys and Worker Previews while preserving the accurate PR #1/previews-block history; `conductor/workflow.md` also describes the current asset validator scope. Internal links checked: 0 broken paths/anchors outside archived PR snapshots. | PASS |
-| AC-10 — US English, real links and heading anchors render | All edited docs use US English; link checker validates relative paths and heading anchors; `pnpm format:check` passed. | PASS |
+| AC-10 - US English, real links and heading anchors render | US English cleanup was completed across Phases 1-4 and review fixes R1/R2 (residual spelling issues and one bulk-replace typo found in Round 2 were corrected in Phase R2); final changed-doc scan is clean; link checker validates relative paths and heading anchors; `pnpm format:check` passed. | PASS |
 
 ## Evidence Paths
 

@@ -11,7 +11,7 @@
 
 | Finding | Resolution |
 | --- | --- |
-| F1 (High) — US English | Converted British spellings (`colour`, `centred`, `optimise`, `licence`, `behaviour`, `artefact`) to US English across new/edited art docs, plates annotations, README, touched Conductor docs, deployment doc, evidence, and validator error strings/tests. Re-scan clean apart from the standard SVG `aria-labelledby` attribute. |
+| F1 (High) - US English | Converted British spellings across new/edited art docs, plates annotations, README, touched Conductor docs, deployment doc, evidence, and validator error strings/tests. Round 2 found residual occurrences and one bulk-replace typo missed by this scan; all were corrected in Phase R2 (see `phase-R2.md`). |
 | F2 (Medium) — plate guidance consistency | Plate 5 parallax pills now match `asset-conventions.md`: `0-0.15x`, `0.2-0.35x`, `0.45-0.65x`, `0.75-0.9x`, `matches parent plane`, `1.05-1.2x`, `0.1-0.3x or fixed`, with the 0=fixed / 1=moves-with-stage explanation. Plate 4 lighting-arc cards now enumerate the style-bible rows: Cover + Pages 1-2, Page 3 sunny action; Pages 4-5 dappled, Page 6 returning breeze; Page 7 joyful finish, Pages 8 + End Page golden hour. Previews regenerated and visually checked. |
 | F3 (Medium) — XML validation gaps | `findXmlError` now rejects unescaped ampersands, invalid named/numeric entities in text and attributes, duplicate attributes, and `<` inside attribute values; added negative fixture cases for each. |
 | F4 (Low) — raw-color false positives on fragment IDs | Raw-color scan strips local `href="#..."` and `url(#...)` references before scanning; added a fixture test with hex-like `#cafe`/`#face` IDs expecting pass. |
@@ -46,7 +46,8 @@
 
 ## Deviations
 
-- None.
+- `e5bda66` also edited `verification/phase-2.md` and `verification/phase-3.md` (outside R1 Touches) to convert spelling in evidence.
+- `e5bda66` also edited `review.md` (outside R1 Touches), inadvertently altering the recorded Round 1 F1 wording; the review record was corrected and the finding recorded through the review workflow in round 2 (`58d4de2`). Implementation commits after R1 do not edit `review.md`.
 
 ## Primary verification
 

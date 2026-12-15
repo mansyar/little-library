@@ -38,7 +38,7 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## Accessibility
 
-- **Baseline:** WCAG 2.2 AA plus child-friendly rules — 64 px+ tap targets, visible focus, full keyboard operation, screen-reader names and roles, 4.5:1 contrast for body text, no color-only cues, on-screen text for all narration, reduced-motion honoured at OS and in-app level, no time limits.
+- **Baseline:** WCAG 2.2 AA plus child-friendly rules — 64 px+ tap targets, visible focus, full keyboard operation, screen-reader names and roles, 4.5:1 contrast for body text, no color-only cues, on-screen text for all narration, reduced-motion honored at OS and in-app level, no time limits.
 - **Creative accessibility:** "calm mode" is its own artful cut, not a stripped version. Alt text is written with care.
 - **Verification:** automated axe checks in Playwright plus manual real-device QA on an iPad in Safari.
 

@@ -25,7 +25,7 @@ Little Library looks like a favorite picture book that has been carefully cut ou
 - **Warm gouache picture-book surface.** Broad, opaque, hand-painted color shapes with soft internal variation, gentle edge wobble and visible paper tooth. Nothing looks like sterile flat vector clip art, glossy 3D plastic or a generic icon pack.
 - **Paper-cut depth.** Each depth plane reads as a matte card cut from painted paper, with a subtle lifted edge, soft cast shadow and atmospheric color shift as it recedes. Overlaps are clean and intentional; there is no muddy airbrushing between layers.
 - **Calm density.** Every spread has one clear focal subject, generous breathing space and a quiet value structure. Detail is concentrated where the story wants the eye to pause — never sprinkled evenly everywhere.
-- **Optimiztic, safe, unhurried.** Rounded forms, open gestures, soft predictable light. No sharp menace, no cluttered backgrounds, no fake urgency.
+- **Optimistic, safe, unhurried.** Rounded forms, open gestures, soft predictable light. No sharp menace, no cluttered backgrounds, no fake urgency.
 
 **Medium keywords:** gouache, cut paper, matte, warm paper tooth, soft edge, layered depth, sunlit, hand-made.
 
@@ -51,7 +51,7 @@ The default house palette is **sunlit meadow**: warm cream paper, buttercup and 
 - **Shapes are rounded and generous.** Characters are built from circles, ovals, rounded wedges and bean shapes with a clear gesture line. Avoid needle points, aggressive triangles and rigid rectangles on living things.
 - **Outlines are selective, warm and slightly irregular.** Not every shape needs a stroke. When an outline helps readability (usually on characters and key props), use a rounded warm-brown or deep local color (for example `--art-ui-ink-soft` or `--art-char-tortoise-shell-deep`) at a confident weight — roughly 4–8 px at the 1600×1000 stage — with `stroke-linecap="round"` and `stroke-linejoin="round"`. Never use thin hairlines under 3 px for silhouette-defining strokes.
 - **Line quality is hand-cut, not geometric-perfect.** Slight edge wobble, asymmetric tusks/ears/petals and varied leaf shapes make the art feel drawn. Reuse `<symbol>` shapes with small rotations, scales and color swaps rather than stamping identical clones.
-- **Faces carry the emotion.** Eyes are simple dark ovals or soft closed arcs (`--art-char-eye`) with a tiny highlight; brows are short rounded strokes; mouths are gentle curves. Keep expressions readable at tablet size and from two metres away.
+- **Faces carry the emotion.** Eyes are simple dark ovals or soft closed arcs (`--art-char-eye`) with a tiny highlight; brows are short rounded strokes; mouths are gentle curves. Keep expressions readable at tablet size and from two meters away.
 - **Texture is baked, not live.** Paper grain, gouache brush patches and subtle speckle are pre-baked as lightweight `<pattern>` / vector shapes or grouped paths on static layers. Do not run heavy live SVG filters on animated groups (see performance budgets in the [fidelity checklist](./fidelity-checklist.md)).
 - **Silhouette first.** Every character, prop and tap cue must read as a distinct dark shape against the background before color or detail is added.
 

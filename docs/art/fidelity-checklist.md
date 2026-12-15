@@ -59,7 +59,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 **Observable checks**
 
 - [ ] Every character, prop and tap cue has a distinct **black-fill silhouette test** pass: fill all shapes with one dark tone and the subject is still identifiable at tablet size.
-- [ ] The focal subject is readable at a glance from two metres and at 1024 px wide without zooming.
+- [ ] The focal subject is readable at a glance from two meters and at 1024 px wide without zooming.
 - [ ] Figure-ground separation is clear: no character merges into the oak, path, grass or a friend behind them.
 - [ ] No important object is cut by the edge of the centered 4:3 safe zone or hidden behind foreground framing.
 - [ ] Faces have a clear eye line and readable expression at story distance.
