@@ -25,7 +25,6 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-4 | Author the visual style bible, fidelity checklist, art tokens, and asset conventions | chore | high | RM-3 | — | user |
 
 ## Next
 

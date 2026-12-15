@@ -1,8 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  ART_PREVIEW_DIR,
+  ART_REFERENCE_DIR,
+  ART_TOKENS_PATH,
   FONTS_CSS_PATH,
   FONTS_DIR,
   LICENSES_DIR,
@@ -13,11 +16,13 @@ import {
   REQUIRED_FONTS,
   REQUIRED_ICONS,
   REQUIRED_LICENSES,
+  REQUIRED_PLATES,
   TOKENS_PATH,
   TOKEN_GROUPS,
   main,
   runValidation,
 } from '../../tools/assets/validate-assets.ts';
+import { listPlateFiles } from '../../tools/assets/render-art-plates.ts';
 
 const tempRoots: string[] = [];
 
@@ -43,6 +48,16 @@ function makePng(width: number, height: number): Buffer {
   return buffer;
 }
 
+const REPO_ART_TOKENS_CSS = readFileSync(join(process.cwd(), ART_TOKENS_PATH), 'utf8');
+
+const FIXTURE_PLATE_SVG = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img">
+  <title>Fixture plate</title>
+  <desc>Fixture reference plate for validator tests.</desc>
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+</svg>
+`;
+
 const FIXTURE_MANIFEST = {
   name: 'Little Library',
   short_name: 'Little Library',
@@ -67,7 +82,17 @@ function createValidFixture(): string {
     `  ${MANIFEST_BACKGROUND_TOKEN}: #fbf3e4;`,
     ...TOKEN_GROUPS.map((group, index) => `  ${group.prefix}fixture-${index}: fixture-value;`),
   ].join('\n');
-  writeFixtureFile(root, TOKENS_PATH, `:root {\n${tokenDeclarations}\n}\n`);
+  writeFixtureFile(
+    root,
+    TOKENS_PATH,
+    `@import './art-tokens.css';\n:root {\n${tokenDeclarations}\n}\n`,
+  );
+  writeFixtureFile(root, ART_TOKENS_PATH, REPO_ART_TOKENS_CSS);
+
+  for (const plate of REQUIRED_PLATES) {
+    writeFixtureFile(root, `${ART_REFERENCE_DIR}/${plate.file}`, FIXTURE_PLATE_SVG);
+    writeFixtureFile(root, `${ART_PREVIEW_DIR}/${plate.preview}`, makePng(1600, 1000));
+  }
 
   writeFixtureFile(root, MANIFEST_PATH, JSON.stringify(FIXTURE_MANIFEST, null, 2));
   for (const icon of REQUIRED_ICONS) {
@@ -94,7 +119,7 @@ function createValidFixture(): string {
     writeFixtureFile(
       root,
       `${LICENSES_DIR}/${license.file}`,
-      'SIL Open Font License, Version 1.1\nFixture licence text.\n',
+      'SIL Open Font License, Version 1.1\nFixture license text.\n',
     );
   }
 
@@ -106,8 +131,8 @@ describe('validate-assets', () => {
     const result = runValidation(process.cwd());
     expect(result.ok).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(result.checks).toHaveLength(5);
-    expect(result.summary).toContain('Asset validation passed: 5/5 checks OK');
+    expect(result.checks).toHaveLength(7);
+    expect(result.summary).toContain('Asset validation passed: 7/7 checks OK');
   });
 
   it('passes against a minimal valid fixture', () => {
@@ -146,7 +171,7 @@ describe('validate-assets', () => {
     );
   });
 
-  it('reports invalid manifest fields, wrong display and mismatched token colours', () => {
+  it('reports invalid manifest fields, wrong display and mismatched token colors', () => {
     const root = createValidFixture();
     writeFixtureFile(
       root,
@@ -173,11 +198,11 @@ describe('validate-assets', () => {
       `manifest: manifest theme_color "#000000" must match token "${MANIFEST_THEME_TOKEN}" (#a6432a) from ${TOKENS_PATH}`,
     );
     expect(result.errors).toContain(
-      `manifest: manifest "background_color" must be a 6-digit hex colour matching token "${MANIFEST_BACKGROUND_TOKEN}" (#fbf3e4)`,
+      `manifest: manifest "background_color" must be a 6-digit hex color matching token "${MANIFEST_BACKGROUND_TOKEN}" (#fbf3e4)`,
     );
   });
 
-  it('reports missing token values needed for manifest colour verification', () => {
+  it('reports missing token values needed for manifest color verification', () => {
     const root = createValidFixture();
     writeFixtureFile(root, TOKENS_PATH, ':root {\n  --space-sm: 1rem;\n}\n');
     const result = runValidation(root);
@@ -189,12 +214,12 @@ describe('validate-assets', () => {
     );
   });
 
-  it('reports missing token source for manifest colour verification', () => {
+  it('reports missing token source for manifest color verification', () => {
     const root = createValidFixture();
     rmSync(join(root, TOKENS_PATH));
     const result = runValidation(root);
     expect(result.errors).toContain(
-      `manifest: cannot verify manifest colours: missing token source ${TOKENS_PATH}`,
+      `manifest: cannot verify manifest colors: missing token source ${TOKENS_PATH}`,
     );
   });
 
@@ -357,18 +382,18 @@ describe('validate-assets', () => {
     );
   });
 
-  it('reports missing licence files and licence files without OFL text', () => {
+  it('reports missing license files and license files without OFL text', () => {
     const root = createValidFixture();
     const [andika, fredoka] = REQUIRED_LICENSES;
     if (andika === undefined || fredoka === undefined) {
-      throw new Error('fixture requires two licences');
+      throw new Error('fixture requires two licenses');
     }
     rmSync(join(root, LICENSES_DIR, andika.file));
     writeFixtureFile(root, `${LICENSES_DIR}/${fredoka.file}`, 'All rights reserved.');
 
     const result = runValidation(root);
     expect(result.errors).toContain(
-      `licenses: missing ${andika.name} OFL licence file ${LICENSES_DIR}/${andika.file}`,
+      `licenses: missing ${andika.name} OFL license file ${LICENSES_DIR}/${andika.file}`,
     );
     expect(result.errors).toContain(
       `licenses: ${LICENSES_DIR}/${fredoka.file} does not contain the SIL Open Font License text`,
@@ -396,11 +421,11 @@ describe('validate-assets', () => {
 
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(0);
     expect(errors).toEqual([]);
-    expect(logs[0]).toContain('Asset validation passed: 5/5 checks OK');
+    expect(logs[0]).toContain('Asset validation passed: 7/7 checks OK');
 
     rmSync(join(validRoot, TOKENS_PATH));
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(1);
-    expect(errors[0]).toContain('Asset validation failed: 2 issue(s) in 2 of 5 checks.');
+    expect(errors[0]).toContain('Asset validation failed: 2 issue(s) in 2 of 7 checks.');
     expect(errors[1]).toContain(`  - tokens: missing token source ${TOKENS_PATH}`);
   });
 
@@ -413,5 +438,488 @@ describe('validate-assets', () => {
 
     expect(main(['node', 'validate-assets.ts'], io)).toBe(0);
     expect(logs[0]).toContain('Asset validation passed');
+  });
+
+  it('reports missing art token sources, properties, groups and unregistered tokens', () => {
+    const missingSourceRoot = createValidFixture();
+    rmSync(join(missingSourceRoot, ART_TOKENS_PATH));
+    const missingSource = runValidation(missingSourceRoot);
+    expect(missingSource.errors).toContain(
+      `art-tokens: missing art token source ${ART_TOKENS_PATH}`,
+    );
+    expect(missingSource.errors).toContain(
+      `art-plates: cannot verify plate token fallbacks: missing art token source ${ART_TOKENS_PATH}`,
+    );
+
+    const missingTokenRoot = createValidFixture();
+    const withoutShadow = REPO_ART_TOKENS_CSS.replace(/^\s*--art-light-shadow:[^;]+;\s*$/m, '');
+    writeFixtureFile(missingTokenRoot, ART_TOKENS_PATH, withoutShadow);
+    const missingToken = runValidation(missingTokenRoot);
+    expect(missingToken.errors).toContain(
+      `art-tokens: missing art token "--art-light-shadow" in ${ART_TOKENS_PATH}`,
+    );
+
+    const missingGroupRoot = createValidFixture();
+    const withoutDepth = REPO_ART_TOKENS_CSS.replace(/^\s*--art-depth-[^;]+;\s*$/gm, '');
+    writeFixtureFile(missingGroupRoot, ART_TOKENS_PATH, withoutDepth);
+    const missingGroup = runValidation(missingGroupRoot);
+    expect(missingGroup.errors).toContain(
+      `art-tokens: missing art token group "depth" (expected a "--art-depth-*" custom property in ${ART_TOKENS_PATH})`,
+    );
+    expect(missingGroup.errors).toContain(
+      `art-tokens: missing art token "--art-depth-sky-top" in ${ART_TOKENS_PATH}`,
+    );
+
+    const unregisteredRoot = createValidFixture();
+    writeFixtureFile(
+      unregisteredRoot,
+      ART_TOKENS_PATH,
+      REPO_ART_TOKENS_CSS.replace(':root {', ':root {\n  --art-meadow-extra: #123456;'),
+    );
+    const unregistered = runValidation(unregisteredRoot);
+    expect(unregistered.errors).toContain(
+      `art-tokens: unregistered art token "--art-meadow-extra" in ${ART_TOKENS_PATH} (register it in tools/assets/validate-assets.ts)`,
+    );
+  });
+
+  it('requires tokens.css to import the art token layer', () => {
+    const root = createValidFixture();
+    const tokensCss = readFileSync(join(root, TOKENS_PATH), 'utf8');
+    writeFixtureFile(root, TOKENS_PATH, tokensCss.replace("@import './art-tokens.css';\n", ''));
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(`art-tokens: ${TOKENS_PATH} must import ./art-tokens.css`);
+  });
+
+  it('reports contrast pairs below their WCAG thresholds', () => {
+    const root = createValidFixture();
+    const css = REPO_ART_TOKENS_CSS.replace(
+      '--art-ui-ink-soft: #574535;',
+      '--art-ui-ink-soft: #e6e6e6;',
+    ).replace('--art-ui-focus: #1f5fa8;', '--art-ui-focus: #f0d8c0;');
+    writeFixtureFile(root, ART_TOKENS_PATH, css);
+
+    const result = runValidation(root);
+    expect(
+      result.errors.some(
+        (error) =>
+          error.startsWith('art-tokens: contrast pair "Secondary text"') &&
+          error.includes('--art-ui-ink-soft on --art-meadow-paper') &&
+          error.includes('below 4.5:1 minimum'),
+      ),
+    ).toBe(true);
+    expect(
+      result.errors.some(
+        (error) =>
+          error.startsWith('art-tokens: contrast pair "Focus indicator"') &&
+          error.includes('--art-ui-focus on --art-meadow-paper') &&
+          error.includes('below 3:1 minimum'),
+      ),
+    ).toBe(true);
+  });
+
+  it('reports non-hex tokens used by contrast pairs', () => {
+    const root = createValidFixture();
+    writeFixtureFile(
+      root,
+      ART_TOKENS_PATH,
+      REPO_ART_TOKENS_CSS.replace('--art-ui-cue: #7a315f;', '--art-ui-cue: magenta;'),
+    );
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `art-tokens: contrast pair "Tap cue" requires a hex color for --art-ui-cue in ${ART_TOKENS_PATH}`,
+    );
+  });
+
+  it('reports missing plates and previews', () => {
+    const root = createValidFixture();
+    const [missingPlate, missingPreview] = REQUIRED_PLATES;
+    if (missingPlate === undefined || missingPreview === undefined) {
+      throw new Error('fixture requires at least two plates');
+    }
+    rmSync(join(root, ART_REFERENCE_DIR, missingPlate.file));
+    rmSync(join(root, ART_PREVIEW_DIR, missingPreview.preview));
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `art-plates: missing art plate ${ART_REFERENCE_DIR}/${missingPlate.file}`,
+    );
+    expect(result.errors).toContain(
+      `art-plates: missing PNG preview ${ART_PREVIEW_DIR}/${missingPreview.preview} for art plate ${ART_REFERENCE_DIR}/${missingPreview.file}`,
+    );
+  });
+
+  it('reports invalid preview PNGs and wrong preview dimensions', () => {
+    const root = createValidFixture();
+    const [first, second] = REQUIRED_PLATES;
+    if (first === undefined || second === undefined) {
+      throw new Error('fixture requires at least two plates');
+    }
+    writeFixtureFile(root, `${ART_PREVIEW_DIR}/${first.preview}`, makePng(800, 500));
+    writeFixtureFile(root, `${ART_PREVIEW_DIR}/${second.preview}`, 'not-a-png');
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `art-plates: preview ${ART_PREVIEW_DIR}/${first.preview} is 800x500, expected 1600x1000`,
+    );
+    expect(result.errors).toContain(
+      `art-plates: preview ${ART_PREVIEW_DIR}/${second.preview} is not a valid PNG file`,
+    );
+  });
+
+  it('reports invalid plate XML, wrong viewBox and missing title or desc', () => {
+    const root = createValidFixture();
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    writeFixtureFile(
+      root,
+      `${ART_REFERENCE_DIR}/${plate.file}`,
+      FIXTURE_PLATE_SVG.replace('viewBox="0 0 1600 1000"', 'viewBox="0 0 800 600"')
+        .replace(/^\s*<title>.*<\/title>\s*$/m, '')
+        .replace(/^\s*<desc>.*<\/desc>\s*$/m, '')
+        .replace('</svg>', ''),
+    );
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `art-plates: art plate ${ART_REFERENCE_DIR}/${plate.file} is not valid XML (unclosed element <svg>)`,
+    );
+    expect(result.errors).toContain(
+      `art-plates: art plate ${ART_REFERENCE_DIR}/${plate.file} must use viewBox "0 0 1600 1000" (found "0 0 800 600")`,
+    );
+    expect(result.errors).toContain(
+      `art-plates: art plate ${ART_REFERENCE_DIR}/${plate.file} must include a non-empty <title>`,
+    );
+    expect(result.errors).toContain(
+      `art-plates: art plate ${ART_REFERENCE_DIR}/${plate.file} must include a non-empty <desc>`,
+    );
+
+    const badXmlRoot = createValidFixture();
+    writeFixtureFile(
+      badXmlRoot,
+      `${ART_REFERENCE_DIR}/${plate.file}`,
+      FIXTURE_PLATE_SVG.replace('</title>', '</desc>'),
+    );
+    expect(runValidation(badXmlRoot).errors).toContain(
+      `art-plates: art plate ${ART_REFERENCE_DIR}/${plate.file} is not valid XML (mismatched closing tag </desc> for <title>)`,
+    );
+  });
+
+  it('rejects scripts, external resources and embedded raster images in plates', () => {
+    const root = createValidFixture();
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const badPlate = FIXTURE_PLATE_SVG.replace(
+      '</svg>',
+      [
+        '  <script>alert(1)</script>',
+        '  <image href="data:image/png;base64,AAAA" width="10" height="10" />',
+        '  <use href="https://example.com/symbols.svg#daisy" />',
+        '</svg>',
+      ].join('\n'),
+    );
+    writeFixtureFile(root, `${ART_REFERENCE_DIR}/${plate.file}`, badPlate);
+
+    const result = runValidation(root);
+    const platePath = `${ART_REFERENCE_DIR}/${plate.file}`;
+    expect(result.errors).toContain(`art-plates: art plate ${platePath} must not contain <script>`);
+    expect(result.errors).toContain(
+      `art-plates: art plate ${platePath} must not contain embedded raster images`,
+    );
+    expect(
+      result.errors.some((error) =>
+        error.startsWith(
+          `art-plates: art plate ${platePath} must not reference external URLs or resources`,
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('reports missing token usage, unknown tokens and fallback mismatches in plates', () => {
+    const root = createValidFixture();
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const platePath = `${ART_REFERENCE_DIR}/${plate.file}`;
+
+    writeFixtureFile(
+      root,
+      platePath,
+      FIXTURE_PLATE_SVG.replace(
+        'var(--art-meadow-paper, #fbf3e4)',
+        'var(--art-meadow-paper, #ffffff)',
+      ),
+    );
+    const mismatch = runValidation(root);
+    expect(mismatch.errors).toContain(
+      `art-plates: art plate ${platePath} token fallback mismatch for --art-meadow-paper: "#ffffff" does not match "#fbf3e4" in ${ART_TOKENS_PATH}`,
+    );
+
+    writeFixtureFile(
+      root,
+      platePath,
+      FIXTURE_PLATE_SVG.replace(
+        'var(--art-meadow-paper, #fbf3e4)',
+        'var(--art-meadow-unknown, #fbf3e4)',
+      ),
+    );
+    const unknown = runValidation(root);
+    expect(unknown.errors).toContain(
+      `art-plates: art plate ${platePath} uses unknown art token "--art-meadow-unknown"`,
+    );
+    expect(unknown.errors).toContain(
+      `art-plates: art plate ${platePath} must use art tokens via var(--art-*, fallback)`,
+    );
+
+    writeFixtureFile(
+      root,
+      platePath,
+      FIXTURE_PLATE_SVG.replace('var(--art-meadow-paper, #fbf3e4)', 'var(--art-meadow-paper)'),
+    );
+    const missingFallback = runValidation(root);
+    expect(missingFallback.errors).toContain(
+      `art-plates: art plate ${platePath} uses --art-meadow-paper without a fallback value`,
+    );
+
+    writeFixtureFile(
+      root,
+      platePath,
+      FIXTURE_PLATE_SVG.replace(
+        '</svg>',
+        '  <rect width="10" height="10" fill="#123456" />\n</svg>',
+      ),
+    );
+    const rawColor = runValidation(root);
+    expect(rawColor.errors).toContain(
+      `art-plates: art plate ${platePath} uses raw color literal "#123456" outside an art-token fallback`,
+    );
+
+    writeFixtureFile(
+      root,
+      platePath,
+      FIXTURE_PLATE_SVG.replace(
+        '</svg>',
+        '  <rect width="10" height="10" fill="var(--color-paper)" />\n</svg>',
+      ),
+    );
+    const nonArtToken = runValidation(root);
+    expect(nonArtToken.errors).toContain(
+      `art-plates: art plate ${platePath} must use --art-* tokens via var(--art-*, fallback) (found --color-paper)`,
+    );
+  });
+
+  it('reports malformed XML shapes and non-svg roots in plates', () => {
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const platePath = `${ART_REFERENCE_DIR}/${plate.file}`;
+    const cases: Array<{ readonly expected: string; readonly svg: string }> = [
+      {
+        expected: 'unterminated comment',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', '<!-- oops'),
+      },
+      {
+        expected: 'unterminated processing instruction',
+        svg: FIXTURE_PLATE_SVG.replace('?>', ''),
+      },
+      {
+        expected: 'CDATA section outside the root element',
+        svg: `<![CDATA[oops]]>${FIXTURE_PLATE_SVG}`,
+      },
+      {
+        expected: 'unterminated CDATA section',
+        svg: FIXTURE_PLATE_SVG.replace('<desc>', '<desc><![CDATA[oops'),
+      },
+      {
+        expected: 'DOCTYPE declared after the root element',
+        svg: `${FIXTURE_PLATE_SVG}<!DOCTYPE svg>`,
+      },
+      {
+        expected: 'unexpected closing tag </extra>',
+        svg: `${FIXTURE_PLATE_SVG}</extra>`,
+      },
+      {
+        expected: 'malformed closing tag',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', '</svg x>'),
+      },
+      {
+        expected: 'malformed opening tag',
+        svg: FIXTURE_PLATE_SVG.replace('<rect', '<rect fill=oops'),
+      },
+      {
+        expected: 'text content outside the root element',
+        svg: `oops${FIXTURE_PLATE_SVG}`,
+      },
+      {
+        expected: 'multiple root elements',
+        svg: `${FIXTURE_PLATE_SVG}<svg />`,
+      },
+      {
+        expected: 'no root element',
+        svg: '<?xml version="1.0"?>',
+      },
+      {
+        expected: 'duplicate attribute "fill" on <rect>',
+        svg: FIXTURE_PLATE_SVG.replace(
+          'fill="var(--art-meadow-paper, #fbf3e4)"',
+          'fill="var(--art-meadow-paper, #fbf3e4)" fill="var(--art-meadow-paper, #fbf3e4)"',
+        ),
+      },
+      {
+        expected: 'unescaped ampersand or unterminated entity reference in text content',
+        svg: FIXTURE_PLATE_SVG.replace(
+          '<desc>Fixture reference plate for validator tests.</desc>',
+          '<desc>Tortoise & Hare</desc>',
+        ),
+      },
+      {
+        expected: 'invalid entity reference "&bogus;" in text content',
+        svg: FIXTURE_PLATE_SVG.replace('Fixture reference plate', 'Fixture &bogus; plate'),
+      },
+      {
+        expected:
+          'unescaped ampersand or unterminated entity reference in attribute "data-note" on <rect>',
+        svg: FIXTURE_PLATE_SVG.replace('<rect ', '<rect data-note="Tom & Jerry" '),
+      },
+      {
+        expected: 'invalid "<" in attribute "data-note" on <rect>',
+        svg: FIXTURE_PLATE_SVG.replace('<rect ', '<rect data-note="a < b" '),
+      },
+    ];
+
+    for (const testCase of cases) {
+      const root = createValidFixture();
+      writeFixtureFile(root, platePath, testCase.svg);
+      const errors = runValidation(root).errors;
+      expect(
+        errors.some(
+          (error) =>
+            error.startsWith(`art-plates: art plate ${platePath} is not valid XML`) &&
+            error.includes(testCase.expected),
+        ),
+      ).toBe(true);
+    }
+
+    const nonSvgRoot = createValidFixture();
+    writeFixtureFile(
+      nonSvgRoot,
+      platePath,
+      '<html><title>Not a plate</title><desc>Nope.</desc></html>',
+    );
+    const errors = runValidation(nonSvgRoot).errors;
+    expect(errors).toContain(`art-plates: art plate ${platePath} root element must be <svg>`);
+    expect(errors).toContain(
+      `art-plates: art plate ${platePath} must declare viewBox "0 0 1600 1000"`,
+    );
+  });
+
+  it('rejects unsafe attributes, external resources and raw RGB literals in plates', () => {
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const platePath = `${ART_REFERENCE_DIR}/${plate.file}`;
+    const cases: Array<{ readonly expected: string; readonly svg: string }> = [
+      {
+        expected: 'must not contain inline event handlers',
+        svg: FIXTURE_PLATE_SVG.replace(
+          '</svg>',
+          '  <rect width="10" height="10" onclick="alert(1)" />\n</svg>',
+        ),
+      },
+      {
+        expected: 'must not contain <foreignObject>',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', '  <foreignObject />\n</svg>'),
+      },
+      {
+        expected: 'must not contain javascript: URLs',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', '  <a href="javascript:alert(1)">x</a>\n</svg>'),
+      },
+      {
+        expected: 'CSS @import',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', "  <style>@import url('x.css');</style>\n</svg>"),
+      },
+      {
+        expected: 'http(s) URL',
+        svg: FIXTURE_PLATE_SVG.replace(
+          '</svg>',
+          '  <rect width="10" height="10" fill="url(https://example.com/x.svg#g)" />\n</svg>',
+        ),
+      },
+      {
+        expected: 'url(other.svg#g)',
+        svg: FIXTURE_PLATE_SVG.replace(
+          '</svg>',
+          '  <rect width="10" height="10" fill="url(other.svg#g)" />\n</svg>',
+        ),
+      },
+      {
+        expected: 'src="x"',
+        svg: FIXTURE_PLATE_SVG.replace('</svg>', '  <use src="x" />\n</svg>'),
+      },
+      {
+        expected: 'uses raw color literal "rgb(0 0 0)"',
+        svg: FIXTURE_PLATE_SVG.replace(
+          '</svg>',
+          '  <rect width="10" height="10" fill="rgb(0 0 0)" />\n</svg>',
+        ),
+      },
+    ];
+
+    for (const testCase of cases) {
+      const root = createValidFixture();
+      writeFixtureFile(root, platePath, testCase.svg);
+      const errors = runValidation(root).errors;
+      expect(errors.some((error) => error.includes(testCase.expected))).toBe(true);
+    }
+  });
+
+  it('accepts local fragment references with hex-like ids', () => {
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const root = createValidFixture();
+    writeFixtureFile(
+      root,
+      `${ART_REFERENCE_DIR}/${plate.file}`,
+      FIXTURE_PLATE_SVG.replace(
+        '</svg>',
+        '  <defs><linearGradient id="cafe" /></defs>\n  <rect width="10" height="10" fill="url(#cafe)" />\n  <use href="#face" />\n</svg>',
+      ),
+    );
+
+    expect(runValidation(root)).toMatchObject({ ok: true });
+  });
+
+  it('allows http(s) text in descriptions without treating it as an external resource', () => {
+    const plate = REQUIRED_PLATES[0];
+    if (plate === undefined) {
+      throw new Error('fixture requires a plate');
+    }
+    const root = createValidFixture();
+    writeFixtureFile(
+      root,
+      `${ART_REFERENCE_DIR}/${plate.file}`,
+      FIXTURE_PLATE_SVG.replace(
+        'Fixture reference plate for validator tests.',
+        'See https://example.com/docs for notes.',
+      ),
+    );
+
+    expect(runValidation(root)).toMatchObject({ ok: true });
+  });
+
+  it('lists reference plate files in deterministic order', () => {
+    expect(listPlateFiles(join(process.cwd(), ART_REFERENCE_DIR))).toEqual(
+      REQUIRED_PLATES.map((plate) => plate.file),
+    );
   });
 });

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Plate 5 — Parallax depth-layer and motion-cue study</title>
+  <desc id="plate-desc">A diagram sheet showing the seven depth layers in order from sky to light-atmosphere overlay with suggested parallax factors, beside motion language examples: moving hold, delayed follow-through, butterfly tap loop, leaf spiral, bell-flower rings and their calm-mode reduced-motion equivalents.</desc>
+  <style>
+    .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
+    .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
+    .title { font-size: 42px; }
+    .section { font-size: 20px; }
+    .caption { font-size: 15px; }
+    .note { font-size: 13px; }
+  </style>
+
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+  <rect x="24" y="24" width="1552" height="952" rx="28" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="4" />
+
+  <g id="plate-header">
+    <rect x="62" y="56" width="42" height="42" rx="10" fill="var(--art-depth-sky-top, #bfe3ef)" />
+    <rect x="80" y="72" width="42" height="42" rx="10" fill="var(--art-meadow-leaf, #6fae58)" />
+    <rect x="98" y="88" width="42" height="42" rx="10" fill="var(--art-meadow-sunflower, #f6c445)" />
+    <text x="164" y="76" class="head title" fill="var(--art-ui-ink, #2b2118)">Parallax Depth Layers &amp; Motion Cues</text>
+    <text x="166" y="106" class="label caption" fill="var(--art-ui-ink-soft, #574535)">Plate 5 · Diagram sheet · 1600×1000 · layer order, parallax multipliers, moving holds, follow-through and calm-mode equivalents</text>
+  </g>
+
+  <!-- Left: layer stack -->
+  <g id="layer-stack-panel">
+    <rect x="56" y="140" width="700" height="540" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="184" class="head section" fill="var(--art-ui-ink, #2b2118)">Depth layers · back to front</text>
+    <text x="84" y="208" class="label note" fill="var(--art-ui-ink-soft, #574535)">Parallax multiplier relative to stage: 0 = fixed, 1 = moves with stage; foreground moves faster</text>
+
+    <!-- 7 layer cards -->
+    <g id="stack-sky">
+      <rect x="84" y="230" width="644" height="52" rx="14" fill="var(--art-depth-sky-top, #bfe3ef)" />
+      <text x="104" y="260" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">1 · sky</text>
+      <text x="260" y="260" class="label note" fill="var(--art-ui-ink-soft, #574535)">gradient + sun + clouds</text>
+      <rect x="566" y="244" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="262" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0-0.15x</text>
+    </g>
+    <g id="stack-far">
+      <rect x="84" y="292" width="644" height="52" rx="14" fill="var(--art-depth-far, #8fbfa0)" />
+      <text x="104" y="322" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">2 · far</text>
+      <text x="260" y="322" class="label note" fill="var(--art-ui-ink-soft, #574535)">hills, distant canopy</text>
+      <rect x="566" y="306" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="324" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.2-0.35x</text>
+    </g>
+    <g id="stack-mid">
+      <rect x="84" y="354" width="644" height="52" rx="14" fill="var(--art-depth-mid, #6fa86a)" />
+      <text x="104" y="384" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">3 · mid</text>
+      <text x="260" y="384" class="label note" fill="var(--art-ui-ink-soft, #574535)">meadow, path, oak, landmarks</text>
+      <rect x="566" y="368" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="386" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.45-0.65x</text>
+    </g>
+    <g id="stack-cast">
+      <rect x="84" y="416" width="644" height="52" rx="14" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <text x="104" y="446" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">4 · cast</text>
+      <text x="260" y="446" class="label note" fill="var(--art-ui-ink-soft, #574535)">Tortoise, Hare, moving friends</text>
+      <rect x="566" y="430" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="448" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.75-0.9x</text>
+    </g>
+    <g id="stack-interactive">
+      <rect x="84" y="478" width="644" height="52" rx="14" fill="var(--art-meadow-blossom, #f6b7b0)" />
+      <text x="104" y="508" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">5 · interactive</text>
+      <text x="260" y="508" class="label note" fill="var(--art-ui-ink-soft, #574535)">tap cues, 64 px+ hit zones</text>
+      <rect x="566" y="492" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="510" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">matches parent plane</text>
+    </g>
+    <g id="stack-foreground">
+      <rect x="84" y="540" width="644" height="52" rx="14" fill="var(--art-depth-foreground, #3f7a48)" />
+      <text x="104" y="570" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">6 · foreground</text>
+      <text x="260" y="570" class="label note" fill="var(--art-ui-on-accent, #fffaf1)">edge leaves, near flowers</text>
+      <rect x="566" y="554" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="572" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">1.05-1.2x</text>
+    </g>
+    <g id="stack-overlay">
+      <rect x="84" y="602" width="644" height="52" rx="14" fill="var(--art-depth-overlay, #ffcf87)" />
+      <text x="104" y="632" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">7 · light-atmosphere</text>
+      <text x="310" y="632" class="label note" fill="var(--art-ui-ink-soft, #574535)">sunbeams, dapple, warm/cool wash</text>
+      <rect x="566" y="616" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="634" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.1-0.3x or fixed</text>
+    </g>
+  </g>
+
+  <!-- Right: motion cue study -->
+  <g id="motion-panel">
+    <rect x="780" y="140" width="764" height="540" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="808" y="184" class="head section" fill="var(--art-ui-ink, #2b2118)">Motion language study · moving holds + calm equivalents</text>
+
+    <!-- card 1: moving hold butterfly -->
+    <g id="motion-hold">
+      <rect x="808" y="206" width="342" height="200" rx="18" fill="var(--art-meadow-cream, #fffaf1)" />
+      <text x="826" y="236" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">1 · Butterfly moving hold</text>
+      <path d="M900 310 C882 288 886 268 902 276 C910 280 912 298 910 310 Z M936 310 C954 288 950 268 934 276 C926 280 924 298 926 310 Z" fill="var(--art-char-butterfly, #ffe27a)" stroke="var(--art-char-butterfly-deep, #f6c445)" stroke-width="4" />
+      <rect x="914" y="292" width="8" height="34" rx="4" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M874 270 C890 254 950 254 966 270" stroke="var(--art-ui-cue, #7a315f)" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7" fill="none" />
+      <path d="M966 270 L954 260 M966 270 L952 280" stroke="var(--art-ui-cue, #7a315f)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <path d="M946 328 C990 316 1036 324 1070 346" stroke="var(--art-meadow-sky-deep, #6fa9c4)" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8" fill="none" />
+      <circle cx="1078" cy="352" r="8" fill="var(--art-meadow-sky-deep, #6fa9c4)" />
+      <text x="826" y="368" class="label note" fill="var(--art-ui-ink-soft, #574535)">Gentle wing shimmer + small loop; settles back.</text>
+      <text x="826" y="390" class="label note" fill="var(--art-ui-ink-soft, #574535)">Calm: static soft glow + visible caption.</text>
+    </g>
+
+    <!-- card 2: follow-through -->
+    <g id="motion-follow">
+      <rect x="1166" y="206" width="350" height="200" rx="18" fill="var(--art-meadow-cream, #fffaf1)" />
+      <text x="1184" y="236" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">2 · Hare ears: delayed follow-through</text>
+      <ellipse cx="1320" cy="322" rx="38" ry="36" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1298" cy="288" rx="12" ry="40" transform="rotate(-24 1298 288)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1336" cy="282" rx="12" ry="42" transform="rotate(8 1336 282)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="1298" cy="292" rx="5" ry="26" transform="rotate(-24 1298 292)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <circle cx="1308" cy="318" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="1332" cy="318" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M1318 330 C1322 336 1328 336 1332 330" stroke="var(--art-char-hare-fur-deep, #c2a57c)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <path d="M1350 260 C1384 248 1404 264 1416 284" stroke="var(--art-ui-cue, #7a315f)" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7" fill="none" />
+      <path d="M1416 284 L1402 276 M1416 284 L1404 294" stroke="var(--art-ui-cue, #7a315f)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <text x="1184" y="368" class="label note" fill="var(--art-ui-ink-soft, #574535)">Ears lag 80–120 ms behind body hop; no elastic snap.</text>
+      <text x="1184" y="390" class="label note" fill="var(--art-ui-ink-soft, #574535)">Calm: pose held still, no persistent bounce.</text>
+    </g>
+
+    <!-- card 3: leaf spiral -->
+    <g id="motion-leaf">
+      <rect x="808" y="426" width="342" height="226" rx="18" fill="var(--art-meadow-cream, #fffaf1)" />
+      <text x="826" y="456" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">3 · Oak leaf drift · slow spiral</text>
+      <path d="M862 482 C900 476 930 492 946 522 C960 550 950 584 918 608" stroke="var(--art-meadow-leaf, #6fae58)" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 10" fill="none" />
+      <ellipse cx="890" cy="510" rx="20" ry="9" transform="rotate(28 890 510)" fill="var(--art-meadow-leaf-deep, #3f7a48)" />
+      <ellipse cx="938" cy="548" rx="18" ry="8" transform="rotate(-24 938 548)" fill="var(--art-meadow-olive, #93a64e)" />
+      <ellipse cx="926" cy="596" rx="16" ry="7" transform="rotate(18 926 596)" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M960 474 C992 486 1008 508 1002 534" stroke="var(--art-ui-cue, #7a315f)" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7" fill="none" />
+      <text x="826" y="616" class="label note" fill="var(--art-ui-ink-soft, #574535)">A few leaves twirl down, settle, then rest.</text>
+      <text x="826" y="638" class="label note" fill="var(--art-ui-ink-soft, #574535)">Calm: one leaf drifts once + caption stays visible.</text>
+    </g>
+
+    <!-- card 4: bell rings -->
+    <g id="motion-bell">
+      <rect x="1166" y="426" width="350" height="226" rx="18" fill="var(--art-meadow-cream, #fffaf1)" />
+      <text x="1184" y="456" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">4 · Bell flower · tap response</text>
+      <path d="M1296 574 C1288 544 1296 516 1318 496" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="6" stroke-linecap="round" fill="none" />
+      <path d="M1318 496 C1298 496 1288 514 1290 530 L1340 530 C1344 514 1338 496 1318 496 Z" fill="var(--art-char-bluebird, #5f9fd0)" />
+      <path d="M1290 530 C1300 524 1308 536 1314 530 C1320 538 1330 524 1340 530 C1334 546 1298 546 1290 530 Z" fill="var(--art-char-bluebird-deep, #3e79a8)" />
+      <path d="M1358 512 C1380 502 1398 512 1414 524 M1366 534 C1392 536 1410 546 1424 560 M1382 488 C1404 478 1424 482 1440 494" stroke="var(--art-light-rim, #ffd97a)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="1450" cy="548" r="7" fill="var(--art-ui-cue, #7a315f)" />
+      <text x="1184" y="616" class="label note" fill="var(--art-ui-ink-soft, #574535)">Blossom swings like a tiny bell; three rings pulse outward.</text>
+      <text x="1184" y="638" class="label note" fill="var(--art-ui-ink-soft, #574535)">Calm: rings fade in place without swinging.</text>
+    </g>
+  </g>
+
+  <!-- Bottom rules bar -->
+  <g id="rules-bar">
+    <rect x="56" y="704" width="1488" height="224" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="748" class="head section" fill="var(--art-ui-ink, #2b2118)">Motion &amp; interaction rules</text>
+    <g id="rule-1">
+      <circle cx="100" cy="792" r="16" fill="var(--art-meadow-leaf, #6fae58)" />
+      <text x="100" y="798" class="head" font-size="17" text-anchor="middle" fill="var(--art-ui-on-accent, #fffaf1)">1</text>
+      <text x="128" y="790" class="label note" fill="var(--art-ui-ink, #2b2118)">One optional tap beat per page · repeatable · no fail, score or timer.</text>
+      <text x="128" y="812" class="label note" fill="var(--art-ui-ink-soft, #574535)">Cue is visible on page open with a 64 px+ hit area and accessible name.</text>
+    </g>
+    <g id="rule-2">
+      <circle cx="100" cy="852" r="16" fill="var(--art-meadow-leaf, #6fae58)" />
+      <text x="100" y="858" class="head" font-size="17" text-anchor="middle" fill="var(--art-ui-on-accent, #fffaf1)">2</text>
+      <text x="128" y="850" class="label note" fill="var(--art-ui-ink, #2b2118)">Every cue combines shape/motion + visible caption (never color alone).</text>
+      <text x="128" y="872" class="label note" fill="var(--art-ui-ink-soft, #574535)">Sound is optional, gentle and never auto-plays before Start.</text>
+    </g>
+    <g id="rule-3">
+      <circle cx="100" cy="912" r="16" fill="var(--art-meadow-leaf, #6fae58)" />
+      <text x="100" y="918" class="head" font-size="17" text-anchor="middle" fill="var(--art-ui-on-accent, #fffaf1)">3</text>
+      <text x="128" y="910" class="label note" fill="var(--art-ui-ink, #2b2118)">Calm mode replaces every loop with a still, legible equivalent.</text>
+      <text x="128" y="932" class="label note" fill="var(--art-ui-ink-soft, #574535)">No live heavy filters on animated groups; bake texture and reuse symbols.</text>
+    </g>
+    <g id="rule-calm-key">
+      <rect x="1096" y="750" width="420" height="148" rx="18" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="3" />
+      <text x="1118" y="784" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">Calm mode key</text>
+      <text x="1118" y="814" class="label note" fill="var(--art-ui-ink-soft, #574535)">· Gentle idle hint only, no pulsing ring</text>
+      <text x="1118" y="838" class="label note" fill="var(--art-ui-ink-soft, #574535)">· Still glow / single drift / held sparkles</text>
+      <text x="1118" y="862" class="label note" fill="var(--art-ui-ink-soft, #574535)">· Tap response caption always readable</text>
+    </g>
+  </g>
+
+  <text x="64" y="964" class="label note" fill="var(--art-ui-ink-soft, #574535)">Study sheet · docs-only · stable IDs and data-layer attributes in production scenes follow asset-conventions.md</text>
+</svg>
