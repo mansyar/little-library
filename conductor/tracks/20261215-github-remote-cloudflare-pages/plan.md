@@ -36,13 +36,16 @@
 - **Covers:** FR-4, NFR-3, NFR-4, AC-4
 - **Touches:** `playwright.config.visual.ts`, `tests/visual/start-screen.spec.ts`, `tests/visual/__screenshots__/start-screen.spec.ts/start-screen.png`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** f46d2b6
+- **Evidence:** conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-2.md
 
-- [ ] **P2.T1: Produce and commit the Linux-canonical visual baseline** - covers: FR-4, NFR-3
+- [x] **P2.T1: Produce and commit the Linux-canonical visual baseline** - covers: FR-4, NFR-3
   - Generate the start-screen screenshot in a Linux environment matching CI (pinned official Playwright container matching `@playwright/test` 1.66.0, starting/using Docker Desktop if needed) and replace the Windows-captured baseline.
   - Record provenance in phase evidence: container image/platform, Playwright/Node/pnpm versions, and exact regeneration command for the docs.
   - If a Linux environment cannot be obtained, report blocked with evidence rather than committing an unverified baseline.
-- [ ] **P2.T2: Calibrate and verify the cross-OS comparison tolerance** - covers: FR-4, NFR-4, AC-4
+- [x] **P2.T2: Calibrate and verify the cross-OS comparison tolerance** - covers: FR-4, NFR-4, AC-4
   - Configure an explicit `threshold` and/or `maxDiffPixelRatio` in `playwright.config.visual.ts` (with a short rationale comment) using the smallest values that reliably pass Windows against the Linux baseline; keep exact matching if outputs are identical.
   - Ensure the spec waits for fonts and animations deterministically before capture.
   - Negative check: temporarily change a visible design token, confirm the visual test fails, then restore; record both passes and the negative check in evidence.
