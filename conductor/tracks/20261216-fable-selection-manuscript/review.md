@@ -104,7 +104,7 @@ The track delivers its full stated scope as original prose. `stories/tortoise-an
 
 ## Doc sync
 
-`pending` — product docs were already synchronized in Phase 3 (`conductor/product.md` chosen-fable bullet); post-review sync pending.
+`none` — product docs were already synchronized in Phase 3 (`conductor/product.md` chosen-fable bullet); the review-fix pass changed only manuscript editorial wording, with no behavior or contract change requiring further doc updates.
 
 ## History
 
