@@ -30,11 +30,14 @@
 - **Covers:** FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, AC-2, AC-3, AC-4, AC-5, NFR-2, NFR-3, NFR-6, NFR-7
 - **Touches:** `stories/tortoise-and-hare/book.json`, `tools/content/**`, `tests/fixtures/books/**`, `tests/unit/validate-books.test.ts`, `tests/unit/book-schema.test.ts`, `package.json`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `ece9cf9`
+- **Evidence:** `conductor/tracks/20261216-book-schema-fixture-story/verification/phase-2.md`
 
-- [ ] **P2.T1: Create the real tortoise-and-hare book.json from the manuscript** — covers: FR-4, AC-2
-- [ ] **P2.T2: Implement strict content validator with manuscript and narration cross-checks** — covers: FR-5, FR-6, FR-7, NFR-2, NFR-3, NFR-7
-- [ ] **P2.T3: Wire validate:content into pnpm verify and add fixture-driven validator tests** — covers: FR-8, FR-9, AC-3, AC-4, AC-5
+- [x] **P2.T1: Create the real tortoise-and-hare book.json from the manuscript** — covers: FR-4, AC-2
+- [x] **P2.T2: Implement strict content validator with manuscript and narration cross-checks** — covers: FR-5, FR-6, FR-7, NFR-2, NFR-3, NFR-7
+- [x] **P2.T3: Wire validate:content into pnpm verify and add fixture-driven validator tests** — covers: FR-8, FR-9, AC-3, AC-4, AC-5
 
 ## Phase 3: Content Contract Documentation and Docs Sync
 
