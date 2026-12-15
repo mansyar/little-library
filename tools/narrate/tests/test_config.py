@@ -22,6 +22,7 @@ class ConfigTest(unittest.TestCase):
         )
         self.assertEqual(config.RUNTIME_PACKAGE, "kokoro-onnx")
         self.assertEqual(config.RUNTIME_VERSION, "0.6.1")
+        self.assertEqual(config.RUNTIME_LICENSE, "MIT")
         self.assertEqual(len(config.ONNX_MODEL_SHA256), 64)
         self.assertEqual(len(config.VOICES_SHA256), 64)
 

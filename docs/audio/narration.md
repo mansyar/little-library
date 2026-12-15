@@ -58,12 +58,6 @@ runtime and transitive Python packages are exact-pinned in
 [`docs/dependency-licenses.md`](../dependency-licenses.md) for the full
 package-level licence table.
 
-> Note: `tools/narrate/config.py` defines `RUNTIME_LICENSE = "Apache-2.0"`,
-> but the installed `kokoro-onnx==0.6.1` package metadata ships an MIT
-> `LICENSE`. The manifest records the model licence (`Apache-2.0` for
-> Kokoro-82M), not the runtime package licence. The table above follows the
-> installed package metadata.
-
 ### Voice, speed and language
 
 | Setting               | Value                                                     |

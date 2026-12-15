@@ -32,7 +32,7 @@ RUNTIME_PACKAGE = "kokoro-onnx"
 RUNTIME_VERSION = "0.6.1"
 ONNX_RUNTIME_PACKAGE = "onnxruntime"
 ONNX_RUNTIME_VERSION = "1.32.0"
-RUNTIME_LICENSE = "Apache-2.0"
+RUNTIME_LICENSE = "MIT"
 RUNTIME_SOURCE = "https://github.com/thewh1teagle/kokoro-onnx"
 RUNTIME_DISPLAY = (
     f"{RUNTIME_PACKAGE} {RUNTIME_VERSION} / "

@@ -42,7 +42,7 @@ generated from `hexgrad/Kokoro-82M` v1.0 (Apache-2.0) and are never committed.
 
 | Package             | Version  | Scope              | Licence                                                                     |
 | ------------------- | -------- | ------------------ | --------------------------------------------------------------------------- |
-| `kokoro-onnx`       | 0.6.1    | local / runtime    | MIT (installed package `LICENSE`; see note below)                           |
+| `kokoro-onnx`       | 0.6.1    | local / runtime    | MIT (installed package `LICENSE`; copyright github.com/thewh1teagle)        |
 | `onnxruntime`       | 1.32.0   | local / runtime    | MIT                                                                         |
 | `numpy`             | 2.5.5    | local / transitive | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0                          |
 | `phonemizer`        | 3.6.0    | local / transitive | GPL-3.0-or-later (GPLv3+)                                                   |
@@ -65,11 +65,8 @@ required at app runtime):
 | eSpeak NG            | bundled via `espeakng-loader` 0.2.4 | GPLv3   | Phonemization for the local tool only; not distributed with the app.                           |
 | `phonemizer`         | 3.6.0                               | GPLv3+  | Python phonemization wrapper installed only in the local venv; not distributed with the app.   |
 
-Note: `tools/narrate/config.py` records `RUNTIME_LICENSE = "Apache-2.0"` for
-the runtime package, but the installed `kokoro-onnx==0.6.1` metadata ships an
-MIT `LICENSE` file (copyright github.com/thewh1teagle). The table records the
-installed metadata. The Kokoro-82M model weights themselves are Apache-2.0,
-and the generated MP3 clips/manifest are committed story assets.
+The Kokoro-82M model weights themselves are Apache-2.0, and the generated MP3
+clips/manifest are committed story assets.
 
 `phonemizer` (GPLv3+) and eSpeak NG (GPLv3) are local-only build dependencies
 in the isolated venv; they are not redistributed, not part of `dist/`, and not
