@@ -88,3 +88,10 @@ None. All changes are within the Phase 3 Touches.
 - **Licence verification:** direct dependency licences were verified from installed packages, not assumed; the notice is concise, dated 2026-12-15, and marks `@axe-core/playwright` as test-only (MPL-2.0).
 - **Hygiene outcome:** only `.npmrc` required a fix (`engine-strict=true`); all other hygiene files and exact pins were already compliant. `pnpm install --frozen-lockfile` succeeded from a clean `node_modules` in 6s.
 - **Full gate:** `pnpm verify:full` passed after the clean install with no code changes beyond documentation and `.npmrc`; E2E reports 2 intentionally skipped WebKit tests for Chromium-only service-worker checks.
+
+## Primary verification
+
+- **Command:** `pnpm verify:full`
+- **Exit code:** 0
+- **Result:** passed on 2026-12-15 - format:check (30 files), lint, svelte-check (0/0), test:coverage (22 tests, 98.36% statements / 94.95% branches / 100% functions / 98.32% lines), validate:assets (5/5), build (JS 12.29 kB gzip, CSS 1.64 kB gzip), 16 Chromium+WebKit E2E passed with 2 intentionally Chromium-only checks skipped on WebKit, and 1 Chromium visual baseline passed.
+- **Accepted deviation:** none - README, LICENSE, dependency notice and the single `.npmrc` hygiene fix are all within Phase 3 Touches.

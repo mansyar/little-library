@@ -52,8 +52,12 @@
 - **Covers:** FR-12, NFR-5, NFR-7, AC-6, AC-11, AC-12
 - **Touches:** `README.md`, `LICENSE`, `docs/**`, `.editorconfig`, `.nvmrc`, `.gitattributes`, `.gitignore`, `.npmrc`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Write the starter README — prerequisites, Playwright browser install step, all commands, verification tiers, structure, tokens/fonts/PWA notes, pre-alpha status** — covers: FR-12, AC-11
-- [ ] **P3.T2: Add MIT LICENSE (2026 mansyar) and a dependency-licence notice verified from installed packages and bundled OFL font files** — covers: FR-12, NFR-7, AC-6, AC-11
-- [ ] **P3.T3: Audit hygiene files (`.editorconfig`, `.nvmrc`, `.gitattributes`, `.gitignore`, exact pins, lockfile) and fix any gaps found** — covers: FR-12, NFR-5, AC-12
+**Result:** verified
+**Checkpoint:** 5720f4f
+**Evidence:** conductor/tracks/20261215-scaffold-pwa-foundation/verification/phase-3.md
+
+- [x] **P3.T1: Write the starter README — prerequisites, Playwright browser install step, all commands, verification tiers, structure, tokens/fonts/PWA notes, pre-alpha status** — covers: FR-12, AC-11
+- [x] **P3.T2: Add MIT LICENSE (2026 mansyar) and a dependency-licence notice verified from installed packages and bundled OFL font files** — covers: FR-12, NFR-7, AC-6, AC-11
+- [x] **P3.T3: Audit hygiene files (`.editorconfig`, `.nvmrc`, `.gitattributes`, `.gitignore`, exact pins, lockfile) and fix any gaps found** — covers: FR-12, NFR-5, AC-12
