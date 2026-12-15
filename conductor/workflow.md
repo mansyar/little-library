@@ -100,7 +100,7 @@ pnpm format:check
 pnpm format
 pnpm check
 
-# Validate story manifests, SVG kits, IDs and audio references
+# Validate tokens, art tokens, reference plates, manifest, icons, fonts and licences
 pnpm validate:assets
 
 # Browser checks
