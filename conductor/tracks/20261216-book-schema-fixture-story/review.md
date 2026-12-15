@@ -5,11 +5,11 @@
 - **Branch:** `feat/20261216-book-schema-fixture-story`
 - **Range:** `eac6740b4c7b46939d4b6ae6b3e72ab628381948..810496b`
 - **Date:** 2026-12-16
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
-No Critical, High, or Medium findings. The track implements the strict book/narration schema contract, the real tortoise-and-hare manifest, the deterministic content validator wired into `pnpm verify`, the valid/invalid fixture corpus, and synchronized docs/tests. All FR/NFR/AC items are covered, and the accepted Phase 2 `vitest.config.ts` coverage-include deviation is recorded. Two Low-severity edge-case gaps remain in word-token validation and optional cover/end tap-moment handling; neither blocks.
+No Critical, High, or Medium findings. The track implements the strict book/narration schema contract, the real tortoise-and-hare manifest, the deterministic content validator wired into `pnpm verify`, the valid/invalid fixture corpus, and synchronized docs/tests. All FR/NFR/AC items are covered, and the accepted Phase 2 `vitest.config.ts` coverage-include deviation is recorded. The two Low-severity Round 1 edge-case gaps (F1 whitespace in word tokens; F2 cover/end manuscript `Tap moment` fields) were resolved in Phase R1 (`5c23b4d`), including tests and `docs/content-schema.md` updates. Round 2 delta re-review returned `PASS` with no new findings, and `pnpm verify:full` passed at `5c23b4d` (133 tests).
 
 ## Verification
 
@@ -71,7 +71,7 @@ No Critical, High, or Medium findings. The track implements the strict book/narr
 
 ### Low
 
-- **F1 — Word tokens may contain internal whitespace**
+- **F1 — Word tokens may contain internal whitespace** — **Resolved in Phase R1 (`5c23b4d`)**: `NarrationWordSchema.text` rejects `/\s/`, schema/validator tests added, docs updated.
   - **File:** `src/lib/book/narration-schema.ts:15`
   - **What:** `NarrationWordSchema.text` accepts any non-empty string, so a single word token may contain internal whitespace (e.g. `"The Fixture"` as one token). The validator's join-with-space reconstruction accepts it because it normalizes whitespace and only checks the joined result against `sentence.text`.
   - **Why:** FR-3/FR-7 treat entries in `words` as word tokens used for read-along timing/highlighting; a multi-word token would be timed and highlighted as one unit while technically reconstructing the sentence.
@@ -79,7 +79,7 @@ No Critical, High, or Medium findings. The track implements the strict book/narr
   - **Requirement:** FR-3, FR-7
   - **Test gap:** No test covers a word token containing internal whitespace; only empty token text is tested.
 
-- **F2 — Cover/end manuscript `Tap moment` fields are ignored**
+- **F2 — Cover/end manuscript `Tap moment` fields are ignored** — **Resolved in Phase R1 (`5c23b4d`)**: `rejectUnsupportedTapMoment` errors for Cover and End Page sections, tests added, docs note v1 exclusion.
   - **File:** `tools/content/validate-books.ts:542`
   - **What:** `validateManuscript` never inspects a `Tap moment` field on the Cover or End Page sections, even though `parseFields` captures it and the manuscript story-brief convention allows an optional tap moment on cover/end. Meanwhile `BookManifestSchema` forbids `tapMoment` on cover/end pages and `docs/content-schema.md` does not state optional cover/end tap moments are unsupported.
   - **Why:** If a future manuscript adds an optional cover/end Tap moment (or a malformed/duplicate one), validation silently passes while the strict book manifest cannot represent it, creating manuscript/manifest drift that is not reported.
@@ -102,7 +102,7 @@ Compliant. All 3 phases and 8 tasks in `plan.md` are checked complete with verif
 ## Debt
 
 - Known docs debt: automatic Markdown link/spelling checks are not wired into `pnpm verify`; manual link check is required and recorded in `conductor/workflow.md` and verification evidence.
-- Deferred findings: none (F1 and F2 are dispositioned for the review-fix round).
+- Deferred findings: none (F1 and F2 were resolved in Phase R1 `5c23b4d`).
 
 ## Doc sync
 
@@ -112,4 +112,7 @@ Compliant. All 3 phases and 8 tasks in `plan.md` are checked complete with verif
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 2 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 0 |
+| 2 (delta) | PASS | 0 | 0 | 0 | 0 | 2 |
+
+Round 2 delta re-review verified `a23dc83..5c23b4d` resolves both F1 and F2 without new findings; non-`conductor/` diff after `5c23b4d` is empty.
