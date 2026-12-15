@@ -123,7 +123,7 @@ None observed. No reader, story schema, Motion, Zod, audio/narration, SVG kit, r
 
 ## Doc sync
 
-`pending` — post-review sync will record whether docs changed.
+`none` — review fixes corrected README wording and precache configuration only. `conductor/tech-stack.md` was already synchronized before review; product, product guidelines and spec needed no further change.
 
 ## History
 
