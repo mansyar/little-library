@@ -1,12 +1,13 @@
 # Dependency licences
 
-Last verified: 2026-12-15 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`. Only direct dependencies are listed; transitive packages are not enumerated.
+Last verified: 2026-12-16 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`. Only direct dependencies are listed; transitive packages are not enumerated.
 
 ## Direct dependencies
 
 | Package                        | Version | Scope         | Licence           |
 | ------------------------------ | ------- | ------------- | ----------------- |
 | `svelte`                       | 5.61.1  | runtime       | MIT               |
+| `zod`                          | 4.6.7   | runtime       | MIT               |
 | `@axe-core/playwright`         | 4.14.1  | dev / test    | MPL-2.0           |
 | `@playwright/test`             | 1.66.0  | dev / test    | Apache-2.0        |
 | `@sveltejs/vite-plugin-svelte` | 7.3.3   | dev / build   | MIT               |

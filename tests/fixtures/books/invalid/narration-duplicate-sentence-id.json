@@ -1,0 +1,860 @@
+{
+  "schemaVersion": 1,
+  "storyId": "fixture-pond",
+  "language": "en-US",
+  "voice": "fixture-warm-narrator",
+  "model": {
+    "id": "fixture-tts",
+    "version": "1.0.0",
+    "revision": "fixture-rev-1",
+    "runtime": "node-test-fixture",
+    "license": "MIT"
+  },
+  "sentences": [
+    {
+      "id": "cover-1",
+      "pageId": "cover",
+      "text": "The Fixture Pond.",
+      "clip": "audio/fixture-pond/cover-1.mp3",
+      "durationMs": 1120,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "Fixture",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "Pond.",
+          "startMs": 640,
+          "endMs": 920
+        }
+      ]
+    },
+    {
+      "id": "cover-1",
+      "pageId": "cover",
+      "text": "A Tiny Test Story.",
+      "clip": "audio/fixture-pond/cover-1.mp3",
+      "durationMs": 1440,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "A",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "Tiny",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "Test",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "Story.",
+          "startMs": 960,
+          "endMs": 1240
+        }
+      ]
+    },
+    {
+      "id": "cover-3",
+      "pageId": "cover",
+      "text": "A synthetic fixture story for Little Library tests.",
+      "clip": "audio/fixture-pond/cover-3.mp3",
+      "durationMs": 2720,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "A",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "synthetic",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "fixture",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "story",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "for",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "Little",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "Library",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "tests.",
+          "startMs": 2240,
+          "endMs": 2520
+        }
+      ]
+    },
+    {
+      "id": "page-1-1",
+      "pageId": "page-1",
+      "text": "Pip the duck waddled down to the quiet, sparkling pond early one morning.",
+      "clip": "audio/fixture-pond/page-1-1.mp3",
+      "durationMs": 4320,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Pip",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "the",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "duck",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "waddled",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "down",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "to",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "the",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "quiet,",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "sparkling",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "pond",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "early",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "one",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "morning.",
+          "startMs": 3840,
+          "endMs": 4120
+        }
+      ]
+    },
+    {
+      "id": "page-2-1",
+      "pageId": "page-2",
+      "text": "Pip splashed both orange feet and sent bright ripples dancing across the cool water.",
+      "clip": "audio/fixture-pond/page-2-1.mp3",
+      "durationMs": 4640,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Pip",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "splashed",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "both",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "orange",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "feet",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "and",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "sent",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "bright",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "ripples",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "dancing",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "across",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "the",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "cool",
+          "startMs": 3840,
+          "endMs": 4120
+        },
+        {
+          "text": "water.",
+          "startMs": 4160,
+          "endMs": 4440
+        }
+      ]
+    },
+    {
+      "id": "page-3-1",
+      "pageId": "page-3",
+      "text": "A little frog named Fred hopped onto a lily pad and waved hello.",
+      "clip": "audio/fixture-pond/page-3-1.mp3",
+      "durationMs": 4320,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "A",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "little",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "frog",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "named",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "Fred",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "hopped",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "onto",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "a",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "lily",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "pad",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "and",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "waved",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "hello.",
+          "startMs": 3840,
+          "endMs": 4120
+        }
+      ]
+    },
+    {
+      "id": "page-4-1",
+      "pageId": "page-4",
+      "text": "Fred showed Pip how to leap high over the tall green reeds.",
+      "clip": "audio/fixture-pond/page-4-1.mp3",
+      "durationMs": 4000,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Fred",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "showed",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "Pip",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "how",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "to",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "leap",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "high",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "over",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "the",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "tall",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "green",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "reeds.",
+          "startMs": 3520,
+          "endMs": 3800
+        }
+      ]
+    },
+    {
+      "id": "page-5-1",
+      "pageId": "page-5",
+      "text": "Pip tried one small hop, wobbled, and sat down with a soft plop.",
+      "clip": "audio/fixture-pond/page-5-1.mp3",
+      "durationMs": 4320,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Pip",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "tried",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "one",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "small",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "hop,",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "wobbled,",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "and",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "sat",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "down",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "with",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "a",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "soft",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "plop.",
+          "startMs": 3840,
+          "endMs": 4120
+        }
+      ]
+    },
+    {
+      "id": "page-6-1",
+      "pageId": "page-6",
+      "text": "Fred laughed kindly and said that trying something new takes brave, steady practice.",
+      "clip": "audio/fixture-pond/page-6-1.mp3",
+      "durationMs": 4320,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Fred",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "laughed",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "kindly",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "and",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "said",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "that",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "trying",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "something",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "new",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "takes",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "brave,",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "steady",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "practice.",
+          "startMs": 3840,
+          "endMs": 4120
+        }
+      ]
+    },
+    {
+      "id": "page-7-1",
+      "pageId": "page-7",
+      "text": "So Pip practiced every hop until the two friends crossed the whole pond together.",
+      "clip": "audio/fixture-pond/page-7-1.mp3",
+      "durationMs": 4640,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "So",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "Pip",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "practiced",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "every",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "hop",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "until",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "the",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "two",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "friends",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "crossed",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "the",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "whole",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "pond",
+          "startMs": 3840,
+          "endMs": 4120
+        },
+        {
+          "text": "together.",
+          "startMs": 4160,
+          "endMs": 4440
+        }
+      ]
+    },
+    {
+      "id": "page-8-1",
+      "pageId": "page-8",
+      "text": "Under the warm evening sky they promised to keep practicing and cheering for each other.",
+      "clip": "audio/fixture-pond/page-8-1.mp3",
+      "durationMs": 4960,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "Under",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "the",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "warm",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "evening",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "sky",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "they",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "promised",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "to",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "keep",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "practicing",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "and",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "cheering",
+          "startMs": 3520,
+          "endMs": 3800
+        },
+        {
+          "text": "for",
+          "startMs": 3840,
+          "endMs": 4120
+        },
+        {
+          "text": "each",
+          "startMs": 4160,
+          "endMs": 4440
+        },
+        {
+          "text": "other.",
+          "startMs": 4480,
+          "endMs": 4760
+        }
+      ]
+    },
+    {
+      "id": "end-1",
+      "pageId": "end",
+      "text": "The pond grew quiet as the first stars appeared above the water.",
+      "clip": "audio/fixture-pond/end-1.mp3",
+      "durationMs": 4000,
+      "timingSource": "model",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "pond",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "grew",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "quiet",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "as",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "the",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "first",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "stars",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "appeared",
+          "startMs": 2560,
+          "endMs": 2840
+        },
+        {
+          "text": "above",
+          "startMs": 2880,
+          "endMs": 3160
+        },
+        {
+          "text": "the",
+          "startMs": 3200,
+          "endMs": 3480
+        },
+        {
+          "text": "water.",
+          "startMs": 3520,
+          "endMs": 3800
+        }
+      ]
+    },
+    {
+      "id": "end-2",
+      "pageId": "end",
+      "text": "Small steps and kind friends make every practice brighter.",
+      "clip": "audio/fixture-pond/end-2.mp3",
+      "durationMs": 3040,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Small",
+          "startMs": 0,
+          "endMs": 280
+        },
+        {
+          "text": "steps",
+          "startMs": 320,
+          "endMs": 600
+        },
+        {
+          "text": "and",
+          "startMs": 640,
+          "endMs": 920
+        },
+        {
+          "text": "kind",
+          "startMs": 960,
+          "endMs": 1240
+        },
+        {
+          "text": "friends",
+          "startMs": 1280,
+          "endMs": 1560
+        },
+        {
+          "text": "make",
+          "startMs": 1600,
+          "endMs": 1880
+        },
+        {
+          "text": "every",
+          "startMs": 1920,
+          "endMs": 2200
+        },
+        {
+          "text": "practice",
+          "startMs": 2240,
+          "endMs": 2520
+        },
+        {
+          "text": "brighter.",
+          "startMs": 2560,
+          "endMs": 2840
+        }
+      ]
+    }
+  ]
+}

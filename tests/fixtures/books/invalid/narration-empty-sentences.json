@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "storyId": "fixture-pond",
+  "language": "en-US",
+  "voice": "fixture-warm-narrator",
+  "model": {
+    "id": "fixture-tts",
+    "version": "1.0.0",
+    "revision": "fixture-rev-1",
+    "runtime": "node-test-fixture",
+    "license": "MIT"
+  },
+  "sentences": []
+}
