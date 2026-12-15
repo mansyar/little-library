@@ -40,3 +40,18 @@ All three implementation phases are verified (checkpoints `29c3f8f`, `ad2edf2`, 
 - Voice approval remains **pending human listening**; the manifest keeps provisional `af_heart`.
 - Local-only `.venv` and model weights remain gitignored for reproducible regeneration.
 - The Phase 3 scope guard's blanket `conductor/**` warnings for `conductor/product.md` and `conductor/tech-stack.md` are expected: both files are explicitly listed in the Phase 3 `Touches` and required by FR-10/AC-5; no conductor state files (`plan.md`, `spec.md`, `metadata.json`, `tracks.md`, `conductor/index.md`, `review.md`, `pr.md`) were touched by any phase subagent.
+
+## Post-review fix verification at `d5a10a7`
+
+After review round 1, Phase R1 resolved findings F1–F4 in `tools/narrate/`
+(`generate.py` transactional publication rollback, `synthesis.py` pinned digest
+enforcement, new `test_synthesis.py`, deferred audition publication) with doc
+updates in `tools/narrate/README.md` and `docs/audio/narration.md`; generated
+clips, auditions, and `narration.json` were unchanged. The full configured
+strategy was re-run on `d5a10a7` with the same commands and all exited `0`:
+112 narration unit tests passed; `validate --story tortoise-and-hare` passed
+(10 pages, 32 sentences, checks=pass, duration 78.60 s); `pnpm verify:full`
+passed (format/lint/svelte-check, 36 vitest tests at 89.69% statements, 7/7
+asset checks, build precache 14 entries / 116.05 KiB, E2E 32 passed / 2 skipped,
+visual 1 passed). See `verification/phase-R1.md`. Delta re-review verdict:
+PASS.
