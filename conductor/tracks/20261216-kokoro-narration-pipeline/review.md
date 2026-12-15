@@ -3,9 +3,9 @@
 - **Track:** `20261216-kokoro-narration-pipeline`
 - **Type:** `feature`
 - **Branch:** `feat/20261216-kokoro-narration-pipeline`
-- **Range:** `eac6740b4c7b46939d4b6ae6b3e72ab628381948..5e48b98`
-- **Date:** `2026-12-16T10:30:00Z`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Range:** `eac6740b4c7b46939d4b6ae6b3e72ab628381948..d5a10a7`
+- **Date:** `2026-12-16T10:42:00Z`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -14,64 +14,70 @@ pages into 32 deterministic sentences, generates 32 committed `af_heart` MP3
 clips and a schema-v1 `narration.json` that passes `validate` (78.60 s;
 independently measured -16.3 LUFS integrated / -2.1 dBTP true peak), produces
 the three docs-only auditions, keeps app source/dependencies/precache unchanged,
-and passes all checked gates (86 stdlib unittest tests, `pnpm verify:full`).
+and passes all checked gates (112 stdlib unittest tests, `pnpm verify:full`).
 Provenance docs are candid about the ONNX weight origin and the MIT
-`kokoro-onnx` licence correction in `fbe55e7`. No Critical or High issues were
-found. One Medium finding (clip publication before the manifest write can leave
-new clips paired with an old manifest on a late publish failure) and three Low
-findings (model digest enforcement advisory only, missing direct synthesis-layer
-tests, per-voice audition publication) are objective and in scope, so they are
-scheduled in Phase R1: Review Fixes.
+`kokoro-onnx` licence correction in `fbe55e7`. Round 1 found no Critical or High
+issues; its one Medium finding (clip publication before the manifest write could
+leave new clips paired with an old manifest on a late publish failure) and three
+Low findings (model digest enforcement advisory only, missing direct
+synthesis-layer tests, per-voice audition publication) were fixed in Phase R1
+(`d5a10a7`) with regression tests and documentation updates. Delta re-review
+confirmed F1–F4 fixed with no new findings.
 
 ## Verification
 
-Checks were reused from `conductor/tracks/20261216-kokoro-narration-pipeline/verification/integrated.md`
-at `5e48b98`; non-conductor diff from `5e48b98..HEAD` is empty.
+Post-fix verification was re-run in full on `d5a10a7` (see
+`conductor/tracks/20261216-kokoro-narration-pipeline/verification/phase-R1.md`);
+the original integrated verification at `5e48b98` is in
+`verification/integrated.md`.
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| narration unit tests | `python -m unittest discover -s tools/narrate/tests -p "test_*.py"` | pass (86 tests) | `verification/integrated.md` at `5e48b98` |
-| narration validation | `tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate --story tortoise-and-hare` | pass (10 pages, 32 sentences, checks=pass) | `verification/integrated.md` at `5e48b98` |
-| unit/coverage | `pnpm test:coverage` (inside `pnpm verify:full`) | pass (36 tests, 89.69% statements) | `verification/integrated.md` at `5e48b98` |
-| lint/format/typecheck | `pnpm format:check`, `pnpm lint`, `pnpm check` (inside `pnpm verify:full`) | pass | `verification/integrated.md` at `5e48b98` |
-| asset | `pnpm validate:assets` (inside `pnpm verify:full`) | pass (7/7) | `verification/integrated.md` at `5e48b98` |
-| build/PWA | `pnpm build` (inside `pnpm verify:full`) | pass (14 entries, 116.05 KiB, narration not precached) | `verification/integrated.md` at `5e48b98` |
-| e2e/a11y | `pnpm test:e2e` (inside `pnpm verify:full`) | pass (32 passed, 2 skipped) | `verification/integrated.md` at `5e48b98` |
-| visual | `pnpm test:visual` (inside `pnpm verify:full`) | pass (1 passed) | `verification/integrated.md` at `5e48b98` |
-| loudness/audio size | independent ffmpeg ebur128 audit of committed clips | pass (-16.3 LUFS, -2.1 dBTP, LRA 1.8 LU; 1,292,888 bytes) | `verification/phase-2.md`, `verification/integrated.md` |
+| narration unit tests | `python -m unittest discover -s tools/narrate/tests -p "test_*.py"` | pass (112 tests) | `verification/phase-R1.md` at `d5a10a7` |
+| narration validation | `tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate --story tortoise-and-hare` | pass (10 pages, 32 sentences, checks=pass) | `verification/phase-R1.md` at `d5a10a7` |
+| unit/coverage | `pnpm test:coverage` (inside `pnpm verify:full`) | pass (36 tests, 89.69% statements) | `verification/phase-R1.md` at `d5a10a7` |
+| lint/format/typecheck | `pnpm format:check`, `pnpm lint`, `pnpm check` (inside `pnpm verify:full`) | pass | `verification/phase-R1.md` at `d5a10a7` |
+| asset | `pnpm validate:assets` (inside `pnpm verify:full`) | pass (7/7) | `verification/phase-R1.md` at `d5a10a7` |
+| build/PWA | `pnpm build` (inside `pnpm verify:full`) | pass (14 entries, 116.05 KiB, narration not precached) | `verification/phase-R1.md` at `d5a10a7` |
+| e2e/a11y | `pnpm test:e2e` (inside `pnpm verify:full`) | pass (32 passed, 2 skipped) | `verification/phase-R1.md` at `d5a10a7` |
+| visual | `pnpm test:visual` (inside `pnpm verify:full`) | pass (1 passed) | `verification/phase-R1.md` at `d5a10a7` |
+| loudness/audio size | independent ffmpeg ebur128 audit of committed clips | pass (-16.3 LUFS, -2.1 dBTP, LRA 1.8 LU; 1,292,888 bytes) | `verification/phase-2.md`, `verification/integrated.md` (clips unchanged in R1) |
 
 ## Requirements
 
 | ID | Implemented by | Verified by | Status |
 | --- | --- | --- | --- |
 | FR-1 | P1.T1/P1.T2 (`narrate.py`, `requirements.txt`, `.gitignore`) | `test_config.py`, `test_cli.py`, phase-1/3 evidence | covered |
-| FR-2 | P1.T2 (`config.py`, `synthesis.py`) | runtime spike, manifest model metadata, `test_config.py`; digest enforcement gap in F2 | covered |
+| FR-2 | P1.T2 (`config.py`, `synthesis.py`) | runtime spike, manifest model metadata, `test_config.py`, runtime digest enforcement (F2 fixed in R1) | covered |
 | FR-3 | P1.T3 (`manuscript.py`, `sentences.py`) | `test_manuscript.py` all 10 pages | covered |
 | FR-4 | P1.T3 (`sentences.py`) | `test_sentences.py`, `test_manifest.py` | covered |
-| FR-5 | P2.T1/P2.T4 (`synthesis.py`, `generate.py`) | `test_generate.py`, `test_audio.py`, 32 committed clips | covered |
+| FR-5 | P2.T1/P2.T4 (`synthesis.py`, `generate.py`) | `test_generate.py`, `test_audio.py`, `test_synthesis.py`, 32 committed clips | covered |
 | FR-6 | P2.T2 (`timing.py`) | `test_timing.py`, `test_manifest.py`, manifest `timingSource: estimated` | covered |
 | FR-7 | P2.T2 (`audio.py`, `generate.py`) | `test_audio.py`, loudness evidence (-16.3 LUFS / -2.1 dBTP) | covered |
-| FR-8 | P2.T3 (`manifest.py`, `generate.py`) | `test_manifest.py`, `test_generate.py`, `validate` pass; late-failure atomicity in F1 | covered |
-| FR-9 | P2.T1/P2.T4 (`generate.py`) | 3 audition MP3s, `test_generate.py`; partial-publish caveat in F4 | covered |
-| FR-10 | P3.T1/P3.T2 (README/docs/licences/product/tech-stack) | docs inspection, `verification/phase-3.md` | covered |
-| FR-11 | P1.T3/P2.T5 (8 test modules) | 86 unittest tests; direct synthesis-layer tests gap in F3 | covered |
+| FR-8 | P2.T3 (`manifest.py`, `generate.py`) | `test_manifest.py`, `test_generate.py` rollback tests, `validate` pass (F1 fixed in R1) | covered |
+| FR-9 | P2.T1/P2.T4 (`generate.py`) | 3 audition MP3s, `test_generate.py` deferred-publish tests (F4 fixed in R1) | covered |
+| FR-10 | P3.T1/P3.T2 (README/docs/licences/product/tech-stack) | docs inspection, `verification/phase-3.md`, R1 doc updates | covered |
+| FR-11 | P1.T3/P2.T5 (9 test modules) | 112 unittest tests including direct `test_synthesis.py` (F3 fixed in R1) | covered |
 | NFR-1 | no app runtime changes | app path diff empty, E2E no third-party requests | covered |
-| NFR-2 | exact pins, model revision/digests, deterministic IDs/timings | `requirements.txt`, `config.py`, tests; digest enforcement gap in F2 | covered |
+| NFR-2 | exact pins, model revision/digests, deterministic IDs/timings | `requirements.txt`, `config.py`, `test_synthesis.py` digest enforcement (F2 fixed in R1) | covered |
 | NFR-3 | size budget, local-only ignores | 1,292,888 bytes shipped, 377,548 bytes auditions, `git ls-files` hygiene | covered |
 | NFR-4 | provenance/licence docs, no secrets/tracked weights | docs, `.gitignore`, tracked-file audit | covered |
-| NFR-5 | staging workspace, atomic manifest writer, failure tests | `test_generate.py`, `test_manifest.py`; late publish failure gap in F1 | covered |
+| NFR-5 | staging workspace, atomic manifest writer, transactional publication rollback, failure tests | `test_generate.py`, `test_manifest.py` rollback tests (F1 fixed in R1) | covered |
 | NFR-6 | isolated modules under `tools/narrate/` | module structure, README commands | covered |
 | NFR-7 | uniform story gain/limiter, parser text purity | loudness evidence, manifest text, `test_manifest.py` | covered |
-| NFR-8 | app unchanged, `pnpm verify:full` green | `verification/integrated.md`, app diff empty | covered |
+| NFR-8 | app unchanged, `pnpm verify:full` green | `verification/integrated.md`, `verification/phase-R1.md`, app diff empty | covered |
 | AC-1 | P2.T4 | validate pass, 32 non-empty clips | covered |
 | AC-2 | P2.T3 | `test_manifest.py`, validate pass | covered |
 | AC-3 | P2.T2/P2.T4 | measured -16.3 LUFS / -2.1 dBTP, uniform +10.20 dB gain | covered |
-| AC-4 | P2.T1/P2.T4 | 3 audition MP3s, alternate-voice regeneration/pruning tests | covered |
+| AC-4 | P2.T1/P2.T4 | 3 audition MP3s, alternate-voice regeneration/pruning tests, deferred publish tests | covered |
 | AC-5 | P3.T1/P3.T2 | docs/dependency-licences/product open question | covered |
-| AC-6 | P2.T5/P3.T2 | 86 tests, failure/atomicity tests, `pnpm verify:full` pass | covered |
+| AC-6 | P2.T5/P3.T2 | 112 tests, failure/atomicity tests, `pnpm verify:full` pass | covered |
 | AC-7 | P1.T1/P3.T2 | tracked hygiene, size audit, PWA precache unchanged | covered |
 
 ## Findings
+
+All four findings below were fixed in Phase R1 (`d5a10a7`) and confirmed fixed
+by delta re-review of `9452c5b..d5a10a7`; no new findings were introduced.
 
 ### Critical
 
@@ -123,14 +129,15 @@ at `5e48b98`; non-conductor diff from `5e48b98..HEAD` is empty.
 
 ## Plan compliance
 
-All three phases have verified checkpoints (`29c3f8f`, `ad2edf2`, `c5de55a`),
-10/10 tasks are checked, and all phase verification reports and
-`verification/integrated.md` are present. The recorded deviations are accepted:
-Phase 1 uses pinned `kokoro-onnx==0.6.1`/`onnxruntime==1.32.0` because reference
-`kokoro` 0.9.4 requires Python <3.13, with ONNX/voices files from the official
-`kokoro-onnx` model-files-v1.1 release; the Phase 3 runtime licence pin was
-corrected in `fbe55e7` and the full verification strategy re-run. Findings F1–F4
-are in-track fixes scheduled in Phase R1.
+All three phases and the review-fix phase have verified checkpoints (`29c3f8f`,
+`ad2edf2`, `c5de55a`, `d5a10a7`), all 10 plan tasks and R1.T1–R1.T4 are checked,
+and all phase verification reports and `verification/integrated.md` are present.
+The recorded deviations are accepted: Phase 1 uses pinned
+`kokoro-onnx==0.6.1`/`onnxruntime==1.32.0` because reference `kokoro` 0.9.4
+requires Python <3.13, with ONNX/voices files from the official `kokoro-onnx`
+model-files-v1.1 release; the Phase 3 runtime licence pin was corrected in
+`fbe55e7` and the full verification strategy re-run. Findings F1–F4 were fixed
+in track in Phase R1.
 
 ## Out of scope
 
@@ -144,14 +151,18 @@ are in-track fixes scheduled in Phase R1.
 
 ## Debt
 
-- None deferred; all findings F1–F4 are being fixed in Phase R1.
+- None deferred; all findings F1–F4 were fixed in Phase R1.
 
 ## Doc sync
 
-`pending` — to be set after review fixes.
+`none` — Phase R1 updated `tools/narrate/README.md` and
+`docs/audio/narration.md` for digest preflight and publication rollback;
+`spec.md`, `product.md`, `tech-stack.md`, and `product-guidelines.md` remain
+accurate with no further post-review changes needed.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 3 | 0 |
+| 2 (delta re-review) | PASS | 0 | 0 | 0 | 0 | 4 |
