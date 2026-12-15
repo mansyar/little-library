@@ -26,13 +26,14 @@ commands:
   lint: "pnpm lint"
   format: "pnpm format:check"
   typecheck: "pnpm check"
+  validate_content: "pnpm validate:content"
   build: "pnpm build"
   verify_phase: "pnpm verify"
 coverage:
   gate: 80
   scope: "new-code"
 verification:
-  layers: ["static", "unit", "asset", "e2e", "a11y", "visual"]
+  layers: ["static", "unit", "asset", "content", "e2e", "a11y", "visual"]
   retry: 2
   manual_exceptions: ["real iPad Safari QA", "Cloudflare Workers Builds project/domain dashboard setup", "final art and narration voice approval"]
 git:
@@ -103,6 +104,9 @@ pnpm check
 # Validate tokens, art tokens, reference plates, manifest, icons, fonts and licenses
 pnpm validate:assets
 
+# Validate story book manifests, manuscript cross-checks and optional narration manifests
+pnpm validate:content
+
 # Browser checks
 pnpm test:e2e        # Playwright E2E + axe on Chromium and WebKit
 pnpm test:visual     # deterministic frame snapshots on Chromium
@@ -129,7 +133,7 @@ pnpm verify
 | Tier | Command | Contains | When |
 | --- | --- | --- | --- |
 | Inner loop | targeted scripts (`pnpm test:watch`, filtered unit/E2E/visual runs) | only what is being edited | continuously while working |
-| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm build` | every phase, no exceptions |
+| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm validate:content` → `pnpm build` | every phase, no exceptions |
 | Track / PR gate | `pnpm verify:full` | `pnpm verify` + `pnpm test:e2e` + `pnpm test:visual` | UI, scene, audio or asset phases; primary runs it before opening the PR; reviewer relies on its results |
 
 - The fast phase gate is designed to finish in seconds on a small storybook. The heavier browser and visual layers are reserved for the phases that can break them and for the full track gate, so logic, tooling and documentation phases stay quick.
@@ -175,7 +179,8 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 
 - **Static:** `pnpm format:check`, `pnpm lint` (oxlint), `pnpm check` (svelte-check), `pnpm build`. Because oxlint does not lint Svelte templates, template correctness leans on svelte-check, axe and Playwright.
 - **Unit (Vitest):** manifest and Zod schema validation, cue/timing helpers, `AudioController` state logic, path/motion utilities, asset validators.
-- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the manifest, icons, fonts and license files (and will cover story manifests, SVG parts/scenes and audio references as those arrive). It is pure Node and needs no Python environment.
+- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the manifest, icons, fonts and license files (and will cover SVG parts/scenes and audio references as those arrive). It is pure Node and needs no Python environment.
+- **Content:** `pnpm validate:content` checks `stories/*/book.json` against strict Zod book schemas, semantic rules and its sibling `manuscript.md`, and validates optional/explicit `narration.json` cross-checks including clip files under `public/audio/<story-id>/`. It is deterministic, offline, pure Node/TypeScript, and the contract is documented in [docs/content-schema.md](../docs/content-schema.md).
 - **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load.
 - **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior. Zero critical or serious violations.
 - **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every page and key interaction state.
@@ -189,6 +194,7 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 | static | `pnpm verify` (runs format check, lint, typecheck, build) | yes — every phase |
 | unit | `pnpm test:coverage` (inside `pnpm verify`) | yes — every phase |
 | asset | `pnpm validate:assets` (inside `pnpm verify`) | yes — every phase |
+| content | `pnpm validate:content` (inside `pnpm verify`) | yes — every phase |
 | e2e | `pnpm test:e2e` | yes — UI/scene/audio/asset phases and `pnpm verify:full` before PR |
 | a11y | `pnpm test:e2e` (axe assertions included) | yes — same as E2E |
 | visual | `pnpm test:visual` | yes — visual/scene phases and `pnpm verify:full` before PR |
@@ -209,6 +215,7 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 - Every acceptance criterion has a test or a documented evidence artifact.
 - No new Critical or High review findings remain. Medium findings are fixed or tracked as GitHub issues (see Review policy); Low findings are grouped at most five per review.
 - For UI/scene phases: E2E, axe and visual layers pass, console is clean, and refreshed screenshots are attached for review.
+- **Known docs debt:** automatic Markdown link and spelling checks are **not** wired into `pnpm verify`; changed docs require a manual link check recorded in phase evidence.
 
 ### Evidence
 
@@ -247,6 +254,7 @@ Before a phase is accepted:
 - [ ] Coverage gate (80% on changed/new code) is met
 - [ ] Format check, lint and typecheck pass
 - [ ] `pnpm validate:assets` passes
+- [ ] `pnpm validate:content` passes
 - [ ] Build passes
 - [ ] E2E + axe (Chromium + WebKit) and visual frames pass for UI/scene/audio/asset phases
 - [ ] Code follows the applicable `conductor/code_styleguides/`

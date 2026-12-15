@@ -84,7 +84,8 @@
 ## Open Questions & Assumptions
 
 - Chosen fable and format (recorded at track planning): Aesop's _The Tortoise and the Hare_ (Perry Index 226), original title _The Sunny Meadow Race_ (subtitle _A Tortoise and Hare Story_), 10-page format (cover + Story Pages 1–8 + end page).
-- English only in v1 (assumption).
+- English only in v1 (assumption); both content manifests use the BCP 47 tag `en-US`.
+- Content contract resolved (2026-12-16; see [content schema](../docs/content-schema.md)): both `book.json` and `narration.json` use the integer `schemaVersion: 1`; runtime `book.json` excludes authoring-only notes (`Illustration brief`, `Narration & sound`), which stay in the manuscript; the real story omits the optional `narration` reference until a narration manifest exists, and validation auto-detects a sibling `narration.json` when present; cover read-aloud is composed from title, subtitle, and plain-text credit with sentence punctuation, and the end page read-aloud is the closing line followed by the moral; `sceneKey` values are reserved strings for future scene components and are not checked against art assets in this track; no reader UI, audio playback, or narration runtime has been added yet.
 - Default Kokoro voice to be chosen by audition (start with `af_heart` / `af_bella`); target calm pacing; script generates sentence-level clips and timing data.
 - "All assets agent-generated" is assumed to include illustration, animation, UI, story text adaptation, narration and audio. No human-recorded narration or commissioned art unless a fallback is later approved.
 - The visual style guide and "production grade" acceptance checklist are defined in [docs/art/style-bible.md](../docs/art/style-bible.md), [docs/art/fidelity-checklist.md](../docs/art/fidelity-checklist.md) and [docs/art/asset-conventions.md](../docs/art/asset-conventions.md); production art and motion work is reviewed against them.
