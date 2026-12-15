@@ -4,4 +4,4 @@
 - [x] **Track: Connect the GitHub remote and Cloudflare Workers Builds with PR previews and production deploys** - [20261215-github-remote-cloudflare-pages](./archive/20261215-github-remote-cloudflare-pages/index.md) - chore - high
 - [x] **Track: Select the public-domain fable and write the original page-by-page manuscript** - [20261216-fable-selection-manuscript](./archive/20261216-fable-selection-manuscript/index.md) - feature - high
 - [x] **Track: Author the visual style bible, fidelity checklist, art tokens, and asset conventions** - [20261216-visual-style-bible](./archive/20261216-visual-style-bible/index.md) - chore - high
-- [~] **Track: Define the typed book.json story schema, content validation, and fixture story** — [20261216-book-schema-fixture-story](./tracks/20261216-book-schema-fixture-story/index.md) — feature — high
+- [x] **Track: Define the typed book.json story schema, content validation, and fixture story** — [20261216-book-schema-fixture-story](./archive/20261216-book-schema-fixture-story/index.md) — feature — high
