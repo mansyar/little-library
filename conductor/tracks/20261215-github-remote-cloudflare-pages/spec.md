@@ -21,7 +21,7 @@ The RM-1 scaffold is a complete local Vite + Svelte + TypeScript PWA foundation,
 - Linux-canonical visual baseline with a measured cross-OS tolerance so `test:visual` passes on Windows and Ubuntu.
 - `public/_redirects` SPA fallback copied into `dist/`, with an automated build-artifact assertion.
 - `docs/deployment.md` runbook; short README CI/deployment section; remove the stale README caveat; sync `conductor/tech-stack.md` and the Deployment section of `conductor/workflow.md`.
-- Human-assisted live setup: create the public GitHub repo and push `main` + track branch; connect Cloudflare Pages (`little-library`) with Production and Preview settings; verify production, PR preview, CI checks, and apply branch protection with explicit approval.
+- Human-assisted live setup: create the public GitHub repo and push `main` + track branch; connect the Cloudflare Pages project to the repo with Production and Preview settings and the authoritative custom domain `https://little-library.ansyar.dev/`; verify production, PR preview, CI checks, and apply branch protection with explicit approval.
 
 ### Out of Scope
 
@@ -43,7 +43,7 @@ The RM-1 scaffold is a complete local Vite + Svelte + TypeScript PWA foundation,
 | FR-6 | Add `public/_redirects` with `/* /index.html 200`; ensure `pnpm build` copies it to `dist/_redirects`; add an automated assertion for the built artifact. | must |
 | FR-7 | Write `docs/deployment.md` covering prerequisites, GitHub repo setup, Cloudflare Pages build settings and Environment Variables for both Production and Preview (`NODE_VERSION`, `PNPM_VERSION`), preview flow, branch protection, rollback via deployment history, the post-merge production verification checklist, and troubleshooting. Add a short README section linking it, remove the "no CI/remote" caveat, and sync `conductor/tech-stack.md` and the `Deployment` section of `conductor/workflow.md`. | must |
 | FR-8 | Live GitHub setup: create public repo `mansyar/little-library`, add `origin`, push `main` and the track branch, set default branch `main`, and confirm Actions runs. | must |
-| FR-9 | Live Cloudflare Pages setup (human-exercised, agent-guided): project `little-library`, production branch `main`, build command `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` set for both Production and Preview, preview deployments enabled; verify production URL and the track PR preview URL. | must |
+| FR-9 | Live Cloudflare Pages setup (human-exercised, agent-guided): Git-connected project serving the authoritative custom domain `https://little-library.ansyar.dev/`, production branch `main`, build command `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` set for both Production and Preview, preview deployments enabled; verify production URL and the track PR preview URL. | must |
 | FR-10 | Apply `main` branch protection via `gh api` after CI checks exist and pass, only with user approval: require `verify`, `e2e`, `visual`; block force pushes and deletions; no required approving review. | must |
 | FR-11 | Verify production deploy of `main` on connection and the track branch's PR preview before merge; document the post-merge production smoke check (production URL serves the merged `main`) as the closing human/tower step. | must |
 
@@ -70,7 +70,7 @@ The RM-1 scaffold is a complete local Vite + Svelte + TypeScript PWA foundation,
 | AC-5 | `dist/_redirects` exists after `pnpm build` containing `/* /index.html 200`, asserted by an automated test; an unknown deep-link path on the live Cloudflare preview URL returns 200 app HTML, and static assets still return 200. | FR-6, FR-9 |
 | AC-6 | `docs/deployment.md` contains all FR-7 sections and exact production/preview settings (`pnpm build`, `dist`, `/`, `NODE_VERSION`, `PNPM_VERSION=12.21.0`); README links it and no longer says there is no CI/remote/deployment config; `conductor/tech-stack.md` and `conductor/workflow.md` Deployment section are consistent with the live setup; links resolve. | FR-7, NFR-5 |
 | AC-7 | `gh repo view mansyar/little-library` shows a public repo with default branch `main`; `origin` points to it; `main` and the track branch are pushed and tracked. | FR-8 |
-| AC-8 | Cloudflare Pages project exists, connected to the repo, with production branch `main` and preview deployments enabled; `https://little-library.pages.dev` (or the actual recorded `.pages.dev` host) returns 200 with the Little Library start screen and no console errors; the track PR preview URL does the same; both URLs are recorded in evidence and the runbook. | FR-9, FR-11 |
+| AC-8 | Cloudflare Pages project exists, connected to the repo, with production branch `main` and preview deployments enabled; the authoritative production URL `https://little-library.ansyar.dev/` returns 200 with the Little Library start screen and no console errors; the track PR preview URL does the same; both URLs are recorded in evidence and the runbook. | FR-9, FR-11 |
 | AC-9 | Branch protection on `main` is active per `gh api`: required checks `verify`, `e2e`, `visual`; force pushes and deletions blocked; no required approving review; applied after checks exist with user approval. | FR-10 |
 | AC-10 | Evidence records the production deploy of `main` on connection and the PR preview deploy for the track branch before merge, and the runbook contains the post-merge production verification checklist for execution after merge. | FR-11 |
 | AC-11 | Local `pnpm verify` and `pnpm verify:full` pass after all changes; no secrets, `dist/`, or `test-results/` are committed. | NFR-4, NFR-6 |
@@ -95,7 +95,7 @@ The RM-1 scaffold is a complete local Vite + Svelte + TypeScript PWA foundation,
 
 ## Open Questions & Assumptions
 
-- **Assumption:** the Pages project name `little-library` and hostname `little-library.pages.dev` are available; if not, the user approves an alternate and docs/evidence record the actual URL.
+- **Assumption (tower-authorized user correction):** the authoritative production URL is the custom domain `https://little-library.ansyar.dev/` connected to the Cloudflare Pages project. Do not assert or guess the Pages project name or default `pages.dev` subdomain, and never request or test a `pages.dev` hostname; the Cloudflare-reported preview URL is used for PR preview checks.
 - **Assumption:** Cloudflare Pages Git integration remains available and is used instead of Workers Builds, per product/tech-stack.
 - **Assumption:** Cloudflare build settings live in the dashboard and are captured in `docs/deployment.md`; no `wrangler` config file is added.
 - **Assumption:** Node version is read from `.nvmrc`; pnpm is pinned explicitly with `PNPM_VERSION=12.21.0` because the Pages v3 build image does not detect pnpm from `packageManager`.
