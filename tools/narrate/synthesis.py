@@ -1,5 +1,6 @@
 """Kokoro speech synthesis backend with lazy heavy-runtime imports."""
 
+import hashlib
 import importlib.metadata
 import importlib.util
 import math
@@ -7,6 +8,8 @@ from pathlib import Path
 import re
 
 import config
+
+HASH_CHUNK_SIZE = 1024 * 1024
 
 
 class SynthesisError(ValueError):
@@ -92,27 +95,53 @@ def check_runtime_packages() -> None:
             )
 
 
+def _sha256_file(path: Path) -> str:
+    """Compute the lowercase SHA-256 hex digest of a file in chunks.
+
+    Args:
+        path: File to hash.
+
+    Returns:
+        SHA-256 hex digest string.
+    """
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(HASH_CHUNK_SIZE), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def check_model_files(
     model_path: Path | None = None,
     voices_path: Path | None = None,
 ) -> None:
-    """Verify required Kokoro ONNX model files exist.
+    """Verify required Kokoro ONNX model files exist with pinned digests.
 
     Args:
         model_path: Optional override for the model path.
         voices_path: Optional override for the voices path.
 
     Raises:
-        SynthesisError: If a model file is missing.
+        SynthesisError: If a model file is missing or its SHA-256 digest
+            differs from the pinned configuration.
     """
     resolved_model = model_path or config.ONNX_MODEL_PATH
     resolved_voices = voices_path or config.VOICES_PATH
+    files = (
+        (
+            resolved_model,
+            config.ONNX_MODEL_URL,
+            config.ONNX_MODEL_SHA256,
+        ),
+        (
+            resolved_voices,
+            config.VOICES_URL,
+            config.VOICES_SHA256,
+        ),
+    )
     missing = [
         (path, url)
-        for path, url in (
-            (resolved_model, config.ONNX_MODEL_URL),
-            (resolved_voices, config.VOICES_URL),
-        )
+        for path, url, _expected in files
         if not path.is_file()
     ]
     if missing:
@@ -125,6 +154,24 @@ def check_model_files(
             "tools/narrate/config.py."
         )
         raise SynthesisError("\n".join(lines))
+    mismatches = []
+    for path, url, expected in files:
+        try:
+            actual = _sha256_file(path)
+        except OSError as exc:
+            raise SynthesisError(
+                f"cannot read model file {path} for SHA-256 verification: "
+                f"{exc}"
+            ) from exc
+        if actual != expected:
+            mismatches.append(
+                f"SHA-256 mismatch for {path}: expected {expected}, got "
+                f"{actual}. Replace the file by re-downloading it from {url} "
+                "as described in tools/narrate/README.md (Setup), then "
+                "verify with Get-FileHash."
+            )
+    if mismatches:
+        raise SynthesisError("\n".join(mismatches))
 
 
 def _check_samples(samples: object, text: str) -> None:

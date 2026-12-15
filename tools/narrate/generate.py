@@ -1,11 +1,12 @@
 """Story narration generation, loudness fitting, audition, and pruning."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import re
 import shutil
 import tempfile
-from typing import Protocol, Sequence
+from typing import Iterator, Protocol, Sequence
 
 import audio as audio_module
 import config
@@ -248,6 +249,61 @@ def _publish_file(source: Path, destination: Path) -> None:
         ) from exc
 
 
+def _restore_file(backup: Path, destination: Path) -> None:
+    """Restore a destination file from a backup via atomic replace."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temp_destination = destination.parent / f".{destination.name}.tmp"
+    try:
+        shutil.copyfile(backup, temp_destination)
+        temp_destination.replace(destination)
+    finally:
+        if temp_destination.exists():
+            try:
+                temp_destination.unlink()
+            except OSError:
+                pass
+
+
+@contextmanager
+def _destination_transaction(
+    destinations: Sequence[Path],
+    workspace: Path,
+) -> Iterator[None]:
+    """Back up destination files and restore them when publication fails.
+
+    Args:
+        destinations: Destination file paths that may be replaced or created.
+        workspace: Temporary workspace where backups are stored.
+
+    Yields:
+        None. If an exception escapes the block, every destination is restored
+        byte-for-byte from its backup or removed when it did not exist before,
+        then the original exception is re-raised.
+    """
+    backup_dir = Path(tempfile.mkdtemp(prefix="backup-", dir=workspace))
+    backups: list[tuple[Path, Path | None]] = []
+    for index, destination in enumerate(destinations):
+        if destination.is_file():
+            backup = backup_dir / f"{index}-{destination.name}"
+            shutil.copyfile(destination, backup)
+            backups.append((destination, backup))
+        else:
+            backups.append((destination, None))
+    try:
+        yield
+    except BaseException:
+        for destination, backup in backups:
+            try:
+                if backup is None:
+                    if destination.exists():
+                        destination.unlink()
+                else:
+                    _restore_file(backup, destination)
+            except OSError:
+                pass
+        raise
+
+
 def _load_and_validate_manuscript(
     story_id: str,
 ) -> tuple[Manuscript, list[Sentence]]:
@@ -276,7 +332,8 @@ def generate_story(
     All synthesis and encoding happens in a temporary workspace first. Final
     clips are replaced only after the complete output validates, then the
     manifest is atomically written, and only then are stale owned clips
-    pruned.
+    pruned. Existing clips are backed up in the workspace and restored if clip
+    publication or manifest writing fails.
 
     Args:
         story_id: Story id under stories/.
@@ -384,12 +441,16 @@ def generate_story(
             probe=cached_probe,
         )
 
-        for sentence, rendered in zip(sentences, render_paths):
-            _publish_file(
-                rendered,
-                destination_clips / f"{sentence.id}.mp3",
-            )
-        write_manifest_atomic(destination_manifest, manifest)
+        destination_paths = [
+            destination_clips / f"{sentence.id}.mp3"
+            for sentence in sentences
+        ]
+        with _destination_transaction(destination_paths, workspace):
+            for rendered, destination_path in zip(
+                render_paths, destination_paths
+            ):
+                _publish_file(rendered, destination_path)
+            write_manifest_atomic(destination_manifest, manifest)
         keep_names = {f"{sentence.id}.mp3" for sentence in sentences}
         removed, ignored = prune_stale_clips(
             destination_clips, keep_names
@@ -485,6 +546,7 @@ def generate_auditions(
         render_dir = workspace / "clips"
         raw_dir.mkdir()
         render_dir.mkdir()
+        staged: list[tuple[str, Path, int]] = []
         for voice in config.AUDITION_VOICES:
             samples = backend.synthesize(
                 excerpt_text, voice=voice, speed=speed
@@ -501,10 +563,21 @@ def generate_auditions(
                 raise GenerationError(
                     f"audition '{voice}' encoded to zero duration."
                 )
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            _publish_file(rendered_path, destination / f"{voice}.mp3")
+            staged.append((voice, rendered_path, info.duration_ms))
+        destination_paths = [
+            destination / f"{voice}.mp3"
+            for voice, _rendered_path, _duration_ms in staged
+        ]
+        with _destination_transaction(destination_paths, workspace):
+            for (_voice, rendered_path, _duration_ms), destination_path in (
+                zip(staged, destination_paths)
+            ):
+                _publish_file(rendered_path, destination_path)
+        for (voice, _rendered_path, duration_ms), destination_path in zip(
+            staged, destination_paths
+        ):
             rendered_entries.append(
-                (voice, destination / f"{voice}.mp3", info.duration_ms)
+                (voice, destination_path, duration_ms)
             )
         entries = tuple(
             AuditionEntry(

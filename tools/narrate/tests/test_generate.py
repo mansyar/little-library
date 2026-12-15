@@ -356,6 +356,10 @@ class GenerateTest(unittest.TestCase):
             stale = clip_dir / "cover-99.mp3"
             stale.write_bytes(b"stale")
             old_manifest = manifest_path.read_bytes()
+            old_clips = {
+                path.name: path.read_bytes()
+                for path in sorted(clip_dir.iterdir())
+            }
             with mock.patch(
                 "generate.write_manifest_atomic",
                 side_effect=ManifestError("simulated write failure"),
@@ -372,7 +376,135 @@ class GenerateTest(unittest.TestCase):
                         audio=FakeAudio(),
                     )
             self.assertEqual(manifest_path.read_bytes(), old_manifest)
+            self.assertEqual(
+                {
+                    path.name: path.read_bytes()
+                    for path in sorted(clip_dir.iterdir())
+                },
+                old_clips,
+            )
             self.assertTrue(stale.exists())
+            self.assertEqual(list((root / "tmp").iterdir()), [])
+
+    def test_publish_failure_midway_rolls_back_published_clips(self) -> None:
+        """A mid-publication failure restores already-replaced clips."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            clip_dir = root / "clips"
+            manifest_path = root / "narration.json"
+            generate.generate_story(
+                voice="af_heart",
+                clip_dir=clip_dir,
+                manifest_dest=manifest_path,
+                tmp_root=root / "tmp",
+                synthesizer=FakeSynth(),
+                audio=FakeAudio(),
+            )
+            stale = clip_dir / "cover-99.mp3"
+            stale.write_bytes(b"stale")
+            old_manifest = manifest_path.read_bytes()
+            old_clips = {
+                path.name: path.read_bytes()
+                for path in sorted(clip_dir.iterdir())
+            }
+            original_publish = generate._publish_file
+            calls = {"count": 0}
+
+            def failing_publish(source, destination):
+                calls["count"] += 1
+                if calls["count"] == 3:
+                    raise generate.GenerationError(
+                        "simulated publish failure"
+                    )
+                original_publish(source, destination)
+
+            with mock.patch(
+                "generate._publish_file", side_effect=failing_publish
+            ):
+                with self.assertRaisesRegex(
+                    generate.GenerationError,
+                    "simulated publish failure",
+                ):
+                    generate.generate_story(
+                        voice="af_bella",
+                        clip_dir=clip_dir,
+                        manifest_dest=manifest_path,
+                        tmp_root=root / "tmp",
+                        synthesizer=FakeSynth(),
+                        audio=FakeAudio(),
+                    )
+            self.assertEqual(calls["count"], 3)
+            self.assertEqual(manifest_path.read_bytes(), old_manifest)
+            self.assertEqual(
+                {
+                    path.name: path.read_bytes()
+                    for path in sorted(clip_dir.iterdir())
+                },
+                old_clips,
+            )
+            self.assertTrue(stale.exists())
+            self.assertEqual(list((root / "tmp").iterdir()), [])
+
+    def test_first_run_manifest_failure_removes_published_clips(
+        self,
+    ) -> None:
+        """With no prior clips, a manifest failure removes all new clips."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            clip_dir = root / "clips"
+            manifest_path = root / "narration.json"
+            with mock.patch(
+                "generate.write_manifest_atomic",
+                side_effect=ManifestError("simulated write failure"),
+            ):
+                with self.assertRaisesRegex(
+                    ManifestError, "simulated write failure"
+                ):
+                    generate.generate_story(
+                        clip_dir=clip_dir,
+                        manifest_dest=manifest_path,
+                        tmp_root=root / "tmp",
+                        synthesizer=FakeSynth(),
+                        audio=FakeAudio(),
+                    )
+            self.assertFalse(manifest_path.exists())
+            self.assertEqual(list(clip_dir.iterdir()), [])
+            self.assertEqual(list((root / "tmp").iterdir()), [])
+
+    def test_first_run_publish_failure_removes_partial_clips(self) -> None:
+        """With no prior clips, a mid-publish failure removes new clips."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            clip_dir = root / "clips"
+            manifest_path = root / "narration.json"
+            original_publish = generate._publish_file
+            calls = {"count": 0}
+
+            def failing_publish(source, destination):
+                calls["count"] += 1
+                if calls["count"] == 2:
+                    raise generate.GenerationError(
+                        "simulated publish failure"
+                    )
+                original_publish(source, destination)
+
+            with mock.patch(
+                "generate._publish_file", side_effect=failing_publish
+            ):
+                with self.assertRaisesRegex(
+                    generate.GenerationError,
+                    "simulated publish failure",
+                ):
+                    generate.generate_story(
+                        clip_dir=clip_dir,
+                        manifest_dest=manifest_path,
+                        tmp_root=root / "tmp",
+                        synthesizer=FakeSynth(),
+                        audio=FakeAudio(),
+                    )
+            self.assertEqual(calls["count"], 2)
+            self.assertFalse(manifest_path.exists())
+            self.assertEqual(list(clip_dir.iterdir()), [])
             self.assertEqual(list((root / "tmp").iterdir()), [])
 
     def test_prune_stale_clips_reports_unrelated(self) -> None:
@@ -517,6 +649,94 @@ class AuditionsTest(unittest.TestCase):
             self.assertEqual(
                 summary.total_size_bytes,
                 sum(entry.size_bytes for entry in summary.entries),
+            )
+            self.assertEqual(list((root / "tmp").iterdir()), [])
+
+    def test_audition_third_voice_failure_leaves_existing_files(
+        self,
+    ) -> None:
+        """A late voice failure leaves prior audition files unchanged."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            out_dir = root / "auditions"
+            generate.generate_auditions(
+                audition_dir=out_dir,
+                tmp_root=root / "tmp",
+                synthesizer=FakeSynth(),
+                audio=FakeAudio(duration_ms=4000),
+            )
+            old_files = {
+                path.name: path.read_bytes()
+                for path in sorted(out_dir.iterdir())
+            }
+            with self.assertRaisesRegex(
+                SynthesisError, "simulated synthesis failure"
+            ):
+                generate.generate_auditions(
+                    speed=1.0,
+                    audition_dir=out_dir,
+                    tmp_root=root / "tmp",
+                    synthesizer=FakeSynth(fail_on_call=3),
+                    audio=FakeAudio(duration_ms=4000),
+                )
+            self.assertEqual(
+                {
+                    path.name: path.read_bytes()
+                    for path in sorted(out_dir.iterdir())
+                },
+                old_files,
+            )
+            self.assertEqual(list((root / "tmp").iterdir()), [])
+
+    def test_audition_publish_failure_rolls_back_existing_files(
+        self,
+    ) -> None:
+        """A late audition publish failure restores earlier auditions."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            out_dir = root / "auditions"
+            generate.generate_auditions(
+                audition_dir=out_dir,
+                tmp_root=root / "tmp",
+                synthesizer=FakeSynth(),
+                audio=FakeAudio(duration_ms=4000),
+            )
+            old_files = {
+                path.name: path.read_bytes()
+                for path in sorted(out_dir.iterdir())
+            }
+            original_publish = generate._publish_file
+            calls = {"count": 0}
+
+            def failing_publish(source, destination):
+                calls["count"] += 1
+                if calls["count"] == 2:
+                    raise generate.GenerationError(
+                        "simulated audition publish failure"
+                    )
+                original_publish(source, destination)
+
+            with mock.patch(
+                "generate._publish_file", side_effect=failing_publish
+            ):
+                with self.assertRaisesRegex(
+                    generate.GenerationError,
+                    "simulated audition publish failure",
+                ):
+                    generate.generate_auditions(
+                        speed=1.0,
+                        audition_dir=out_dir,
+                        tmp_root=root / "tmp",
+                        synthesizer=FakeSynth(),
+                        audio=FakeAudio(duration_ms=4000),
+                    )
+            self.assertEqual(calls["count"], 2)
+            self.assertEqual(
+                {
+                    path.name: path.read_bytes()
+                    for path in sorted(out_dir.iterdir())
+                },
+                old_files,
             )
             self.assertEqual(list((root / "tmp").iterdir()), [])
 

@@ -40,7 +40,8 @@ as one set, encodes mono MP3 clips and writes a typed timing manifest.
 
 The ONNX files are downloaded locally into `tools/narrate/models/`, which is
 gitignored; they are never committed or bundled. URLs and digests are pinned
-in `tools/narrate/config.py`.
+in `tools/narrate/config.py`, and the runtime preflight enforces both pinned
+SHA-256 digests before loading the model.
 
 ### Runtime choice
 
@@ -127,11 +128,17 @@ the generation commands make no third-party network requests.
 
 Generation synthesizes and encodes all clips in a temporary workspace under
 `tools/narrate/tmp/` (gitignored), validates the new manifest against the
-rendered clips, then publishes clips atomically, writes `narration.json` via
-same-directory temp file + replace, and only then prunes stale owned sentence
-clips (`<page-id>-<nn>.mp3` not in the current sentence set). Unrelated files
-are left in place and reported. Any failure exits non-zero with an actionable
-message and leaves the previous valid manifest and clips intact.
+rendered clips, backs up any existing destination clips in the workspace,
+publishes clips atomically, writes `narration.json` via same-directory temp
+file + replace, and only then prunes stale owned sentence clips
+(`<page-id>-<nn>.mp3` not in the current sentence set). Unrelated files are
+left in place and reported. If clip publication or the manifest write fails,
+all destination clips are restored byte-for-byte (newly created clips are
+removed) and stale clips are not pruned. Audition generation similarly renders
+and probes all three voices in the workspace before publishing any audition
+file, restoring prior files if a late publish fails. Any failure exits
+non-zero with an actionable message and leaves the previous valid manifest,
+clips, and audition files intact.
 
 ## Loudness
 
@@ -165,9 +172,9 @@ summary values from the `ebur128` output.
 
 ## Regeneration workflow
 
-Full setup, dependency pins, model downloads and SHA-256 verification live in
-[`tools/narrate/README.md`](../../tools/narrate/README.md). From the repo root
-with the local venv and model files in place:
+Full setup, dependency pins, model downloads and automatic/manual SHA-256
+verification live in [`tools/narrate/README.md`](../../tools/narrate/README.md).
+From the repo root with the local venv and model files in place:
 
 ```powershell
 # Unit tests (system Python; stdlib only)
