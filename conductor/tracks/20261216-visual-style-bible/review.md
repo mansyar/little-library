@@ -3,29 +3,30 @@
 - **Track:** `20261216-visual-style-bible`
 - **Type:** `chore`
 - **Branch:** `chore/20261216-visual-style-bible`
-- **Range:** `6157257492eb7af68b63474990d5e77a1da8686c..d206f4d`
-- **Date:** `2026-12-16T03:58:00.000Z`
-- **Verdict:** `BLOCK`
+- **Range:** `6157257492eb7af68b63474990d5e77a1da8686c..afa2738`
+- **Date:** `2026-12-16T04:22:00.000Z`
+- **Verdict:** `PASS`
 
 ## Summary
 
-Round 1 blocked on US English and two Medium findings; all were addressed in Phase R1. Round 2 delta re-review confirms F2-F8 are fixed and fresh `pnpm verify:full` passes, but F1 remains High: residual British spellings (`metres` x2, `honoured`, `colours`), a new "Optimiztic" typo, and corrupted Round 1 F1 wording in this review record. A new Medium finding records the altered review state; a Low finding records evidence/metadata inconsistencies. Round 2 findings are fixable in Phase R2.
+Round 1 blocked on US English and two Medium findings; Phase R1 resolved those. Round 2 delta re-review confirmed F2-F8 fixed and flagged residual US English issues, a corrupted Round 1 review wording, and evidence/metadata drift; Phase R2 fixed all of them. Round 3 delta re-review verdict is PASS: no Critical, High, Medium or Low findings remain, all requirements are covered, fresh `pnpm verify:full` passes, and only non-blocking wording observations were noted.
 
 ## Verification
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| test | `pnpm test:coverage` / `pnpm verify:full` | pass (reused) | `verification/integrated.md` on verified tree `644f34a` |
-| coverage | `pnpm test:coverage` | pass — 90% statements / 89.03% branches / 92.5% functions / 90.08% lines | `verification/integrated.md` |
-| lint | `pnpm lint` | pass | `verification/integrated.md` |
-| typecheck | `pnpm check` | pass | `verification/integrated.md` |
-| build | `pnpm build` | pass — 14 precache entries / 116.05 KiB | `verification/integrated.md` |
-| E2E / visual | `pnpm verify:full` | pass — E2E 32 passed / 2 skipped Chromium+WebKit; visual baseline 1 passed | `verification/integrated.md` |
-| asset validation | `pnpm validate:assets` | pass — 7/7 checks OK | `verification/integrated.md` |
-| non-conductor diff freshness | `git diff --name-only a26e37c..HEAD -- . ':!conductor'` | empty | Reviewer check |
-| link/anchor scan | one-off read-only Node scan | pass — 0 broken paths/anchors in edited/new docs | Reviewer check |
-| stale-wording grep | `rg` over edited docs | pass — no stale Pages/next-push/foundation-only wording | Reviewer check |
-| `git diff --check` | `git diff --check 6157257..HEAD` | nit — trailing blank line in `verification/phase-1.md:49` | Low finding |
+| test | `pnpm verify:full` (R2), `pnpm test` (round 3) | pass - 36 unit tests | `verification/phase-R2.md`; round-3 reviewer check |
+| coverage | `pnpm test:coverage` | pass — 89.69% statements / 87.96% branches / 92.85% functions / 89.77% lines | `verification/phase-R2.md` |
+| lint | `pnpm lint` | pass | `verification/phase-R2.md` |
+| typecheck | `pnpm check` | pass | `verification/phase-R2.md` |
+| build | `pnpm build` | pass - 14 precache entries / 116.05 KiB | `verification/phase-R2.md` |
+| E2E / visual | `pnpm verify:full` | pass - E2E 32 passed / 2 skipped Chromium+WebKit; visual baseline 1 passed | `verification/phase-R2.md` |
+| asset validation | `pnpm validate:assets` | pass - 7/7 checks OK | `verification/phase-R2.md` |
+| non-conductor diff freshness | `git diff --name-only 687add8..HEAD -- . ':!conductor'` | empty (final commit only updates plan/metadata) | Reviewer check |
+| link/anchor scan | one-off read-only Node scan | pass - 0 broken paths/anchors in edited/new docs | Phase 4 evidence + reviewer check |
+| stale-wording grep | `rg` over edited docs | pass - no stale Pages/next-push/foundation-only wording | Phase 4 evidence |
+| spelling scan | `rg` word-boundary scan over changed/new docs | pass - clean after Phase R2 | `verification/phase-R2.md` |
+| `git diff --check` | `git diff --check 6157257..HEAD` | pass - clean | Reviewer check |
 
 ## Requirements
 
@@ -33,13 +34,13 @@ Round 1 blocked on US English and two Medium findings; all were addressed in Pha
 | --- | --- | --- | --- |
 | FR-1 | P1.T2 | `docs/art/style-bible.md` §1.1–1.9; docs inspection, Phase 1 `verify:full` | covered |
 | FR-2 | P1.T2 | `style-bible.md` §2.1–2.6 + 10 beat maps; manuscript cross-check, Phase 1 | covered |
-| FR-3 | P2.T1–T3 | 5 SVG plates + 5 previews + gallery in `style-bible.md` §2.7; 7/7 validation, E2E Chromium+WebKit, Phase 2 | partial — F2 |
+| FR-3 | P2.T1–T3 | 5 SVG plates + 5 previews + gallery in `style-bible.md` §2.7; 7/7 validation, E2E Chromium+WebKit, Phase 2; R1 fixed plate guidance | covered |
 | FR-4 | P1.T3 | `docs/art/fidelity-checklist.md`; docs inspection | covered |
 | FR-5 | P1.T3 | `docs/art/asset-conventions.md`; docs inspection | covered |
 | FR-6 | P1.T1 | `src/styles/art-tokens.css`, import in `tokens.css`; build CSS, visual baseline, unit tests | covered |
-| FR-7 | P3.T1–T2 | `tools/assets/validate-assets.ts`, unit tests, `tests/e2e/art-plates.spec.ts`, `render-art-plates.ts`; 34 unit tests, 7/7 validation, E2E 32 pass | partial — F3, F4, F6, F7 |
+| FR-7 | P3.T1-T2 | `tools/assets/validate-assets.ts`, unit tests, `tests/e2e/art-plates.spec.ts`, `render-art-plates.ts`; 36 unit tests, 7/7 validation, E2E 32 pass; R1 hardened validation/checks | covered |
 | FR-8 | P4.T1–T2 | README, product-guidelines, product, tech-stack, workflow, deployment; Phase 4 link check + read-only scans | covered |
-| NFR-1 | P1.T3, P4.T1–T2 | Style bible + guides + edited docs; link check passes, spelling check absent | partial — F1 |
+| NFR-1 | P1.T3, P4.T1-T2 | Style bible + guides + edited docs; link check passes, final spelling scan clean (phase R2) | covered |
 | NFR-2 | P1.T1, P3.T2 | Docs-only plates; no dependency/lockfile diff; dist/precache E2E, visual baseline | covered |
 | NFR-3 | P1.T1, P1.T3 | Separate art tokens; standalone fallbacks; explanatory hex in docs; validator 7/7, contrast recomputation | covered |
 | NFR-4 | P2.T1–T3 | Self-contained deterministic SVGs; combined ~83 KB; validator + E2E | covered |
@@ -47,15 +48,15 @@ Round 1 blocked on US English and two Medium findings; all were addressed in Pha
 | NFR-6 | P1.T2–T3 | Contrast pairs, 64px cues, calm-mode and non-color cues documented; contrast validator, docs inspection | covered |
 | NFR-7 | P1.T2–T3 | Global `--art-*`/layer taxonomy vs story chapter; docs inspection | covered |
 | AC-1 | P1.T2 | `style-bible.md` complete; docs inspection, Phase 1 | covered |
-| AC-2 | P2.T1–T3 | Five SVGs + previews + alt embeds; validator + E2E + docs inspection | partial — F2 |
+| AC-2 | P2.T1-T3 | Five SVGs + previews + alt embeds; validator + E2E + docs inspection; R1 alignment verified | covered |
 | AC-3 | P1.T3 | `fidelity-checklist.md`; docs inspection | covered |
 | AC-4 | P1.T3 | `asset-conventions.md`; docs inspection | covered |
 | AC-5 | P1.T1 | `art-tokens.css`, `tokens.css`; build CSS + visual baseline + unit tests | covered |
-| AC-6 | P3.T1 | Validator + negative unit tests; 34 tests, 7/7 validation | partial — F3 |
+| AC-6 | P3.T1 | Validator + negative unit tests; 36 tests, 7/7 validation; R1 XML/local-ref/prose tests added | covered |
 | AC-7 | P3.T2 | `art-plates.spec.ts`; Chromium + WebKit passes, 10 screenshots | covered |
 | AC-8 | P4.T1–T2 | README + conductor docs + deployment; Phase 4 evidence, link/stale scans | covered |
 | AC-9 | P2.T3, P3.T2 | No dependency changes; docs-only; E2E dist/sw assertions, build output | covered |
-| AC-10 | P1.T2–T3, P4 | Taxonomy/links correct; British spellings remain | partial — F1 |
+| AC-10 | P1.T2-T3, P4 | Taxonomy/links correct; US English cleanup complete in R2 | covered |
 
 ## Findings
 
@@ -170,13 +171,23 @@ Round 1 blocked on US English and two Medium findings; all were addressed in Pha
   - **Requirement:** NFR-1 / plan compliance.
   - **Test gap:** none automated.
 
+## Round 3 Delta Re-review
+
+- **Scope:** `6157257492eb7af68b63474990d5e77a1da8686c..afa2738`, focusing on `687add8` and `afa2738`.
+- **Verdict:** `PASS`.
+- **Round 2 findings:** F1-R2 resolved (Optimistic, meters, honored, colors fixed; scan clean); M1-New resolved (Round 1 F1 wording restored in `58d4de2`; `687add8` does not touch `review.md`; `phase-R1.md` records deviations); L1-New resolved (Phase 4/Phase R1 evidence accurate; metadata progress 6 phases / 16 tasks, checkpoints resolve).
+- **Round 1 F2-F8:** no regressions; spot-checked validator/tests/plates/Playwright checks.
+- **Findings:** Critical none, High none, Medium none, Low none. Two non-blocking wording observations only (Round 1 F1 Fix line uses `license`/`licenses`; historical "scan clean" wording in Phase R1 row is qualified by its correction note and Phase R2).
+- **Verification:** reviewer ran `pnpm test` (36/36), `pnpm validate:assets` (7/7), `pnpm format:check` (pass), `git diff --check` (clean); reused fresh Phase R2 `pnpm verify:full` pass on tree `687add8` whose implementation files are identical to HEAD (final commit changed only plan/metadata).
+- **Requirements:** FR-1..FR-8, NFR-1..NFR-7, AC-1..AC-10 all covered.
+
 ## Overrides
 
 - none
 
 ## Plan compliance
 
-All four phases are verified with Result, Checkpoint, and Evidence; all 10 tasks are checked and trace to implemented artifacts. Checkpoints `c68ace5`, `b07f95a`, `994f25f`, `7161aea` resolve. The only out-of-Touches change is the documented Phase 4 fix of three heading anchors in `docs/art/style-bible.md`. Pre-existing archived `pr.md` broken links were left untouched as reported.
+All six phases (1-4, R1, R2) are verified with Result, Checkpoint, and Evidence; all 16 tasks are checked and trace to implemented artifacts. Checkpoints `c68ace5`, `b07f95a`, `994f25f`, `7161aea`, `e5bda66`, `687add8` resolve. Documented deviations cover the Phase 4 fix of three heading anchors in `docs/art/style-bible.md` and the historical Round 1 out-of-Touches edits to `phase-2.md`, `phase-3.md`, and `review.md` (review record restored through the review workflow). Pre-existing archived `pr.md` broken links were left untouched as reported.
 
 ## Out of scope
 
@@ -187,10 +198,10 @@ All four phases are verified with Result, Checkpoint, and Evidence; all 10 tasks
 
 ## Debt
 
-- Automated link/spelling checks are not wired into `pnpm verify`; Phase 4 used a one-off link script and US English drifted.
+- Automated link/spelling checks are not wired into `pnpm verify`; Phase 4 used a one-off link script and review rounds used manual word-boundary scans.
 - No automated check that committed preview PNGs are regenerated after SVG edits (presence + dimensions only).
 - Reference-plate content consistency is manual review.
-- Validator XML checking is lightweight; should be tightened as part of F3.
+- Validator XML checking remains a lightweight hand-written check (hardened in R1 with entity/attribute/local-ref/prose tests).
 
 ## Doc sync
 
@@ -202,3 +213,4 @@ All four phases are verified with Result, Checkpoint, and Evidence; all 10 tasks
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 1 | 2 | 5 | 0 |
 | 2 (delta) | BLOCK | 0 | 1 | 1 | 1 | 7 (F2-F8) |
+| 3 (delta) | PASS | 0 | 0 | 0 | 0 | all round 2 findings |
