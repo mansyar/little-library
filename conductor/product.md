@@ -54,7 +54,7 @@
 ## Production Approach: Agent-Generated, Refined, Modular Assets
 
 - **All assets are agent-generated.** Story adaptation, SVG illustration (characters, props, backgrounds), animation and motion presets, layout/UI, narration via Kokoro TTS, and any audio/SFX are produced by AI agents under human direction. The human role is art director, editor and QA: judging output, asking for revisions and approving each asset. No commissioned illustration or voice talent in v1.
-- **Refined to production grade.** First-pass agent output is treated as a draft. Every asset goes through a visible refinement loop: generate → render/capture → critique against the [visual style bible](../docs/art/style-bible.md) and [fidelity checklist](../docs/art/fidelity-checklist.md) → revise → re-test on target devices → approve. "Production grade" means a coherent palette, light and line style; clean silhouettes and typography; warmth and character appeal; no unintended artefacts; accessible contrast; smooth tablet performance; and conformance with [asset conventions](../docs/art/asset-conventions.md).
+- **Refined to production grade.** First-pass agent output is treated as a draft. Every asset goes through a visible refinement loop: generate → render/capture → critique against the [visual style bible](../docs/art/style-bible.md) and [fidelity checklist](../docs/art/fidelity-checklist.md) → revise → re-test on target devices → approve. "Production grade" means a coherent palette, light and line style; clean silhouettes and typography; warmth and character appeal; no unintended artifacts; accessible contrast; smooth tablet performance; and conformance with [asset conventions](../docs/art/asset-conventions.md).
 - **Modular and reusable.** Assets are built as reusable building blocks: tokenised palettes and lighting, layered background/depth kits, character rigs with expression/prop swaps, reusable UI controls, motion/easing presets, the narration manifest schema, and generation/QA scripts. v1 ships one story, but every asset should be reusable or extensible in later stories rather than a disposable one-off.
 
 ## Constraints
@@ -64,7 +64,7 @@
 - Tablet landscape is the primary design and testing target; phone portrait is a best-effort fallback, not a separately art-directed layout in v1.
 - Public-domain source text only; no modern copyrighted retellings.
 - Agent-generated assets must be produced with tools and models that permit the intended public showcase use (e.g. Kokoro Apache-2.0 weights, OFL fonts, no copied copyrighted inputs).
-- Kokoro weights are Apache-2.0; check licences of any redistributed dependencies and bundle only owned/OFL fonts and original art.
+- Kokoro weights are Apache-2.0; check licenses of any redistributed dependencies and bundle only owned/OFL fonts and original art.
 
 ## Integrations & External Dependencies
 
@@ -74,7 +74,7 @@
 
 ## Risks & Unknowns
 
-- **Agent-generated asset quality (primary):** first-pass art, animation, text and TTS can feel generic or contain artefacts. Mitigate with an explicit style bible, iterative visual critique, reference quality bars and real-device QA; keep human narration as an approved fallback for audio.
+- **Agent-generated asset quality (primary):** first-pass art, animation, text and TTS can feel generic or contain artifacts. Mitigate with an explicit style bible, iterative visual critique, reference quality bars and real-device QA; keep human narration as an approved fallback for audio.
 - **Art volume:** 8–12 illustrated pages plus layers and motion is large for one person. Mitigate with a compact page count (start at ~8–10), reusable depth/rig rules and a tight style guide.
 - **Reuse vs. over-engineering:** design modules for reuse without accidentally building a multi-book platform in v1.
 - **Tablet performance:** SVG filters and parallax can stutter on older iPads; budgets and real-device testing are required from the first prototype.

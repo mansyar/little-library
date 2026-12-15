@@ -26,57 +26,57 @@
   <g id="layer-stack-panel">
     <rect x="56" y="140" width="700" height="540" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
     <text x="84" y="184" class="head section" fill="var(--art-ui-ink, #2b2118)">Depth layers · back to front</text>
-    <text x="84" y="208" class="label note" fill="var(--art-ui-ink-soft, #574535)">Parallax factor is relative pointer/scroll travel · 0 = pinned, 1 = full foreground travel</text>
+    <text x="84" y="208" class="label note" fill="var(--art-ui-ink-soft, #574535)">Parallax multiplier relative to stage: 0 = fixed, 1 = moves with stage; foreground moves faster</text>
 
     <!-- 7 layer cards -->
     <g id="stack-sky">
       <rect x="84" y="230" width="644" height="52" rx="14" fill="var(--art-depth-sky-top, #bfe3ef)" />
       <text x="104" y="260" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">1 · sky</text>
       <text x="260" y="260" class="label note" fill="var(--art-ui-ink-soft, #574535)">gradient + sun + clouds</text>
-      <rect x="592" y="244" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="262" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.00–0.10</text>
+      <rect x="566" y="244" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="262" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0-0.15x</text>
     </g>
     <g id="stack-far">
       <rect x="84" y="292" width="644" height="52" rx="14" fill="var(--art-depth-far, #8fbfa0)" />
       <text x="104" y="322" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">2 · far</text>
       <text x="260" y="322" class="label note" fill="var(--art-ui-ink-soft, #574535)">hills, distant canopy</text>
-      <rect x="592" y="306" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="324" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.15–0.25</text>
+      <rect x="566" y="306" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="324" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.2-0.35x</text>
     </g>
     <g id="stack-mid">
       <rect x="84" y="354" width="644" height="52" rx="14" fill="var(--art-depth-mid, #6fa86a)" />
       <text x="104" y="384" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">3 · mid</text>
       <text x="260" y="384" class="label note" fill="var(--art-ui-ink-soft, #574535)">meadow, path, oak, landmarks</text>
-      <rect x="592" y="368" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="386" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.35–0.50</text>
+      <rect x="566" y="368" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="386" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.45-0.65x</text>
     </g>
     <g id="stack-cast">
       <rect x="84" y="416" width="644" height="52" rx="14" fill="var(--art-meadow-buttercup, #ffe27a)" />
       <text x="104" y="446" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">4 · cast</text>
       <text x="260" y="446" class="label note" fill="var(--art-ui-ink-soft, #574535)">Tortoise, Hare, moving friends</text>
-      <rect x="592" y="430" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="448" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.55–0.70</text>
+      <rect x="566" y="430" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="448" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.75-0.9x</text>
     </g>
     <g id="stack-interactive">
       <rect x="84" y="478" width="644" height="52" rx="14" fill="var(--art-meadow-blossom, #f6b7b0)" />
       <text x="104" y="508" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">5 · interactive</text>
       <text x="260" y="508" class="label note" fill="var(--art-ui-ink-soft, #574535)">tap cues, 64 px+ hit zones</text>
-      <rect x="592" y="492" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="510" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.70–0.80</text>
+      <rect x="566" y="492" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="510" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">matches parent plane</text>
     </g>
     <g id="stack-foreground">
       <rect x="84" y="540" width="644" height="52" rx="14" fill="var(--art-depth-foreground, #3f7a48)" />
       <text x="104" y="570" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">6 · foreground</text>
       <text x="260" y="570" class="label note" fill="var(--art-ui-on-accent, #fffaf1)">edge leaves, near flowers</text>
-      <rect x="592" y="554" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="572" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.85–1.00</text>
+      <rect x="566" y="554" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="572" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">1.05-1.2x</text>
     </g>
     <g id="stack-overlay">
       <rect x="84" y="602" width="644" height="52" rx="14" fill="var(--art-depth-overlay, #ffcf87)" />
       <text x="104" y="632" class="head" font-size="18" fill="var(--art-ui-ink, #2b2118)">7 · light-atmosphere</text>
       <text x="310" y="632" class="label note" fill="var(--art-ui-ink-soft, #574535)">sunbeams, dapple, warm/cool wash</text>
-      <rect x="592" y="616" width="116" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
-      <text x="650" y="634" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">mixed</text>
+      <rect x="566" y="616" width="152" height="26" rx="13" fill="var(--art-ui-surface, #fffaf1)" />
+      <text x="642" y="634" class="label note" text-anchor="middle" fill="var(--art-ui-ink, #2b2118)">0.1-0.3x or fixed</text>
     </g>
   </g>
 

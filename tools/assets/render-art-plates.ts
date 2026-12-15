@@ -2,11 +2,12 @@ import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
-
-const REFERENCE_DIR = 'docs/art/reference';
-const PREVIEW_DIR = 'docs/art/reference/previews';
-const PLATE_WIDTH = 1600;
-const PLATE_HEIGHT = 1000;
+import {
+  ART_PREVIEW_DIR,
+  ART_REFERENCE_DIR,
+  PLATE_HEIGHT,
+  PLATE_WIDTH,
+} from './validate-assets.ts';
 
 /**
  * Lists the SVG master plates in deterministic filename order.
@@ -21,13 +22,13 @@ export function listPlateFiles(referenceDir: string): string[] {
  * Renders every reference plate SVG to a committed PNG preview with Chromium.
  */
 export async function renderArtPlates(root: string): Promise<string[]> {
-  const referenceDir = resolve(root, REFERENCE_DIR);
-  const previewDir = resolve(root, PREVIEW_DIR);
+  const referenceDir = resolve(root, ART_REFERENCE_DIR);
+  const previewDir = resolve(root, ART_PREVIEW_DIR);
   mkdirSync(previewDir, { recursive: true });
 
   const plates = listPlateFiles(referenceDir);
   if (plates.length === 0) {
-    throw new Error(`No SVG reference plates found in ${REFERENCE_DIR}.`);
+    throw new Error(`No SVG reference plates found in ${ART_REFERENCE_DIR}.`);
   }
 
   const browser = await chromium.launch();
@@ -52,7 +53,7 @@ export async function renderArtPlates(root: string): Promise<string[]> {
           path: pngPath,
           clip: { x: 0, y: 0, width: PLATE_WIDTH, height: PLATE_HEIGHT },
         });
-        written.push(join(PREVIEW_DIR, pngName));
+        written.push(join(ART_PREVIEW_DIR, pngName));
       } finally {
         await page.close();
       }

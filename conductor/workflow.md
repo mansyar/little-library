@@ -100,7 +100,7 @@ pnpm format:check
 pnpm format
 pnpm check
 
-# Validate tokens, art tokens, reference plates, manifest, icons, fonts and licences
+# Validate tokens, art tokens, reference plates, manifest, icons, fonts and licenses
 pnpm validate:assets
 
 # Browser checks
@@ -175,9 +175,9 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 
 - **Static:** `pnpm format:check`, `pnpm lint` (oxlint), `pnpm check` (svelte-check), `pnpm build`. Because oxlint does not lint Svelte templates, template correctness leans on svelte-check, axe and Playwright.
 - **Unit (Vitest):** manifest and Zod schema validation, cue/timing helpers, `AudioController` state logic, path/motion utilities, asset validators.
-- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the manifest, icons, fonts and licence files (and will cover story manifests, SVG parts/scenes and audio references as those arrive). It is pure Node and needs no Python environment.
+- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the manifest, icons, fonts and license files (and will cover story manifests, SVG parts/scenes and audio references as those arrive). It is pure Node and needs no Python environment.
 - **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load.
-- **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behaviour. Zero critical or serious violations.
+- **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior. Zero critical or serious violations.
 - **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every page and key interaction state.
 
 Integration, contract and smoke are not separate layers: the app has no backend, and the E2E walkthrough plus unit tests cover module boundaries and startup. Real iPad Safari QA is a human-only exception.

@@ -82,7 +82,7 @@ export const REQUIRED_ICONS: readonly RequiredIcon[] = [
 ];
 
 export const TOKEN_GROUPS: readonly TokenGroup[] = [
-  { name: 'colour', prefix: '--color-' },
+  { name: 'color', prefix: '--color-' },
   { name: 'typography', prefix: '--type-' },
   { name: 'spacing', prefix: '--space-' },
   { name: 'radius', prefix: '--radius-' },
@@ -404,6 +404,26 @@ function contrastRatio(
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function findEntityError(value: string): string | undefined {
+  let cursor = 0;
+  while (cursor < value.length) {
+    const amp = value.indexOf('&', cursor);
+    if (amp === -1) {
+      return undefined;
+    }
+    const semicolon = value.indexOf(';', amp + 1);
+    if (semicolon === -1) {
+      return 'unescaped ampersand or unterminated entity reference';
+    }
+    const entity = value.slice(amp + 1, semicolon);
+    if (!/^(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+)$/.test(entity)) {
+      return `invalid entity reference "&${entity};"`;
+    }
+    cursor = semicolon + 1;
+  }
+  return undefined;
+}
+
 /** Checks that a reference plate is well-formed XML with one root element. */
 function findXmlError(source: string): string | undefined {
   let index = 0;
@@ -414,15 +434,27 @@ function findXmlError(source: string): string | undefined {
     const nextTag = source.indexOf('<', index);
     if (nextTag === -1) {
       const trailing = source.slice(index).trim();
-      if (trailing.length > 0 && stack.length === 0) {
-        return 'text content outside the root element';
+      if (trailing.length > 0) {
+        if (stack.length === 0) {
+          return 'text content outside the root element';
+        }
+        const entityError = findEntityError(trailing);
+        if (entityError !== undefined) {
+          return `${entityError} in text content`;
+        }
       }
       break;
     }
 
     const text = source.slice(index, nextTag).trim();
-    if (text.length > 0 && stack.length === 0) {
-      return 'text content outside the root element';
+    if (text.length > 0) {
+      if (stack.length === 0) {
+        return 'text content outside the root element';
+      }
+      const entityError = findEntityError(text);
+      if (entityError !== undefined) {
+        return `${entityError} in text content`;
+      }
     }
 
     if (source.startsWith('<!--', nextTag)) {
@@ -495,6 +527,25 @@ function findXmlError(source: string): string | undefined {
     if (name === undefined) {
       return `malformed opening tag near offset ${nextTag}`;
     }
+    const attributesText = openMatch[2] ?? '';
+    const seenAttributes = new Set<string>();
+    for (const attributeMatch of attributesText.matchAll(
+      /([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+    )) {
+      const attributeName = attributeMatch[1] ?? '';
+      if (seenAttributes.has(attributeName)) {
+        return `duplicate attribute "${attributeName}" on <${name}>`;
+      }
+      seenAttributes.add(attributeName);
+      const attributeValue = attributeMatch[2] ?? attributeMatch[3] ?? '';
+      if (attributeValue.includes('<')) {
+        return `invalid "<" in attribute "${attributeName}" on <${name}>`;
+      }
+      const entityError = findEntityError(attributeValue);
+      if (entityError !== undefined) {
+        return `${entityError} in attribute "${attributeName}" on <${name}>`;
+      }
+    }
     const selfClosing = openMatch[3] === '/';
     if (stack.length === 0) {
       if (rootSeen) {
@@ -519,23 +570,28 @@ function findXmlError(source: string): string | undefined {
 
 function findExternalResource(markup: string): string | undefined {
   const withoutXmlns = markup.replace(/\sxmlns(?::[a-z0-9-]+)?\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
-  if (/https?:\/\//i.test(withoutXmlns)) {
+  const styleBlocks = [...withoutXmlns.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/gi)].map(
+    (match) => match[0],
+  );
+  const tagsWithoutText = withoutXmlns.replace(/>[^<]*</g, '><');
+  const inspectable = `${tagsWithoutText}\n${styleBlocks.join('\n')}`;
+  if (/https?:\/\//i.test(inspectable)) {
     return 'http(s) URL';
   }
-  if (/@import\b/i.test(withoutXmlns)) {
+  if (/@import\b/i.test(inspectable)) {
     return 'CSS @import';
   }
-  for (const match of withoutXmlns.matchAll(/\s(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+  for (const match of inspectable.matchAll(/\s(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
     const target = match[1] ?? match[2] ?? '';
     if (!target.startsWith('#')) {
       return `href="${target}"`;
     }
   }
-  for (const match of withoutXmlns.matchAll(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+  for (const match of inspectable.matchAll(/\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
     const target = match[1] ?? match[2] ?? '';
     return `src="${target}"`;
   }
-  for (const match of withoutXmlns.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/gi)) {
+  for (const match of inspectable.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/gi)) {
     const target = match[1] ?? match[2] ?? match[3] ?? '';
     if (!target.startsWith('#')) {
       return `url(${target})`;
@@ -656,10 +712,15 @@ function checkReferencePlate(
       /var\(\s*--art-[a-z0-9-]+\s*(?:,[^)]*)?\)/gi,
       '',
     );
-    const rawColor = /(#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i.exec(withoutTokenUses);
+    const withoutLocalReferences = withoutTokenUses
+      .replace(/\b(?:xlink:)?href\s*=\s*(?:"#[^"]*"|'#[^']*')/gi, '')
+      .replace(/url\(\s*(?:"#[^"]*"|'#[^']*'|#[\w:.-]+)\s*\)/gi, '');
+    const rawColor = /(#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i.exec(
+      withoutLocalReferences,
+    );
     if (rawColor?.[0] !== undefined) {
       errors.push(
-        `art plate ${relativePath} uses raw colour literal "${rawColor[0]}" outside an art-token fallback`,
+        `art plate ${relativePath} uses raw color literal "${rawColor[0]}" outside an art-token fallback`,
       );
     }
   }
@@ -745,7 +806,7 @@ export const artTokensCheck: AssetCheck = {
       if (foreground === undefined || background === undefined) {
         const invalidToken = foreground === undefined ? pair.foreground : pair.background;
         errors.push(
-          `contrast pair "${pair.name}" requires a hex colour for ${invalidToken} in ${ART_TOKENS_PATH}`,
+          `contrast pair "${pair.name}" requires a hex color for ${invalidToken} in ${ART_TOKENS_PATH}`,
         );
         continue;
       }
@@ -805,7 +866,7 @@ export const artPlatesCheck: AssetCheck = {
   },
 };
 
-/** Verifies the web app manifest fields, token-derived colours and icon references. */
+/** Verifies the web app manifest fields, token-derived colors and icon references. */
 export const manifestCheck: AssetCheck = {
   name: 'manifest',
   run(root) {
@@ -841,7 +902,7 @@ export const manifestCheck: AssetCheck = {
 
     const tokensCss = readText(join(root, TOKENS_PATH));
     if (tokensCss === undefined) {
-      errors.push(`cannot verify manifest colours: missing token source ${TOKENS_PATH}`);
+      errors.push(`cannot verify manifest colors: missing token source ${TOKENS_PATH}`);
     } else {
       const tokens = parseTokenValues(tokensCss);
       for (const [field, token] of [
@@ -858,7 +919,7 @@ export const manifestCheck: AssetCheck = {
         }
         if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) {
           errors.push(
-            `manifest "${field}" must be a 6-digit hex colour matching token "${token}" (${expected})`,
+            `manifest "${field}" must be a 6-digit hex color matching token "${token}" (${expected})`,
           );
         } else if (value.toLowerCase() !== expected.toLowerCase()) {
           errors.push(
@@ -972,7 +1033,7 @@ export const fontsCheck: AssetCheck = {
   },
 };
 
-/** Verifies the bundled OFL licence texts for both font families. */
+/** Verifies the bundled OFL license texts for both font families. */
 export const licensesCheck: AssetCheck = {
   name: 'licenses',
   run(root) {
@@ -981,7 +1042,7 @@ export const licensesCheck: AssetCheck = {
       const relativePath = `${LICENSES_DIR}/${license.file}`;
       const text = readText(join(root, relativePath));
       if (text === undefined) {
-        errors.push(`missing ${license.name} OFL licence file ${relativePath}`);
+        errors.push(`missing ${license.name} OFL license file ${relativePath}`);
       } else if (!/SIL Open Font License/i.test(text)) {
         errors.push(`${relativePath} does not contain the SIL Open Font License text`);
       }
@@ -990,7 +1051,7 @@ export const licensesCheck: AssetCheck = {
   },
 };
 
-/** Default contract: app/art tokens, reference plates, manifest, icons, fonts and OFL licences. */
+/** Default contract: app/art tokens, reference plates, manifest, icons, fonts and OFL licenses. */
 export const DEFAULT_CHECKS: readonly AssetCheck[] = [
   tokensCheck,
   artTokensCheck,

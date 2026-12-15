@@ -67,7 +67,7 @@ The track's tokens, plates, validator, tests and docs are broadly complete and v
 
 - **F1 (H1) — NFR-1 / AC-10: new and edited docs do not use US English**
   - **File:** `docs/art/style-bible.md:13, 83, 98, 312, 315, 319, 322, 329, 336`; `docs/art/fidelity-checklist.md:26, 64, 113, 122, 144, 150, 182`; `docs/art/asset-conventions.md:20, 172, 210, 214, 215, 222, 244`; added lines in `README.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `docs/deployment.md`.
-  - **What:** New docs use British spellings (`colour`, `centred`, `optimise`/`optimiser`/`optimisation`, `licences`, `behaviour`); `style-bible.md:98` mixes both (`colour-only` and `color`). `phase-4.md` inaccurately claims all edited docs use US English.
+  - **What:** New docs use British spellings (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `licenses`, `behavior`); `style-bible.md:98` mixes both (`color-only` and `color`). `phase-4.md` inaccurately claims all edited docs use US English.
   - **Why:** NFR-1 ("Docs are written in clear US English") and AC-10 explicitly require US English.
   - **Fix:** Convert the three new art docs and touched lines in README/conductor docs to US English (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `licenses`, `behavior`); re-run format and link checks; update `phase-4.md` evidence through the workflow.
   - **Requirement:** NFR-1, AC-10.

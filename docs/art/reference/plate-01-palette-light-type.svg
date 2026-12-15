@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
   <title id="plate-title">Plate 1 — Palette, light and type swatch sheet</title>
-  <desc id="plate-desc">A reference sheet of Little Library art tokens: the sunlit meadow palette, light and shadow swatches, character colours, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.</desc>
+  <desc id="plate-desc">A reference sheet of Little Library art tokens: the sunlit meadow palette, light and shadow swatches, character colors, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.</desc>
   <style>
     .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
     .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
@@ -149,9 +149,9 @@
     </g>
   </g>
 
-  <!-- Character colours -->
+  <!-- Character colors -->
   <g id="palette-characters">
-    <text x="64" y="612" class="head section" fill="var(--art-ui-ink, #2b2118)">Character colours <tspan class="label tiny" fill="var(--art-ui-ink-soft, #574535)">· --art-char-*</tspan></text>
+    <text x="64" y="612" class="head section" fill="var(--art-ui-ink, #2b2118)">Character colors <tspan class="label tiny" fill="var(--art-ui-ink-soft, #574535)">· --art-char-*</tspan></text>
     <g id="swatch-char-tortoise-skin">
       <rect x="64" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
       <text x="70" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">tortoise-skin</text>

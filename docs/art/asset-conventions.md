@@ -17,7 +17,7 @@ These conventions keep art modular, deterministic, accessible and cheap to rende
 
 ### 1.2 Centered 4:3 safe zone
 
-The centred 4:3 safe area at full stage height is:
+The centered 4:3 safe area at full stage height is:
 
 | Bound          | Value                 | Notes                                           |
 | -------------- | --------------------- | ----------------------------------------------- |
@@ -169,7 +169,7 @@ Rules for docs annotation text:
 
 ### 5.1 Single source of truth
 
-Art colours live only in [`src/styles/art-tokens.css`](../../src/styles/art-tokens.css) as `--art-*` custom properties. App components consume them via `var(--art-…)`. Style-bible prose names tokens, not raw hex values, except when quoting an exact token value for explanation.
+Art colors live only in [`src/styles/art-tokens.css`](../../src/styles/art-tokens.css) as `--art-*` custom properties. App components consume them via `var(--art-…)`. Style-bible prose names tokens, not raw hex values, except when quoting an exact token value for explanation.
 
 The existing `--color-*` tokens and dusk theme overrides remain separate and untouched in value; `src/styles/tokens.css` imports `art-tokens.css` so the built CSS includes the art layer.
 
@@ -207,19 +207,19 @@ The validator fails with the token pair, measured ratio and threshold when a pai
 
 ---
 
-## 6. Lint, format, optimise and validation
+## 6. Lint, format, optimize and validation
 
 ### 6.1 Formatting and lint
 
-- TypeScript tooling and tests use oxlint/oxfmt as configured. SVG files are documentation/reference art masters; keep them hand-formatted consistently (2-space indentation, lowercase tags/attributes, double-quoted attributes, one element per line where practical) and do not let an optimiser rewrite semantic IDs, `<title>`/`<desc>`, layer order, `data-*` hooks or token fallbacks.
-- If an SVG optimiser is used in RM-5, configure it to preserve IDs, titles/descriptions, data attributes, `var()` fallbacks and `<use>` references, then re-run validation and render checks.
+- TypeScript tooling and tests use oxlint/oxfmt as configured. SVG files are documentation/reference art masters; keep them hand-formatted consistently (2-space indentation, lowercase tags/attributes, double-quoted attributes, one element per line where practical) and do not let an optimizer rewrite semantic IDs, `<title>`/`<desc>`, layer order, `data-*` hooks or token fallbacks.
+- If an SVG optimizer is used in RM-5, configure it to preserve IDs, titles/descriptions, data attributes, `var()` fallbacks and `<use>` references, then re-run validation and render checks.
 - No new runtime/dev dependencies are required by the art docs, tokens, renderer or validator; use the existing Playwright/Node toolchain.
 
 ### 6.2 Validation and render checks
 
 `pnpm validate:assets` (wired into `pnpm verify`) enforces:
 
-- Required app tokens/manifest/icons/fonts/licences (existing checks).
+- Required app tokens/manifest/icons/fonts/licenses (existing checks).
 - Required `--art-*` token groups and properties are present in `src/styles/art-tokens.css`.
 - Declared WCAG contrast pairs meet their thresholds on the base palette.
 - All five reference SVGs and their PNG previews exist with expected structure.
@@ -241,7 +241,7 @@ The renderer uses the existing Playwright Chromium install, renders each `docs/a
 
 ## 7. Proposed folder conventions for the future art kit and gallery
 
-RM-5 will build the production art kit, optimisation tooling and gallery. To avoid renames later, adopt this layout (or document an equivalent once RM-5 is planned):
+RM-5 will build the production art kit, optimization tooling and gallery. To avoid renames later, adopt this layout (or document an equivalent once RM-5 is planned):
 
 ```text
 docs/art/

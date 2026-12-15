@@ -6,7 +6,7 @@ A quiet corner for stories, made for children and their grown-ups.
 
 ## What it is
 
-Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It ships a minimal branded start screen on a single design-token source, with self-hosted open-licence fonts, no runtime services and no third-party network requests.
+Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It ships a minimal branded start screen on a single design-token source, with self-hosted open-license fonts, no runtime services and no third-party network requests.
 
 ## Stack
 
@@ -46,7 +46,7 @@ The second command downloads the Playwright browser engines used by `pnpm test:e
 | `pnpm format`                                       | Format files with oxfmt.                                                                            |
 | `pnpm format:check`                                 | Check formatting without writing.                                                                   |
 | `pnpm check`                                        | Typecheck Svelte and TypeScript with `svelte-check`.                                                |
-| `pnpm validate:assets`                              | Validate tokens, art tokens, contrast pairs, reference plates, manifest, icons, fonts and licences. |
+| `pnpm validate:assets`                              | Validate tokens, art tokens, contrast pairs, reference plates, manifest, icons, fonts and licenses. |
 | `node tools/assets/render-art-plates.ts`            | Regenerate the PNG previews for the five docs-only SVG reference plates (uses Playwright Chromium). |
 | `pnpm test:e2e`                                     | Build, preview and run Playwright E2E, axe and art-plate render checks on Chromium and WebKit.      |
 | `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                   |
@@ -95,9 +95,9 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 .
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
-├── docs/                    # deployment runbook, dependency licences and art direction
+├── docs/                    # deployment runbook, dependency licenses and art direction
 │   └── art/                 # style bible, fidelity checklist, asset conventions, reference plates
-├── public/                  # static assets served as-is (icons, font licence texts)
+├── public/                  # static assets served as-is (icons, font license texts)
 │   ├── fonts/licenses/      # Andika-OFL.txt, Fredoka-OFL.txt
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
 ├── src/
@@ -125,7 +125,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 
 ## Design tokens
 
-All design values live in `src/styles/tokens.css` as CSS custom properties for colour, typography, spacing, radius, shadow, motion and layout. Components read tokens only through `var(--token)`. The global art token layer lives in `src/styles/art-tokens.css`, imported by `tokens.css`, and defines `--art-*` groups for the meadow palette, light/shadow, characters, depth/atmosphere and text-safe/UI pairs. Art docs and SVG plates use these token names, and `pnpm validate:assets` checks token groups, contrast pairs and plate fallbacks.
+All design values live in `src/styles/tokens.css` as CSS custom properties for color, typography, spacing, radius, shadow, motion and layout. Components read tokens only through `var(--token)`. The global art token layer lives in `src/styles/art-tokens.css`, imported by `tokens.css`, and defines `--art-*` groups for the meadow palette, light/shadow, characters, depth/atmosphere and text-safe/UI pairs. Art docs and SVG plates use these token names, and `pnpm validate:assets` checks token groups, contrast pairs and plate fallbacks.
 
 Tokens are override-ready: a theme can set any custom property on the root element without touching components. A `data-theme="dusk"` example is included:
 
@@ -133,14 +133,14 @@ Tokens are override-ready: a theme can set any custom property on the root eleme
 <html lang="en" data-theme="dusk">
 ```
 
-The manifest colours in `tools/assets/manifest.json` mirror the base `--color-accent` and `--color-paper` tokens, and `pnpm validate:assets` keeps them in sync.
+The manifest colors in `tools/assets/manifest.json` mirror the base `--color-accent` and `--color-paper` tokens, and `pnpm validate:assets` keeps them in sync.
 
 ## Fonts
 
 - Body: Andika (400, 700)
 - Display: Fredoka (500, 600), selectable through the `--type-display-family` token
 
-Both families are self-hosted as bundled WOFF2 files under `src/assets/fonts/`, declared in `src/styles/fonts.css` with `font-display: swap`. No font requests leave the app origin. The full licence texts are bundled at:
+Both families are self-hosted as bundled WOFF2 files under `src/assets/fonts/`, declared in `src/styles/fonts.css` with `font-display: swap`. No font requests leave the app origin. The full license texts are bundled at:
 
 - `public/fonts/licenses/Andika-OFL.txt`
 - `public/fonts/licenses/Fredoka-OFL.txt`
@@ -150,7 +150,7 @@ Both families are licensed under the SIL Open Font License 1.1.
 ## PWA notes
 
 - The manifest is sourced from `tools/assets/manifest.json` and wired through `vite-plugin-pwa` in `vite.config.ts`.
-- Placeholder icons live in `public/icons/`: `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. They are simple token-coloured marks to be replaced later.
+- Placeholder icons live in `public/icons/`: `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. They are simple token-colored marks to be replaced later.
 - The service worker is generated at build time and registered only in production. `pnpm dev` does not register it.
 - Full offline and install/update UX is deferred to RM-16. This scaffold only provides the build foundation.
 
@@ -158,6 +158,6 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 The manuscript and story brief for _The Sunny Meadow Race_ and the visual art-direction foundation exist in this repository, but there is no reader shell, page navigation, production art pipeline, audio, narration, backend or accounts yet. The start screen remains the only live app surface. CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
-## Licence
+## License
 
-App code is MIT licensed — see `LICENSE`. Font and dependency licences are recorded in `docs/dependency-licenses.md`.
+App code is MIT licensed — see `LICENSE`. Font and dependency licenses are recorded in `docs/dependency-licenses.md`.

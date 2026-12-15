@@ -10,7 +10,7 @@ Companion documents:
 
 - [Fidelity checklist](./fidelity-checklist.md) — the observable, reviewable definition of "production grade".
 - [Asset conventions](./asset-conventions.md) — modular SVG structure, stage geometry, layer names, naming and authoring rules.
-- [Art tokens](../../src/styles/art-tokens.css) — the single source of truth for every art colour value.
+- [Art tokens](../../src/styles/art-tokens.css) — the single source of truth for every art color value.
 
 > **Creative permission.** This bible is a production quality bar, not a cage. A story may deliberately break any guideline when the result is safer, kinder, clearer, more accessible, or simply more beautiful. Document every deliberate deviation in the story's art notes with the reason and the affected pages or assets. Undocumented drift is the only thing this bible treats as a defect.
 
@@ -25,7 +25,7 @@ Little Library looks like a favorite picture book that has been carefully cut ou
 - **Warm gouache picture-book surface.** Broad, opaque, hand-painted color shapes with soft internal variation, gentle edge wobble and visible paper tooth. Nothing looks like sterile flat vector clip art, glossy 3D plastic or a generic icon pack.
 - **Paper-cut depth.** Each depth plane reads as a matte card cut from painted paper, with a subtle lifted edge, soft cast shadow and atmospheric color shift as it recedes. Overlaps are clean and intentional; there is no muddy airbrushing between layers.
 - **Calm density.** Every spread has one clear focal subject, generous breathing space and a quiet value structure. Detail is concentrated where the story wants the eye to pause — never sprinkled evenly everywhere.
-- **Optimistic, safe, unhurried.** Rounded forms, open gestures, soft predictable light. No sharp menace, no cluttered backgrounds, no fake urgency.
+- **Optimiztic, safe, unhurried.** Rounded forms, open gestures, soft predictable light. No sharp menace, no cluttered backgrounds, no fake urgency.
 
 **Medium keywords:** gouache, cut paper, matte, warm paper tooth, soft edge, layered depth, sunlit, hand-made.
 
@@ -80,7 +80,7 @@ Every scene is composed as a stack of named depth layers. The layer names are gl
 
 **Parallax and nesting guidance**
 
-- The **mid** layer is the visual anchor. Keep the focal action inside the centred 4:3 safe zone so a slight parallax shift never crops it.
+- The **mid** layer is the visual anchor. Keep the focal action inside the centered 4:3 safe zone so a slight parallax shift never crops it.
 - Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#1-stage-safe-zone-and-bleed) so edges never reveal empty canvas when layers slide.
 - Interactive cues live in the `interactive` layer with a small visual glow or gentle idle hint; they are not buried inside a flat background.
 - Do not parallax text or UI controls with the art. Text overlays remain readable as layers move.
@@ -95,7 +95,7 @@ Motion is part of the illustration, not an afterthought. It should feel like pap
 - **One gesture at a time.** Avoid simultaneous large motions. If Hare hops, the flowers respond softly while the background stays calm.
 - **Interaction language.** A tappable element carries a visible cue (gentle glow, soft ring, slight lift or idle shimmer) plus an optional quiet hint. On tap, respond with friendly visual feedback and, when Sound is on, optional audio. Responses are repeatable, no-fail and never timed.
 - **Calm-mode equivalents are artful, not stripped.** Under `prefers-reduced-motion: reduce` or the in-app calm mode, replace travel/spin/bounce with a still, beautiful state: a steady glow, a single gentle fade, or a held pose. The cue remains discoverable and the caption still conveys the moment. Each page beat map below names its calm-mode visual.
-- **No colour-only meaning.** Cues combine shape, position, label/caption and motion; color is reinforcement only.
+- **No color-only meaning.** Cues combine shape, position, label/caption and motion; color is reinforcement only.
 
 ### 1.7 Accessibility in art
 
@@ -309,31 +309,31 @@ The five reference plates are authored as token-based SVG masters under [`refere
 
 ### Plate 1 — Palette, light and type swatch sheet
 
-![Reference sheet of the sunlit meadow palette, light and shadow swatches, character colours, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.](./reference/previews/plate-01-palette-light-type.png)
+![Reference sheet of the sunlit meadow palette, light and shadow swatches, character colors, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.](./reference/previews/plate-01-palette-light-type.png)
 
 - **Master:** [`reference/plate-01-palette-light-type.svg`](./reference/plate-01-palette-light-type.svg)
-- **Use it for:** choosing token-backed colours, checking the warm-highlight / cool-violet-shadow rule, and keeping type overlays in HTML.
+- **Use it for:** choosing token-backed colors, checking the warm-highlight / cool-violet-shadow rule, and keeping type overlays in HTML.
 
 ### Plate 2 — Lead cast model sheet: Tortoise and Hare
 
-![Model sheet of Tortoise, a gentle green tortoise with a domed terracotta shell, and Hare, a warm sand-coloured hare with long upright ears, shown with calm, joyful, sleepy and admiring expressions.](./reference/previews/plate-02-tortoise-hare-models.png)
+![Model sheet of Tortoise, a gentle green tortoise with a domed terracotta shell, and Hare, a warm sand-colored hare with long upright ears, shown with calm, joyful, sleepy and admiring expressions.](./reference/previews/plate-02-tortoise-hare-models.png)
 
 - **Master:** [`reference/plate-02-tortoise-hare-models.svg`](./reference/plate-02-tortoise-hare-models.svg)
-- **Use it for:** silhouette, proportion, colour placement and expression range. Hare's ears are a little shorter in this compact sheet than in a full-page bounce pose; keep the same shape language and never make either character smug, teasing or ashamed.
+- **Use it for:** silhouette, proportion, color placement and expression range. Hare's ears are a little shorter in this compact sheet than in a full-page bounce pose; keep the same shape language and never make either character smug, teasing or ashamed.
 
 ### Plate 3 — Meadow friends, props and landmarks
 
 ![Reference sheet of the wordless meadow friends (squirrel, rabbits, robin, bluebird, butterflies and snail) and the key story props and landmarks: big friendly oak, winding path, wooden signpost, leaf-and-vine start line, wildflowers, finish posts with leafy garland, daisy basket, four-leaf clover, bell flower and broad leaf.](./reference/previews/plate-03-meadow-friends-props.png)
 
 - **Master:** [`reference/plate-03-meadow-friends-props.svg`](./reference/plate-03-meadow-friends-props.svg)
-- **Use it for:** supporting-cast colour cues, prop silhouettes and tap-cue anchors. The friends stay wordless, friendly and never mocking.
+- **Use it for:** supporting-cast color cues, prop silhouettes and tap-cue anchors. The friends stay wordless, friendly and never mocking.
 
 ### Plate 4 — Sunny Meadow world style frame
 
 ![Wide storybook world frame with layered blue sky, hills, green meadow, a winding tan path to a big friendly oak, Tortoise and Hare beside wildflowers, foreground leaves and warm sunbeams, with a morning-to-golden-hour lighting strip below.](./reference/previews/plate-04-sunny-meadow-world.png)
 
 - **Master:** [`reference/plate-04-sunny-meadow-world.svg`](./reference/plate-04-sunny-meadow-world.svg)
-- **Use it for:** depth-layer colour separation, landmark placement, calm text-safe sky space and the morning-to-golden-hour arc.
+- **Use it for:** depth-layer color separation, landmark placement, calm text-safe sky space and the morning-to-golden-hour arc.
 
 ### Plate 5 — Parallax depth-layer and motion-cue study
 

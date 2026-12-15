@@ -20,7 +20,7 @@
 | Criterion | Evidence |
 | --- | --- |
 | AC-2 (plates and previews embedded) | Five self-contained 1600×1000 SVG masters under `docs/art/reference/` with title/desc, token fallbacks, no scripts, rasters or external resources; five PNG previews embedded in `docs/art/style-bible.md` with descriptive alt text. |
-| AC-7 (plate artefacts) | All five plates render in Chromium via the reproducible local render tool; visual review was performed on every preview and overlapping labels were corrected on plates 1–3. |
+| AC-7 (plate artifacts) | All five plates render in Chromium via the reproducible local render tool; visual review was performed on every preview and overlapping labels were corrected on plates 1–3. |
 | AC-9 (docs-only part) | Plates live under `docs/art/`, are not imported by the app, and `dist/` contains no art plates; build output stayed at 14 precache entries. |
 
 ## Evidence paths

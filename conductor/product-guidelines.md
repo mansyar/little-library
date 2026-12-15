@@ -15,12 +15,12 @@
 
 ## Permission to Create
 
-Nothing in this document should reject an idea just because it isn't listed here. A direction may only be pushed back on when it harms a child, breaks accessibility, confuses core navigation, violates privacy or licences, or captures attention instead of serving the story.
+Nothing in this document should reject an idea just because it isn't listed here. A direction may only be pushed back on when it harms a child, breaks accessibility, confuses core navigation, violates privacy or licenses, or captures attention instead of serving the story.
 
 - **Art:** any medium or visual language is welcome, per story — paper-cut, gouache, collage, pencil, screen-print, ink, mixed media. Palette, line, texture, composition and type can change with each story. Tokens record the chosen language; they do not police it. The default house style lives in [the visual style bible](../docs/art/style-bible.md) as a starting point and quality bar, not a restriction; deliberate deviations are welcome when they serve the story and are documented in the story's art notes.
 - **Story:** adapt freely from the public-domain source. Tone can bend gentle, funny, mysterious or lyrical. Pages can break the grid, be wordless, use oversized type, use silence or offer a gatefold-style reveal. Page count is flexible around the 8–12 page target.
 - **Audio:** choose the voice, pace, ambience, music or sound effects — or deliberate silence — to suit the story. Kokoro TTS is the starting tool; a human-recorded voice remains an acceptable upgrade path. Sound may be playful, minimal or rich.
-- **Product:** invent interactions beyond simple taps — holding, dragging, making sounds, seek-and-find, optional tilt or more — provided there is a clear cue, an accessible equivalent and no pressure or failure. Controls can be restyled freely; their behaviour stays predictable.
+- **Product:** invent interactions beyond simple taps — holding, dragging, making sounds, seek-and-find, optional tilt or more — provided there is a clear cue, an accessible equivalent and no pressure or failure. Controls can be restyled freely; their behavior stays predictable.
 
 ## Voice & Tone
 
@@ -38,13 +38,13 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## Accessibility
 
-- **Baseline:** WCAG 2.2 AA plus child-friendly rules — 64 px+ tap targets, visible focus, full keyboard operation, screen-reader names and roles, 4.5:1 contrast for body text, no colour-only cues, on-screen text for all narration, reduced-motion honoured at OS and in-app level, no time limits.
+- **Baseline:** WCAG 2.2 AA plus child-friendly rules — 64 px+ tap targets, visible focus, full keyboard operation, screen-reader names and roles, 4.5:1 contrast for body text, no color-only cues, on-screen text for all narration, reduced-motion honoured at OS and in-app level, no time limits.
 - **Creative accessibility:** "calm mode" is its own artful cut, not a stripped version. Alt text is written with care.
 - **Verification:** automated axe checks in Playwright plus manual real-device QA on an iPad in Safari.
 
 ## Design System & Component Conventions
 
-- **Tokens:** CSS custom properties for colour, type, spacing, radius, shadow, and motion duration/easing. The global art token layer (`--art-*` groups for palette, light/shadow, characters, depth/atmosphere and UI pairs) lives in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`, and is documented with fallback rules in [the visual style bible](../docs/art/style-bible.md) and [asset conventions](../docs/art/asset-conventions.md). SVG fills and strokes reference these tokens so palettes can be rethemed; each story may extend them with its own art sheet tokens. Tokens are a shared language and are always overridable.
+- **Tokens:** CSS custom properties for color, type, spacing, radius, shadow, and motion duration/easing. The global art token layer (`--art-*` groups for palette, light/shadow, characters, depth/atmosphere and UI pairs) lives in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`, and is documented with fallback rules in [the visual style bible](../docs/art/style-bible.md) and [asset conventions](../docs/art/asset-conventions.md). SVG fills and strokes reference these tokens so palettes can be rethemed; each story may extend them with its own art sheet tokens. Tokens are a shared language and are always overridable.
 - **Modular kits:** SVG part fragments (characters, expressions, props, backgrounds, depth layers), reusable Svelte scene components, UI controls and motion presets, with stable kebab-case file names, semantic scene keys and preserved SVG IDs, following [asset conventions](../docs/art/asset-conventions.md) and reviewed against [the fidelity checklist](../docs/art/fidelity-checklist.md).
 - **Separation:** body copy lives in HTML, not inside illustration SVG; UI overlays sit above the SVG stage; art kits are documented in a lightweight dev gallery route so future stories can browse and reuse them.
 - **A living style guide:** [the visual style bible](../docs/art/style-bible.md) records the global visual system and the per-story chapter; it evolves with the work and stays a quality bar, not a cage. Producers iterate visibly against [the fidelity checklist](../docs/art/fidelity-checklist.md), and deviations that serve a story are documented rather than suppressed.
@@ -57,14 +57,14 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## Platform & Book Conventions
 
-- **Tablet landscape first** (roughly 4:3 to 16:10), with generous safe zones. Phone portrait is a functional fallback, not separately art-directed in v1. Desktop centres the same stage with the same controls.
+- **Tablet landscape first** (roughly 4:3 to 16:10), with generous safe zones. Phone portrait is a functional fallback, not separately art-directed in v1. Desktop centers the same stage with the same controls.
 - **PWA:** a gentle, dismissible install hint for grown-ups and a quiet offline-ready indicator; no nag modals. Updates apply on next launch or page turn. Browser Back returns to the previous page; Escape closes overlays; no scroll traps.
 - **Reader state only:** no CLI or developer tooling is part of the reader experience.
 
 ## Legal, Privacy & Compliance
 
 - No accounts, analytics, ads, tracking scripts, third-party runtime requests, personal data collection or cookies; preferences are local-only.
-- Source text is public-domain; assets are agent-generated and refined; licences are documented (OFL fonts, Apache-2.0 Kokoro weights, permissive dependencies). A simple credits and privacy note appears in a "For grown-ups" panel.
+- Source text is public-domain; assets are agent-generated and refined; licenses are documented (OFL fonts, Apache-2.0 Kokoro weights, permissive dependencies). A simple credits and privacy note appears in a "For grown-ups" panel.
 - Child-facing content follows children's digital-book guidance: enhancements serve the narrative, narration is optional and controllable, hotspots have clear cues, and quiet space is preserved. No external links in the child-facing flow.
 
 ## Open Questions & Assumptions

@@ -23,7 +23,7 @@
 | **Revise**  | Direction and structure are sound, but one or more checks fail with a fixable gap (contrast, consistency, occlusion, cue visibility, motion, budget, naming). | Fix the named gaps, re-capture and re-review.         |
 | **Reject**  | The piece breaks the story promise, house style, safety/accessibility baseline or provenance rules; requires a structural redraw or re-concept, not a patch.  | Stop, document why, and rebuild from the right parts. |
 
-A single failed **must-pass** check (contrast, accessible cue, calm-mode equivalence, scripts/external resources, missing evidence, colour-only meaning) blocks **Approve** regardless of how many other checks pass.
+A single failed **must-pass** check (contrast, accessible cue, calm-mode equivalence, scripts/external resources, missing evidence, color-only meaning) blocks **Approve** regardless of how many other checks pass.
 
 ### Required evidence
 
@@ -61,7 +61,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] Every character, prop and tap cue has a distinct **black-fill silhouette test** pass: fill all shapes with one dark tone and the subject is still identifiable at tablet size.
 - [ ] The focal subject is readable at a glance from two metres and at 1024 px wide without zooming.
 - [ ] Figure-ground separation is clear: no character merges into the oak, path, grass or a friend behind them.
-- [ ] No important object is cut by the edge of the centred 4:3 safe zone or hidden behind foreground framing.
+- [ ] No important object is cut by the edge of the centered 4:3 safe zone or hidden behind foreground framing.
 - [ ] Faces have a clear eye line and readable expression at story distance.
 
 ### 2.2 Character model consistency
@@ -110,7 +110,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] Occlusion is intentional: foreground foliage frames edges without covering faces, tap cues, text pockets or the focal action.
 - [ ] Cast feet/hands/props are anchored to a ground line or surface; no floating characters or ambiguous overlap.
 - [ ] Tap cues sit in the `interactive` layer above the plane they belong to and remain readable against it.
-- [ ] The centred 4:3 safe zone contains the focal action and any critical story detail.
+- [ ] The centered 4:3 safe zone contains the focal action and any critical story detail.
 
 ### 2.6 Composition and safe zones
 
@@ -119,7 +119,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] One clear focal point per spread; secondary friends support without competing.
 - [ ] Composition follows the page's art beat map (framing, camera height, subject placement).
 - [ ] A quiet, low-detail pocket is reserved for read-aloud/caption text and controls; production text is overlaid in HTML, never baked into the SVG.
-- [ ] The stage respects the 1600×1000 master, centred 4:3 safe zone and bleed rules from the asset conventions.
+- [ ] The stage respects the 1600×1000 master, centered 4:3 safe zone and bleed rules from the asset conventions.
 - [ ] Title/tagline/displays on Cover or End Page do not collide with faces, oak crown details or tap cues at tablet sizes.
 - [ ] Bottom area of the End Page leaves room for the moral line and "Read again" control.
 - [ ] Reading order and eye path are calm: sky → landmark → cast → cue, with no confusing tangents or accidental arrows.
@@ -141,13 +141,13 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 **Observable checks**
 
 - [ ] Each story page has at most one primary optional tap beat (Cover and End Page have none required), aligned to the page's art beat map.
-- [ ] The cue is visible in the opened page state through shape/position/soft glow/idle hint — not hidden, timed, hover-only or colour-only.
+- [ ] The cue is visible in the opened page state through shape/position/soft glow/idle hint — not hidden, timed, hover-only or color-only.
 - [ ] The cue's hit target is at least **64×64 CSS px** and does not overlap another interactive control or text.
 - [ ] The component supplies an accessible name matching the cue (for example "Butterfly on the wildflower") and is operable by keyboard/switch.
 - [ ] Visual response matches the approved beat (flutter, bob + notes, sway + petals, drifting leaves, snail greeting, bell rings, daisy shower, clover glow) and is repeatable with no fail state, score, timer or streak.
 - [ ] Optional sound is gentle, only plays when Sound is on, never auto-plays before Cover Start and never required for comprehension.
 - [ ] The short response caption is visible when the page opens (not tap-gated) and matches the approved text.
-- [ ] **Must-pass:** hidden-only, colour-only, < 64 px or non-accessible cues block approval.
+- [ ] **Must-pass:** hidden-only, color-only, < 64 px or non-accessible cues block approval.
 
 ### 2.9 Accessibility
 
@@ -179,7 +179,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 **Observable checks**
 
 - [ ] Art is original vector work made for Little Library from the approved story brief and tokens; no traced stock, copyrighted characters, AI-watermarked assets or unexplained third-party illustrations.
-- [ ] Fonts are limited to the self-hosted OFL families (Fredoka, Andika) in docs annotations and app overlays; licences remain bundled.
+- [ ] Fonts are limited to the self-hosted OFL families (Fredoka, Andika) in docs annotations and app overlays; licenses remain bundled.
 - [ ] Every asset has a clear source and author record in its track/notes; reference plates are labeled as art-direction references, not final story spreads.
 - [ ] Reused shapes use `<symbol>`/`<use>` or shared kit parts rather than copied divergent duplicates.
 - [ ] Any external reference or inspiration is credited in notes; no external URL is required for the asset to render.

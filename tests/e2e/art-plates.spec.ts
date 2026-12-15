@@ -13,6 +13,8 @@ for (const plate of REQUIRED_PLATES) {
   }, testInfo) => {
     const consoleErrors: string[] = [];
     const externalRequests: string[] = [];
+    const localFailures: string[] = [];
+    const documentUrl = pathToFileURL(join(referenceDir, plate.file)).href;
     page.on('console', (message) => {
       if (message.type() === 'error') {
         consoleErrors.push(message.text());
@@ -25,9 +27,17 @@ for (const plate of REQUIRED_PLATES) {
         externalRequests.push(url);
       }
     });
+    page.on('requestfailed', (request) => {
+      localFailures.push(`${request.url()} (${request.failure()?.errorText ?? 'failed'})`);
+    });
+    page.on('response', (response) => {
+      if (response.url() !== documentUrl && !response.ok()) {
+        localFailures.push(`${response.url()} (HTTP ${response.status()})`);
+      }
+    });
 
     await page.setViewportSize({ width: PLATE_WIDTH, height: PLATE_HEIGHT });
-    await page.goto(pathToFileURL(join(referenceDir, plate.file)).href, { waitUntil: 'load' });
+    await page.goto(documentUrl, { waitUntil: 'load' });
 
     const svg = page.locator('svg');
     await expect(svg).toBeVisible();
@@ -39,6 +49,7 @@ for (const plate of REQUIRED_PLATES) {
     }
     expect(consoleErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
+    expect(localFailures).toEqual([]);
 
     mkdirSync(screenshotDir, { recursive: true });
     const screenshotPath = join(
@@ -73,14 +84,20 @@ test('keeps art plates and previews out of dist and the PWA precache', () => {
   const plateNames = REQUIRED_PLATES.flatMap((plate) => [plate.file, plate.preview]);
   expect(
     distFiles.filter(
-      (file) => file.includes('docs/art') || plateNames.some((name) => file.endsWith(name)),
+      (file) =>
+        file.includes('docs/art') ||
+        file.includes('previews/') ||
+        file.includes('plate-') ||
+        plateNames.some((name) => file.endsWith(name)),
     ),
   ).toEqual([]);
 
   const sw = readFileSync(join(distDir, 'sw.js'), 'utf8');
+  const swLower = sw.toLowerCase();
   for (const name of plateNames) {
     expect(sw).not.toContain(name);
   }
-  expect(sw).not.toContain('docs/art');
-  expect(sw.toLowerCase()).not.toContain('previews/');
+  expect(swLower).not.toContain('docs/art');
+  expect(swLower).not.toContain('previews/');
+  expect(swLower).not.toContain('plate-');
 });

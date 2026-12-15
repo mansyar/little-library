@@ -46,4 +46,3 @@ Verified by the conductor implementation agent on 2026-12-16.
 | Command | Exit | Result |
 | --- | --- | --- |
 | `pnpm verify:full` | 0 | Passed all static checks, unit tests with coverage, asset validation, build, E2E, and visual baseline. |
-

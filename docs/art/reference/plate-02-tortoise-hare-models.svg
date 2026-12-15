@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
   <title id="plate-title">Plate 2 — Tortoise and Hare model sheet</title>
-  <desc id="plate-desc">Character model sheet for the lead cast of The Sunny Meadow Race. Tortoise is a gentle green tortoise with a domed terracotta shell and cream belly; Hare is a warm sand-coloured hare with long upright ears, pink inner ears, a cream belly and big bright eyes. Expressions show calm kindness and bouncy joy without mockery.</desc>
+  <desc id="plate-desc">Character model sheet for the lead cast of The Sunny Meadow Race. Tortoise is a gentle green tortoise with a domed terracotta shell and cream belly; Hare is a warm sand-colored hare with long upright ears, pink inner ears, a cream belly and big bright eyes. Expressions show calm kindness and bouncy joy without mockery.</desc>
   <style>
     .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
     .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
