@@ -30,11 +30,14 @@
 - **Covers:** FR-3, NFR-4, AC-2, AC-7 (plate artefact part), AC-9 (docs-only part)
 - **Touches:** `docs/art/reference/**`, `docs/art/style-bible.md`, `tools/assets/render-art-plates.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** b07f95a
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-2.md`
 
-- [ ] **P2.T1: Author plates 1–3 — palette/light/type swatch sheet, Tortoise + Hare model sheet, meadow friends + props/landmarks sheet** — covers: FR-3, FR-4
-- [ ] **P2.T2: Author plates 4–5 — Sunny Meadow world style frame and parallax depth-layer/motion-cue study** — covers: FR-3, FR-4
-- [ ] **P2.T3: Add the reproducible plate render tool, generate PNG previews, embed previews in `style-bible.md` with alt text, inspect renders and refine plates** — covers: FR-3
+- [x] **P2.T1: Author plates 1–3 — palette/light/type swatch sheet, Tortoise + Hare model sheet, meadow friends + props/landmarks sheet** — covers: FR-3, FR-4
+- [x] **P2.T2: Author plates 4–5 — Sunny Meadow world style frame and parallax depth-layer/motion-cue study** — covers: FR-3, FR-4
+- [x] **P2.T3: Add the reproducible plate render tool, generate PNG previews, embed previews in `style-bible.md` with alt text, inspect renders and refine plates** — covers: FR-3
 
 ## Phase 3: Automated Validation and Render Checks
 
