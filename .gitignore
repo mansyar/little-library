@@ -8,6 +8,7 @@ node_modules/
 # Build and tool caches
 dist/
 .vite/
+.wrangler/
 *.tsbuildinfo
 .eslintcache
 

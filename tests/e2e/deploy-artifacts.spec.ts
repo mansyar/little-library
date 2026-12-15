@@ -2,22 +2,33 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const distDir = join(process.cwd(), 'dist');
+const rootDir = process.cwd();
+const distDir = join(rootDir, 'dist');
 
 test.describe('deploy artifacts', () => {
-  test('build emits the SPA fallback rule for Cloudflare Pages', () => {
-    const redirectsPath = join(distDir, '_redirects');
-    expect(existsSync(redirectsPath)).toBe(true);
-    const lines = readFileSync(redirectsPath, 'utf8')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-    expect(lines).toContain('/* /index.html 200');
+  test('wrangler config targets the static-assets Worker with SPA fallback', () => {
+    const configPath = join(rootDir, 'wrangler.jsonc');
+    expect(existsSync(configPath)).toBe(true);
+    const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
+      name?: string;
+      main?: string;
+      compatibility_date?: string;
+      assets?: { directory?: string; not_found_handling?: string };
+    };
+
+    expect(config.name).toBe('little-library');
+    expect(config.compatibility_date).toBe('2026-12-15');
+    expect(config.main).toBeUndefined();
+    expect(config.assets?.directory).toBe('./dist');
+    expect(config.assets?.not_found_handling).toBe('single-page-application');
   });
 
-  test('SPA fallback preserves PWA artifacts and built asset paths', async ({ page }) => {
+  test('build emits required dist artifacts and built asset paths', async ({ page }) => {
+    const indexPath = join(distDir, 'index.html');
     const manifestPath = join(distDir, 'manifest.webmanifest');
+    expect(existsSync(indexPath)).toBe(true);
     expect(existsSync(manifestPath)).toBe(true);
+
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
       icons: Array<{ src: string }>;
     };
@@ -27,7 +38,7 @@ test.describe('deploy artifacts', () => {
     }
     expect(existsSync(join(distDir, 'sw.js'))).toBe(true);
 
-    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
+    const html = readFileSync(indexPath, 'utf8');
     const assetPaths = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+)"/g)].map(
       (match) => match[1],
     );
@@ -38,8 +49,8 @@ test.describe('deploy artifacts', () => {
       expect(response.status()).toBe(200);
     }
 
-    // `vite preview` supplies its own SPA fallback; Cloudflare `_redirects`
-    // rewrite semantics are verified on production (and the PR preview).
+    // `vite preview` serves built app HTML for unknown paths; Workers
+    // `assets.not_found_handling` is verified on the live preview/production.
     const deepLink = await page.request.get('/some/unknown/deep-link');
     expect(deepLink.status()).toBe(200);
     expect(await deepLink.text()).toContain('Little Library');

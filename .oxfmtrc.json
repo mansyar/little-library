@@ -10,6 +10,7 @@
     "dist/**",
     "node_modules/**",
     "pnpm-lock.yaml",
-    "tests/visual/__screenshots__/**"
+    "tests/visual/__screenshots__/**",
+    "wrangler.jsonc"
   ]
 }
