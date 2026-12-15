@@ -86,7 +86,7 @@
 
 ## Evidence Paths
 
-- `conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-2.md` (this file)
+- `conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md` (this file)
 - `tests/visual/__screenshots__/start-screen.spec.ts/start-screen.png` (Linux-canonical baseline, committed)
 - `playwright.config.visual.ts` (tolerance and rationale comment, committed)
 - `.conductor/evidence/phase-2-negative-accent-diff.png` (gitignored negative-check diff)
