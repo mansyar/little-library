@@ -1,4 +1,4 @@
-# Connect the GitHub Remote and Cloudflare Pages Project with PR Previews and Production Deploys
+# Connect the GitHub Remote and Cloudflare Workers Builds with PR Previews and Production Deploys
 
 - [Specification](./spec.md)
 - [Implementation Plan](./plan.md)

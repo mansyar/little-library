@@ -1,6 +1,6 @@
 {
   "id": "20261215-github-remote-cloudflare-pages",
-  "title": "Connect the GitHub remote and Cloudflare Pages project with PR previews and production deploys",
+  "title": "Connect the GitHub remote and Cloudflare Workers Builds with PR previews and production deploys",
   "type": "chore",
   "status": "complete",
   "priority": "high",
@@ -8,20 +8,20 @@
     "20261215-scaffold-pwa-foundation"
   ],
   "created_at": "2026-12-15T11:07:34.928Z",
-  "updated_at": "2026-12-15T13:45:00.000Z",
+  "updated_at": "2026-12-15T15:10:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "chore/20261215-github-remote-cloudflare-pages",
   "base_branch": "main",
   "base_sha": "9466ed3cc6542802a3977bab07acd3fba440504e",
   "progress": {
-    "phases_total": 3,
-    "phases_verified": 3,
-    "tasks_total": 7,
-    "tasks_done": 7
+    "phases_total": 4,
+    "phases_verified": 4,
+    "tasks_total": 10,
+    "tasks_done": 10
   },
-  "last_checkpoint": "fd16a76",
-  "review_verdict": "PASS",
+  "last_checkpoint": "58a54c0",
+  "review_verdict": "pending",
   "review_rounds": 2,
   "doc_sync": "updated",
   "pr_url": "https://github.com/mansyar/little-library/pull/1",

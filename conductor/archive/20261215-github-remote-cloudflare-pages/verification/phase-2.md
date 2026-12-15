@@ -1,6 +1,6 @@
 # Phase 2 Verification — Cross-OS Visual Regression Portability
 
-- **Track:** 20261215-github-remote-cloudflare-pages — Connect the GitHub Remote and Cloudflare Pages Project with PR Previews and Production Deploys
+- **Track:** 20261215-github-remote-cloudflare-pages — Connect the GitHub Remote and Cloudflare Workers Builds with PR Previews and Production Deploys
 - **Phase:** 2 — Cross-OS Visual Regression Portability
 - **Date:** 2026-12-15
 - **Branch:** `chore/20261215-github-remote-cloudflare-pages`
