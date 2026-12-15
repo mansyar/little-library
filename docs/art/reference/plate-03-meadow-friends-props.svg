@@ -110,8 +110,8 @@
     <g id="friend-snail">
       <ellipse cx="1436" cy="386" rx="64" ry="11" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
       <path d="M1376 378 C1384 352 1440 346 1482 362 C1504 370 1506 384 1486 390 L1388 390 C1378 388 1374 384 1376 378 Z" fill="var(--art-char-snail-body, #e7c9a0)" />
-      <circle cx="1444" cy="342" r="52" fill="var(--art-char-snail-shell, #c79a6b)" stroke="var(--art-char-snail-shell-deep, #8a5a3c)" stroke-width="6" />
-      <path d="M1444 310 C1472 310 1478 344 1454 350 C1436 354 1424 336 1438 326 C1448 320 1456 328 1450 336" stroke="var(--art-char-snail-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="1444" cy="342" r="52" fill="var(--art-char-snail-shell, #c79a6b)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="6" />
+      <path d="M1444 310 C1472 310 1478 344 1454 350 C1436 354 1424 336 1438 326 C1448 320 1456 328 1450 336" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
       <path d="M1386 366 C1380 344 1362 338 1354 340 M1402 364 C1400 342 1390 332 1382 330" stroke="var(--art-char-snail-body, #e7c9a0)" stroke-width="8" stroke-linecap="round" fill="none" />
       <circle cx="1354" cy="336" r="5" fill="var(--art-char-eye, #2b2118)" />
       <circle cx="1382" cy="328" r="5" fill="var(--art-char-eye, #2b2118)" />
