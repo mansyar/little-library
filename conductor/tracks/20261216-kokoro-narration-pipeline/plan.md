@@ -14,11 +14,14 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-11, AC-1, AC-6, NFR-1, NFR-2, NFR-4, NFR-6
 - **Touches:** `tools/narrate/**`, `.gitignore`
 - **Verification:** `python -m unittest discover -s tools/narrate/tests -p "test_*.py" && pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 29c3f8f
+- **Evidence:** conductor/tracks/20261216-kokoro-narration-pipeline/verification/phase-1.md
 
-- [ ] **P1.T1: Scaffold tools/narrate CLI, pinned dependency manifest, and gitignore entries** — covers: FR-1, NFR-1, NFR-6
-- [ ] **P1.T2: Run the Kokoro v1.0 runtime spike and pin the working runtime, model revision, and voice config** — covers: FR-1, FR-2, NFR-2, NFR-4
-- [ ] **P1.T3: Implement deterministic manuscript parser and sentence splitter with tests for all 10 pages** — covers: FR-3, FR-4, FR-11
+- [x] **P1.T1: Scaffold tools/narrate CLI, pinned dependency manifest, and gitignore entries** - covers: FR-1, NFR-1, NFR-6
+- [x] **P1.T2: Run the Kokoro v1.0 runtime spike and pin the working runtime, model revision, and voice config** - covers: FR-1, FR-2, NFR-2, NFR-4
+- [x] **P1.T3: Implement deterministic manuscript parser and sentence splitter with tests for all 10 pages** - covers: FR-3, FR-4, FR-11
 
 ## Phase 2: Synthesis, Word Timings, Loudness, and Manifest Generation
 
