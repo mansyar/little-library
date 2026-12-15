@@ -106,7 +106,7 @@ Compliant. All 3 phases and 8 tasks in `plan.md` are checked complete with verif
 
 ## Doc sync
 
-`pending` — review fixes may update `docs/content-schema.md` for F2; final sync status is recorded after review fixes.
+`updated` — `docs/content-schema.md` was updated in Phase R1 (`5c23b4d`) for F1 (word tokens reject whitespace) and F2 (cover/end `Tap moment` fields unsupported in schemaVersion 1). README, `conductor/workflow.md`, `conductor/tech-stack.md`, `conductor/product.md`, and `docs/dependency-licenses.md` were already synchronized and require no further post-review changes. Automatic link/spelling checks remain known docs debt (manual link check passed: 38 links/anchors, 0 unresolved).
 
 ## History
 
