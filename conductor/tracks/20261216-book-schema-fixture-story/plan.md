@@ -54,6 +54,17 @@
 - [x] **P3.T1: Write docs/content-schema.md for both manifest contracts and downstream usage** — covers: FR-10, AC-6
 - [x] **P3.T2: Synchronize README, workflow, tech-stack, and product open questions** — covers: FR-10, AC-6, AC-7
 
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1 and F2.
+- **Depends on:** Phase 3
+- **Covers:** F1, F2
+- **Touches:** `src/lib/book/narration-schema.ts`, `tools/content/validate-books.ts`, `tests/unit/book-schema.test.ts`, `tests/unit/validate-books.test.ts`, `docs/content-schema.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 (reject whitespace-containing word tokens) and F2 (reject cover/end manuscript Tap moment fields, document v1 exclusion)** — covers: F1, F2
+
 <!--
 The primary appends after acceptance:
 **Result:** verified
