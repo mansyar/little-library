@@ -30,13 +30,16 @@
 - **Covers:** FR-5, FR-6, FR-7, FR-8, FR-9, FR-11, AC-1, AC-2, AC-3, AC-4, AC-6, NFR-2, NFR-3, NFR-5, NFR-7
 - **Touches:** `tools/narrate/**`, `public/audio/tortoise-and-hare/**`, `stories/tortoise-and-hare/narration.json`, `docs/audio/auditions/tortoise-and-hare/**`
 - **Verification:** `python -m unittest discover -s tools/narrate/tests -p "test_*.py" && tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate --story tortoise-and-hare && pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** ad2edf2
+- **Evidence:** conductor/tracks/20261216-kokoro-narration-pipeline/verification/phase-2.md
 
-- [ ] **P2.T1: Implement sentence synthesis to deterministic MP3 clips with stale-clip pruning** — covers: FR-5, AC-1, AC-4
-- [ ] **P2.T2: Implement word timings with model timestamps or deterministic fallback, duration probing, and story-level loudness normalisation** — covers: FR-6, FR-7, AC-2, AC-3, NFR-7
-- [ ] **P2.T3: Implement atomic narration.json writer and artifact validation command** — covers: FR-8, FR-11, AC-2
-- [ ] **P2.T4: Generate the full af_heart story narration and three voice audition MP3s, recording loudness and size evidence** — covers: FR-5, FR-6, FR-7, FR-8, FR-9, AC-1, AC-2, AC-3, AC-4
-- [ ] **P2.T5: Add failure-mode, atomicity, and alternate-voice regeneration tests** — covers: FR-5, FR-8, FR-11, AC-4, AC-6, NFR-5
+- [x] **P2.T1: Implement sentence synthesis to deterministic MP3 clips with stale-clip pruning** — covers: FR-5, AC-1, AC-4
+- [x] **P2.T2: Implement word timings with model timestamps or deterministic fallback, duration probing, and story-level loudness normalisation** — covers: FR-6, FR-7, AC-2, AC-3, NFR-7
+- [x] **P2.T3: Implement atomic narration.json writer and artifact validation command** — covers: FR-8, FR-11, AC-2
+- [x] **P2.T4: Generate the full af_heart story narration and three voice audition MP3s, recording loudness and size evidence** — covers: FR-5, FR-6, FR-7, FR-8, FR-9, AC-1, AC-2, AC-3, AC-4
+- [x] **P2.T5: Add failure-mode, atomicity, and alternate-voice regeneration tests** — covers: FR-5, FR-8, FR-11, AC-4, AC-6, NFR-5
 
 ## Phase 3: Documentation, Licence Metadata, and Integrated Verification
 
