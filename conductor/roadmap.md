@@ -25,7 +25,7 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-3 | Select the public-domain fable and write the original page-by-page manuscript | feature | high | — | — | user |
+| RM-3 | Select the public-domain fable and write the original page-by-page manuscript | feature | high | - | 20261216-fable-selection-manuscript | user |
 | RM-4 | Author the visual style bible, fidelity checklist, art tokens, and asset conventions | chore | high | RM-3 | — | user |
 
 ## Next
