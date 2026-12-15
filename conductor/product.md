@@ -79,13 +79,13 @@
 - **Reuse vs. over-engineering:** design modules for reuse without accidentally building a multi-book platform in v1.
 - **Tablet performance:** SVG filters and parallax can stutter on older iPads; budgets and real-device testing are required from the first prototype.
 - **Narration quality:** Kokoro voices vary in quality and may mispronounce story words; sentence-by-sentence generation, auditioning, and a human-record fallback path limit the risk.
-- **Story selection and adaptation:** Aesop's _The Tortoise and the Hare_ is adapted into the original manuscript _The Sunny Meadow Race_ under `stories/tortoise-and-hare/`; production art kits and narration remain to be built.
+- **Story selection and adaptation:** Aesop's _The Tortoise and the Hare_ is adapted into the original manuscript _The Sunny Meadow Race_ under `stories/tortoise-and-hare/`; production art kits and reader/playback wiring remain to be built. The narration pipeline and default `af_heart` story clips/manifest are generated, with voice approval pending human listening (see [docs/audio/narration.md](../docs/audio/narration.md)).
 
 ## Open Questions & Assumptions
 
 - Chosen fable and format (recorded at track planning): Aesop's _The Tortoise and the Hare_ (Perry Index 226), original title _The Sunny Meadow Race_ (subtitle _A Tortoise and Hare Story_), 10-page format (cover + Story Pages 1–8 + end page).
 - English only in v1 (assumption).
-- Default Kokoro voice to be chosen by audition (start with `af_heart` / `af_bella`); target calm pacing; script generates sentence-level clips and timing data.
+- Kokoro voice choice is audition-based: the local narration pipeline exists with the pinned Kokoro-82M v1.0 model and generated default `af_heart` story clips/manifest at `public/audio/tortoise-and-hare/*.mp3` and `stories/tortoise-and-hare/narration.json`, plus three docs-only audition samples (`af_heart`, `af_bella`, `af_nicole`) under `docs/audio/auditions/tortoise-and-hare/`. Final voice selection requires human listening and is **pending**; any chosen voice can be applied with `generate --story tortoise-and-hare --voice <voice> --speed 0.9` without format changes. Narration playback/reader wiring remains future work. Details: [docs/audio/narration.md](../docs/audio/narration.md).
 - "All assets agent-generated" is assumed to include illustration, animation, UI, story text adaptation, narration and audio. No human-recorded narration or commissioned art unless a fallback is later approved.
 - The visual style guide and "production grade" acceptance checklist are defined in [docs/art/style-bible.md](../docs/art/style-bible.md), [docs/art/fidelity-checklist.md](../docs/art/fidelity-checklist.md) and [docs/art/asset-conventions.md](../docs/art/asset-conventions.md); production art and motion work is reviewed against them.
 - Typefaces are resolved: Fredoka display and Andika body, recorded in [docs/art/style-bible.md](../docs/art/style-bible.md) and `src/styles/art-tokens.css`.
