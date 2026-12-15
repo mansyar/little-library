@@ -1,0 +1,77 @@
+/*
+ * Little Library design tokens — the single source of truth for colour,
+ * typography, spacing, radius, shadow, motion and layout.
+ *
+ * Components consume tokens only through var(--token). A theme can override
+ * any group by setting a data-theme attribute on the root element (see the
+ * dusk example below) without editing components.
+ */
+:root {
+  /* Colour */
+  --color-paper: #fbf3e4;
+  --color-paper-deep: #f3e4cc;
+  --color-surface: #fffaf1;
+  --color-ink: #2b2118;
+  --color-ink-soft: #574535;
+  --color-accent: #a6432a;
+  --color-accent-soft: #f0c3a4;
+  --color-sky: #52798c;
+  --color-shadow: rgb(43 33 24 / 14%);
+
+  /* Typography */
+  --type-body-family: Andika, 'Segoe UI', sans-serif;
+  --type-display-family: Fredoka, Andika, sans-serif;
+  --type-size-base: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --type-size-tagline: clamp(1.25rem, 1.05rem + 0.9vw, 1.875rem);
+  --type-size-display: clamp(2.4rem, 1.5rem + 4.5vw, 5.5rem);
+  --type-weight-body: 400;
+  --type-weight-bold: 700;
+  --type-weight-display: 600;
+  --type-line-height-base: 1.6;
+  --type-line-height-tight: 1.05;
+  --type-letter-spacing-display: -0.015em;
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-soft: 0 1rem 2.5rem var(--color-shadow);
+  --shadow-book: 0 0.35rem 0 var(--color-paper-deep), var(--shadow-soft);
+
+  /* Motion */
+  --motion-duration-slow: 6s;
+  --motion-ease-calm: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-float-offset: 0.35rem;
+
+  /* Layout */
+  --layout-content-width: 48rem;
+  --layout-tagline-width: 22ch;
+  --layout-gutter: clamp(1.25rem, 4vw, 3rem);
+  --layout-emblem-width: clamp(7.5rem, 18vw, 11rem);
+  --layout-accent-size: clamp(12rem, 30vw, 24rem);
+}
+
+:root[data-theme='dusk'] {
+  --color-paper: #26232e;
+  --color-paper-deep: #1f1c26;
+  --color-surface: #32303d;
+  --color-ink: #f7efe1;
+  --color-ink-soft: #d9cbb6;
+  --color-accent: #f2b48a;
+  --color-accent-soft: #7a5a4f;
+  --color-sky: #9cc4d4;
+  --color-shadow: rgb(10 8 14 / 35%);
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "plugins": ["import", "node", "oxc", "typescript", "unicorn", "vitest"],
+  "rules": {
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": [".conductor/**", "coverage/**", "dist/**", "node_modules/**"]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "little-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "oxlint .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "validate:assets": "node tools/assets/validate-assets.ts",
+    "test:e2e": "node tests/e2e/run.ts",
+    "test:visual": "node tests/visual/run.ts",
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm build",
+    "verify:full": "pnpm verify && pnpm test:e2e && pnpm test:visual"
+  },
+  "dependencies": {
+    "svelte": "5.61.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "svelte-check": "4.8.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.21.0"
+}
