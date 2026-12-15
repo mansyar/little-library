@@ -93,7 +93,10 @@
 - **Covers:** F1-R2, M1-New, L1-New
 - **Touches:** `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `conductor/product-guidelines.md`, `src/styles/art-tokens.css`, `conductor/tracks/20261216-visual-style-bible/verification/phase-4.md`, `conductor/tracks/20261216-visual-style-bible/verification/phase-R1.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `687add8`
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-R2.md`
 
-- [ ] **R2.T1: Fix residual US English spellings and the `Optimiztic` typo; re-scan changed docs** - covers: F1-R2
-- [ ] **R2.T2: Correct Phase 4/Phase R1 evidence accuracy and metadata progress for R1, and record the review-record restoration and other deviations** - covers: M1-New, L1-New
+- [x] **R2.T1: Fix residual US English spellings and the `Optimiztic` typo; re-scan changed docs** - covers: F1-R2
+- [x] **R2.T2: Correct Phase 4/Phase R1 evidence accuracy and metadata progress for R1, and record the review-record restoration and other deviations** - covers: M1-New, L1-New
