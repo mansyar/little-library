@@ -14,11 +14,14 @@
 - **Covers:** FR-1, FR-2, FR-4, FR-5, FR-6, NFR-1, NFR-3, NFR-7, AC-1, AC-3, AC-4, AC-5 (token part)
 - **Touches:** `src/styles/art-tokens.css`, `src/styles/tokens.css`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `docs/art/asset-conventions.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** c68ace5
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-1.md`
 
-- [ ] **P1.T1: Create and wire the art token layer** — covers: FR-6
-- [ ] **P1.T2: Write the global visual system and the Sunny Meadow Race chapter with 10 page art beat maps in `docs/art/style-bible.md`** — covers: FR-1, FR-2
-- [ ] **P1.T3: Write `docs/art/fidelity-checklist.md` and `docs/art/asset-conventions.md`** — covers: FR-4, FR-5
+- [x] **P1.T1: Create and wire the art token layer** — covers: FR-6
+- [x] **P1.T2: Write the global visual system and the Sunny Meadow Race chapter with 10 page art beat maps in `docs/art/style-bible.md`** — covers: FR-1, FR-2
+- [x] **P1.T3: Write `docs/art/fidelity-checklist.md` and `docs/art/asset-conventions.md`** — covers: FR-4, FR-5
 
 ## Phase 2: Reference Plates and Previews
 
