@@ -61,9 +61,12 @@
 - **Covers:** F1, F2
 - **Touches:** `src/lib/book/narration-schema.ts`, `tools/content/validate-books.ts`, `tests/unit/book-schema.test.ts`, `tests/unit/validate-books.test.ts`, `docs/content-schema.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `5c23b4d`
+- **Evidence:** `conductor/tracks/20261216-book-schema-fixture-story/verification/phase-R1.md`
 
-- [ ] **R1.T1: Resolve F1 (reject whitespace-containing word tokens) and F2 (reject cover/end manuscript Tap moment fields, document v1 exclusion)** — covers: F1, F2
+- [x] **R1.T1: Resolve F1 (reject whitespace-containing word tokens) and F2 (reject cover/end manuscript Tap moment fields, document v1 exclusion)** — covers: F1, F2
 
 <!--
 The primary appends after acceptance:
