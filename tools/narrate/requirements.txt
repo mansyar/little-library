@@ -1,0 +1,24 @@
+# Little Library narration tool (local, build-time only) — exact pins.
+#
+# Setup from the repository root (Windows):
+#   python -m venv tools/narrate/.venv
+#   tools/narrate/.venv/Scripts/python.exe -m pip install -r tools/narrate/requirements.txt
+#
+# Then place the Kokoro v1.0 ONNX model files in tools/narrate/models/:
+#   tools/narrate/models/kokoro-v1.0.onnx
+#   tools/narrate/models/voices-v1.0.bin
+# Download URLs and SHA-256 digests are recorded in tools/narrate/config.py.
+# The virtual environment and model files are ignored by Git.
+attrs==26.1.0
+cloudpickle==3.1.3
+dlinfo==2.0.0
+espeakng-loader==0.2.4
+flatbuffers==26.12.11
+joblib==1.6.0
+kokoro-onnx==0.6.1
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+phonemizer==3.6.0
+protobuf==7.37.0
+typing_extensions==4.16.0
