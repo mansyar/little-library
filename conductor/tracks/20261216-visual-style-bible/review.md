@@ -1,0 +1,166 @@
+# Review: Author the visual style bible, fidelity checklist, art tokens, and asset conventions
+
+- **Track:** `20261216-visual-style-bible`
+- **Type:** `chore`
+- **Branch:** `chore/20261216-visual-style-bible`
+- **Range:** `6157257492eb7af68b63474990d5e77a1da8686c..2d85ecb`
+- **Date:** `2026-12-16T03:30:00.000Z`
+- **Verdict:** `BLOCK`
+
+## Summary
+
+The track's tokens, plates, validator, tests and docs are broadly complete and verified, but one High finding blocks: new and edited documentation uses British spellings, violating NFR-1/AC-10 (US English). Two Medium findings also remain: reference plates contradict the normative parallax/lighting guidance, and the hand-written XML validator accepts malformed entities and duplicate attributes. Five Low findings cover raw-color regex false positives, Playwright dist/request robustness, duplicated plate constants, external-resource text scanning, and a trailing blank line. All findings are in scope and fixable in Phase R1.
+
+## Verification
+
+| Layer | Command | Result | Evidence |
+| --- | --- | --- | --- |
+| test | `pnpm test:coverage` / `pnpm verify:full` | pass (reused) | `verification/integrated.md` on verified tree `644f34a` |
+| coverage | `pnpm test:coverage` | pass — 90% statements / 89.03% branches / 92.5% functions / 90.08% lines | `verification/integrated.md` |
+| lint | `pnpm lint` | pass | `verification/integrated.md` |
+| typecheck | `pnpm check` | pass | `verification/integrated.md` |
+| build | `pnpm build` | pass — 14 precache entries / 116.05 KiB | `verification/integrated.md` |
+| E2E / visual | `pnpm verify:full` | pass — E2E 32 passed / 2 skipped Chromium+WebKit; visual baseline 1 passed | `verification/integrated.md` |
+| asset validation | `pnpm validate:assets` | pass — 7/7 checks OK | `verification/integrated.md` |
+| non-conductor diff freshness | `git diff --name-only a26e37c..HEAD -- . ':!conductor'` | empty | Reviewer check |
+| link/anchor scan | one-off read-only Node scan | pass — 0 broken paths/anchors in edited/new docs | Reviewer check |
+| stale-wording grep | `rg` over edited docs | pass — no stale Pages/next-push/foundation-only wording | Reviewer check |
+| `git diff --check` | `git diff --check 6157257..HEAD` | nit — trailing blank line in `verification/phase-1.md:49` | Low finding |
+
+## Requirements
+
+| ID | Implemented by | Verified by | Status |
+| --- | --- | --- | --- |
+| FR-1 | P1.T2 | `docs/art/style-bible.md` §1.1–1.9; docs inspection, Phase 1 `verify:full` | covered |
+| FR-2 | P1.T2 | `style-bible.md` §2.1–2.6 + 10 beat maps; manuscript cross-check, Phase 1 | covered |
+| FR-3 | P2.T1–T3 | 5 SVG plates + 5 previews + gallery in `style-bible.md` §2.7; 7/7 validation, E2E Chromium+WebKit, Phase 2 | partial — F2 |
+| FR-4 | P1.T3 | `docs/art/fidelity-checklist.md`; docs inspection | covered |
+| FR-5 | P1.T3 | `docs/art/asset-conventions.md`; docs inspection | covered |
+| FR-6 | P1.T1 | `src/styles/art-tokens.css`, import in `tokens.css`; build CSS, visual baseline, unit tests | covered |
+| FR-7 | P3.T1–T2 | `tools/assets/validate-assets.ts`, unit tests, `tests/e2e/art-plates.spec.ts`, `render-art-plates.ts`; 34 unit tests, 7/7 validation, E2E 32 pass | partial — F3, F4, F6, F7 |
+| FR-8 | P4.T1–T2 | README, product-guidelines, product, tech-stack, workflow, deployment; Phase 4 link check + read-only scans | covered |
+| NFR-1 | P1.T3, P4.T1–T2 | Style bible + guides + edited docs; link check passes, spelling check absent | partial — F1 |
+| NFR-2 | P1.T1, P3.T2 | Docs-only plates; no dependency/lockfile diff; dist/precache E2E, visual baseline | covered |
+| NFR-3 | P1.T1, P1.T3 | Separate art tokens; standalone fallbacks; explanatory hex in docs; validator 7/7, contrast recomputation | covered |
+| NFR-4 | P2.T1–T3 | Self-contained deterministic SVGs; combined ~83 KB; validator + E2E | covered |
+| NFR-5 | P3.T1–T2 | Offline deterministic validator/tests/renderer; `validate:assets`, unit, E2E | covered |
+| NFR-6 | P1.T2–T3 | Contrast pairs, 64px cues, calm-mode and non-color cues documented; contrast validator, docs inspection | covered |
+| NFR-7 | P1.T2–T3 | Global `--art-*`/layer taxonomy vs story chapter; docs inspection | covered |
+| AC-1 | P1.T2 | `style-bible.md` complete; docs inspection, Phase 1 | covered |
+| AC-2 | P2.T1–T3 | Five SVGs + previews + alt embeds; validator + E2E + docs inspection | partial — F2 |
+| AC-3 | P1.T3 | `fidelity-checklist.md`; docs inspection | covered |
+| AC-4 | P1.T3 | `asset-conventions.md`; docs inspection | covered |
+| AC-5 | P1.T1 | `art-tokens.css`, `tokens.css`; build CSS + visual baseline + unit tests | covered |
+| AC-6 | P3.T1 | Validator + negative unit tests; 34 tests, 7/7 validation | partial — F3 |
+| AC-7 | P3.T2 | `art-plates.spec.ts`; Chromium + WebKit passes, 10 screenshots | covered |
+| AC-8 | P4.T1–T2 | README + conductor docs + deployment; Phase 4 evidence, link/stale scans | covered |
+| AC-9 | P2.T3, P3.T2 | No dependency changes; docs-only; E2E dist/sw assertions, build output | covered |
+| AC-10 | P1.T2–T3, P4 | Taxonomy/links correct; British spellings remain | partial — F1 |
+
+## Findings
+
+### Critical
+
+- none
+
+### High
+
+- **F1 (H1) — NFR-1 / AC-10: new and edited docs do not use US English**
+  - **File:** `docs/art/style-bible.md:13, 83, 98, 312, 315, 319, 322, 329, 336`; `docs/art/fidelity-checklist.md:26, 64, 113, 122, 144, 150, 182`; `docs/art/asset-conventions.md:20, 172, 210, 214, 215, 222, 244`; added lines in `README.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `docs/deployment.md`.
+  - **What:** New docs use British spellings (`colour`, `centred`, `optimise`/`optimiser`/`optimisation`, `licences`, `behaviour`); `style-bible.md:98` mixes both (`colour-only` and `color`). `phase-4.md` inaccurately claims all edited docs use US English.
+  - **Why:** NFR-1 ("Docs are written in clear US English") and AC-10 explicitly require US English.
+  - **Fix:** Convert the three new art docs and touched lines in README/conductor docs to US English (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `licenses`, `behavior`); re-run format and link checks; update `phase-4.md` evidence through the workflow.
+  - **Requirement:** NFR-1, AC-10.
+  - **Test gap:** no automated spelling check; Phase 4 link script checked links/anchors only.
+
+### Medium
+
+- **F2 (M1) — Reference plates contradict the normative style bible / asset conventions**
+  - **File:** `docs/art/reference/plate-05-parallax-motion-study.svg:29, 37, 44, 51, 58, 65, 72` vs `docs/art/asset-conventions.md:56-61`; `docs/art/reference/plate-04-sunny-meadow-world.svg:214, 221, 228` vs `docs/art/style-bible.md:151-156`.
+  - **What:** Plate 5 teaches ranges `sky 0.00–0.10`, `far 0.15–0.25`, `mid 0.35–0.50`, `cast 0.55–0.70`, `interactive 0.70–0.80`, `foreground 0.85–1.00` with "0 = pinned, 1 = full foreground travel", conflicting with `asset-conventions.md` (`sky 0–0.15×`, `far 0.2–0.35×`, `mid 0.45–0.65×`, `cast 0.75–0.9×`, interactive matches parent plane, `foreground 1.05–1.2×`). Plate 4 groups lighting as Pages 1–3 morning / Pages 4–6 midday dappled / Pages 7–8 + End golden hour, conflicting with the style bible page mapping.
+  - **Why:** Downstream art will consult these reference plates; wrong multipliers or page lighting beats mislead production.
+  - **Fix:** Rewrite plate 5 range labels and explanatory line to match asset conventions (including `matches parent plane` for interactive and `1.05–1.2×` foreground); align plate 4 captions to the style bible lighting-arc rows; regenerate affected previews with `node tools/assets/render-art-plates.ts`; rerun validation/E2E.
+  - **Requirement:** FR-3, AC-2.
+  - **Test gap:** validator checks structure/tokens/fallbacks, not numeric/label consistency between plates and docs.
+
+- **F3 (M2) — Validator's XML check accepts malformed XML (unescaped entities, duplicate attributes)**
+  - **File:** `tools/assets/validate-assets.ts:408-518`.
+  - **What:** `findXmlError` performs only tag/stack balancing. It accepts `Tortoise & Hare` or duplicate attributes such as `fill="x" fill="y"`, though browsers reject them as malformed XML.
+  - **Why:** FR-7 requires validation to fail when a plate is "not valid XML"; fast `pnpm verify` loop has a gap.
+  - **Fix:** In `findXmlError`, validate text/attribute entity references (allow known entities and numeric refs; reject bare `&`), reject `<` in attributes and duplicate attribute names per tag; add negative unit tests for unescaped `&` and duplicate attributes.
+  - **Requirement:** FR-7, AC-6.
+  - **Test gap:** no unit cases for entity or duplicate-attribute errors.
+
+### Low
+
+- **F4 (L1) — Raw-color regex falsely flags hex-like fragment IDs**
+  - **File:** `tools/assets/validate-assets.ts:655-664`.
+  - **What:** `rawColor` scans whole SVG after stripping `var()` and flags `fill="url(#cafe)"` or `href="#face"` as raw color literals.
+  - **Why:** False positive for valid local IDs with 3–8 hex-like characters.
+  - **Fix:** Exclude local fragment references (`url(#...)`, `href="#..."`) before raw-color scan or scan only color-bearing presentational attributes/style declarations; add unit fixture using a hex-like gradient ID.
+  - **Requirement:** FR-7 / NFR-5.
+  - **Test gap:** no hex-like-ID fixture.
+
+- **F5 (L2) — Playwright plate test misses failed local loads and hashed dist copies**
+  - **File:** `tests/e2e/art-plates.spec.ts:22-27, 73-78`.
+  - **What:** Only non-`file://` requests are flagged (no `requestfailed`/non-OK response check for local subresources). Dist assertion checks exact filenames, missing hashed copies (`plate-01-…-Ab12.png`) and hashed SW names.
+  - **Why:** Missing local `<use>` targets or future content-hashed copies could escape assertions.
+  - **Fix:** Listen for `requestfailed` and response status for local subresource requests (excluding main document); assert no dist path contains `docs/art`, `plate-` or `previews/` (or compare against an explicit allowlist); keep SW content checks.
+  - **Requirement:** FR-7, AC-7, AC-9.
+  - **Test gap:** request-failure and hashed-copy cases.
+
+- **F6 (L3) — Plate dimensions/paths duplicated between renderer and validator**
+  - **File:** `tools/assets/render-art-plates.ts:6-9` vs `tools/assets/validate-assets.ts:106-110`.
+  - **What:** Renderer re-declares `REFERENCE_DIR`, `PREVIEW_DIR`, `PLATE_WIDTH`, `PLATE_HEIGHT` instead of importing constants from validator.
+  - **Why:** Duplication drift risk if dimensions/paths change.
+  - **Fix:** Import `ART_REFERENCE_DIR`, `ART_PREVIEW_DIR`, `PLATE_WIDTH`, `PLATE_HEIGHT` from `./validate-assets.ts` and remove local duplicates.
+  - **Requirement:** code style / maintainability.
+  - **Test gap:** none.
+
+- **F7 (L4) — External-resource scan can false-positive on URL text in descriptions/annotations**
+  - **File:** `tools/assets/validate-assets.ts:520-524`.
+  - **What:** `findExternalResource` scans whole markup including `<desc>`/`<title>`/`<text>` prose for `https?://` and `@import`.
+  - **Why:** Prose citing a documentation URL or label containing `http://` would be rejected though not fetched.
+  - **Fix:** Restrict URL/`@import` checks to tags/attributes/style content (strip text nodes between tags before scanning) or document strict rule with a test; prefer restricting scan and add test documenting behavior.
+  - **Requirement:** FR-7 / NFR-5.
+  - **Test gap:** no test for URL text in `<desc>`.
+
+- **F8 (L5) — Trailing blank line at EOF in Phase 1 verification file**
+  - **File:** `conductor/tracks/20261216-visual-style-bible/verification/phase-1.md:49`.
+  - **What:** `git diff --check` reports a new blank line at EOF.
+  - **Why:** Whitespace hygiene.
+  - **Fix:** Remove extra trailing blank line.
+  - **Requirement:** NFR-1 / formatting hygiene.
+  - **Test gap:** `pnpm format:check` does not cover this Markdown trailing-newline case.
+
+## Overrides
+
+- none
+
+## Plan compliance
+
+All four phases are verified with Result, Checkpoint, and Evidence; all 10 tasks are checked and trace to implemented artifacts. Checkpoints `c68ace5`, `b07f95a`, `994f25f`, `7161aea` resolve. The only out-of-Touches change is the documented Phase 4 fix of three heading anchors in `docs/art/style-bible.md`. Pre-existing archived `pr.md` broken links were left untouched as reported.
+
+## Out of scope
+
+- No changes to `package.json` or `pnpm-lock.yaml`; no dependencies or services added.
+- No app source changes beyond `@import './art-tokens.css';` in `tokens.css` and new `art-tokens.css`; existing `--color-*`, dusk theme, and start screen untouched.
+- Pre-existing British spellings in untouched base docs are outside this track's diff; F1 covers new/edited occurrences.
+- Generated preview freshness validation, automated link/spelling checks in `pnpm verify`, and numeric plate/document consistency checks are follow-up debt, not blocking.
+
+## Debt
+
+- Automated link/spelling checks are not wired into `pnpm verify`; Phase 4 used a one-off link script and US English drifted.
+- No automated check that committed preview PNGs are regenerated after SVG edits (presence + dimensions only).
+- Reference-plate content consistency is manual review.
+- Validator XML checking is lightweight; should be tightened as part of F3.
+
+## Doc sync
+
+`pending` — to be updated after review fixes and post-review sync.
+
+## History
+
+| Round | Verdict | Critical | High | Medium | Low | Fixed |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | BLOCK | 0 | 1 | 2 | 5 | 0 |
