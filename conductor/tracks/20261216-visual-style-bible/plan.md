@@ -46,10 +46,13 @@
 - **Covers:** FR-7, NFR-5, AC-6, AC-7, AC-9
 - **Touches:** `tools/assets/validate-assets.ts`, `tests/unit/validate-assets.test.ts`, `tests/e2e/art-plates.spec.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `994f25f`
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-3.md`
 
-- [ ] **P3.T1: Extend the asset validator and unit tests for art token groups, WCAG contrast pairs, plate/preview presence and structure, art-token usage and fallback consistency, with negative cases** — covers: FR-7
-- [ ] **P3.T2: Add the Playwright art-plates render test across Chromium and WebKit with review screenshots and no console errors/external requests** — covers: FR-7
+- [x] **P3.T1: Extend the asset validator and unit tests for art token groups, WCAG contrast pairs, plate/preview presence and structure, art-token usage and fallback consistency, with negative cases** — covers: FR-7
+- [x] **P3.T2: Add the Playwright art-plates render test across Chromium and WebKit with review screenshots and no console errors/external requests** — covers: FR-7
 
 ## Phase 4: Docs Sync and Stale-Docs Debt Cleanup
 
