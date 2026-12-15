@@ -83,7 +83,7 @@
 
 ## Open Questions & Assumptions
 
-- Exact fable and final page count to be chosen at track planning; a short fable is preferred.
+- Chosen fable and format (recorded at track planning): Aesop's _The Tortoise and the Hare_ (Perry Index 226), original title _The Sunny Meadow Race_ (subtitle _A Tortoise and Hare Story_), 10-page format (cover + Story Pages 1–8 + end page).
 - English only in v1 (assumption).
 - Default Kokoro voice to be chosen by audition (start with `af_heart` / `af_bella`); target calm pacing; script generates sentence-level clips and timing data.
 - "All assets agent-generated" is assumed to include illustration, animation, UI, story text adaptation, narration and audio. No human-recorded narration or commissioned art unless a fallback is later approved.
