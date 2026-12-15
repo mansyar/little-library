@@ -63,12 +63,16 @@
 - **Covers:** F1, F2, F3, F4
 - **Touches:** `tools/narrate/**`, `docs/audio/narration.md`
 - **Verification:** `python -m unittest discover -s tools/narrate/tests -p "test_*.py" && tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate --story tortoise-and-hare && pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Resolve F1 (clip/manifest publish rollback on failure)** — covers: F1
-- [ ] **R1.T2: Resolve F2 (enforce pinned model SHA-256 digests)** — covers: F2
-- [ ] **R1.T3: Resolve F3 (direct synthesis-layer unit tests)** — covers: F3
-- [ ] **R1.T4: Resolve F4 (defer audition publication until all voices succeed)** — covers: F4
+- [x] **R1.T1: Resolve F1 (clip/manifest publish rollback on failure)** — covers: F1
+- [x] **R1.T2: Resolve F2 (enforce pinned model SHA-256 digests)** — covers: F2
+- [x] **R1.T3: Resolve F3 (direct synthesis-layer unit tests)** — covers: F3
+- [x] **R1.T4: Resolve F4 (defer audition publication until all voices succeed)** — covers: F4
+
+**Result:** verified
+**Checkpoint:** d5a10a7
+**Evidence:** conductor/tracks/20261216-kokoro-narration-pipeline/verification/phase-R1.md
 
 <!--
 The primary appends after acceptance:
