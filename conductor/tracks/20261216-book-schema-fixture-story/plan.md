@@ -14,11 +14,14 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-9, AC-1, NFR-1, NFR-4, NFR-6
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `docs/dependency-licenses.md`, `src/lib/book/**`, `tests/fixtures/books/**`, `tests/unit/book-schema.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `2a8a50c`
+- **Evidence:** `conductor/tracks/20261216-book-schema-fixture-story/verification/phase-1.md`
 
-- [ ] **P1.T1: Add pinned Zod dependency and licence note** — covers: FR-1, NFR-4
-- [ ] **P1.T2: Implement strict book and narration schemas with exported types** — covers: FR-1, FR-2, FR-3, NFR-1
-- [ ] **P1.T3: Add valid/invalid fixture books and schema unit tests** — covers: FR-2, FR-3, FR-9, AC-1
+- [x] **P1.T1: Add pinned Zod dependency and licence note** — covers: FR-1, NFR-4
+- [x] **P1.T2: Implement strict book and narration schemas with exported types** — covers: FR-1, FR-2, FR-3, NFR-1
+- [x] **P1.T3: Add valid/invalid fixture books and schema unit tests** — covers: FR-2, FR-3, FR-9, AC-1
 
 ## Phase 2: Real Story Manifest and Content Validator CLI
 
