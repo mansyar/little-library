@@ -95,7 +95,7 @@ The RM-1 scaffold is a complete local Vite + Svelte + TypeScript PWA foundation,
 
 ## Open Questions & Assumptions
 
-- **Assumption (tower-authorized user correction):** the authoritative production URL is the custom domain `https://little-library.ansyar.dev/` connected to the Cloudflare Pages project. Do not assert or guess the Pages project name or default `pages.dev` subdomain, and never request or test a `pages.dev` hostname; the Cloudflare-reported preview URL is used for PR preview checks.
+- **Assumption (tower-authorized user correction):** the authoritative production URL is the custom domain `https://little-library.ansyar.dev/` connected to the Cloudflare Pages project. Do not assert or guess the Pages project name or default Cloudflare Pages hostname, and never request or test a guessed Pages hostname; the Cloudflare-reported preview URL is used for PR preview checks.
 - **Assumption:** Cloudflare Pages Git integration remains available and is used instead of Workers Builds, per product/tech-stack.
 - **Assumption:** Cloudflare build settings live in the dashboard and are captured in `docs/deployment.md`; no `wrangler` config file is added.
 - **Assumption:** Node version is read from `.nvmrc`; pnpm is pinned explicitly with `PNPM_VERSION=12.21.0` because the Pages v3 build image does not detect pnpm from `packageManager`.
