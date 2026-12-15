@@ -46,10 +46,13 @@
 - **Covers:** FR-10, AC-6, AC-7, NFR-5, NFR-6
 - **Touches:** `docs/content-schema.md`, `conductor/workflow.md`, `conductor/tech-stack.md`, `conductor/product.md`, `README.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `5d7a4c1`
+- **Evidence:** `conductor/tracks/20261216-book-schema-fixture-story/verification/phase-3.md`
 
-- [ ] **P3.T1: Write docs/content-schema.md for both manifest contracts and downstream usage** — covers: FR-10, AC-6
-- [ ] **P3.T2: Synchronize README, workflow, tech-stack, and product open questions** — covers: FR-10, AC-6, AC-7
+- [x] **P3.T1: Write docs/content-schema.md for both manifest contracts and downstream usage** — covers: FR-10, AC-6
+- [x] **P3.T2: Synchronize README, workflow, tech-stack, and product open questions** — covers: FR-10, AC-6, AC-7
 
 <!--
 The primary appends after acceptance:
