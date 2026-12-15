@@ -14,14 +14,17 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-5, FR-6, NFR-1, NFR-2, NFR-6, AC-1, AC-3, AC-5 (build-artifact portion)
 - **Touches:** `.github/workflows/ci.yml`, `public/_redirects`, `tests/e2e/deploy-artifacts.spec.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 9404588
+- **Evidence:** conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-1.md
 
-- [ ] **P1.T1: Add the parallel GitHub Actions CI workflow** - covers: FR-1, FR-2, FR-3, FR-5, NFR-1, NFR-2
+- [x] **P1.T1: Add the parallel GitHub Actions CI workflow** - covers: FR-1, FR-2, FR-3, FR-5, NFR-1, NFR-2
   - `.github/workflows/ci.yml` triggered by `pull_request` targeting `main`, `push` to `main`, and `workflow_dispatch`; concurrency group cancels superseded runs; top-level `permissions: contents: read`.
   - `verify` job: `ubuntu-latest`, Node from `.nvmrc`, pnpm from `packageManager`, pnpm store cache, `pnpm install --frozen-lockfile`, `pnpm verify`, timeout 15 minutes.
   - `e2e` job: same setup, installs Chromium + WebKit with OS dependencies, runs `pnpm test:e2e`, timeout 15 minutes, uploads `test-results/` with `if: failure()` (7-day retention, unique artifact name).
   - `visual` job: same setup, installs Chromium only with OS dependencies, runs `pnpm test:visual`, timeout 15 minutes, uploads `test-results/` on failure (7-day retention, unique artifact name).
-- [ ] **P1.T2: Add the SPA fallback file and deploy-artifact test** - covers: FR-6, NFR-6
+- [x] **P1.T2: Add the SPA fallback file and deploy-artifact test** - covers: FR-6, NFR-6
   - Add `public/_redirects` containing `/* /index.html 200`.
   - Add a Playwright E2E spec that reads the built `dist/` output and asserts `_redirects` carries the fallback rule and still-present PWA artifacts (manifest, service worker, icons) were emitted by the build.
   - Confirm the rule does not break built asset paths.
@@ -55,13 +58,13 @@
 - **Status:** pending
 
 - [ ] **P3.T1: Write the deployment and operations runbook** - covers: FR-7, FR-9, FR-10, FR-11, NFR-5
-  - Create `docs/deployment.md` with: prerequisites; GitHub repo + remote setup; CI workflow overview, triggers, jobs, failure artifacts, and local equivalents; Cloudflare Pages dashboard settings table (project name and actual `.pages.dev` URL, production branch `main`, build `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` for **both** Production and Preview, preview deployments enabled); visual-baseline regeneration command and tolerance policy; PR preview flow and how to locate preview URLs; `_redirects` SPA fallback rationale; branch protection settings and `gh api` commands; rollback via Cloudflare deployment history; post-merge production verification checklist; troubleshooting (v3 Node/pnpm defaults, per-environment variables, preview propagation delay, SPA rewrite vs assets, Git-integration cannot switch to Direct Upload, Workers Builds note).
+  - Create `docs/deployment.md` with: prerequisites; GitHub repo + remote setup; CI workflow overview, triggers, jobs, failure artifacts, and local equivalents; Cloudflare Pages dashboard settings table (Git integration, authoritative production URL `https://little-library.ansyar.dev/`, production branch `main`, build `pnpm build`, output `dist`, root `/`, no framework preset, `NODE_VERSION` and `PNPM_VERSION=12.21.0` for **both** Production and Preview, preview deployments enabled; no `pages.dev` hostname documented or guessed); visual-baseline regeneration command and tolerance policy; PR preview flow and how to locate preview URLs; `_redirects` SPA fallback rationale; branch protection settings and `gh api` commands; rollback via Cloudflare deployment history; post-merge production verification checklist; troubleshooting (v3 Node/pnpm defaults, per-environment variables, preview propagation delay, SPA rewrite vs assets, Git-integration cannot switch to Direct Upload, Workers Builds note).
 - [ ] **P3.T2: Update README and sync Conductor documentation** - covers: FR-7, NFR-5, AC-6
   - README: add a short CI/deployment section linking `docs/deployment.md`; replace the "no CI workflow, deployment configuration or remote setup" caveat with current state; mention the visual baseline policy/regeneration docs location; keep existing pre-alpha scope honest.
-  - `conductor/tech-stack.md`: hosting/testing section reflects live GitHub + Cloudflare Pages setup, CI commands, and `.pages.dev` URL.
+  - `conductor/tech-stack.md`: hosting/testing section reflects live GitHub + Cloudflare Pages setup, CI commands, and the authoritative production URL `https://little-library.ansyar.dev/`.
   - `conductor/workflow.md` `Deployment` section: reflects CI workflow, branch protection, preview deploy verification, post-merge production smoke, and rollback runbook pointer.
   - Check all relative Markdown links resolve.
 - [ ] **P3.T3: Run integrated verification and record live baseline evidence** - covers: FR-8, FR-9, FR-11, NFR-4, NFR-5, NFR-6, AC-7, AC-8 (production), AC-11
   - Run `pnpm verify` and `pnpm verify:full`; confirm coverage gate and visual negative check remain valid.
-  - Read-only live checks: `gh repo view mansyar/little-library` (public, default branch `main`, origin matches); request the production `.pages.dev` URL and confirm HTTP 200 plus Little Library start-screen content and successful asset responses.
+  - Read-only live checks: `gh repo view mansyar/little-library` (public, default branch `main`, origin matches); request the authoritative production URL `https://little-library.ansyar.dev/` and confirm HTTP 200 plus Little Library start-screen content and successful asset responses.
   - Confirm no secrets, `dist/`, `test-results/`, or Playwright reports are staged/committed; link check passes; record all outputs in phase evidence.
