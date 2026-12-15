@@ -33,7 +33,7 @@ roadmap.
 | RM-5 | Build the modular SVG art kit, asset validate/optimize tools, and kit gallery | feature | high | RM-1, RM-4 | — | user |
 | RM-6 | Define the typed book.json story schema, content validation, and fixture story | feature | high | RM-1, RM-3 | — | user |
 | RM-7 | Build the reader shell with SVG stage, self-hosted typography, routing, page navigation, and local state restore | feature | high | RM-1, RM-4 | — | user |
-| RM-8 | Build the Kokoro narration pipeline with voice audition, sentence clips, word timings, loudness, and licence metadata | feature | high | RM-1, RM-3 | — | user |
+| RM-8 | Build the Kokoro narration pipeline with voice audition, sentence clips, word timings, loudness, and licence metadata | feature | high | RM-1, RM-3 | 20261216-kokoro-narration-pipeline | user |
 | RM-9 | Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute | feature | high | RM-6, RM-7, RM-8 | — | user |
 | RM-10 | Build parallax depth, page transitions, and the reduced-motion calm-mode motion system | feature | high | RM-5, RM-7 | — | user |
 | RM-11 | Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility | feature | high | RM-6, RM-7, RM-9 | — | user |
