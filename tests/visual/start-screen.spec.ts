@@ -24,6 +24,28 @@ test.describe('Little Library start screen visual baseline', () => {
     expect(fonts.loaded).toContain('Fredoka');
     expect(fonts.loaded).toContain('Andika');
 
-    await expect(page).toHaveScreenshot('start-screen.png', { fullPage: true });
+    // Freeze every ambient animation at a deterministic state before capture.
+    await page.addStyleTag({
+      content:
+        '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }',
+    });
+    const animationName = await page
+      .locator('.start-screen__emblem')
+      .evaluate((element) => getComputedStyle(element).animationName);
+    expect(animationName).toBe('none');
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => resolve());
+          });
+        }),
+    );
+
+    await expect(page).toHaveScreenshot('start-screen.png', {
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: true,
+    });
   });
 });

@@ -38,6 +38,30 @@ export const TOKENS_PATH = 'src/styles/tokens.css';
 export const FONTS_CSS_PATH = 'src/styles/fonts.css';
 export const FONTS_DIR = 'src/assets/fonts';
 export const LICENSES_DIR = 'public/fonts/licenses';
+export const MANIFEST_PATH = 'tools/assets/manifest.json';
+export const PUBLIC_DIR = 'public';
+export const MANIFEST_THEME_TOKEN = '--color-accent';
+export const MANIFEST_BACKGROUND_TOKEN = '--color-paper';
+
+export interface RequiredIcon {
+  readonly file: string;
+  readonly sizes: string;
+  readonly width: number;
+  readonly height: number;
+  readonly purpose: 'any' | 'maskable';
+}
+
+export const REQUIRED_ICONS: readonly RequiredIcon[] = [
+  { file: 'icons/icon-192.png', height: 192, purpose: 'any', sizes: '192x192', width: 192 },
+  { file: 'icons/icon-512.png', height: 512, purpose: 'any', sizes: '512x512', width: 512 },
+  {
+    file: 'icons/icon-maskable-512.png',
+    height: 512,
+    purpose: 'maskable',
+    sizes: '512x512',
+    width: 512,
+  },
+];
 
 export const TOKEN_GROUPS: readonly TokenGroup[] = [
   { name: 'colour', prefix: '--color-' },
@@ -87,6 +111,46 @@ function isWoff2(file: Buffer): boolean {
   return file.length >= 4 && file.subarray(0, 4).toString('ascii') === 'wOF2';
 }
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function parsePngDimensions(file: Buffer): { width: number; height: number } | undefined {
+  if (file.length < 24 || !file.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    return undefined;
+  }
+  if (file.readUInt32BE(8) !== 13 || file.subarray(12, 16).toString('ascii') !== 'IHDR') {
+    return undefined;
+  }
+  return { height: file.readUInt32BE(20), width: file.readUInt32BE(16) };
+}
+
+function parseTokenValues(css: string): Map<string, string> {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const values = new Map<string, string>();
+  const declarationPattern = /(--[a-z0-9-]+)\s*:\s*([^;]+);/gi;
+  let match = declarationPattern.exec(withoutComments);
+  while (match !== null) {
+    const token = match[1];
+    const value = match[2];
+    if (token !== undefined && value !== undefined) {
+      const name = token.toLowerCase();
+      // Keep the first declaration so base :root tokens win over theme overrides.
+      if (!values.has(name)) {
+        values.set(name, value.trim().replace(/\s+/g, ' '));
+      }
+    }
+    match = declarationPattern.exec(withoutComments);
+  }
+  return values;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 /** Verifies that every required token group has at least one declaration. */
 export const tokensCheck: AssetCheck = {
   name: 'tokens',
@@ -96,17 +160,7 @@ export const tokensCheck: AssetCheck = {
       return [`missing token source ${TOKENS_PATH}`];
     }
 
-    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    const declared = new Set<string>();
-    const declarationPattern = /(--[a-z0-9-]+)\s*:\s*[^;]+;/gi;
-    let match = declarationPattern.exec(withoutComments);
-    while (match !== null) {
-      const token = match[1];
-      if (token !== undefined) {
-        declared.add(token.toLowerCase());
-      }
-      match = declarationPattern.exec(withoutComments);
-    }
+    const declared = new Set(parseTokenValues(css).keys());
 
     const errors: string[] = [];
     for (const group of TOKEN_GROUPS) {
@@ -114,6 +168,141 @@ export const tokensCheck: AssetCheck = {
       if (!present) {
         errors.push(
           `missing token group "${group.name}" (expected a "${group.prefix}*" custom property in ${TOKENS_PATH})`,
+        );
+      }
+    }
+    return errors;
+  },
+};
+
+/** Verifies the web app manifest fields, token-derived colours and icon references. */
+export const manifestCheck: AssetCheck = {
+  name: 'manifest',
+  run(root) {
+    const text = readText(join(root, MANIFEST_PATH));
+    if (text === undefined) {
+      return [`missing web app manifest ${MANIFEST_PATH}`];
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      return [`${MANIFEST_PATH} is not valid JSON (${detail})`];
+    }
+    if (!isRecord(parsed)) {
+      return [`${MANIFEST_PATH} must contain a JSON object`];
+    }
+
+    const errors: string[] = [];
+    if (!isNonEmptyString(parsed.name)) {
+      errors.push('manifest "name" must be a non-empty string');
+    }
+    if (!isNonEmptyString(parsed.short_name)) {
+      errors.push('manifest "short_name" must be a non-empty string');
+    }
+    if (!isNonEmptyString(parsed.start_url) || !parsed.start_url.startsWith('/')) {
+      errors.push('manifest "start_url" must be a root-relative path starting with "/"');
+    }
+    if (parsed.display !== 'standalone') {
+      errors.push('manifest "display" must be "standalone"');
+    }
+
+    const tokensCss = readText(join(root, TOKENS_PATH));
+    if (tokensCss === undefined) {
+      errors.push(`cannot verify manifest colours: missing token source ${TOKENS_PATH}`);
+    } else {
+      const tokens = parseTokenValues(tokensCss);
+      for (const [field, token] of [
+        ['theme_color', MANIFEST_THEME_TOKEN],
+        ['background_color', MANIFEST_BACKGROUND_TOKEN],
+      ] as const) {
+        const value = parsed[field];
+        const expected = tokens.get(token);
+        if (expected === undefined) {
+          errors.push(
+            `token "${token}" is missing from ${TOKENS_PATH}, cannot verify manifest "${field}"`,
+          );
+          continue;
+        }
+        if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) {
+          errors.push(
+            `manifest "${field}" must be a 6-digit hex colour matching token "${token}" (${expected})`,
+          );
+        } else if (value.toLowerCase() !== expected.toLowerCase()) {
+          errors.push(
+            `manifest ${field} "${value}" must match token "${token}" (${expected}) from ${TOKENS_PATH}`,
+          );
+        }
+      }
+    }
+
+    const icons = parsed.icons;
+    if (!Array.isArray(icons)) {
+      errors.push('manifest "icons" must be an array');
+      return errors;
+    }
+
+    for (const icon of icons) {
+      if (!isRecord(icon)) {
+        errors.push('manifest icon entries must be objects');
+        continue;
+      }
+      if (!isNonEmptyString(icon.src) || /^(?:[a-z]+:|\/)/i.test(icon.src)) {
+        errors.push('manifest icon "src" must be a relative path');
+      }
+      if (!isNonEmptyString(icon.sizes) || !/^\d+x\d+$/.test(icon.sizes)) {
+        errors.push('manifest icon "sizes" must look like "WIDTHxHEIGHT"');
+      }
+      if (icon.type !== 'image/png') {
+        errors.push('manifest icon "type" must be "image/png"');
+      }
+    }
+
+    for (const required of REQUIRED_ICONS) {
+      const present = icons.some((icon) => {
+        if (!isRecord(icon)) {
+          return false;
+        }
+        const purposes = typeof icon.purpose === 'string' ? icon.purpose.split(/\s+/) : ['any'];
+        return (
+          icon.src === required.file &&
+          icon.sizes === required.sizes &&
+          icon.type === 'image/png' &&
+          purposes.includes(required.purpose)
+        );
+      });
+      if (!present) {
+        errors.push(
+          `manifest icons must include "${required.file}" (${required.sizes}, ${required.purpose}, image/png)`,
+        );
+      }
+    }
+    return errors;
+  },
+};
+
+/** Verifies the placeholder PNG icons exist with the required dimensions. */
+export const iconsCheck: AssetCheck = {
+  name: 'icons',
+  run(root) {
+    const errors: string[] = [];
+    for (const icon of REQUIRED_ICONS) {
+      const relativePath = `${PUBLIC_DIR}/${icon.file}`;
+      const file = readBinary(join(root, relativePath));
+      if (file === undefined) {
+        errors.push(`missing ${icon.purpose} icon ${relativePath}`);
+        continue;
+      }
+      const dimensions = parsePngDimensions(file);
+      if (dimensions === undefined) {
+        errors.push(`icon ${relativePath} is not a valid PNG file`);
+        continue;
+      }
+      if (dimensions.width !== icon.width || dimensions.height !== icon.height) {
+        errors.push(
+          `icon ${relativePath} is ${dimensions.width}x${dimensions.height}, expected ${icon.sizes}`,
         );
       }
     }
@@ -171,8 +360,14 @@ export const licensesCheck: AssetCheck = {
   },
 };
 
-/** Default starter contract; later phases append manifest/icon checks here. */
-export const DEFAULT_CHECKS: readonly AssetCheck[] = [tokensCheck, fontsCheck, licensesCheck];
+/** Default starter contract: tokens, manifest, icons, fonts and OFL licences. */
+export const DEFAULT_CHECKS: readonly AssetCheck[] = [
+  tokensCheck,
+  manifestCheck,
+  iconsCheck,
+  fontsCheck,
+  licensesCheck,
+];
 
 export function runValidation(
   root: string = process.cwd(),

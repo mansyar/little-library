@@ -95,6 +95,14 @@ test.describe('Little Library start screen', () => {
     }
   });
 
+  test('serves both OFL font licence files from the same origin', async ({ page }) => {
+    for (const file of ['Andika-OFL.txt', 'Fredoka-OFL.txt']) {
+      const response = await page.request.get(`/fonts/licenses/${file}`);
+      expect(response.status()).toBe(200);
+      expect(await response.text()).toContain('SIL Open Font License');
+    }
+  });
+
   test('honours reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

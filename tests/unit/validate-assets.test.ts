@@ -6,7 +6,12 @@ import {
   FONTS_CSS_PATH,
   FONTS_DIR,
   LICENSES_DIR,
+  MANIFEST_BACKGROUND_TOKEN,
+  MANIFEST_PATH,
+  MANIFEST_THEME_TOKEN,
+  PUBLIC_DIR,
   REQUIRED_FONTS,
+  REQUIRED_ICONS,
   REQUIRED_LICENSES,
   TOKENS_PATH,
   TOKEN_GROUPS,
@@ -28,14 +33,46 @@ function writeFixtureFile(root: string, relativePath: string, contents: string |
   writeFileSync(filePath, contents);
 }
 
+function makePng(width: number, height: number): Buffer {
+  const buffer = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buffer, 0);
+  buffer.writeUInt32BE(13, 8);
+  buffer.write('IHDR', 12, 'ascii');
+  buffer.writeUInt32BE(width, 16);
+  buffer.writeUInt32BE(height, 20);
+  return buffer;
+}
+
+const FIXTURE_MANIFEST = {
+  name: 'Little Library',
+  short_name: 'Little Library',
+  start_url: '/',
+  display: 'standalone',
+  theme_color: '#a6432a',
+  background_color: '#fbf3e4',
+  icons: REQUIRED_ICONS.map((icon) => ({
+    src: icon.file,
+    sizes: icon.sizes,
+    type: 'image/png',
+    purpose: icon.purpose,
+  })),
+};
+
 function createValidFixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'little-library-assets-'));
   tempRoots.push(root);
 
-  const tokenDeclarations = TOKEN_GROUPS.map(
-    (group, index) => `  ${group.prefix}fixture-${index}: fixture-value;`,
-  ).join('\n');
+  const tokenDeclarations = [
+    `  ${MANIFEST_THEME_TOKEN}: #a6432a;`,
+    `  ${MANIFEST_BACKGROUND_TOKEN}: #fbf3e4;`,
+    ...TOKEN_GROUPS.map((group, index) => `  ${group.prefix}fixture-${index}: fixture-value;`),
+  ].join('\n');
   writeFixtureFile(root, TOKENS_PATH, `:root {\n${tokenDeclarations}\n}\n`);
+
+  writeFixtureFile(root, MANIFEST_PATH, JSON.stringify(FIXTURE_MANIFEST, null, 2));
+  for (const icon of REQUIRED_ICONS) {
+    writeFixtureFile(root, `${PUBLIC_DIR}/${icon.file}`, makePng(icon.width, icon.height));
+  }
 
   const fontCss = [
     '@font-face {',
@@ -69,8 +106,8 @@ describe('validate-assets', () => {
     const result = runValidation(process.cwd());
     expect(result.ok).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(result.checks).toHaveLength(3);
-    expect(result.summary).toContain('Asset validation passed: 3/3 checks OK');
+    expect(result.checks).toHaveLength(5);
+    expect(result.summary).toContain('Asset validation passed: 5/5 checks OK');
   });
 
   it('passes against a minimal valid fixture', () => {
@@ -87,6 +124,163 @@ describe('validate-assets', () => {
     const result = runValidation(root);
     expect(result.ok).toBe(false);
     expect(result.errors).toContain(`tokens: missing token source ${TOKENS_PATH}`);
+  });
+
+  it('reports a missing manifest, invalid JSON and non-object manifest', () => {
+    const missingRoot = createValidFixture();
+    rmSync(join(missingRoot, MANIFEST_PATH));
+    expect(runValidation(missingRoot).errors).toContain(
+      `manifest: missing web app manifest ${MANIFEST_PATH}`,
+    );
+
+    const invalidJsonRoot = createValidFixture();
+    writeFixtureFile(invalidJsonRoot, MANIFEST_PATH, '{ not-json');
+    expect(runValidation(invalidJsonRoot).errors.some((e) => e.includes('is not valid JSON'))).toBe(
+      true,
+    );
+
+    const arrayRoot = createValidFixture();
+    writeFixtureFile(arrayRoot, MANIFEST_PATH, '[]');
+    expect(runValidation(arrayRoot).errors).toContain(
+      `manifest: ${MANIFEST_PATH} must contain a JSON object`,
+    );
+  });
+
+  it('reports invalid manifest fields, wrong display and mismatched token colours', () => {
+    const root = createValidFixture();
+    writeFixtureFile(
+      root,
+      MANIFEST_PATH,
+      JSON.stringify({
+        name: '',
+        short_name: '   ',
+        start_url: 'https://example.com',
+        display: 'fullscreen',
+        theme_color: '#000000',
+        background_color: 'paper',
+        icons: FIXTURE_MANIFEST.icons,
+      }),
+    );
+
+    const result = runValidation(root);
+    expect(result.errors).toContain('manifest: manifest "name" must be a non-empty string');
+    expect(result.errors).toContain('manifest: manifest "short_name" must be a non-empty string');
+    expect(result.errors).toContain(
+      'manifest: manifest "start_url" must be a root-relative path starting with "/"',
+    );
+    expect(result.errors).toContain('manifest: manifest "display" must be "standalone"');
+    expect(result.errors).toContain(
+      `manifest: manifest theme_color "#000000" must match token "${MANIFEST_THEME_TOKEN}" (#a6432a) from ${TOKENS_PATH}`,
+    );
+    expect(result.errors).toContain(
+      `manifest: manifest "background_color" must be a 6-digit hex colour matching token "${MANIFEST_BACKGROUND_TOKEN}" (#fbf3e4)`,
+    );
+  });
+
+  it('reports missing token values needed for manifest colour verification', () => {
+    const root = createValidFixture();
+    writeFixtureFile(root, TOKENS_PATH, ':root {\n  --space-sm: 1rem;\n}\n');
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `manifest: token "${MANIFEST_THEME_TOKEN}" is missing from ${TOKENS_PATH}, cannot verify manifest "theme_color"`,
+    );
+    expect(result.errors).toContain(
+      `manifest: token "${MANIFEST_BACKGROUND_TOKEN}" is missing from ${TOKENS_PATH}, cannot verify manifest "background_color"`,
+    );
+  });
+
+  it('reports missing token source for manifest colour verification', () => {
+    const root = createValidFixture();
+    rmSync(join(root, TOKENS_PATH));
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `manifest: cannot verify manifest colours: missing token source ${TOKENS_PATH}`,
+    );
+  });
+
+  it('reports invalid manifest icons array and malformed icon entries', () => {
+    const missingArrayRoot = createValidFixture();
+    writeFixtureFile(
+      missingArrayRoot,
+      MANIFEST_PATH,
+      JSON.stringify({ ...FIXTURE_MANIFEST, icons: 'nope' }),
+    );
+    expect(runValidation(missingArrayRoot).errors).toContain(
+      'manifest: manifest "icons" must be an array',
+    );
+
+    const malformedRoot = createValidFixture();
+    writeFixtureFile(
+      malformedRoot,
+      MANIFEST_PATH,
+      JSON.stringify({
+        ...FIXTURE_MANIFEST,
+        icons: [
+          'not-an-object',
+          { src: 'https://cdn.example/icon.png', sizes: 'large', type: 'image/svg+xml' },
+        ],
+      }),
+    );
+    const result = runValidation(malformedRoot);
+    expect(result.errors).toContain('manifest: manifest icon entries must be objects');
+    expect(result.errors).toContain('manifest: manifest icon "src" must be a relative path');
+    expect(result.errors).toContain(
+      'manifest: manifest icon "sizes" must look like "WIDTHxHEIGHT"',
+    );
+    expect(result.errors).toContain('manifest: manifest icon "type" must be "image/png"');
+    expect(result.errors).toContain(
+      'manifest: manifest icons must include "icons/icon-192.png" (192x192, any, image/png)',
+    );
+  });
+
+  it('reports a manifest missing one required icon entry', () => {
+    const root = createValidFixture();
+    writeFixtureFile(
+      root,
+      MANIFEST_PATH,
+      JSON.stringify({ ...FIXTURE_MANIFEST, icons: FIXTURE_MANIFEST.icons.slice(0, 2) }),
+    );
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      'manifest: manifest icons must include "icons/icon-maskable-512.png" (512x512, maskable, image/png)',
+    );
+  });
+
+  it('reports missing, wrong-dimension and non-PNG icons', () => {
+    const root = createValidFixture();
+    const [first, second, third] = REQUIRED_ICONS;
+    if (first === undefined || second === undefined || third === undefined) {
+      throw new Error('fixture requires three icons');
+    }
+    rmSync(join(root, PUBLIC_DIR, first.file));
+    writeFixtureFile(root, `${PUBLIC_DIR}/${second.file}`, makePng(64, 64));
+    writeFixtureFile(root, `${PUBLIC_DIR}/${third.file}`, 'not-a-png');
+
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `icons: missing ${first.purpose} icon ${PUBLIC_DIR}/${first.file}`,
+    );
+    expect(result.errors).toContain(
+      `icons: icon ${PUBLIC_DIR}/${second.file} is 64x64, expected ${second.sizes}`,
+    );
+    expect(result.errors).toContain(
+      `icons: icon ${PUBLIC_DIR}/${third.file} is not a valid PNG file`,
+    );
+  });
+
+  it('rejects a PNG with a broken IHDR header', () => {
+    const root = createValidFixture();
+    const icon = REQUIRED_ICONS[0];
+    if (icon === undefined) {
+      throw new Error('fixture requires at least one icon');
+    }
+    const broken = makePng(icon.width, icon.height);
+    broken.write('JUNK', 12, 'ascii');
+    writeFixtureFile(root, `${PUBLIC_DIR}/${icon.file}`, broken);
+    const result = runValidation(root);
+    expect(result.errors).toContain(
+      `icons: icon ${PUBLIC_DIR}/${icon.file} is not a valid PNG file`,
+    );
   });
 
   it('reports a missing token group and ignores commented declarations', () => {
@@ -202,11 +396,11 @@ describe('validate-assets', () => {
 
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(0);
     expect(errors).toEqual([]);
-    expect(logs[0]).toContain('Asset validation passed: 3/3 checks OK');
+    expect(logs[0]).toContain('Asset validation passed: 5/5 checks OK');
 
     rmSync(join(validRoot, TOKENS_PATH));
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(1);
-    expect(errors[0]).toContain('Asset validation failed: 1 issue(s) in 1 of 3 checks.');
+    expect(errors[0]).toContain('Asset validation failed: 2 issue(s) in 2 of 5 checks.');
     expect(errors[1]).toContain(`  - tokens: missing token source ${TOKENS_PATH}`);
   });
 
