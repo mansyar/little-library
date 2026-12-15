@@ -14,14 +14,17 @@
 - **Covers:** FR-1, FR-2, FR-8, NFR-1, NFR-2, NFR-3, NFR-6, AC-1, AC-8
 - **Touches:** `stories/tortoise-and-hare/story-brief.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Research and record public-domain provenance** — covers: FR-1, NFR-2, NFR-6
+- [x] **P1.T1: Research and record public-domain provenance** — covers: FR-1, NFR-2, NFR-6
   - Confirm Aesop attribution and Perry Index 226, public-domain status, and a short list of real, checkable public-domain references.
   - Record the original-retelling statement covering wording, characterization, art direction and interaction ideas.
-- [ ] **P1.T2: Write the story brief** — covers: FR-2, FR-8, NFR-1, NFR-3, AC-1
+- [x] **P1.T2: Write the story brief** — covers: FR-2, FR-8, NFR-1, NFR-3, AC-1
   - Record cast and friendly-rivals-to-friends arc, sunny woodland meadow setting, warm gentle tone, US English, ages 3–6 reading-level/vocabulary principles, 10-page structure and interaction philosophy.
   - Document stable Markdown conventions for the manuscript (page headings, `Read-aloud`, `Illustration brief`, `Tap moment`, `Narration & sound`, word-count rules).
+- **Result:** verified
+- **Checkpoint:** efeb2a2
+- **Evidence:** conductor/tracks/20261216-fable-selection-manuscript/verification/phase-1.md
 
 ## Phase 2: Manuscript Draft and Production Notes
 
