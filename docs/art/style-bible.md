@@ -58,7 +58,7 @@ The default house palette is **sunlit meadow**: warm cream paper, buttercup and 
 ### 1.4 Typography and HTML-overlay composition
 
 - **Fonts are fixed for v1.** Display: **Fredoka** (500/600, `--type-display-family`). Body and read-aloud text: **Andika** (400/700, `--type-body-family`). Both are self-hosted OFL fonts; do not introduce new fonts or web-font requests.
-- **Production copy lives in HTML, not SVG.** Story text, captions, labels, buttons and UI microcopy are rendered as HTML overlays above the SVG stage. SVG scenes contain no `<text>` except documentation reference-sheet annotations (see [asset conventions](./asset-conventions.md#annotation-text-exception)).
+- **Production copy lives in HTML, not SVG.** Story text, captions, labels, buttons and UI microcopy are rendered as HTML overlays above the SVG stage. SVG scenes contain no `<text>` except documentation reference-sheet annotations (see [asset conventions](./asset-conventions.md#44-annotation-text-exception)).
 - **Composition reserves real space for type.** In a page layout, the art beat map names where the open, quiet region for text sits (usually sky, paper or a calm blurred/toned grass area). The illustration does not place important faces or tap cues underneath where copy will sit.
 - **Title and display treatment.** Story titles use Fredoka 600, tight leading and balanced lines over open sky/paper. Subtitles and read-aloud lines use Andika with comfortable leading (1.6) and a generous measure. Avoid placing text directly over busy high-contrast detail.
 - **UI overlays are calm and legible.** Controls sit above the stage on quiet surfaces with clear labels, visible focus rings and 64 px+ tap targets. Read-aloud captions and tap-response captions use text-safe pairs from `--art-ui-*` (ink on paper/surface, or on-accent on accent) and never rely on color alone.
@@ -81,7 +81,7 @@ Every scene is composed as a stack of named depth layers. The layer names are gl
 **Parallax and nesting guidance**
 
 - The **mid** layer is the visual anchor. Keep the focal action inside the centred 4:3 safe zone so a slight parallax shift never crops it.
-- Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#stage-safe-zone-and-bleed) so edges never reveal empty canvas when layers slide.
+- Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#1-stage-safe-zone-and-bleed) so edges never reveal empty canvas when layers slide.
 - Interactive cues live in the `interactive` layer with a small visual glow or gentle idle hint; they are not buried inside a flat background.
 - Do not parallax text or UI controls with the art. Text overlays remain readable as layers move.
 - In calm mode, layers hold still or settle to a shallow drift (see §1.6).
@@ -157,7 +157,7 @@ The story uses the global house style with a specific **morning-to-golden-hour l
 
 ### 2.2 Cast
 
-Character designs are original to Little Library and shared across all pages. Model consistency checks live in the [fidelity checklist](./fidelity-checklist.md#2-character-model-consistency).
+Character designs are original to Little Library and shared across all pages. Model consistency checks live in the [fidelity checklist](./fidelity-checklist.md#22-character-model-consistency).
 
 **Lead cast**
 

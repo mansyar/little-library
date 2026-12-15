@@ -17,7 +17,7 @@
 
 Nothing in this document should reject an idea just because it isn't listed here. A direction may only be pushed back on when it harms a child, breaks accessibility, confuses core navigation, violates privacy or licences, or captures attention instead of serving the story.
 
-- **Art:** any medium or visual language is welcome, per story — paper-cut, gouache, collage, pencil, screen-print, ink, mixed media. Palette, line, texture, composition and type can change with each story. Tokens record the chosen language; they do not police it.
+- **Art:** any medium or visual language is welcome, per story — paper-cut, gouache, collage, pencil, screen-print, ink, mixed media. Palette, line, texture, composition and type can change with each story. Tokens record the chosen language; they do not police it. The default house style lives in [the visual style bible](../docs/art/style-bible.md) as a starting point and quality bar, not a restriction; deliberate deviations are welcome when they serve the story and are documented in the story's art notes.
 - **Story:** adapt freely from the public-domain source. Tone can bend gentle, funny, mysterious or lyrical. Pages can break the grid, be wordless, use oversized type, use silence or offer a gatefold-style reveal. Page count is flexible around the 8–12 page target.
 - **Audio:** choose the voice, pace, ambience, music or sound effects — or deliberate silence — to suit the story. Kokoro TTS is the starting tool; a human-recorded voice remains an acceptable upgrade path. Sound may be playful, minimal or rich.
 - **Product:** invent interactions beyond simple taps — holding, dragging, making sounds, seek-and-find, optional tilt or more — provided there is a clear cue, an accessible equivalent and no pressure or failure. Controls can be restyled freely; their behaviour stays predictable.
@@ -44,10 +44,10 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## Design System & Component Conventions
 
-- **Tokens:** CSS custom properties for colour, type, spacing, radius, shadow, and motion duration/easing. SVG fills and strokes reference tokens (e.g. `var(--story-ink)`) so palettes can be rethemed; each story keeps its own art sheet tokens. Tokens are a shared language and are always overridable.
-- **Modular kits:** SVG part fragments (characters, expressions, props, backgrounds, depth layers), reusable Svelte scene components, UI controls and motion presets, with stable kebab-case file names, semantic scene keys and preserved SVG IDs.
+- **Tokens:** CSS custom properties for colour, type, spacing, radius, shadow, and motion duration/easing. The global art token layer (`--art-*` groups for palette, light/shadow, characters, depth/atmosphere and UI pairs) lives in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`, and is documented with fallback rules in [the visual style bible](../docs/art/style-bible.md) and [asset conventions](../docs/art/asset-conventions.md). SVG fills and strokes reference these tokens so palettes can be rethemed; each story may extend them with its own art sheet tokens. Tokens are a shared language and are always overridable.
+- **Modular kits:** SVG part fragments (characters, expressions, props, backgrounds, depth layers), reusable Svelte scene components, UI controls and motion presets, with stable kebab-case file names, semantic scene keys and preserved SVG IDs, following [asset conventions](../docs/art/asset-conventions.md) and reviewed against [the fidelity checklist](../docs/art/fidelity-checklist.md).
 - **Separation:** body copy lives in HTML, not inside illustration SVG; UI overlays sit above the SVG stage; art kits are documented in a lightweight dev gallery route so future stories can browse and reuse them.
-- **A living style guide:** the system evolves with the work; it is not frozen before the first prototype exists.
+- **A living style guide:** [the visual style bible](../docs/art/style-bible.md) records the global visual system and the per-story chapter; it evolves with the work and stays a quality bar, not a cage. Producers iterate visibly against [the fidelity checklist](../docs/art/fidelity-checklist.md), and deviations that serve a story are documented rather than suppressed.
 
 ## Content Style & Terminology
 
@@ -69,8 +69,8 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## Open Questions & Assumptions
 
-- Specific visual style, tone, typefaces, sound palette and interaction ideas are intentionally decided per story and art direction, not fixed here.
+- The house visual system and *The Sunny Meadow Race* palette, light, typography (Fredoka display + Andika body), character designs and motion cues are defined in [the visual style bible](../docs/art/style-bible.md); tone, sound palette and story-specific interaction ideas remain intentionally decided per story and art direction, not fixed here.
 - English only in v1; spelling variant follows the chosen narration voice.
 - WCAG 2.2 AA is the target; AAA is a nice-to-have where it does not compromise the art.
 - The grown-up panel's final content and placement are settled during implementation.
-- Calm-mode motion rules are finalised alongside the first scene prototype.
+- Calm-mode visual equivalents and motion rules are defined in [the visual style bible](../docs/art/style-bible.md) and [fidelity checklist](../docs/art/fidelity-checklist.md); concrete timings are calibrated alongside the first scene prototype.

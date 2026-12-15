@@ -54,7 +54,7 @@
 ## Production Approach: Agent-Generated, Refined, Modular Assets
 
 - **All assets are agent-generated.** Story adaptation, SVG illustration (characters, props, backgrounds), animation and motion presets, layout/UI, narration via Kokoro TTS, and any audio/SFX are produced by AI agents under human direction. The human role is art director, editor and QA: judging output, asking for revisions and approving each asset. No commissioned illustration or voice talent in v1.
-- **Refined to production grade.** First-pass agent output is treated as a draft. Every asset goes through a visible refinement loop: generate → render/capture → critique against the style guide and fidelity checklist → revise → re-test on target devices → approve. "Production grade" means a coherent palette, light and line style; clean silhouettes and typography; warmth and character appeal; no unintended artefacts; accessible contrast; smooth tablet performance.
+- **Refined to production grade.** First-pass agent output is treated as a draft. Every asset goes through a visible refinement loop: generate → render/capture → critique against the [visual style bible](../docs/art/style-bible.md) and [fidelity checklist](../docs/art/fidelity-checklist.md) → revise → re-test on target devices → approve. "Production grade" means a coherent palette, light and line style; clean silhouettes and typography; warmth and character appeal; no unintended artefacts; accessible contrast; smooth tablet performance; and conformance with [asset conventions](../docs/art/asset-conventions.md).
 - **Modular and reusable.** Assets are built as reusable building blocks: tokenised palettes and lighting, layered background/depth kits, character rigs with expression/prop swaps, reusable UI controls, motion/easing presets, the narration manifest schema, and generation/QA scripts. v1 ships one story, but every asset should be reusable or extensible in later stories rather than a disposable one-off.
 
 ## Constraints
@@ -69,7 +69,7 @@
 ## Integrations & External Dependencies
 
 - **Kokoro TTS** — build-time narration generation only; audio clips and timing manifest are committed; not shipped as a runtime dependency.
-- **Cloudflare Pages + service worker** — static hosting from the Git repo (`pnpm build` → `dist/`), automatic HTTPS and preview deployments; no server runtime.
+- **Cloudflare Workers Builds (static-assets Worker) + service worker** — static hosting from the Git repo (`pnpm build` → `dist/`), automatic HTTPS and Worker Preview deployments; no server runtime.
 - **Local web fonts** (OFL) and self-contained assets — no third-party runtime calls.
 
 ## Risks & Unknowns
@@ -79,7 +79,7 @@
 - **Reuse vs. over-engineering:** design modules for reuse without accidentally building a multi-book platform in v1.
 - **Tablet performance:** SVG filters and parallax can stutter on older iPads; budgets and real-device testing are required from the first prototype.
 - **Narration quality:** Kokoro voices vary in quality and may mispronounce story words; sentence-by-sentence generation, auditioning, and a human-record fallback path limit the risk.
-- **Story selection and adaptation:** confirm the chosen fable and write an original retelling from the public-domain text.
+- **Story selection and adaptation:** Aesop's _The Tortoise and the Hare_ is adapted into the original manuscript _The Sunny Meadow Race_ under `stories/tortoise-and-hare/`; production art kits and narration remain to be built.
 
 ## Open Questions & Assumptions
 
@@ -87,6 +87,7 @@
 - English only in v1 (assumption).
 - Default Kokoro voice to be chosen by audition (start with `af_heart` / `af_bella`); target calm pacing; script generates sentence-level clips and timing data.
 - "All assets agent-generated" is assumed to include illustration, animation, UI, story text adaptation, narration and audio. No human-recorded narration or commissioned art unless a fallback is later approved.
-- The concrete "production grade" acceptance checklist will be defined in the style guide before production begins.
+- The visual style guide and "production grade" acceptance checklist are defined in [docs/art/style-bible.md](../docs/art/style-bible.md), [docs/art/fidelity-checklist.md](../docs/art/fidelity-checklist.md) and [docs/art/asset-conventions.md](../docs/art/asset-conventions.md); production art and motion work is reviewed against them.
+- Typefaces are resolved: Fredoka display and Andika body, recorded in [docs/art/style-bible.md](../docs/art/style-bible.md) and `src/styles/art-tokens.css`.
 - Phone portrait is a best-effort fallback, not a separately art-directed layout in v1 (assumption).
-- Cloudflare Pages is the chosen static host (from tech stack); analytics are explicitly absent, so showcase success is judged by walkthrough and manual family feedback.
+- Cloudflare Workers Builds (static-assets Worker `little-library`) is the chosen static host (from tech stack); analytics are explicitly absent, so showcase success is judged by walkthrough and manual family feedback.
