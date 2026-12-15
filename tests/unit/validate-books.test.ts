@@ -553,6 +553,27 @@ describe('validate-books manuscript cross-checks', () => {
     );
   });
 
+  it('rejects non-empty Tap moment fields on cover and end page sections', () => {
+    const root = createValidRepo();
+    editManuscript(root, (text) =>
+      text
+        .replace(
+          '**Narration & sound:** A short welcoming fixture narration note.\n',
+          '**Narration & sound:** A short welcoming fixture narration note.\n\n**Tap moment:** Cue: A cover cue. Tap response: A cover response. On-screen text: "Cover tap!" Accessible alternative: A button named "Cover tap".\n',
+        )
+        .replace(
+          '**Narration & sound:** A gentle closing fixture narration note.\n',
+          '**Narration & sound:** A gentle closing fixture narration note.\n\n**Tap moment:** Cue: An end cue. Tap response: An end response. On-screen text: "End tap!" Accessible alternative: A button named "End tap".\n',
+        ),
+    );
+    const result = runValidation(root);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toEqual([
+      'stories/fixture-pond/manuscript.md: Cover: field "Tap moment" is not supported on Cover or End Page sections in schemaVersion 1',
+      'stories/fixture-pond/manuscript.md: End Page: field "Tap moment" is not supported on Cover or End Page sections in schemaVersion 1',
+    ]);
+  });
+
   it('rejects missing story-page fields and out-of-range manuscript word counts', () => {
     const root = createValidRepo();
     editManuscript(root, (text) =>
@@ -702,6 +723,24 @@ describe('validate-books narration cross-checks', () => {
     const message = result.errors.join('\n');
     expect(message).toContain('must reconstruct read-aloud text "Pip the duck');
     expect(message).toContain('(found "Wrong words here.")');
+  });
+
+  it('rejects word tokens containing whitespace', () => {
+    const root = createValidRepo();
+    editNarration(root, (_narration, sentences) => {
+      const first = sentences[0] as Record<string, unknown> | undefined;
+      const words = first?.words as Array<Record<string, unknown>> | undefined;
+      const firstWord = words?.[0];
+      if (firstWord === undefined) {
+        throw new Error('fixture is missing cover word tokens');
+      }
+      firstWord.text = 'The Fixture';
+    });
+    const result = runValidation(root);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toEqual([
+      'stories/fixture-pond/narration.json: sentences.0.words.0.text: must be a single word token without whitespace',
+    ]);
   });
 
   it('rejects word tokens that do not reconstruct the sentence text', () => {

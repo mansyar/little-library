@@ -428,6 +428,36 @@ describe('narration manifest schema rules', () => {
     ).toBe(true);
   });
 
+  it('rejects word tokens containing whitespace', () => {
+    const spacedWord = structuredClone(loadValidNarration());
+    const spacedSentence = spacedWord.sentences[0];
+    if (spacedSentence?.words[0] === undefined) {
+      throw new Error('Expected first sentence word');
+    }
+    spacedSentence.words[0].text = 'The Fixture';
+    expect(
+      expectFailure(
+        NarrationManifestSchema.safeParse(spacedWord),
+        'sentences.0.words.0.text',
+        'must be a single word token without whitespace',
+      ),
+    ).toBe(true);
+
+    const tabbedWord = structuredClone(loadValidNarration());
+    const tabbedSentence = tabbedWord.sentences[0];
+    if (tabbedSentence?.words[0] === undefined) {
+      throw new Error('Expected first sentence word');
+    }
+    tabbedSentence.words[0].text = 'The\tFixture';
+    expect(
+      expectFailure(
+        NarrationManifestSchema.safeParse(tabbedWord),
+        'sentences.0.words.0.text',
+        'must be a single word token without whitespace',
+      ),
+    ).toBe(true);
+  });
+
   it('rejects negative word times, fractional timings and invalid language tags', () => {
     const negativeWord = structuredClone(loadValidNarration());
     const firstSentence = negativeWord.sentences[0];

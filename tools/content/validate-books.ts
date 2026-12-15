@@ -359,6 +359,19 @@ function singleField(
   return value;
 }
 
+function rejectUnsupportedTapMoment(
+  section: ManuscriptSection,
+  manuscriptFile: string,
+  errors: string[],
+): void {
+  const values = section.fields.get('Tap moment') ?? [];
+  if (values.some((value) => normalizeWhitespace(value).length > 0)) {
+    errors.push(
+      `${manuscriptFile}: ${section.label}: field "Tap moment" is not supported on Cover or End Page sections in schemaVersion 1`,
+    );
+  }
+}
+
 function coverValue(
   section: ManuscriptSection,
   label: string,
@@ -465,6 +478,7 @@ function validateManuscript(
     const credit = coverValue(coverSection, 'Credit', parsed.credit, manuscriptFile, errors);
     singleField(coverSection, 'Illustration brief', manuscriptFile, errors);
     singleField(coverSection, 'Narration & sound', manuscriptFile, errors);
+    rejectUnsupportedTapMoment(coverSection, manuscriptFile, errors);
 
     if (title !== undefined && normalizeWhitespace(coverPage.title) !== title) {
       errors.push(
@@ -546,6 +560,7 @@ function validateManuscript(
     const moral = singleField(endSection, 'Moral', manuscriptFile, errors);
     singleField(endSection, 'Illustration brief', manuscriptFile, errors);
     singleField(endSection, 'Narration & sound', manuscriptFile, errors);
+    rejectUnsupportedTapMoment(endSection, manuscriptFile, errors);
 
     if (closing !== undefined && moral !== undefined) {
       const normalizedClosing = normalizeWhitespace(closing);

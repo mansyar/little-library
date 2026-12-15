@@ -127,11 +127,11 @@ The module exports `NarrationManifestSchema` and the inferred TypeScript type `N
 
 Each word object must contain:
 
-| Field     | Required | Rule                                                                                                                  |
-| --------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| `text`    | yes      | Non-empty string. Word tokens joined with single spaces (whitespace-normalized) must reconstruct the sentence `text`. |
-| `startMs` | yes      | Non-negative integer.                                                                                                 |
-| `endMs`   | yes      | Non-negative integer, strictly greater than `startMs`, and no greater than `durationMs`.                              |
+| Field     | Required | Rule                                                                                                                                                                 |
+| --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`    | yes      | Non-empty string containing no whitespace (a single word token). Word tokens joined with single spaces (whitespace-normalized) must reconstruct the sentence `text`. |
+| `startMs` | yes      | Non-negative integer.                                                                                                                                                |
+| `endMs`   | yes      | Non-negative integer, strictly greater than `startMs`, and no greater than `durationMs`.                                                                             |
 
 Word timings must be nondecreasing and non-overlapping: each word's `startMs` must be greater than or equal to the previous word's `endMs` (starting from `0`), and every timing lies within `[0, durationMs]`.
 
@@ -165,6 +165,7 @@ For every discovered `stories/*/book.json`, the validator requires a readable si
 
 - The `## Cover` section accepts `Title`, `Tagline`, and `Credit` (falling back to the top title block when those fields are absent) and requires exactly one non-empty `Illustration brief` and one non-empty `Narration & sound`.
 - Manuscript cover title, tagline, and credit must match the manifest/cover after stripping Markdown emphasis from cover values and normalizing whitespace, preserving case and punctuation.
+- Cover pages have no tap moment in `schemaVersion: 1`; a non-empty `Tap moment` field in the `## Cover` section is rejected by the validator.
 
 ### Story Pages 1–8
 
@@ -180,6 +181,7 @@ The `## End Page` section requires exactly one non-empty `Read-aloud`, `Moral`, 
 
 - The page `moral` must match the manuscript moral after whitespace normalization.
 - The page `readAloud` must match the normalized manuscript closing line followed by the moral (with no duplicate moral when the closing line already ends with it).
+- End pages have no tap moment in `schemaVersion: 1`; a non-empty `Tap moment` field in the `## End Page` section is rejected by the validator.
 
 ## Downstream usage and reuse
 

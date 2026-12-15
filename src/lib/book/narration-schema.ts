@@ -12,7 +12,10 @@ const nonNegativeInteger = z.number().int('must be an integer').min(0, 'must be 
 
 export const NarrationWordSchema = z
   .object({
-    text: nonEmptyString,
+    text: nonEmptyString.refine(
+      (value) => !/\s/.test(value),
+      'must be a single word token without whitespace',
+    ),
     startMs: nonNegativeInteger,
     endMs: nonNegativeInteger,
   })
