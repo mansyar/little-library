@@ -61,7 +61,10 @@
 - **Covers:** FR-8, NFR-1, NFR-2, AC-8, AC-10
 - **Touches:** `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `docs/deployment.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `7161aea`
+- **Evidence:** `conductor/tracks/20261216-visual-style-bible/verification/phase-4.md`
 
-- [ ] **P4.T1: Update README and `conductor/product-guidelines.md` with art-doc links, accurate project status and current PWA/story caveats** — covers: FR-8
-- [ ] **P4.T2: Fix stale hosting/status wording and update open questions/assumptions across `product.md`, `tech-stack.md`, `workflow.md` and `docs/deployment.md`; verify internal links** — covers: FR-8
+- [x] **P4.T1: Update README and `conductor/product-guidelines.md` with art-doc links, accurate project status and current PWA/story caveats** — covers: FR-8
+- [x] **P4.T2: Fix stale hosting/status wording and update open questions/assumptions across `product.md`, `tech-stack.md`, `workflow.md` and `docs/deployment.md`; verify internal links** — covers: FR-8
