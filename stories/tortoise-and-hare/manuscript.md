@@ -62,23 +62,23 @@ An original retelling of Aesop's fable _The Tortoise and the Hare_.
 
 **Tap moment:** Cue: A small snail with a curly spiral shell sitting on a broad leaf beside Tortoise's path. Tap response: The snail peeks out, stretches its feelers in a friendly greeting, and leaves a tiny sparkling trail; a soft chime plays if Sound is on, and the response is optional, repeatable, and no-fail. On-screen text: "Hello, little snail!" Accessible alternative: The snail is a keyboard- and switch-focusable button named "Little snail on the leaf" activated with Enter, Space, or a switch; a reduced-motion version shows a still sparkle beside the shell, and the caption is visible on the page without tapping.
 
-**Narration & sound:** Narrator uses a hushed, tender tone: soft and airy on the butterfly line, slower on "eyes grew sleepy," then warm and even on Tortoise's steady steps. Optional ambience is very quiet—a light breeze, a distant bird, and the soft brush of leaves. Optional music holds long, calm notes. No alarm, ticking, or tension sounds; the page rests in stillness.
+**Narration & sound:** Narrator uses a hushed, tender tone: soft and airy on the butterfly line, slower on "eyes grew sleepy," then warm and even on Tortoise's steady steps. Optional ambience is very quiet: a light breeze, a distant bird, and the soft brush of leaves. Optional music holds long, calm notes. No alarm, ticking, or tension sounds; the page rests in stillness.
 
 ## Story Page 6
 
 **Read-aloud:** Hare woke with a stretch. The meadow was quiet, and Tortoise was near the finish line. Hare hopped quick as a breeze!
 
-**Illustration brief:** Hare stands up under the oak tree with a big, easy stretch, eyes wide and bright, looking ahead along the winding path. In the middle distance, Tortoise walks calmly toward a simple finish line made of two wooden posts with a leafy garland, where a few meadow friends wait and wave. Hare's posture is eager and light—no panic or worry—and small breeze-swirl lines follow his hopping feet. The same sunny meadow continues: soft grass, wildflowers, butterflies, and dappled shade, with plenty of open space so the scene stays calm.
+**Illustration brief:** Hare stands up under the oak tree with a big, easy stretch, eyes wide and bright, looking ahead along the winding path. In the middle distance, Tortoise walks calmly toward a simple finish line made of two wooden posts with a leafy garland, where a few meadow friends wait and wave. Hare's posture is eager and light (no panic or worry), and small breeze-swirl lines follow his hopping feet. The same sunny meadow continues: soft grass, wildflowers, butterflies, and dappled shade, with plenty of open space so the scene stays calm.
 
 **Tap moment:** Cue: A bell-shaped blue wildflower with a round open blossom swinging gently on a stem near the finish line. Tap response: The flower swings like a tiny bell, three soft sparkle rings pulse outward, and a gentle ding plays if Sound is on; the response is optional, repeatable, and no-fail. On-screen text: "Ding! The meadow bells ring hello!" Accessible alternative: The bell flower is a keyboard- and switch-focusable button named "Bell flower by the finish line" activated with Enter, Space, or a switch; a reduced-motion version shows the sparkle rings without swinging, and the caption is visible on the page without tapping.
 
-**Narration & sound:** Narrator begins soft and stretchy on "Hare woke with a stretch," pauses lightly at the quiet meadow, then lifts with playful brightness on "quick as a breeze!" Optional ambience returns to breezy leaves and cheerful birdsong. Optional music resumes with a light, bouncing rhythm that stays airy and unhurried—never a ticking clock or racing beat. The read-aloud words alone carry the moment.
+**Narration & sound:** Narrator begins soft and stretchy on "Hare woke with a stretch," pauses lightly at the quiet meadow, then lifts with playful brightness on "quick as a breeze!" Optional ambience returns to breezy leaves and cheerful birdsong. Optional music resumes with a light, bouncing rhythm that stays airy and unhurried: never a ticking clock or racing beat. The read-aloud words alone carry the moment.
 
 ## Story Page 7
 
 **Read-aloud:** Tortoise crossed the finish line with a smile. The meadow friends cheered! Hare arrived, clapping. "Hooray for steady steps!" he called.
 
-**Illustration brief:** A joyful finishing scene at the leaf-garland finish line. Tortoise steps calmly across the line, smiling warmly and looking happy rather than proud. Meadow friends—squirrel, rabbits, robin, bluebird, and butterflies—cheer from the grassy sidelines with raised paws, lifted wings, and happy faces. Hare hops up beside the line on the right, clapping his paws and beaming with genuine delight; motion lines and a few floating petals show his cheerful arrival. The big oak tree rises behind them in soft dappled light, keeping the composition balanced and bright.
+**Illustration brief:** A joyful finishing scene at the leaf-garland finish line. Tortoise steps calmly across the line, smiling warmly and looking happy rather than proud. Meadow friends — squirrel, rabbits, robin, bluebird, and butterflies — cheer from the grassy sidelines with raised paws, lifted wings, and happy faces. Hare hops up beside the line on the right, clapping his paws and beaming with genuine delight; motion lines and a few floating petals show his cheerful arrival. The big oak tree rises behind them in soft dappled light, keeping the composition balanced and bright.
 
 **Tap moment:** Cue: A small basket of daisies sitting beside the finish-line post, with petals peeking over the rim. Tap response: A gentle shower of daisies and soft green leaves floats up and settles like confetti, a warm three-note cheer chime plays if Sound is on, and the friends bounce once with joy; the response is optional, repeatable, and no-fail. On-screen text: "Hooray for Tortoise!" Accessible alternative: The daisy basket is a keyboard- and switch-focusable button named "Daisy basket at the finish line" activated with Enter, Space, or a switch; a reduced-motion version shows the flowers appearing gently in place, and the caption is visible on the page without tapping.
 
@@ -96,7 +96,7 @@ An original retelling of Aesop's fable _The Tortoise and the Hare_.
 
 ## End Page
 
-**Read-aloud:** The sun dipped low over the meadow, and two friends walked home together—one steady step, one happy hop.
+**Read-aloud:** The sun dipped low over the meadow, and two friends walked home together: one steady step, one happy hop.
 
 **Moral:** Move at your own pace, and cheer for your friends along the way.
 
