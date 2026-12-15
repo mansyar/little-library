@@ -1,0 +1,1400 @@
+{
+  "schemaVersion": 1,
+  "storyId": "tortoise-and-hare",
+  "language": "en-US",
+  "voice": "af_heart",
+  "model": {
+    "id": "hexgrad/Kokoro-82M",
+    "version": "v1.0",
+    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+    "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.32.0",
+    "license": "Apache-2.0"
+  },
+  "sentences": [
+    {
+      "id": "cover-01",
+      "pageId": "cover",
+      "text": "The Sunny Meadow Race.",
+      "clip": "audio/tortoise-and-hare/cover-01.mp3",
+      "durationMs": 1603,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 253
+        },
+        {
+          "text": "Sunny",
+          "startMs": 253,
+          "endMs": 675
+        },
+        {
+          "text": "Meadow",
+          "startMs": 675,
+          "endMs": 1181
+        },
+        {
+          "text": "Race.",
+          "startMs": 1181,
+          "endMs": 1603
+        }
+      ]
+    },
+    {
+      "id": "cover-02",
+      "pageId": "cover",
+      "text": "A Tortoise and Hare Story.",
+      "clip": "audio/tortoise-and-hare/cover-02.mp3",
+      "durationMs": 1711,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "A",
+          "startMs": 0,
+          "endMs": 79
+        },
+        {
+          "text": "Tortoise",
+          "startMs": 79,
+          "endMs": 700
+        },
+        {
+          "text": "and",
+          "startMs": 700,
+          "endMs": 934
+        },
+        {
+          "text": "Hare",
+          "startMs": 934,
+          "endMs": 1245
+        },
+        {
+          "text": "Story.",
+          "startMs": 1245,
+          "endMs": 1711
+        }
+      ]
+    },
+    {
+      "id": "cover-03",
+      "pageId": "cover",
+      "text": "An original retelling of Aesop's fable The Tortoise and the Hare.",
+      "clip": "audio/tortoise-and-hare/cover-03.mp3",
+      "durationMs": 3979,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "An",
+          "startMs": 0,
+          "endMs": 145
+        },
+        {
+          "text": "original",
+          "startMs": 145,
+          "endMs": 723
+        },
+        {
+          "text": "retelling",
+          "startMs": 723,
+          "endMs": 1374
+        },
+        {
+          "text": "of",
+          "startMs": 1374,
+          "endMs": 1519
+        },
+        {
+          "text": "Aesop's",
+          "startMs": 1519,
+          "endMs": 2025
+        },
+        {
+          "text": "fable",
+          "startMs": 2025,
+          "endMs": 2387
+        },
+        {
+          "text": "The",
+          "startMs": 2387,
+          "endMs": 2604
+        },
+        {
+          "text": "Tortoise",
+          "startMs": 2604,
+          "endMs": 3182
+        },
+        {
+          "text": "and",
+          "startMs": 3182,
+          "endMs": 3400
+        },
+        {
+          "text": "the",
+          "startMs": 3400,
+          "endMs": 3617
+        },
+        {
+          "text": "Hare.",
+          "startMs": 3617,
+          "endMs": 3979
+        }
+      ]
+    },
+    {
+      "id": "page-1-01",
+      "pageId": "page-1",
+      "text": "In a sunny meadow, Tortoise walked slowly and Hare hopped high.",
+      "clip": "audio/tortoise-and-hare/page-1-01.mp3",
+      "durationMs": 3841,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "In",
+          "startMs": 0,
+          "endMs": 146
+        },
+        {
+          "text": "a",
+          "startMs": 146,
+          "endMs": 219
+        },
+        {
+          "text": "sunny",
+          "startMs": 219,
+          "endMs": 581
+        },
+        {
+          "text": "meadow,",
+          "startMs": 581,
+          "endMs": 1088
+        },
+        {
+          "text": "Tortoise",
+          "startMs": 1088,
+          "endMs": 1667
+        },
+        {
+          "text": "walked",
+          "startMs": 1667,
+          "endMs": 2102
+        },
+        {
+          "text": "slowly",
+          "startMs": 2102,
+          "endMs": 2536
+        },
+        {
+          "text": "and",
+          "startMs": 2536,
+          "endMs": 2754
+        },
+        {
+          "text": "Hare",
+          "startMs": 2754,
+          "endMs": 3044
+        },
+        {
+          "text": "hopped",
+          "startMs": 3044,
+          "endMs": 3479
+        },
+        {
+          "text": "high.",
+          "startMs": 3479,
+          "endMs": 3841
+        }
+      ]
+    },
+    {
+      "id": "page-1-02",
+      "pageId": "page-1",
+      "text": "\"Let's have a friendly race!\" said Hare.",
+      "clip": "audio/tortoise-and-hare/page-1-02.mp3",
+      "durationMs": 2527,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"Let's",
+          "startMs": 0,
+          "endMs": 446
+        },
+        {
+          "text": "have",
+          "startMs": 446,
+          "endMs": 743
+        },
+        {
+          "text": "a",
+          "startMs": 743,
+          "endMs": 818
+        },
+        {
+          "text": "friendly",
+          "startMs": 818,
+          "endMs": 1412
+        },
+        {
+          "text": "race!\"",
+          "startMs": 1412,
+          "endMs": 1858
+        },
+        {
+          "text": "said",
+          "startMs": 1858,
+          "endMs": 2155
+        },
+        {
+          "text": "Hare.",
+          "startMs": 2155,
+          "endMs": 2527
+        }
+      ]
+    },
+    {
+      "id": "page-2-01",
+      "pageId": "page-2",
+      "text": "Tortoise smiled.",
+      "clip": "audio/tortoise-and-hare/page-2-01.mp3",
+      "durationMs": 1333,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Tortoise",
+          "startMs": 0,
+          "endMs": 711
+        },
+        {
+          "text": "smiled.",
+          "startMs": 711,
+          "endMs": 1333
+        }
+      ]
+    },
+    {
+      "id": "page-2-02",
+      "pageId": "page-2",
+      "text": "\"I would love to race.\"",
+      "clip": "audio/tortoise-and-hare/page-2-02.mp3",
+      "durationMs": 1645,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"I",
+          "startMs": 0,
+          "endMs": 174
+        },
+        {
+          "text": "would",
+          "startMs": 174,
+          "endMs": 606
+        },
+        {
+          "text": "love",
+          "startMs": 606,
+          "endMs": 952
+        },
+        {
+          "text": "to",
+          "startMs": 952,
+          "endMs": 1126
+        },
+        {
+          "text": "race.\"",
+          "startMs": 1126,
+          "endMs": 1645
+        }
+      ]
+    },
+    {
+      "id": "page-2-03",
+      "pageId": "page-2",
+      "text": "The meadow friends lined the winding path and cheered.",
+      "clip": "audio/tortoise-and-hare/page-2-03.mp3",
+      "durationMs": 3097,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 202
+        },
+        {
+          "text": "meadow",
+          "startMs": 202,
+          "endMs": 606
+        },
+        {
+          "text": "friends",
+          "startMs": 606,
+          "endMs": 1077
+        },
+        {
+          "text": "lined",
+          "startMs": 1077,
+          "endMs": 1414
+        },
+        {
+          "text": "the",
+          "startMs": 1414,
+          "endMs": 1616
+        },
+        {
+          "text": "winding",
+          "startMs": 1616,
+          "endMs": 2087
+        },
+        {
+          "text": "path",
+          "startMs": 2087,
+          "endMs": 2357
+        },
+        {
+          "text": "and",
+          "startMs": 2357,
+          "endMs": 2559
+        },
+        {
+          "text": "cheered.",
+          "startMs": 2559,
+          "endMs": 3097
+        }
+      ]
+    },
+    {
+      "id": "page-3-01",
+      "pageId": "page-3",
+      "text": "Off they went!",
+      "clip": "audio/tortoise-and-hare/page-3-01.mp3",
+      "durationMs": 1247,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Off",
+          "startMs": 0,
+          "endMs": 312
+        },
+        {
+          "text": "they",
+          "startMs": 312,
+          "endMs": 728
+        },
+        {
+          "text": "went!",
+          "startMs": 728,
+          "endMs": 1247
+        }
+      ]
+    },
+    {
+      "id": "page-3-02",
+      "pageId": "page-3",
+      "text": "Hare zoomed ahead, zipping past flowers.",
+      "clip": "audio/tortoise-and-hare/page-3-02.mp3",
+      "durationMs": 2731,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 312
+        },
+        {
+          "text": "zoomed",
+          "startMs": 312,
+          "endMs": 781
+        },
+        {
+          "text": "ahead,",
+          "startMs": 781,
+          "endMs": 1249
+        },
+        {
+          "text": "zipping",
+          "startMs": 1249,
+          "endMs": 1795
+        },
+        {
+          "text": "past",
+          "startMs": 1795,
+          "endMs": 2107
+        },
+        {
+          "text": "flowers.",
+          "startMs": 2107,
+          "endMs": 2731
+        }
+      ]
+    },
+    {
+      "id": "page-3-03",
+      "pageId": "page-3",
+      "text": "\"I'm super speedy!\" he called.",
+      "clip": "audio/tortoise-and-hare/page-3-03.mp3",
+      "durationMs": 2271,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"I'm",
+          "startMs": 0,
+          "endMs": 350
+        },
+        {
+          "text": "super",
+          "startMs": 350,
+          "endMs": 786
+        },
+        {
+          "text": "speedy!\"",
+          "startMs": 786,
+          "endMs": 1485
+        },
+        {
+          "text": "he",
+          "startMs": 1485,
+          "endMs": 1660
+        },
+        {
+          "text": "called.",
+          "startMs": 1660,
+          "endMs": 2271
+        }
+      ]
+    },
+    {
+      "id": "page-3-04",
+      "pageId": "page-3",
+      "text": "Tortoise took one steady step, then another, humming softly.",
+      "clip": "audio/tortoise-and-hare/page-3-04.mp3",
+      "durationMs": 3829,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Tortoise",
+          "startMs": 0,
+          "endMs": 589
+        },
+        {
+          "text": "took",
+          "startMs": 589,
+          "endMs": 884
+        },
+        {
+          "text": "one",
+          "startMs": 884,
+          "endMs": 1105
+        },
+        {
+          "text": "steady",
+          "startMs": 1105,
+          "endMs": 1547
+        },
+        {
+          "text": "step,",
+          "startMs": 1547,
+          "endMs": 1915
+        },
+        {
+          "text": "then",
+          "startMs": 1915,
+          "endMs": 2210
+        },
+        {
+          "text": "another,",
+          "startMs": 2210,
+          "endMs": 2799
+        },
+        {
+          "text": "humming",
+          "startMs": 2799,
+          "endMs": 3314
+        },
+        {
+          "text": "softly.",
+          "startMs": 3314,
+          "endMs": 3829
+        }
+      ]
+    },
+    {
+      "id": "page-4-01",
+      "pageId": "page-4",
+      "text": "Whoosh!",
+      "clip": "audio/tortoise-and-hare/page-4-01.mp3",
+      "durationMs": 896,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Whoosh!",
+          "startMs": 0,
+          "endMs": 896
+        }
+      ]
+    },
+    {
+      "id": "page-4-02",
+      "pageId": "page-4",
+      "text": "Hare spotted a cozy spot beneath the big oak tree.",
+      "clip": "audio/tortoise-and-hare/page-4-02.mp3",
+      "durationMs": 3203,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 313
+        },
+        {
+          "text": "spotted",
+          "startMs": 313,
+          "endMs": 859
+        },
+        {
+          "text": "a",
+          "startMs": 859,
+          "endMs": 938
+        },
+        {
+          "text": "cozy",
+          "startMs": 938,
+          "endMs": 1250
+        },
+        {
+          "text": "spot",
+          "startMs": 1250,
+          "endMs": 1563
+        },
+        {
+          "text": "beneath",
+          "startMs": 1563,
+          "endMs": 2109
+        },
+        {
+          "text": "the",
+          "startMs": 2109,
+          "endMs": 2343
+        },
+        {
+          "text": "big",
+          "startMs": 2343,
+          "endMs": 2578
+        },
+        {
+          "text": "oak",
+          "startMs": 2578,
+          "endMs": 2813
+        },
+        {
+          "text": "tree.",
+          "startMs": 2813,
+          "endMs": 3203
+        }
+      ]
+    },
+    {
+      "id": "page-4-03",
+      "pageId": "page-4",
+      "text": "\"I'll rest just a minute,\" he yawned.",
+      "clip": "audio/tortoise-and-hare/page-4-03.mp3",
+      "durationMs": 2330,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"I'll",
+          "startMs": 0,
+          "endMs": 376
+        },
+        {
+          "text": "rest",
+          "startMs": 376,
+          "endMs": 676
+        },
+        {
+          "text": "just",
+          "startMs": 676,
+          "endMs": 977
+        },
+        {
+          "text": "a",
+          "startMs": 977,
+          "endMs": 1053
+        },
+        {
+          "text": "minute,\"",
+          "startMs": 1053,
+          "endMs": 1654
+        },
+        {
+          "text": "he",
+          "startMs": 1654,
+          "endMs": 1804
+        },
+        {
+          "text": "yawned.",
+          "startMs": 1804,
+          "endMs": 2330
+        }
+      ]
+    },
+    {
+      "id": "page-5-01",
+      "pageId": "page-5",
+      "text": "A butterfly floated by.",
+      "clip": "audio/tortoise-and-hare/page-5-01.mp3",
+      "durationMs": 1902,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "A",
+          "startMs": 0,
+          "endMs": 96
+        },
+        {
+          "text": "butterfly",
+          "startMs": 96,
+          "endMs": 951
+        },
+        {
+          "text": "floated",
+          "startMs": 951,
+          "endMs": 1616
+        },
+        {
+          "text": "by.",
+          "startMs": 1616,
+          "endMs": 1902
+        }
+      ]
+    },
+    {
+      "id": "page-5-02",
+      "pageId": "page-5",
+      "text": "Hare's eyes grew sleepy in the dappled shade.",
+      "clip": "audio/tortoise-and-hare/page-5-02.mp3",
+      "durationMs": 2724,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare's",
+          "startMs": 0,
+          "endMs": 430
+        },
+        {
+          "text": "eyes",
+          "startMs": 430,
+          "endMs": 717
+        },
+        {
+          "text": "grew",
+          "startMs": 717,
+          "endMs": 1004
+        },
+        {
+          "text": "sleepy",
+          "startMs": 1004,
+          "endMs": 1433
+        },
+        {
+          "text": "in",
+          "startMs": 1433,
+          "endMs": 1577
+        },
+        {
+          "text": "the",
+          "startMs": 1577,
+          "endMs": 1793
+        },
+        {
+          "text": "dappled",
+          "startMs": 1793,
+          "endMs": 2294
+        },
+        {
+          "text": "shade.",
+          "startMs": 2294,
+          "endMs": 2724
+        }
+      ]
+    },
+    {
+      "id": "page-5-03",
+      "pageId": "page-5",
+      "text": "Step by step, Tortoise passed the oak, calm and steady.",
+      "clip": "audio/tortoise-and-hare/page-5-03.mp3",
+      "durationMs": 3384,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Step",
+          "startMs": 0,
+          "endMs": 294
+        },
+        {
+          "text": "by",
+          "startMs": 294,
+          "endMs": 442
+        },
+        {
+          "text": "step,",
+          "startMs": 442,
+          "endMs": 810
+        },
+        {
+          "text": "Tortoise",
+          "startMs": 810,
+          "endMs": 1398
+        },
+        {
+          "text": "passed",
+          "startMs": 1398,
+          "endMs": 1839
+        },
+        {
+          "text": "the",
+          "startMs": 1839,
+          "endMs": 2060
+        },
+        {
+          "text": "oak,",
+          "startMs": 2060,
+          "endMs": 2354
+        },
+        {
+          "text": "calm",
+          "startMs": 2354,
+          "endMs": 2649
+        },
+        {
+          "text": "and",
+          "startMs": 2649,
+          "endMs": 2870
+        },
+        {
+          "text": "steady.",
+          "startMs": 2870,
+          "endMs": 3384
+        }
+      ]
+    },
+    {
+      "id": "page-6-01",
+      "pageId": "page-6",
+      "text": "Hare woke with a stretch.",
+      "clip": "audio/tortoise-and-hare/page-6-01.mp3",
+      "durationMs": 1635,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 311
+        },
+        {
+          "text": "woke",
+          "startMs": 311,
+          "endMs": 623
+        },
+        {
+          "text": "with",
+          "startMs": 623,
+          "endMs": 934
+        },
+        {
+          "text": "a",
+          "startMs": 934,
+          "endMs": 1013
+        },
+        {
+          "text": "stretch.",
+          "startMs": 1013,
+          "endMs": 1635
+        }
+      ]
+    },
+    {
+      "id": "page-6-02",
+      "pageId": "page-6",
+      "text": "The meadow was quiet, and Tortoise was near the finish line.",
+      "clip": "audio/tortoise-and-hare/page-6-02.mp3",
+      "durationMs": 3478,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 209
+        },
+        {
+          "text": "meadow",
+          "startMs": 209,
+          "endMs": 626
+        },
+        {
+          "text": "was",
+          "startMs": 626,
+          "endMs": 835
+        },
+        {
+          "text": "quiet,",
+          "startMs": 835,
+          "endMs": 1252
+        },
+        {
+          "text": "and",
+          "startMs": 1252,
+          "endMs": 1461
+        },
+        {
+          "text": "Tortoise",
+          "startMs": 1461,
+          "endMs": 2017
+        },
+        {
+          "text": "was",
+          "startMs": 2017,
+          "endMs": 2226
+        },
+        {
+          "text": "near",
+          "startMs": 2226,
+          "endMs": 2504
+        },
+        {
+          "text": "the",
+          "startMs": 2504,
+          "endMs": 2713
+        },
+        {
+          "text": "finish",
+          "startMs": 2713,
+          "endMs": 3130
+        },
+        {
+          "text": "line.",
+          "startMs": 3130,
+          "endMs": 3478
+        }
+      ]
+    },
+    {
+      "id": "page-6-03",
+      "pageId": "page-6",
+      "text": "Hare hopped quick as a breeze!",
+      "clip": "audio/tortoise-and-hare/page-6-03.mp3",
+      "durationMs": 1891,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 303
+        },
+        {
+          "text": "hopped",
+          "startMs": 303,
+          "endMs": 756
+        },
+        {
+          "text": "quick",
+          "startMs": 756,
+          "endMs": 1134
+        },
+        {
+          "text": "as",
+          "startMs": 1134,
+          "endMs": 1286
+        },
+        {
+          "text": "a",
+          "startMs": 1286,
+          "endMs": 1362
+        },
+        {
+          "text": "breeze!",
+          "startMs": 1362,
+          "endMs": 1891
+        }
+      ]
+    },
+    {
+      "id": "page-7-01",
+      "pageId": "page-7",
+      "text": "Tortoise crossed the finish line with a smile.",
+      "clip": "audio/tortoise-and-hare/page-7-01.mp3",
+      "durationMs": 2501,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Tortoise",
+          "startMs": 0,
+          "endMs": 512
+        },
+        {
+          "text": "crossed",
+          "startMs": 512,
+          "endMs": 961
+        },
+        {
+          "text": "the",
+          "startMs": 961,
+          "endMs": 1154
+        },
+        {
+          "text": "finish",
+          "startMs": 1154,
+          "endMs": 1538
+        },
+        {
+          "text": "line",
+          "startMs": 1538,
+          "endMs": 1795
+        },
+        {
+          "text": "with",
+          "startMs": 1795,
+          "endMs": 2052
+        },
+        {
+          "text": "a",
+          "startMs": 2052,
+          "endMs": 2116
+        },
+        {
+          "text": "smile.",
+          "startMs": 2116,
+          "endMs": 2501
+        }
+      ]
+    },
+    {
+      "id": "page-7-02",
+      "pageId": "page-7",
+      "text": "The meadow friends cheered!",
+      "clip": "audio/tortoise-and-hare/page-7-02.mp3",
+      "durationMs": 1626,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 204
+        },
+        {
+          "text": "meadow",
+          "startMs": 204,
+          "endMs": 610
+        },
+        {
+          "text": "friends",
+          "startMs": 610,
+          "endMs": 1084
+        },
+        {
+          "text": "cheered!",
+          "startMs": 1084,
+          "endMs": 1626
+        }
+      ]
+    },
+    {
+      "id": "page-7-03",
+      "pageId": "page-7",
+      "text": "Hare arrived, clapping.",
+      "clip": "audio/tortoise-and-hare/page-7-03.mp3",
+      "durationMs": 1767,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 337
+        },
+        {
+          "text": "arrived,",
+          "startMs": 337,
+          "endMs": 1010
+        },
+        {
+          "text": "clapping.",
+          "startMs": 1010,
+          "endMs": 1767
+        }
+      ]
+    },
+    {
+      "id": "page-7-04",
+      "pageId": "page-7",
+      "text": "\"Hooray for steady steps!\" he called.",
+      "clip": "audio/tortoise-and-hare/page-7-04.mp3",
+      "durationMs": 2573,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"Hooray",
+          "startMs": 0,
+          "endMs": 563
+        },
+        {
+          "text": "for",
+          "startMs": 563,
+          "endMs": 804
+        },
+        {
+          "text": "steady",
+          "startMs": 804,
+          "endMs": 1287
+        },
+        {
+          "text": "steps!\"",
+          "startMs": 1287,
+          "endMs": 1849
+        },
+        {
+          "text": "he",
+          "startMs": 1849,
+          "endMs": 2010
+        },
+        {
+          "text": "called.",
+          "startMs": 2010,
+          "endMs": 2573
+        }
+      ]
+    },
+    {
+      "id": "page-8-01",
+      "pageId": "page-8",
+      "text": "Hare beamed.",
+      "clip": "audio/tortoise-and-hare/page-8-01.mp3",
+      "durationMs": 1131,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Hare",
+          "startMs": 0,
+          "endMs": 412
+        },
+        {
+          "text": "beamed.",
+          "startMs": 412,
+          "endMs": 1131
+        }
+      ]
+    },
+    {
+      "id": "page-8-02",
+      "pageId": "page-8",
+      "text": "\"You kept going! You're steady and true.\"",
+      "clip": "audio/tortoise-and-hare/page-8-02.mp3",
+      "durationMs": 2545,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"You",
+          "startMs": 0,
+          "endMs": 291
+        },
+        {
+          "text": "kept",
+          "startMs": 291,
+          "endMs": 582
+        },
+        {
+          "text": "going!",
+          "startMs": 582,
+          "endMs": 1018
+        },
+        {
+          "text": "You're",
+          "startMs": 1018,
+          "endMs": 1454
+        },
+        {
+          "text": "steady",
+          "startMs": 1454,
+          "endMs": 1890
+        },
+        {
+          "text": "and",
+          "startMs": 1890,
+          "endMs": 2109
+        },
+        {
+          "text": "true.\"",
+          "startMs": 2109,
+          "endMs": 2545
+        }
+      ]
+    },
+    {
+      "id": "page-8-03",
+      "pageId": "page-8",
+      "text": "Tortoise smiled.",
+      "clip": "audio/tortoise-and-hare/page-8-03.mp3",
+      "durationMs": 1333,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Tortoise",
+          "startMs": 0,
+          "endMs": 711
+        },
+        {
+          "text": "smiled.",
+          "startMs": 711,
+          "endMs": 1333
+        }
+      ]
+    },
+    {
+      "id": "page-8-04",
+      "pageId": "page-8",
+      "text": "\"And you hop like sunshine!\"",
+      "clip": "audio/tortoise-and-hare/page-8-04.mp3",
+      "durationMs": 1711,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "\"And",
+          "startMs": 0,
+          "endMs": 285
+        },
+        {
+          "text": "you",
+          "startMs": 285,
+          "endMs": 500
+        },
+        {
+          "text": "hop",
+          "startMs": 500,
+          "endMs": 714
+        },
+        {
+          "text": "like",
+          "startMs": 714,
+          "endMs": 999
+        },
+        {
+          "text": "sunshine!\"",
+          "startMs": 999,
+          "endMs": 1711
+        }
+      ]
+    },
+    {
+      "id": "page-8-05",
+      "pageId": "page-8",
+      "text": "They shared sweet clover together.",
+      "clip": "audio/tortoise-and-hare/page-8-05.mp3",
+      "durationMs": 2043,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "They",
+          "startMs": 0,
+          "endMs": 273
+        },
+        {
+          "text": "shared",
+          "startMs": 273,
+          "endMs": 681
+        },
+        {
+          "text": "sweet",
+          "startMs": 681,
+          "endMs": 1022
+        },
+        {
+          "text": "clover",
+          "startMs": 1022,
+          "endMs": 1431
+        },
+        {
+          "text": "together.",
+          "startMs": 1431,
+          "endMs": 2043
+        }
+      ]
+    },
+    {
+      "id": "end-01",
+      "pageId": "end",
+      "text": "The sun dipped low over the meadow, and two friends walked home together: one steady step, one happy hop.",
+      "clip": "audio/tortoise-and-hare/end-01.mp3",
+      "durationMs": 6698,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "The",
+          "startMs": 0,
+          "endMs": 231
+        },
+        {
+          "text": "sun",
+          "startMs": 231,
+          "endMs": 463
+        },
+        {
+          "text": "dipped",
+          "startMs": 463,
+          "endMs": 924
+        },
+        {
+          "text": "low",
+          "startMs": 924,
+          "endMs": 1156
+        },
+        {
+          "text": "over",
+          "startMs": 1156,
+          "endMs": 1464
+        },
+        {
+          "text": "the",
+          "startMs": 1464,
+          "endMs": 1695
+        },
+        {
+          "text": "meadow,",
+          "startMs": 1695,
+          "endMs": 2233
+        },
+        {
+          "text": "and",
+          "startMs": 2233,
+          "endMs": 2465
+        },
+        {
+          "text": "two",
+          "startMs": 2465,
+          "endMs": 2696
+        },
+        {
+          "text": "friends",
+          "startMs": 2696,
+          "endMs": 3234
+        },
+        {
+          "text": "walked",
+          "startMs": 3234,
+          "endMs": 3696
+        },
+        {
+          "text": "home",
+          "startMs": 3696,
+          "endMs": 4004
+        },
+        {
+          "text": "together:",
+          "startMs": 4004,
+          "endMs": 4696
+        },
+        {
+          "text": "one",
+          "startMs": 4696,
+          "endMs": 4927
+        },
+        {
+          "text": "steady",
+          "startMs": 4927,
+          "endMs": 5389
+        },
+        {
+          "text": "step,",
+          "startMs": 5389,
+          "endMs": 5774
+        },
+        {
+          "text": "one",
+          "startMs": 5774,
+          "endMs": 6005
+        },
+        {
+          "text": "happy",
+          "startMs": 6005,
+          "endMs": 6390
+        },
+        {
+          "text": "hop.",
+          "startMs": 6390,
+          "endMs": 6698
+        }
+      ]
+    },
+    {
+      "id": "end-02",
+      "pageId": "end",
+      "text": "Move at your own pace, and cheer for your friends along the way.",
+      "clip": "audio/tortoise-and-hare/end-02.mp3",
+      "durationMs": 3415,
+      "timingSource": "estimated",
+      "words": [
+        {
+          "text": "Move",
+          "startMs": 0,
+          "endMs": 263
+        },
+        {
+          "text": "at",
+          "startMs": 263,
+          "endMs": 395
+        },
+        {
+          "text": "your",
+          "startMs": 395,
+          "endMs": 657
+        },
+        {
+          "text": "own",
+          "startMs": 657,
+          "endMs": 854
+        },
+        {
+          "text": "pace,",
+          "startMs": 854,
+          "endMs": 1183
+        },
+        {
+          "text": "and",
+          "startMs": 1183,
+          "endMs": 1380
+        },
+        {
+          "text": "cheer",
+          "startMs": 1380,
+          "endMs": 1708
+        },
+        {
+          "text": "for",
+          "startMs": 1708,
+          "endMs": 1905
+        },
+        {
+          "text": "your",
+          "startMs": 1905,
+          "endMs": 2168
+        },
+        {
+          "text": "friends",
+          "startMs": 2168,
+          "endMs": 2627
+        },
+        {
+          "text": "along",
+          "startMs": 2627,
+          "endMs": 2955
+        },
+        {
+          "text": "the",
+          "startMs": 2955,
+          "endMs": 3152
+        },
+        {
+          "text": "way.",
+          "startMs": 3152,
+          "endMs": 3415
+        }
+      ]
+    }
+  ]
+}
