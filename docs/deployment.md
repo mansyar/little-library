@@ -1,24 +1,27 @@
 # Deployment and Operations Runbook
 
-Little Library is a static single-page PWA hosted on **Cloudflare Pages** from the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library). Production is served from the authoritative custom domain **<https://little-library.ansyar.dev/>**, and pull requests get Cloudflare Pages preview deployments when preview deployments are enabled.
+Little Library is a static single-page PWA hosted on **Cloudflare Workers Builds** as the static-assets Worker `little-library` (no Worker script) from the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library). Production is served from the authoritative custom domain **<https://little-library.ansyar.dev/>**, and pull requests get Worker Preview deployments when preview builds are enabled.
 
-All build and hosting settings live in the GitHub workflow (`.github/workflows/ci.yml`) and the Cloudflare Pages dashboard. There is no `wrangler` config, no Pages Functions runtime and no repository secret.
+Build and hosting configuration lives in the GitHub workflow (`.github/workflows/ci.yml`), the root `wrangler.jsonc`, and the Cloudflare Workers Builds dashboard settings. There is no Worker application code, no runtime service and no repository secret.
+
+**Platform status:** Production was manually uploaded as Worker versions before the repository was connected to Workers Builds. The first Workers Build for PR #1 failed; the next push after this `wrangler.jsonc` and the Workers Builds dashboard settings are in place triggers a new build. Dashboard settings are owned by the user/tower; this repository documents the expected values.
 
 ## Prerequisites
 
-- **Node 24 LTS** — `.nvmrc` pins the Node 24 line (`24`, observed `24.22.2`) and `package.json` requires `>=24 <25`; Cloudflare pins `NODE_VERSION=24.22.2` explicitly.
-- **pnpm 12.21.0** — pinned by `packageManager` in `package.json`.
+- **Node 24 LTS** — `.nvmrc` pins the Node 24 line (`24`, observed locally as `24.22.2`); `package.json` requires `>=24 <25`. Workers Builds image defaults provide Node `24.22.1` and read `.nvmrc` `24`.
+- **pnpm 12.21.0** — pinned by `packageManager` in `package.json`; Workers Builds reads this pin directly (`pnpm@12.21.0`).
+- **Wrangler `4.173.1`** — exact-pinned devDependency (must be `>=4.135.0` for `wrangler preview`); installed by `pnpm install`.
 - **Git** with `origin` pointing at `https://github.com/mansyar/little-library.git`.
 - **GitHub CLI (`gh`)**, authenticated for live read-only checks and for applying branch protection (`gh auth status`).
-- **Cloudflare account** with access to the Pages project connected to `mansyar/little-library` (dashboard access for build settings, deployment history and rollback).
+- **Cloudflare account** with access to the Worker `little-library` in the dashboard (build settings, Worker Previews, Deployments/Version History and rollback).
 - **Docker** (optional) — only needed to regenerate the Linux-canonical visual baseline in the pinned Playwright container.
-- No repository secrets, environment files or runtime environment variables are required by the app or by GitHub Actions.
+- No repository secrets, environment files, `NODE_VERSION` or `PNPM_VERSION` build variables, or runtime environment variables are required by the app, GitHub Actions or Workers Builds.
 
-The Cloudflare Pages project name is not asserted in this repository — confirm it in the Cloudflare dashboard. Use the custom domain above for production checks and only the preview URL Cloudflare reports for a branch or pull request (see [PR preview flow](#pr-preview-flow)).
+Use only the custom domain above for production checks, and only the preview URL Cloudflare actually reports for a branch or pull request (see [PR preview flow](#pr-preview-flow)). Never guess or construct a Worker preview hostname.
 
 ## GitHub repository and remote setup
 
-The repository already exists at <https://github.com/mansyar/little-library> as a public repository with default branch `main`.
+The repository exists at <https://github.com/mansyar/little-library> as a public repository with default branch `main`.
 
 Verify the local remote and the live repository (read-only):
 
@@ -46,7 +49,7 @@ If `origin` exists but points elsewhere:
 git remote set-url origin https://github.com/mansyar/little-library.git
 ```
 
-Branch flow: work happens on feature/track branches, opens a pull request against `main`, passes CI and review, and is merged with a merge commit. Pushing to `main` (via a merged PR) triggers both CI and the Cloudflare Pages production deploy. Never force-push `main`.
+Branch flow: work happens on feature/track branches, opens a pull request against `main`, passes CI and review, and is merged with a merge commit. Pushing to `main` (via a merged PR) triggers both CI and the Workers Builds production deploy. Never force-push `main`.
 
 ## CI workflow
 
@@ -72,9 +75,9 @@ All three jobs run in parallel on `ubuntu-latest` with a 15-minute timeout.
 
 Failure artifacts contain Playwright traces, screenshots and visual diff images. They live only in GitHub Actions artifacts for 7 days and are never committed.
 
-### Local equivalents
+### Local equivalents and deploy validation
 
-| CI step                      | Local command                                                        |
+| CI step / check              | Local command                                                        |
 | ---------------------------- | -------------------------------------------------------------------- |
 | `verify` job                 | `pnpm verify` (or `pnpm verify:full` to include both browser layers) |
 | `e2e` job browser install    | `pnpm exec playwright install --with-deps chromium webkit`           |
@@ -82,30 +85,35 @@ Failure artifacts contain Playwright traces, screenshots and visual diff images.
 | `visual` job browser install | `pnpm exec playwright install --with-deps chromium`                  |
 | `visual` job tests           | `pnpm test:visual`                                                   |
 | Full track/PR gate           | `pnpm verify:full`                                                   |
+| Offline Worker config check  | `pnpm build && pnpm exec wrangler deploy --dry-run`                  |
 
-## Cloudflare Pages dashboard settings
+`pnpm exec wrangler deploy --dry-run` validates `wrangler.jsonc` and the built `dist/` assets without uploading or deploying anything; it requires no Cloudflare login. Do not run a real `wrangler deploy` from a PR task — Workers Builds performs deploys.
 
-The Pages project is connected to `mansyar/little-library` through Git integration and serves the authoritative custom domain <https://little-library.ansyar.dev/>. Confirm the project name and custom domain mapping in the Cloudflare dashboard.
+## Cloudflare Workers Builds dashboard settings
 
-| Setting                | Production                            | Preview                                                   |
-| ---------------------- | ------------------------------------- | --------------------------------------------------------- |
-| Git integration        | Connected to `mansyar/little-library` | Connected to `mansyar/little-library`                     |
-| Production branch      | `main`                                | n/a — previews build from pull-request branches           |
-| Authoritative URL      | `https://little-library.ansyar.dev/`  | Only the preview URL Cloudflare reports for the branch/PR |
-| Build command          | `pnpm build`                          | `pnpm build`                                              |
-| Build output directory | `dist`                                | `dist`                                                    |
-| Root directory         | `/` (repository root)                 | `/` (repository root)                                     |
-| Framework preset       | None                                  | None                                                      |
-| `NODE_VERSION`         | `24.22.2`                             | `24.22.2`                                                 |
-| `PNPM_VERSION`         | `12.21.0`                             | `12.21.0`                                                 |
-| Preview deployments    | n/a                                   | Enabled                                                   |
+The static-assets Worker `little-library` is connected to `mansyar/little-library` through Workers Builds and serves the authoritative custom domain <https://little-library.ansyar.dev/>. Confirm these settings in the Cloudflare dashboard (Workers & Pages → `little-library` → Settings → Builds & deployments):
+
+| Setting           | Value                                                     |
+| ----------------- | --------------------------------------------------------- |
+| Worker            | `little-library` (static-assets Worker, no Worker script) |
+| Git integration   | Connected to `mansyar/little-library`                     |
+| Production branch | `main`                                                    |
+| Authoritative URL | `https://little-library.ansyar.dev/`                      |
+| Root directory    | Blank (repository root)                                   |
+| Build command     | `pnpm build`                                              |
+| Deploy command    | `pnpm exec wrangler deploy`                               |
+| Preview command   | `pnpm exec wrangler preview`                              |
+| Preview builds    | Enabled                                                   |
+| Build variables   | None required — no `NODE_VERSION` or `PNPM_VERSION`       |
+| Worker config     | Root `wrangler.jsonc` (`assets.directory: "./dist"`)      |
+| Runtime variables | None — no backend and no third-party runtime requests     |
 
 Notes:
 
-- **Set `NODE_VERSION` and `PNPM_VERSION=12.21.0` for both Production and Preview.** Cloudflare Pages stores environment variables per environment; configuring only Production leaves Preview builds on the v3 image defaults (Node 22 / pnpm 10.11.1), which fail against the repo's `engines` pin and `engine-strict=true`.
-- **No framework preset** — Vite's default output `dist` is declared explicitly, and the app is a static SPA with no Pages Functions.
-- **No runtime variables** — the app has no backend and makes no third-party runtime requests.
-- The `dist/` output includes `_redirects` copied from `public/_redirects` (see [SPA fallback](#spa-fallback-_redirects)).
+- **Toolchain:** Workers Builds image defaults provide Node `24.22.1` and read `.nvmrc` (`24`); pnpm is read from `packageManager` (`pnpm@12.21.0`). No `NODE_VERSION` or `PNPM_VERSION` build variables are required — do not add them.
+- **Root directory blank:** keep the repository root as the working directory so `package.json`, `pnpm-lock.yaml` and `wrangler.jsonc` resolve. `wrangler.jsonc` points Worker static assets at `./dist`.
+- **No Worker script:** `wrangler.jsonc` has no `main` entry; the Worker only serves static assets from `./dist`.
+- **No runtime variables:** the app has no backend and makes no third-party runtime requests.
 
 ## Visual baseline regeneration and tolerance policy
 
@@ -127,7 +135,7 @@ Pinned environment used for the committed baseline:
 - pnpm: `12.21.0`
 - Viewport: 1280×800, device scale factor 1, Chromium only, reduced motion
 
-The full container recipe and baseline checksum are recorded in `../conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-2.md`.
+The full container recipe and baseline checksum are recorded in `../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md`.
 
 ### Tolerance policy
 
@@ -147,31 +155,40 @@ Rationale and bounds:
 ## PR preview flow
 
 1. Push a branch and open a pull request targeting `main` on `mansyar/little-library`. CI runs `verify`, `e2e` and `visual` on the PR.
-2. With **Preview deployments** enabled, Cloudflare Pages builds the PR branch using the Preview environment variables (`pnpm build` → `dist`) and reports a preview URL.
-3. Locate the preview URL from a Cloudflare-reported source — never guess or construct a branch-alias hostname:
-   - Cloudflare dashboard → the Pages project → **Deployments**, filtered to the branch/PR;
-   - the Cloudflare Pages GitHub status/comment on the PR (the bot posts the preview link when the deployment is ready);
-   - or the Cloudflare API/dashboard deployment entry for that branch.
+2. With **Preview builds** enabled in Workers Builds, Cloudflare builds the PR branch with `pnpm build` and runs `pnpm exec wrangler preview` to create a **Worker Preview** deployment.
+3. Locate the actual preview URL from a Cloudflare-reported source — never guess or construct a Worker preview hostname:
+   - the Cloudflare Workers Builds PR check/comment or build log for the PR;
+   - Cloudflare dashboard → Workers & Pages → `little-library` → Worker Previews / the preview deployment for the branch/PR;
+   - or the Cloudflare-reported deployment entry for that branch.
 4. Preview propagation can lag the push/PR. Poll with a bounded wait/retry rather than assuming failure; record the URL Cloudflare reports.
 5. Verify the preview before merge:
    - The preview URL returns HTTP 200 with the Little Library start screen (page shell loads `/assets/*.js` and `/assets/*.css`).
    - Hashed JS/CSS, `/manifest.webmanifest`, `/registerSW.js`, icons and fonts return 200.
-   - An unknown deep-link path returns 200 app HTML via the SPA fallback (not a 404/redirect loop).
-   - The PR's `verify`, `e2e` and `visual` checks are green.
+   - An unknown deep-link path returns 200 app HTML via `assets.not_found_handling` (not a 404 or redirect loop).
+   - The PR's `verify`, `e2e` and `visual` checks are green, and the Workers Builds preview succeeded.
 
-## SPA fallback (`_redirects`)
+Workers Builds preview status is verified manually at the merge gate alongside the preview URL check; it is not listed as a required status check in the branch-protection script below.
 
-`public/_redirects` contains:
+## Workers static assets and SPA fallback
 
-```text
-/* /index.html 200
+Root `wrangler.jsonc` configures `little-library` as a static-assets Worker:
+
+```json
+{
+  "name": "little-library",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
 ```
 
-`pnpm build` copies it to `dist/_redirects`. Cloudflare Pages serves existing static files first, then applies the rule as a **200 rewrite** to `/index.html` for any unknown path. This keeps client-side deep links working without a 404 or redirect, while hashed `/assets/*` files, the PWA manifest, service worker, icons and fonts are still served as static assets. `tests/e2e/deploy-artifacts.spec.ts` asserts the built rule and built PWA artifacts; verify live previews/production keep returning 200 for assets and deep links.
+There is no `main` Worker script and no `_redirects` file. Cloudflare Workers Static Assets serves existing files emitted into `dist/` directly (hashed `/assets/*` JS/CSS and fonts, `/manifest.webmanifest`, `/registerSW.js`, icons), and `assets.not_found_handling: "single-page-application"` serves `/index.html` with HTTP 200 for unknown paths so client-side deep links work. `tests/e2e/deploy-artifacts.spec.ts` asserts the `wrangler.jsonc` name, `assets.directory`, `assets.not_found_handling`, absence of a Worker script entry, and required built artifacts (`index.html`, manifest and icons, service worker, hashed asset paths). Verify live preview and production deep links and assets after deploys.
 
 ## Branch protection
 
-Apply branch protection to `main` only **after** CI checks exist and have passed at least once on a PR (GitHub cannot require checks that have not run), and only with explicit user/tower approval. Branch protection is a merge-gate step; do not apply it from a feature branch task.
+Apply branch protection to `main` only **after** CI checks exist and have passed at least once on a PR (GitHub cannot require checks that have not run), and only with explicit user/tower approval. Branch protection is a merge-gate step; do not apply it from a feature branch task. Workers Builds build/preview status is verified manually at the merge gate; the required checks remain the GitHub Actions jobs.
 
 Required settings:
 
@@ -209,36 +226,49 @@ If a CI job is renamed later, update both `.github/workflows/ci.yml` and the req
 
 ## Rollback
 
-### Roll back to a previous deployment
+### Roll back to a previous Worker version or deployment
 
-Use Cloudflare Pages deployment history (dashboard-only, human step):
+Production rollback is a human/operator action using Workers **Deployments** and **Version History**:
 
-1. Open the Cloudflare dashboard → the Pages project → **Deployments**.
-2. Find the last known-good **Production** deployment (check commit SHA and time).
-3. Use the deployment's rollback action to restore that deployment to production (Cloudflare creates a new deployment from the earlier build and repoints production).
-4. Re-run the production verification checklist below.
+1. Open the Cloudflare dashboard → Workers & Pages → `little-library` → **Deployments** / **Version History**.
+2. Find the last known-good production version/deployment (check commit SHA/version ID and time).
+3. Roll back to that version via the dashboard's rollback/version promotion action, or from an authenticated operator CLI with Wrangler.
+
+Read-only and rollback CLI commands (authenticated operator only; never run from a PR task):
+
+```bash
+pnpm exec wrangler deployments list
+pnpm exec wrangler deployments status
+pnpm exec wrangler versions list
+pnpm exec wrangler versions view <version-id>
+pnpm exec wrangler versions deploy <version-id>@100%
+pnpm exec wrangler rollback <version-id>
+```
+
+`wrangler rollback` and `wrangler versions deploy` change production traffic; use them only with approval. Re-run the production verification checklist below afterwards.
 
 ### Roll forward with Git
 
 Prefer an auditable Git revert for the long-term fix:
 
 1. `git revert <bad-commit>` on a branch from `main`, open a PR, pass `pnpm verify:full` and CI, merge.
-2. Cloudflare Pages builds and deploys `main` automatically.
+2. Workers Builds builds with `pnpm build` and deploys `main` with `pnpm exec wrangler deploy`.
 3. Re-run the production verification checklist.
 
-Rollback in Cloudflare Pages does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a deployment rollback or a fixed deploy with an updated precache manifest delivers the recovery on the next launch/page turn.
+Rolling back a Worker version does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a Worker rollback or a fixed deploy with an updated precache manifest delivers the recovery on the next launch/page turn.
 
 ## Post-merge production verification checklist
 
-Run after a PR merges to `main` and Cloudflare Pages reports the production deployment as successful (the closing human/tower step):
+Run after a PR merges to `main` and Workers Builds reports the production build/deploy as successful (the closing human/tower step):
 
 - [ ] GitHub Actions run for the merge commit on `main` is green (`gh run list --branch main --limit 1`).
-- [ ] Cloudflare Pages production deployment for `main` succeeded; build log shows Node `24.22.2` and pnpm `12.21.0` (no v3 defaults).
+- [ ] Workers Builds production build and deploy for `main` succeeded (`pnpm build` then `pnpm exec wrangler deploy`); build log shows the Node 24 toolchain (Workers Builds image default `24.22.1`, `.nvmrc` `24`) and pnpm `12.21.0` from `packageManager`.
 - [ ] `curl.exe -sS -o NUL -w "%{http_code}" https://little-library.ansyar.dev/` returns `200`.
 - [ ] The HTML shell loads and the built JS bundle contains the start-screen copy (`Little Library`, `A quiet corner for stories.`).
 - [ ] Hashed `/assets/*.js` and `/assets/*.css`, `/manifest.webmanifest`, `/registerSW.js` and icon assets return 200.
-- [ ] An unknown deep-link path returns 200 app HTML via `_redirects`.
+- [ ] An unknown deep-link path returns 200 app HTML via `assets.not_found_handling: "single-page-application"`.
 - [ ] Production browser check shows the start screen and a clean console (no errors).
+- [ ] PR preview build and preview URL were verified before merge (Workers Builds preview check manually reviewed; preview URL recorded from Cloudflare's report; start screen, assets, deep link and clean console).
 - [ ] Quick physical-iPad Safari smoke pass (cover → story → end, offline replay) once stories ship; for the current scaffold, confirm the start screen on desktop and iPad Safari.
 - [ ] Branch protection on `main` is active and requires `verify`, `e2e`, `visual` (`gh api repos/mansyar/little-library/branches/main/protection`).
 
@@ -252,12 +282,13 @@ Get-Content "$env:TEMP\ll.html"
 
 ## Troubleshooting
 
-- **Cloudflare v3 build image Node/pnpm defaults:** the Pages v3 image defaults to Node 22 and pnpm 10.11.1 when unset, which fails `engines`/`engine-strict=true`. Set `NODE_VERSION=24.22.2` and `PNPM_VERSION=12.21.0` in the dashboard and confirm them in the build log before the first build.
-- **Per-environment variables:** Cloudflare Pages variables are scoped per environment. Set `NODE_VERSION` and `PNPM_VERSION` for **both** Production and Preview; a Preview-only failure is often a missing Preview variable. Redeploy after changing variables.
+- **Workers Build fails on the PR:** production was manually uploaded before Git connection and the first Workers Build for PR #1 failed. Confirm `wrangler.jsonc` is valid JSON with `assets.directory: "./dist"` and no `main`; confirm dashboard settings match the table above (root directory blank, build `pnpm build`, deploy `pnpm exec wrangler deploy`, preview `pnpm exec wrangler preview`); push again to trigger a new Workers Build. Workers Builds logs are read from the Cloudflare dashboard or PR check by the user/tower; if the API returns 403 for the build log, report the Cloudflare-reported build status and PR evidence to the user/tower. Do not manually deploy or guess credentials from a PR task.
+- **Toolchain mismatch:** Workers Builds image defaults provide Node `24.22.1` and read `.nvmrc` `24`; pnpm `12.21.0` comes from `packageManager`. Do not add `NODE_VERSION` or `PNPM_VERSION` build variables; check the build log for the detected versions.
+- **Root directory misconfigured:** leave root directory blank (repository root) so `pnpm build` and `pnpm exec wrangler deploy` find `package.json`, `pnpm-lock.yaml` and `wrangler.jsonc`.
+- **Preview command failure:** `pnpm exec wrangler preview` requires Wrangler `>=4.135.0` (pinned `4.173.1`). Worker Previews are open beta; check the PR check/comment or Cloudflare dashboard log for the reported error and preview URL.
 - **Preview propagation delay:** preview deployments queue and build; the PR status/comment and dashboard link can trail the push. Poll with a bounded wait/retry and record the Cloudflare-reported URL rather than guessing a hostname.
-- **SPA rewrite vs assets:** if a deep link returns 404 or an asset returns HTML, confirm `dist/_redirects` contains `/* /index.html 200` and that the build copied `public/_redirects`; verify hashed JS/CSS, manifest, service worker and icons still return 200 with the right content types.
-- **Git integration cannot switch to Direct Upload:** a Git-connected Pages project cannot later be converted to Direct Upload; doing so requires a new project. This track intentionally stays on Git integration and does not deploy via Wrangler or CI upload tokens.
-- **Workers Builds note:** Cloudflare's docs recommend Workers Builds for new Git-connected apps, but this project intentionally stays on Cloudflare Pages Git integration per the recorded product/tech-stack decision. Migrating to Workers Builds is out of scope and would require a separate decision/track.
+- **Deep link 404 or asset returns HTML:** confirm `wrangler.jsonc` has `assets.not_found_handling: "single-page-application"` and `assets.directory: "./dist"`, and that `pnpm build` emitted `dist/index.html`, manifest, service worker, icons and hashed assets. Verify live preview/production asset URLs return 200 with the right content types.
+- **Missing `wrangler.jsonc`/dist in build:** run `pnpm build` before `pnpm exec wrangler deploy --dry-run` locally; Workers Builds runs `pnpm build` as the build command before the deploy command.
 - **CI job name mismatch:** if `.github/workflows/ci.yml` renames a job, update branch protection required checks and this runbook together.
 - **Visual diff on Windows vs Linux:** a small glyph antialiasing diff (up to 0.2%) is expected and allowed; larger diffs indicate a real visual change or a non-Linux baseline. Regenerate on Linux with the command above rather than widening tolerance.
 
@@ -265,7 +296,8 @@ Get-Content "$env:TEMP\ll.html"
 
 - [README](../README.md)
 - [CI workflow](../.github/workflows/ci.yml)
+- [Worker configuration](../wrangler.jsonc)
 - [Visual test configuration](../playwright.config.visual.ts)
-- [SPA fallback source](../public/_redirects)
 - [Project workflow](../conductor/workflow.md)
-- [Phase 2 baseline provenance](../conductor/tracks/20261215-github-remote-cloudflare-pages/verification/phase-2.md)
+- [Phase 2 baseline provenance](../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md)
+- [Workers Builds platform-correction evidence](../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-4.md)
