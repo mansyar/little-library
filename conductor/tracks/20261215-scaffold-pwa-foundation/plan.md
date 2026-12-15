@@ -14,14 +14,18 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-7, FR-8, FR-9, FR-10, FR-11, NFR-1, NFR-2, NFR-4, AC-1, AC-2, AC-3, AC-4, AC-5, AC-9, AC-10
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc`, `.editorconfig`, `.gitattributes`, `.gitignore`, `tsconfig*.json`, `vite.config.*`, `index.html`, `src/**`, `public/**`, `tools/assets/**`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `vitest.config.*`, `playwright.config.*`, `.oxlintrc.json`, `.oxfmtrc.json`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Initialize pinned Vite + Svelte + TypeScript strict SPA and repo foundation configs** — covers: FR-1, FR-2
-- [ ] **P1.T2: Configure oxlint, oxfmt, svelte-check, Vitest coverage, and the 15-script command contract** — covers: FR-7, FR-9
-- [ ] **P1.T3: Add single-source design tokens and self-hosted Andika + Fredoka fonts with OFL files** — covers: FR-3, FR-4, AC-5
-- [ ] **P1.T4: Build the minimal branded start screen with semantic markup, reduced-motion rules, and responsive layout** — covers: FR-5, NFR-2
-- [ ] **P1.T5: Implement starter `validate:assets` token/font/licence checks and unit tests meeting the 80% gate** — covers: FR-8, FR-9, AC-4, AC-10
-- [ ] **P1.T6: Add Playwright Chromium + WebKit smoke tests and an initial deterministic Chromium visual baseline for the start screen** — covers: FR-7, FR-10, FR-11, AC-3, AC-9
+**Result:** verified
+**Checkpoint:** 6da4eec
+**Evidence:** conductor/tracks/20261215-scaffold-pwa-foundation/verification/phase-1.md
+
+- [x] **P1.T1: Initialize pinned Vite + Svelte + TypeScript strict SPA and repo foundation configs** - covers: FR-1, FR-2
+- [x] **P1.T2: Configure oxlint, oxfmt, svelte-check, Vitest coverage, and the 15-script command contract** - covers: FR-7, FR-9
+- [x] **P1.T3: Add single-source design tokens and self-hosted Andika + Fredoka fonts with OFL files** - covers: FR-3, FR-4, AC-5
+- [x] **P1.T4: Build the minimal branded start screen with semantic markup, reduced-motion rules, and responsive layout** - covers: FR-5, NFR-2
+- [x] **P1.T5: Implement starter `validate:assets` token/font/licence checks and unit tests meeting the 80% gate** - covers: FR-8, FR-9, AC-4, AC-10
+- [x] **P1.T6: Add Playwright Chromium + WebKit smoke tests and an initial deterministic Chromium visual baseline for the start screen** - covers: FR-7, FR-10, FR-11, AC-3, AC-9
 
 ## Phase 2: PWA foundation, complete asset validator, and full browser/visual coverage
 

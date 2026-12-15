@@ -61,3 +61,10 @@ All commands ran synchronously in the foreground on Windows with Node `v24.22.2`
 - **Validator extensibility:** `tools/assets/validate-assets.ts` exports `AssetCheck`, `DEFAULT_CHECKS` and `runValidation(root, checks)`; Phase 2 can append manifest/icon checks without changing CLI behaviour. It is pure Node (native TypeScript type stripping), no Python.
 - **Tooling notes:** `src/svelte-modules.d.ts` provides an explicit `*.svelte` module declaration because `svelte-check` did not pick up Svelte's ambient wildcard declaration; `typescript` pinned to `6.0.3` (current 6.x) to satisfy `svelte-check@4.8.0` peer range (`^5 || ^6 || ^7.1`) while latest `7.0.2` was outside it. `tests/e2e/run.ts` and `tests/visual/run.ts` strip the literal `--` that pnpm 12 forwards so exact invocations `pnpm test:visual -- -u` and `pnpm test:e2e -- --project=...` reach Playwright correctly. Playwright `serviceWorkers: 'block'` isolates contexts for Phase 2.
 - **Out of scope left untouched:** no manifest/icons/service worker/PWA plugin, no router/backend, no Motion/Zod, no README/LICENSE (Phase 3), no CI/remote changes. Vite prints a non-fatal "no Svelte config found" info message because no `svelte.config.js` exists; `vite.config.ts` remains clean for Phase 2 edits.
+
+## Primary verification
+
+- **Command:** `pnpm verify:full`
+- **Exit code:** 0
+- **Result:** passed on 2026-12-15 - format:check, lint, check, test:coverage (14 tests, >= 80%), validate:assets (3/3), build (JS 12.29 kB gzip, CSS 1.64 kB gzip), 10 Chromium+WebKit E2E tests, 1 Chromium visual test.
+- **Accepted deviation:** `pnpm-workspace.yaml` is the smallest necessary pnpm 12 supply-chain config file auto-created for exact pins; accepted.
