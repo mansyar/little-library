@@ -3,13 +3,13 @@
 - **Track:** `20261216-visual-style-bible`
 - **Type:** `chore`
 - **Branch:** `chore/20261216-visual-style-bible`
-- **Range:** `6157257492eb7af68b63474990d5e77a1da8686c..2d85ecb`
-- **Date:** `2026-12-16T03:30:00.000Z`
+- **Range:** `6157257492eb7af68b63474990d5e77a1da8686c..d206f4d`
+- **Date:** `2026-12-16T03:58:00.000Z`
 - **Verdict:** `BLOCK`
 
 ## Summary
 
-The track's tokens, plates, validator, tests and docs are broadly complete and verified, but one High finding blocks: new and edited documentation uses British spellings, violating NFR-1/AC-10 (US English). Two Medium findings also remain: reference plates contradict the normative parallax/lighting guidance, and the hand-written XML validator accepts malformed entities and duplicate attributes. Five Low findings cover raw-color regex false positives, Playwright dist/request robustness, duplicated plate constants, external-resource text scanning, and a trailing blank line. All findings are in scope and fixable in Phase R1.
+Round 1 blocked on US English and two Medium findings; all were addressed in Phase R1. Round 2 delta re-review confirms F2-F8 are fixed and fresh `pnpm verify:full` passes, but F1 remains High: residual British spellings (`metres` x2, `honoured`, `colours`), a new "Optimiztic" typo, and corrupted Round 1 F1 wording in this review record. A new Medium finding records the altered review state; a Low finding records evidence/metadata inconsistencies. Round 2 findings are fixable in Phase R2.
 
 ## Verification
 
@@ -67,9 +67,9 @@ The track's tokens, plates, validator, tests and docs are broadly complete and v
 
 - **F1 (H1) — NFR-1 / AC-10: new and edited docs do not use US English**
   - **File:** `docs/art/style-bible.md:13, 83, 98, 312, 315, 319, 322, 329, 336`; `docs/art/fidelity-checklist.md:26, 64, 113, 122, 144, 150, 182`; `docs/art/asset-conventions.md:20, 172, 210, 214, 215, 222, 244`; added lines in `README.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `docs/deployment.md`.
-  - **What:** New docs use British spellings (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `licenses`, `behavior`); `style-bible.md:98` mixes both (`color-only` and `color`). `phase-4.md` inaccurately claims all edited docs use US English.
+  - **What:** New docs use British spellings (`colour`, `centred`, `optimise`/`optimiser`/`optimisation`, `licences`, `behaviour`); `style-bible.md:98` mixes both (`colour-only` and `color`). `phase-4.md` inaccurately claims all edited docs use US English.
   - **Why:** NFR-1 ("Docs are written in clear US English") and AC-10 explicitly require US English.
-  - **Fix:** Convert the three new art docs and touched lines in README/conductor docs to US English (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `licenses`, `behavior`); re-run format and link checks; update `phase-4.md` evidence through the workflow.
+  - **Fix:** Convert the three new art docs and touched lines in README/conductor docs to US English (`color`, `centered`, `optimize`/`optimizer`/`optimization`, `license`/`licenses`, `behavior`); re-run format and link checks; update `phase-4.md` evidence through the workflow.
   - **Requirement:** NFR-1, AC-10.
   - **Test gap:** no automated spelling check; Phase 4 link script checked links/anchors only.
 
@@ -133,6 +133,43 @@ The track's tokens, plates, validator, tests and docs are broadly complete and v
   - **Requirement:** NFR-1 / formatting hygiene.
   - **Test gap:** `pnpm format:check` does not cover this Markdown trailing-newline case.
 
+## Round 2 Delta Re-review
+
+- **Scope:** `6157257492eb7af68b63474990d5e77a1da8686c..d206f4d`, focusing on `e5bda66` and R1 evidence.
+- **Fixed:** F2-F8 verified fixed (plate guidance F2, XML validation F3, raw-color local refs F4, Playwright hardening F5, shared constants F6, external scan scope F7, trailing blank line F8).
+- **Verdict:** `BLOCK` (F1 partially fixed, M1-New, L1-New, L2-New).
+- **Verification:** fresh `pnpm verify:full` on `d206f4d` passed (36 unit tests, 89.69% statements / 87.96% branches, 7/7 asset checks, E2E 32 passed / 2 skipped Chromium+WebKit, visual 1 passed); clean tree.
+
+### High
+
+- **F1-R2 (H1) - US English partly fixed; residual British spellings and new typo**
+  - **File:** `docs/art/fidelity-checklist.md:62` (`metres`), `docs/art/style-bible.md:54` (`metres`), `docs/art/style-bible.md:28` (`Optimiztic`), `conductor/product-guidelines.md:41` (`honoured`), `src/styles/art-tokens.css:42` (`colours`).
+  - **What:** Five residual/regressed occurrences remain after the R1 conversion; "Optimistic" became "Optimiztic".
+  - **Why:** NFR-1 / AC-10 require US English; "Optimiztic" is a normative-doc typo.
+  - **Fix:** Correct to `meters` x2, `Optimistic`, `honored`, `colors`; re-scan changed docs for bulk-replace artifacts.
+  - **Requirement:** NFR-1, AC-10.
+  - **Test gap:** no automated spelling check.
+
+### Medium
+
+- **M1-New - Round 1 F1 wording in review record corrupted**
+  - **File:** `conductor/tracks/20261216-visual-style-bible/review.md` (F1 What/Fix lines), edited by `e5bda66`.
+  - **What:** Bulk conversion changed British examples in the recorded finding to US spellings, making the sentence self-contradictory; `review.md` was edited outside the review workflow and outside R1 Touches.
+  - **Why:** Conductor review state must remain an accurate audit trail.
+  - **Fix:** Restore Round 1 wording in the review workflow (done in this round-2 record update); do not touch `review.md` in implementation commits.
+  - **Requirement:** AGENTS.md Conductor workflow / review integrity.
+  - **Test gap:** none automated.
+
+### Low
+
+- **L1-New - Evidence and metadata drift after R1**
+  - **File:** `conductor/tracks/20261216-visual-style-bible/verification/phase-R1.md:14,49`; `verification/phase-4.md:23`; `verification/phase-2.md`, `phase-3.md`; `metadata.json` progress.
+  - **What:** Evidence claims clean re-scan and no deviations while `e5bda66` edited `verification/phase-2.md`, `phase-3.md`, `review.md`; `phase-4.md` still claims all edited docs use US English; metadata still says 4 phases / 10 tasks while plan has 5 phases / 14 tasks.
+  - **Why:** Evidence must match the tree and plan state.
+  - **Fix:** Record out-of-Touches edits as deviations and accurate scan results; update metadata progress counts and timestamps.
+  - **Requirement:** NFR-1 / plan compliance.
+  - **Test gap:** none automated.
+
 ## Overrides
 
 - none
@@ -164,3 +201,4 @@ All four phases are verified with Result, Checkpoint, and Evidence; all 10 tasks
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 1 | 2 | 5 | 0 |
+| 2 (delta) | BLOCK | 0 | 1 | 1 | 1 | 7 (F2-F8) |
