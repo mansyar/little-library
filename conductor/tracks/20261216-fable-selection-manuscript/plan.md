@@ -33,17 +33,20 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-3, NFR-4, AC-2, AC-3, AC-4, AC-5, AC-6
 - **Touches:** `stories/tortoise-and-hare/manuscript.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Draft the original title and the read-aloud story** — covers: FR-3, FR-4, FR-5, FR-8
+- [x] **P2.T1: Draft the original title and the read-aloud story** - covers: FR-3, FR-4, FR-5, FR-8
   - Write the original title/credit, cover, 8 story pages and end page in order with short, concrete, read-aloud-friendly US English text.
   - Keep the Hare bouncy but never mean, the Tortoise steady and kind, and the ending warm with a gentle moral line.
-- [ ] **P2.T2: Add page-level production notes** — covers: FR-6, FR-7, NFR-3, NFR-4
+- [x] **P2.T2: Add page-level production notes** - covers: FR-6, FR-7, NFR-3, NFR-4
   - For each story page, add `Illustration brief`, exactly one `Tap moment` (visual cue, optional/repeatable/no-fail response, multi-sensory and accessible alternative), and `Narration & sound`.
   - Add relevant illustration and narration/sound notes for the cover and end page.
-- [ ] **P2.T3: Read-aloud draft review and revision pass** — covers: FR-5, FR-7, FR-8, NFR-1, NFR-4, AC-3, AC-4, AC-5, AC-6
-  - Check every story page's body is 12–24 words, adjust rhythm and vocabulary for ages 3–6, and remove any hurry, shame, scary beats or unclear cues.
+- [x] **P2.T3: Read-aloud draft review and revision pass** - covers: FR-5, FR-7, FR-8, NFR-1, NFR-4, AC-3, AC-4, AC-5, AC-6
+  - Check every story page's body is 12-24 words, adjust rhythm and vocabulary for ages 3-6, and remove any hurry, shame, scary beats or unclear cues.
   - Confirm the read-aloud text alone tells the complete story with no tap or sound required.
+- **Result:** verified
+- **Checkpoint:** c0f19f4
+- **Evidence:** conductor/tracks/20261216-fable-selection-manuscript/verification/phase-2.md
 
 ## Phase 3: Final Polish, Validation, and Docs Sync
 
