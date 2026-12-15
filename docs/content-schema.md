@@ -1,7 +1,7 @@
 # Little Library Content Schema
 
 **Status:** v1 contributor contract (`schemaVersion: 1`)
-**Companions:** [README](../README.md) · [Workflow](../conductor/workflow.md) · [Tech stack](../conductor/tech-stack.md) · [Track specification](../conductor/tracks/20261216-book-schema-fixture-story/spec.md)
+**Companions:** [README](../README.md) · [Workflow](../conductor/workflow.md) · [Tech stack](../conductor/tech-stack.md) · [Tracks](../conductor/tracks.md)
 
 This document is the authoritative contract for Little Library story content: the book manifest (`book.json`), its optional narration manifest (`narration.json`), and the manuscript cross-checks enforced by the content validator. The schemas live in `src/lib/book/`; the validator lives in `tools/content/validate-books.ts` and runs as `pnpm validate:content`.
 
