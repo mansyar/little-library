@@ -1,0 +1,33 @@
+{
+  "id": "20261215-github-remote-cloudflare-pages",
+  "title": "Connect the GitHub remote and Cloudflare Pages project with PR previews and production deploys",
+  "type": "chore",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [
+    "20261215-scaffold-pwa-foundation"
+  ],
+  "created_at": "2026-12-15T11:07:34.928Z",
+  "updated_at": "2026-12-15T11:07:34.928Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261215-github-remote-cloudflare-pages",
+  "base_branch": "main",
+  "base_sha": "9466ed3cc6542802a3977bab07acd3fba440504e",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 7,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
