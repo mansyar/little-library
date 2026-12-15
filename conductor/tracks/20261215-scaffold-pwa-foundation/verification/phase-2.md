@@ -71,3 +71,10 @@ None. All modified/created project files are within the Phase 2 Touches; evidenc
 - **Service worker:** `injectRegister: 'script'` injects `registerSW.js` only into the production build; `devOptions.enabled: false` keeps `pnpm dev` free of SW registration and manifest injection. Preview registration is exercised only in Chromium with a fresh context and explicit unregister afterwards; ordinary E2E/visual tests keep `serviceWorkers: 'block'` to prevent stale-SW flakes.
 - **Visual test:** Explicitly waits for `document.fonts.ready`, checks loaded fonts, injects a disable-animation/transition style and asserts computed `animationName === 'none'` before screenshot; `pnpm test:visual -- -u` regenerated the identical committed baseline. Negative check log and diff are preserved under `.conductor/evidence/phase-2/`.
 - **Tooling:** `vite-plugin-pwa` 2.0.0 supports Vite 8 in its peer range; pnpm lockfile was updated with the exact pin. Vite still prints a non-fatal "no Svelte config found" info message (unchanged from Phase 1). E2E reports 2 skipped WebKit tests for the explicitly Chromium-only AC-7 service-worker checks; no required check was skipped silently.
+
+## Primary verification
+
+- **Command:** `pnpm verify:full`
+- **Exit code:** 0
+- **Result:** passed on 2026-12-15 - format:check, lint, svelte-check (0/0), test:coverage (22 tests, 98.36% statements / 94.95% branches / 100% functions / 98.32% lines), validate:assets (5/5: tokens, manifest, icons, fonts, licenses), build (manifest, sw.js, registerSW.js, three valid icons; JS 12.29 kB gzip, CSS 1.64 kB gzip), 16 Chromium+WebKit E2E passed with 2 intentionally Chromium-only service-worker checks skipped on WebKit, and 1 Chromium visual baseline passed.
+- **Accepted deviation:** none - `tools/assets/manifest.json` is inside Phase 2 `tools/assets/**` Touches and is the single manifest source shared by the build and validator.

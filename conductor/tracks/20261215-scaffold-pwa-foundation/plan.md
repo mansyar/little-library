@@ -34,12 +34,16 @@
 - **Covers:** FR-6, FR-8, FR-9, FR-10, FR-11, NFR-1, NFR-2, NFR-3, NFR-5, NFR-6, AC-3, AC-4, AC-6, AC-7, AC-8, AC-9, AC-12
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `vite.config.*`, `index.html`, `public/icons/**`, `tools/assets/**`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `playwright.config.*`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Configure vite-plugin-pwa with manifest, placeholder 192/512/maskable PNG icons, and production-only service-worker registration; confirm emitted artifacts and measure gzip budgets against NFR-1** — covers: FR-6, NFR-1, NFR-3
-- [ ] **P2.T2: Extend `validate:assets` to verify manifest, icons, fonts and licence files, with unit tests for every pass/fail path** — covers: FR-8, FR-9, AC-4
-- [ ] **P2.T3: Expand Playwright E2E + axe on Chromium and WebKit — clean console, third-party request guard, reduced motion, overflow at 1280×800 and 390×844, zero serious/critical axe violations** — covers: FR-10, NFR-2, NFR-3, NFR-6, AC-6, AC-8
-- [ ] **P2.T4: Refine the Chromium visual test — wait for fonts, disable animations, prove consecutive-run stability and baseline update workflow** — covers: FR-11, NFR-5, AC-9
+**Result:** verified
+**Checkpoint:** 3650d84
+**Evidence:** conductor/tracks/20261215-scaffold-pwa-foundation/verification/phase-2.md
+
+- [x] **P2.T1: Configure vite-plugin-pwa with manifest, placeholder 192/512/maskable PNG icons, and production-only service-worker registration; confirm emitted artifacts and measure gzip budgets against NFR-1** — covers: FR-6, NFR-1, NFR-3
+- [x] **P2.T2: Extend `validate:assets` to verify manifest, icons, fonts and licence files, with unit tests for every pass/fail path** — covers: FR-8, FR-9, AC-4
+- [x] **P2.T3: Expand Playwright E2E + axe on Chromium and WebKit — clean console, third-party request guard, reduced motion, overflow at 1280×800 and 390×844, zero serious/critical axe violations** — covers: FR-10, NFR-2, NFR-3, NFR-6, AC-6, AC-8
+- [x] **P2.T4: Refine the Chromium visual test — wait for fonts, disable animations, prove consecutive-run stability and baseline update workflow** — covers: FR-11, NFR-5, AC-9
 
 ## Phase 3: Documentation, licences, and repo hygiene
 
