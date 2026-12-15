@@ -1,0 +1,49 @@
+# Little Library — Technology Stack
+
+## Summary
+
+- **Application:** Static single-page PWA built with **Vite + Svelte + TypeScript (strict)**. Tablet-landscape-first; no backend at runtime.
+- **Animation:** **Motion (MIT)** drives SVG/DOM animation, parallax and page transitions, with a small typed cue layer for narration-synced beats; WAAPI/CSS for simple ambient loops.
+- **Styling:** Modern CSS with custom-property design tokens shared between the HTML UI and SVG theme colours; self-hosted OFL fonts (Andika for body text; display face shortlisted as Fredoka or Baloo 2, chosen visually).
+- **Content model (hybrid):** Each story has a typed manifest (`book.json`, validated with Zod) holding metadata, page text, narration clips/timings, hotspots and scene keys. Reusable Svelte scene components compose modular SVG art kits and rigs, so engine data and bespoke spread art stay cleanly separated. All asset paths are relative so future stories can reuse kits.
+- **Audio:** Native `HTMLAudioElement` wrapped in a typed `AudioController` — first-tap unlock, per-sentence clips, pause/replay/mute, timing events for highlighting. No Web Audio scheduler or Howler in v1; Web Audio can be added later if SFX or ducking need it.
+- **Narration pipeline:** Python tool under `tools/narrate/` (local venv) runs **Kokoro TTS v1.0** (Apache-2.0 weights) to generate sentence clips and a timing manifest. Outputs are transcoded to web-friendly audio and committed under `assets/audio/`. If Kokoro is unavailable or a voice is rejected after listening, the tool is isolated enough to swap for a human-recorded clip set with the same manifest.
+- **Asset pipeline:** Node/TypeScript tools under `tools/assets/` validate and prepare SVG kits, optimise SVGs while preserving IDs, and keep manifest types in sync. Generated outputs are committed; the app never runs Python or TTS at runtime.
+- **PWA & offline:** `vite-plugin-pwa` with Workbox precaches the app shell, page SVGs, audio clips, fonts and manifests; a quiet update notice lets a new version apply on next launch or page turn (never mid-sentence).
+- **Hosting:** **Cloudflare Pages** deployed from the Git repo (`pnpm build` → `dist/`), with automatic HTTPS, preview deployments and an optional custom domain.
+- **Testing & quality:**
+  - **Vitest** for unit tests: manifest validation, timing/cue helpers, audio controller logic.
+  - **Playwright** for E2E, interaction tests and deterministic visual frames (freeze animations, wait for fonts/audio, screenshot); Chromium and WebKit projects.
+  - **axe-core** accessibility checks in Playwright.
+  - Manual real-device QA on an iPad in Safari before launch.
+- **Lint / format / typecheck:** **oxlint + oxfmt + `svelte-check`**. oxfmt formats `.svelte` with `svelte: true` (delegates Svelte structure to its bundled Prettier path and needs the installed `svelte` compiler). oxlint currently lints TypeScript/JavaScript fully but not Svelte templates, so template correctness leans on `svelte-check`, axe and Playwright.
+- **Local dev environment:** Windows; Node 24.22.2; Python 3.13.5; pnpm; local Chrome + Playwright browsers; no containers, no secrets or `.env` files expected. `packageManager` and all dependency versions are pinned when scaffolding.
+- **Storage:** No database. Story content, audio and manifests live in Git; runtime state (last page, sound preference) is local-only in the browser.
+- **Constraints:** Free/open-source only; permissive licences (MIT/Apache-2.0/ISC/OFL). Kokoro weights are Apache-2.0; `espeak-ng` (GPLv3) is used only by the local narration tool if required and is not redistributed. No third-party runtime network requests.
+
+## Rejected Alternatives
+
+- **Rive CLI** — gated publishing (login, allowance, watermark); ruled out.
+- **React / vanilla / Astro** — Svelte gives the best size/control balance for an SVG-heavy single-story PWA.
+- **GSAP** — capable but closed-source; Motion (MIT) chosen.
+- **Tailwind / Sass** — unnecessary for a bespoke UI with token-driven CSS.
+- **Web Audio scheduler / Howler.js** — overkill for sentence-clip narration.
+- **Fully manifest-driven renderer / bespoke pages** — hybrid manifest + reusable scene components balances reuse and per-spread craft.
+- **Runtime TTS in the browser** — large download, cold start, poor offline fit; build-time generation chosen.
+- **Hand-written service worker** — vite-plugin-pwa is safer and less code.
+- **GitHub Pages / Netlify / Vercel** — viable, but Cloudflare Pages gives free CDN/previews with no bandwidth concern.
+- **Native wrappers / game engines** — app-store builds are a non-goal; the web PWA is the showcase.
+
+## Upgrade & Maintenance Policy
+
+- Exact version pins plus committed `pnpm-lock.yaml`; dependency reviews at milestones (and roughly quarterly), always gated by typecheck, tests and visual checks.
+- Node 24 LTS as runtime; pin Kokoro model version/voice in the narration tool and record it in the manifest so narration can be regenerated reproducibly.
+
+## Open Questions & Assumptions
+
+- Exact package versions pinned at scaffold time (Svelte, Vite, Motion, Zod, vite-plugin-pwa, Playwright, Vitest, oxlint/oxfmt).
+- Browser targets: current evergreen Chrome, Safari/iPadOS and Firefox; older browsers best-effort (assumption).
+- oxlint template limitation for Svelte accepted; revisit if Oxc adds template linting.
+- Font pairing to be confirmed visually; fallback OFL body face if Andika feels too schoolbook-like.
+- Final audio codec (MP3 vs AAC/M4A) confirmed during the audio track after a Safari compatibility check.
+- PWA precache scope tested against real bundle size so first load stays fast on tablets.

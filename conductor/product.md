@@ -1,0 +1,92 @@
+# Little Library — Product Definition
+
+**Vision:** Little Library is an interactive children's digital storybook that brings picture books to life with live SVG illustration, gentle motion, parallax depth, read-along narration and tap-to-discover moments. It is a portfolio showcase: a small, polished web/PWA experience that demonstrates production-grade SVG art and calm, story-first interaction. Every asset is agent-generated, refined to a high-fidelity standard, and built as a modular piece that future Little Library stories can reuse.
+
+**Problem:** Most children's screen content competes for attention with noise, ads and reward loops. Little Library offers calm, story-first screen time for young children and their grown-ups, where every animation and interaction deepens the story instead of distracting from it.
+
+## Target Users
+
+- **Children aged 3–6** — pre-readers and emerging readers who look, listen, tap and follow along.
+- **Grown-ups** — parents, carers and teachers who read alongside the child and choose what screen time looks like.
+- **Showcase visitors** — portfolio viewers, peers and potential collaborators evaluating the craft.
+
+## Core Use Cases
+
+1. Share one short story in a calm sitting, with narration reading each page aloud.
+2. Let the child tap clear, story-serving surprises that respond with visuals, sound and a little text.
+3. Let a grown-up pause, replay or mute narration and move between pages at a comfortable pace.
+4. Open the public showcase URL, install the PWA, and revisit offline after the first load.
+
+## Goals & Success Metrics
+
+- **Primary goal:** a public, polished showcase piece that shows what gentle SVG storytelling can be.
+- **Success criteria:** a complete story playable from cover to end on the public URL; smooth motion (target 60 fps on a current tablet) with clean console and working offline PWA replay; visible craft in illustration, depth, voice and motion; a recorded walkthrough suitable for a portfolio.
+- **Quality validation:** a few children aged 3–6 can complete the story calmly, use the tap moments and want to read it again.
+
+## Core Flows
+
+1. **Arrival:** Cover with title, illustration, sound toggle and a Start button. Nothing auto-plays until the first tap.
+2. **Read:** Page transition with depth parallax; narration auto-plays and highlights text in step; tap-to-discover hotspots respond; pause/replay and sound controls stay within reach; large Prev/Next controls.
+3. **Finish:** End page with a gentle close, "Read again" and credits.
+4. **Offline return:** After first load, the story opens and plays from cache with no network.
+
+## Scope (v1)
+
+- One complete short Aesop's fable adaptation, roughly 8–12 pages including cover and end page.
+- Original text and original SVG illustration; tablet landscape is the primary composition (roughly 4:3 to 16:10).
+- All assets agent-generated under human direction, refined to a production-grade bar, and built as modular, reusable pieces.
+- Read-to-me narration via pre-generated Kokoro TTS, with word/sentence highlighting and pause/replay/mute controls.
+- Tap-to-discover interactions, parallax depth, gentle secondary motion.
+- Public web URL plus offline-capable PWA. English only.
+- Free and open-source tooling; no recurring service costs.
+
+## Non-Goals (v1)
+
+- Accounts, cloud sync, backend services.
+- Multi-book library or catalog — assets are built for reuse in future stories, but no multi-book shell is in v1.
+- Native app-store builds.
+- Analytics, ads or tracking.
+- Branching story choices, mini-games or quizzes.
+- Read-myself mode.
+- Authoring CMS or editor.
+- Localisation.
+
+## Production Approach: Agent-Generated, Refined, Modular Assets
+
+- **All assets are agent-generated.** Story adaptation, SVG illustration (characters, props, backgrounds), animation and motion presets, layout/UI, narration via Kokoro TTS, and any audio/SFX are produced by AI agents under human direction. The human role is art director, editor and QA: judging output, asking for revisions and approving each asset. No commissioned illustration or voice talent in v1.
+- **Refined to production grade.** First-pass agent output is treated as a draft. Every asset goes through a visible refinement loop: generate → render/capture → critique against the style guide and fidelity checklist → revise → re-test on target devices → approve. "Production grade" means a coherent palette, light and line style; clean silhouettes and typography; warmth and character appeal; no unintended artefacts; accessible contrast; smooth tablet performance.
+- **Modular and reusable.** Assets are built as reusable building blocks: tokenised palettes and lighting, layered background/depth kits, character rigs with expression/prop swaps, reusable UI controls, motion/easing presets, the narration manifest schema, and generation/QA scripts. v1 ships one story, but every asset should be reusable or extensible in later stories rather than a disposable one-off.
+
+## Constraints
+
+- Solo builder, no hard deadline; quality over speed; free/OSS tools only.
+- Audience aged 3–6: large tap targets (64 px+), no time pressure, reduced-motion support, clear audio controls, no dark patterns.
+- Tablet landscape is the primary design and testing target; phone portrait is a best-effort fallback, not a separately art-directed layout in v1.
+- Public-domain source text only; no modern copyrighted retellings.
+- Agent-generated assets must be produced with tools and models that permit the intended public showcase use (e.g. Kokoro Apache-2.0 weights, OFL fonts, no copied copyrighted inputs).
+- Kokoro weights are Apache-2.0; check licences of any redistributed dependencies and bundle only owned/OFL fonts and original art.
+
+## Integrations & External Dependencies
+
+- **Kokoro TTS** — build-time narration generation only; audio clips and timing manifest are committed; not shipped as a runtime dependency.
+- **Cloudflare Pages + service worker** — static hosting from the Git repo (`pnpm build` → `dist/`), automatic HTTPS and preview deployments; no server runtime.
+- **Local web fonts** (OFL) and self-contained assets — no third-party runtime calls.
+
+## Risks & Unknowns
+
+- **Agent-generated asset quality (primary):** first-pass art, animation, text and TTS can feel generic or contain artefacts. Mitigate with an explicit style bible, iterative visual critique, reference quality bars and real-device QA; keep human narration as an approved fallback for audio.
+- **Art volume:** 8–12 illustrated pages plus layers and motion is large for one person. Mitigate with a compact page count (start at ~8–10), reusable depth/rig rules and a tight style guide.
+- **Reuse vs. over-engineering:** design modules for reuse without accidentally building a multi-book platform in v1.
+- **Tablet performance:** SVG filters and parallax can stutter on older iPads; budgets and real-device testing are required from the first prototype.
+- **Narration quality:** Kokoro voices vary in quality and may mispronounce story words; sentence-by-sentence generation, auditioning, and a human-record fallback path limit the risk.
+- **Story selection and adaptation:** confirm the chosen fable and write an original retelling from the public-domain text.
+
+## Open Questions & Assumptions
+
+- Exact fable and final page count to be chosen at track planning; a short fable is preferred.
+- English only in v1 (assumption).
+- Default Kokoro voice to be chosen by audition (start with `af_heart` / `af_bella`); target calm pacing; script generates sentence-level clips and timing data.
+- "All assets agent-generated" is assumed to include illustration, animation, UI, story text adaptation, narration and audio. No human-recorded narration or commissioned art unless a fallback is later approved.
+- The concrete "production grade" acceptance checklist will be defined in the style guide before production begins.
+- Phone portrait is a best-effort fallback, not a separately art-directed layout in v1 (assumption).
+- Cloudflare Pages is the chosen static host (from tech stack); analytics are explicitly absent, so showcase success is judged by walkthrough and manual family feedback.

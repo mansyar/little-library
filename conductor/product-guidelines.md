@@ -1,0 +1,76 @@
+# Little Library — Product Guidelines
+
+**Purpose:** These are north stars, not a rulebook. They protect the experience we want for children and grown-ups without dictating how a story should look, sound or behave. Everything here is a default unless it touches child safety, accessibility, honesty or calm — and even then, the solution should expand creativity, not flatten it. If a rule and the story disagree, the story can win when the result still feels safe, kind, accessible and unhurried. Document deliberate deviations in the story's notes.
+
+## Creative Principles
+
+- **Story first, always.** Every illustration, motion, sound and interaction should deepen the story or the child's place inside it. If it doesn't, change it or cut it. Experiment freely when it serves the story.
+- **Calm is the canvas.** Designed for ages 3–6 and their grown-ups. Leave room for quiet, pauses and slow looking. No manufactured urgency, reward loops, ads, tracking or dark patterns.
+- **Warmth, wonder and wit.** Children are never talked down to. The emotional register — gentle, playful, mysterious, lyrical — is chosen per story, with room for surprise, humour and beauty.
+- **Craft over volume.** Every asset is agent-generated and then refined to a production-grade bar. Each page, word, note and frame earns its place; quality of composition, light, typography, motion and sound matters more than quantity.
+- **Modular, not monotonous.** Reusable kits, rigs and tokens create coherence and speed, but each spread or story may break the system when an idea calls for it. Modules are starting points, not cages.
+- **Gentle agency.** Children can tap, pause, replay and explore at their own pace. Interactions give clear feedback, have no fail states, and grown-ups can control sound and pacing without friction.
+- **Accessible by default.** Accessibility is part of the craft, never a retrofit. Where a creative choice needs an alternative (for example, reduced motion), design a version that is just as beautiful rather than a stripped-down fallback.
+- **Private and honest.** No accounts, ads, tracking or third-party runtime calls. Credits, synthetic narration disclosure and a plain-language privacy note live in a quiet grown-up space.
+
+## Permission to Create
+
+Nothing in this document should reject an idea just because it isn't listed here. A direction may only be pushed back on when it harms a child, breaks accessibility, confuses core navigation, violates privacy or licences, or captures attention instead of serving the story.
+
+- **Art:** any medium or visual language is welcome, per story — paper-cut, gouache, collage, pencil, screen-print, ink, mixed media. Palette, line, texture, composition and type can change with each story. Tokens record the chosen language; they do not police it.
+- **Story:** adapt freely from the public-domain source. Tone can bend gentle, funny, mysterious or lyrical. Pages can break the grid, be wordless, use oversized type, use silence or offer a gatefold-style reveal. Page count is flexible around the 8–12 page target.
+- **Audio:** choose the voice, pace, ambience, music or sound effects — or deliberate silence — to suit the story. Kokoro TTS is the starting tool; a human-recorded voice remains an acceptable upgrade path. Sound may be playful, minimal or rich.
+- **Product:** invent interactions beyond simple taps — holding, dragging, making sounds, seek-and-find, optional tilt or more — provided there is a clear cue, an accessible equivalent and no pressure or failure. Controls can be restyled freely; their behaviour stays predictable.
+
+## Voice & Tone
+
+- **Story text:** read-aloud-friendly, concrete and rhythmic; chosen tone per story; no condescension, sarcasm or scary beats aimed at young children. English in v1.
+- **UI microcopy:** short, plain and action-led — "Start story", "Next", "Read again", "Sound". Pair icons with labels, never blame the child, avoid jargon.
+- **Grown-up info:** brief, clear and honest — credits, synthetic narration disclosure and "no data collected" privacy note.
+
+## UX Principles & Interaction Patterns
+
+- **Arrival:** the cover waits for a Start tap, which unlocks audio; nothing plays before it.
+- **Page turn:** narration auto-plays after the page transition, with persistent pause/replay and one clear sound control. Large Prev/Next controls are primary; keyboard and swipe are alternate paths.
+- **Hotspots:** each has a discoverable visual cue (plus an optional gentle idle hint), is repeatable, and responds with visual feedback and ideally sound and/or a short line of text. No hidden-only or timed hotspots.
+- **Pacing:** page turns are child-led by default; no auto-advance unless a grown-up explicitly opts in. No scores, timers, streaks or loot.
+- **Restoring:** last page and sound preference are kept locally; animation pauses when the tab is hidden.
+
+## Accessibility
+
+- **Baseline:** WCAG 2.2 AA plus child-friendly rules — 64 px+ tap targets, visible focus, full keyboard operation, screen-reader names and roles, 4.5:1 contrast for body text, no colour-only cues, on-screen text for all narration, reduced-motion honoured at OS and in-app level, no time limits.
+- **Creative accessibility:** "calm mode" is its own artful cut, not a stripped version. Alt text is written with care.
+- **Verification:** automated axe checks in Playwright plus manual real-device QA on an iPad in Safari.
+
+## Design System & Component Conventions
+
+- **Tokens:** CSS custom properties for colour, type, spacing, radius, shadow, and motion duration/easing. SVG fills and strokes reference tokens (e.g. `var(--story-ink)`) so palettes can be rethemed; each story keeps its own art sheet tokens. Tokens are a shared language and are always overridable.
+- **Modular kits:** SVG part fragments (characters, expressions, props, backgrounds, depth layers), reusable Svelte scene components, UI controls and motion presets, with stable kebab-case file names, semantic scene keys and preserved SVG IDs.
+- **Separation:** body copy lives in HTML, not inside illustration SVG; UI overlays sit above the SVG stage; art kits are documented in a lightweight dev gallery route so future stories can browse and reuse them.
+- **A living style guide:** the system evolves with the work; it is not frozen before the first prototype exists.
+
+## Content Style & Terminology
+
+- Short sentences, common concrete words, repetition and onomatopoeia welcome; avoid idioms that stump early readers or English-language learners.
+- Use "story" (not "content"), "Sound" for the single audio toggle, "Next" / "Back" for page controls, "Read again" for restarting.
+- English v1; US or UK spelling follows the chosen narration voice per story. UI strings stay centralised in the manifest/strings module and story text in the book manifest so future translations are easy. Text is never baked into illustration outlines.
+
+## Platform & Book Conventions
+
+- **Tablet landscape first** (roughly 4:3 to 16:10), with generous safe zones. Phone portrait is a functional fallback, not separately art-directed in v1. Desktop centres the same stage with the same controls.
+- **PWA:** a gentle, dismissible install hint for grown-ups and a quiet offline-ready indicator; no nag modals. Updates apply on next launch or page turn. Browser Back returns to the previous page; Escape closes overlays; no scroll traps.
+- **Reader state only:** no CLI or developer tooling is part of the reader experience.
+
+## Legal, Privacy & Compliance
+
+- No accounts, analytics, ads, tracking scripts, third-party runtime requests, personal data collection or cookies; preferences are local-only.
+- Source text is public-domain; assets are agent-generated and refined; licences are documented (OFL fonts, Apache-2.0 Kokoro weights, permissive dependencies). A simple credits and privacy note appears in a "For grown-ups" panel.
+- Child-facing content follows children's digital-book guidance: enhancements serve the narrative, narration is optional and controllable, hotspots have clear cues, and quiet space is preserved. No external links in the child-facing flow.
+
+## Open Questions & Assumptions
+
+- Specific visual style, tone, typefaces, sound palette and interaction ideas are intentionally decided per story and art direction, not fixed here.
+- English only in v1; spelling variant follows the chosen narration voice.
+- WCAG 2.2 AA is the target; AAA is a nice-to-have where it does not compromise the art.
+- The grown-up panel's final content and placement are settled during implementation.
+- Calm-mode motion rules are finalised alongside the first scene prototype.
