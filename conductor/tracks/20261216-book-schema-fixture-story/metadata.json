@@ -2,14 +2,14 @@
   "id": "20261216-book-schema-fixture-story",
   "title": "Define the typed book.json story schema, content validation, and fixture story",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-fable-selection-manuscript"
   ],
   "created_at": "2026-12-15T22:44:54.668Z",
-  "updated_at": "2026-12-15T22:44:54.668Z",
+  "updated_at": "2026-12-16T05:00:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-book-schema-fixture-story",
