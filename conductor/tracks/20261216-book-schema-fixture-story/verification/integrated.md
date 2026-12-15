@@ -6,14 +6,15 @@
 - **Branch:** `feat/20261216-book-schema-fixture-story`
 - **Base commit:** `eac6740b4c7b46939d4b6ae6b3e72ab628381948`
 - **Final phase checkpoint:** `5d7a4c1` (Phase 3 docs commit; state commit `b2503b9` follows it)
-- **Verification HEAD:** `5d7a4c1` (only `conductor/` state files changed in `5d7a4c1..HEAD`; non-`conductor/` diff is empty)
+- **Docs sync commit:** `9c1dcad` (fixed the `docs/content-schema.md` companion link to the stable `conductor/tracks.md` so it survives track archival)
+- **Verification HEAD:** `9c1dcad` (`pnpm verify:full` re-run after the docs sync commit; non-`conductor/` diff since `5d7a4c1` is the single link fix in `docs/content-schema.md`)
 - **Result:** pass
 
 ## Reuse decision
 
-The final Phase 3 checkpoint `5d7a4c1` ran the exact full track verification command `pnpm verify:full` with exit code 0 on the final non-`conductor/` tree, and primary independently re-ran the same command on that tree with exit code 0. Since then, `git diff --name-only 5d7a4c1..HEAD` contains only `conductor/tracks/20261216-book-schema-fixture-story/{metadata.json,plan.md,verification/phase-3.md}`, so no application, schema, validator, test, config, dependency, or story files changed after that verified checkpoint. Per the integrated-verification reuse rule, the Phase 3 layers are reused without a redundant rerun.
+The final Phase 3 checkpoint `5d7a4c1` ran the exact full track verification command `pnpm verify:full` with exit code 0 on the final code tree, and primary independently re-ran the same command on that tree with exit code 0. After the pre-review docs sync commit `9c1dcad` changed one link in `docs/content-schema.md`, the full `pnpm verify:full` suite was re-run at `9c1dcad` and passed (exit 0), so the integrated result reflects the final pre-review tree.
 
-## Commands (from Phase 3 at `5d7a4c1`)
+## Commands (from Phase 3 at `5d7a4c1` and re-run at `9c1dcad`)
 
 | Layer | Command | Exit | Summary |
 | --- | --- | --- | --- |
