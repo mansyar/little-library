@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Plate 1 — Palette, light and type swatch sheet</title>
+  <desc id="plate-desc">A reference sheet of Little Library art tokens: the sunlit meadow palette, light and shadow swatches, character colours, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.</desc>
+  <style>
+    .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
+    .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
+    .title { font-size: 48px; }
+    .section { font-size: 22px; }
+    .swatch-label { font-size: 14px; }
+    .caption { font-size: 15px; }
+    .tiny { font-size: 12px; }
+  </style>
+
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+  <rect x="24" y="24" width="1552" height="952" rx="28" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="4" />
+
+  <!-- Header -->
+  <g id="plate-header">
+    <circle cx="92" cy="82" r="28" fill="var(--art-meadow-sunflower, #f6c445)" />
+    <circle cx="92" cy="82" r="14" fill="var(--art-meadow-buttercup, #ffe27a)" />
+    <text x="140" y="78" class="head title" fill="var(--art-ui-ink, #2b2118)">Palette, Light &amp; Type</text>
+    <text x="142" y="106" class="label caption" fill="var(--art-ui-ink-soft, #574535)">Little Library visual system · Plate 1 · Global house style · Values live in src/styles/art-tokens.css</text>
+  </g>
+
+  <!-- Meadow palette -->
+  <g id="palette-meadow">
+    <text x="64" y="162" class="head section" fill="var(--art-ui-ink, #2b2118)">Meadow palette <tspan class="label tiny" fill="var(--art-ui-ink-soft, #574535)">· --art-meadow-*</tspan></text>
+    <g id="swatch-meadow-paper">
+      <rect x="64" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-paper, #fbf3e4)" stroke="var(--art-light-shadow-soft, #7d6b9e)" stroke-width="2" />
+      <text x="72" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">paper</text>
+    </g>
+    <g id="swatch-meadow-paper-deep">
+      <rect x="214" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-paper-deep, #f3e4cc)" />
+      <text x="222" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">paper-deep</text>
+    </g>
+    <g id="swatch-meadow-cream">
+      <rect x="364" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="3" />
+      <text x="372" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">cream</text>
+    </g>
+    <g id="swatch-meadow-buttercup">
+      <rect x="514" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <text x="522" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">buttercup</text>
+    </g>
+    <g id="swatch-meadow-sunflower">
+      <rect x="664" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-sunflower, #f6c445)" />
+      <text x="672" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">sunflower</text>
+    </g>
+    <g id="swatch-meadow-gold">
+      <rect x="814" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-gold, #e0a12e)" />
+      <text x="822" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">gold</text>
+    </g>
+    <g id="swatch-meadow-leaf">
+      <rect x="964" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-leaf, #6fae58)" />
+      <text x="972" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">leaf</text>
+    </g>
+    <g id="swatch-meadow-leaf-deep">
+      <rect x="1114" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-leaf-deep, #3f7a48)" />
+      <text x="1122" y="262" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">leaf-deep</text>
+    </g>
+    <g id="swatch-meadow-olive">
+      <rect x="1264" y="180" width="136" height="64" rx="14" fill="var(--art-meadow-olive, #93a64e)" />
+      <text x="1272" y="262" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">olive</text>
+    </g>
+    <g id="swatch-meadow-clover">
+      <rect x="1414" y="180" width="122" height="64" rx="14" fill="var(--art-meadow-clover, #4f9a6a)" />
+      <text x="1422" y="262" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">clover</text>
+    </g>
+
+    <g id="swatch-meadow-sky">
+      <rect x="64" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-sky, #a9d8e8)" />
+      <text x="72" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">sky</text>
+    </g>
+    <g id="swatch-meadow-sky-deep">
+      <rect x="214" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-sky-deep, #6fa9c4)" />
+      <text x="222" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">sky-deep</text>
+    </g>
+    <g id="swatch-meadow-blue">
+      <rect x="364" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-blue, #4b8eab)" />
+      <text x="372" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">blue</text>
+    </g>
+    <g id="swatch-meadow-terracotta">
+      <rect x="514" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-terracotta, #c66a45)" />
+      <text x="522" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">terracotta</text>
+    </g>
+    <g id="swatch-meadow-path">
+      <rect x="664" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-path, #d9b382)" />
+      <text x="672" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">path</text>
+    </g>
+    <g id="swatch-meadow-path-deep">
+      <rect x="814" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-path-deep, #b88b5c)" />
+      <text x="822" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">path-deep</text>
+    </g>
+    <g id="swatch-meadow-shell">
+      <rect x="964" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-shell, #b9855a)" />
+      <text x="972" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">shell</text>
+    </g>
+    <g id="swatch-meadow-shell-deep">
+      <rect x="1114" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+      <text x="1122" y="376" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">shell-deep</text>
+    </g>
+    <g id="swatch-meadow-blossom">
+      <rect x="1264" y="294" width="136" height="64" rx="14" fill="var(--art-meadow-blossom, #f6b7b0)" />
+      <text x="1272" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">blossom</text>
+    </g>
+    <g id="swatch-meadow-white">
+      <rect x="1414" y="294" width="122" height="64" rx="14" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="3" />
+      <text x="1422" y="376" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">white</text>
+    </g>
+  </g>
+
+  <!-- Light & shadow -->
+  <g id="palette-light">
+    <text x="64" y="434" class="head section" fill="var(--art-ui-ink, #2b2118)">Light &amp; shadow <tspan class="label tiny" fill="var(--art-ui-ink-soft, #574535)">· --art-light-*</tspan></text>
+    <g id="swatch-light-highlight">
+      <rect x="64" y="452" width="128" height="64" rx="14" fill="var(--art-light-highlight, #fff1c9)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2" />
+      <text x="72" y="534" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">highlight</text>
+    </g>
+    <g id="swatch-light-sunbeam">
+      <rect x="206" y="452" width="128" height="64" rx="14" fill="var(--art-light-sunbeam, #ffe9a8)" />
+      <text x="214" y="534" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">sunbeam</text>
+    </g>
+    <g id="swatch-light-rim">
+      <rect x="348" y="452" width="128" height="64" rx="14" fill="var(--art-light-rim, #ffd97a)" />
+      <text x="356" y="534" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">rim</text>
+    </g>
+    <g id="swatch-light-dapple">
+      <rect x="490" y="452" width="128" height="64" rx="14" fill="var(--art-light-dapple, #d9e7a6)" />
+      <text x="498" y="534" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">dapple</text>
+    </g>
+    <g id="swatch-light-shadow">
+      <rect x="632" y="452" width="128" height="64" rx="14" fill="var(--art-light-shadow, #5b4a80)" />
+      <text x="640" y="534" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">shadow</text>
+    </g>
+    <g id="swatch-light-shadow-soft">
+      <rect x="774" y="452" width="128" height="64" rx="14" fill="var(--art-light-shadow-soft, #7d6b9e)" />
+      <text x="782" y="534" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">shadow-soft</text>
+    </g>
+    <g id="light-direction-key">
+      <rect x="932" y="452" width="604" height="132" rx="18" fill="var(--art-meadow-paper, #fbf3e4)" />
+      <circle cx="1002" cy="512" r="32" fill="var(--art-light-rim, #ffd97a)" />
+      <circle cx="1002" cy="512" r="19" fill="var(--art-light-highlight, #fff1c9)" />
+      <path d="M1054 500 L1340 470 L1340 560 L1054 534 Z" fill="var(--art-light-sunbeam, #ffe9a8)" opacity="0.75" />
+      <ellipse cx="1240" cy="554" rx="82" ry="19" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.55" />
+      <path d="M1066 482 L1330 464" stroke="var(--art-light-rim, #ffd97a)" stroke-width="3" stroke-dasharray="10 8" fill="none" />
+      <text x="1364" y="496" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">One warm key light</text>
+      <text x="1364" y="522" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">Cool indigo-violet</text>
+      <text x="1364" y="540" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">shadow · no pure black</text>
+    </g>
+  </g>
+
+  <!-- Character colours -->
+  <g id="palette-characters">
+    <text x="64" y="612" class="head section" fill="var(--art-ui-ink, #2b2118)">Character colours <tspan class="label tiny" fill="var(--art-ui-ink-soft, #574535)">· --art-char-*</tspan></text>
+    <g id="swatch-char-tortoise-skin">
+      <rect x="64" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <text x="70" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">tortoise-skin</text>
+    </g>
+    <g id="swatch-char-tortoise-skin-deep">
+      <rect x="180" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+      <text x="186" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">skin-deep</text>
+    </g>
+    <g id="swatch-char-tortoise-shell">
+      <rect x="296" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-shell, #b9855a)" />
+      <text x="302" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">tortoise-shell</text>
+    </g>
+    <g id="swatch-char-tortoise-shell-deep">
+      <rect x="412" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-shell-deep, #8a5a3c)" />
+      <text x="418" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">shell-deep</text>
+    </g>
+    <g id="swatch-char-tortoise-belly">
+      <rect x="528" y="630" width="104" height="58" rx="12" fill="var(--art-char-tortoise-belly, #f3dfa8)" />
+      <text x="534" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">tortoise-belly</text>
+    </g>
+    <g id="swatch-char-hare-fur">
+      <rect x="644" y="630" width="104" height="58" rx="12" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <text x="650" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">hare-fur</text>
+    </g>
+    <g id="swatch-char-hare-fur-deep">
+      <rect x="760" y="630" width="104" height="58" rx="12" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <text x="766" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">fur-deep</text>
+    </g>
+    <g id="swatch-char-hare-belly">
+      <rect x="876" y="630" width="104" height="58" rx="12" fill="var(--art-char-hare-belly, #fff2dc)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2" />
+      <text x="882" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">hare-belly</text>
+    </g>
+    <g id="swatch-char-hare-inner-ear">
+      <rect x="992" y="630" width="104" height="58" rx="12" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <text x="998" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">inner-ear</text>
+    </g>
+    <g id="swatch-char-hare-nose">
+      <rect x="1108" y="630" width="104" height="58" rx="12" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <text x="1114" y="708" class="label tiny" fill="var(--art-ui-ink, #2b2118)">hare-nose</text>
+    </g>
+    <g id="swatch-char-friends">
+      <rect x="1224" y="630" width="95" height="58" rx="12" fill="var(--art-char-squirrel, #d98e54)" />
+      <rect x="1324" y="630" width="95" height="58" rx="12" fill="var(--art-char-robin, #8a6a52)" />
+      <rect x="1424" y="630" width="112" height="58" rx="12" fill="var(--art-char-bluebird, #5f9fd0)" />
+      <rect x="1224" y="696" width="95" height="40" rx="10" fill="var(--art-char-rabbit, #f4e6d0)" stroke="var(--art-char-rabbit-deep, #d7c2a4)" stroke-width="2" />
+      <rect x="1324" y="696" width="95" height="40" rx="10" fill="var(--art-char-butterfly, #ffe27a)" />
+      <rect x="1424" y="696" width="112" height="40" rx="10" fill="var(--art-char-snail-shell, #c79a6b)" />
+      <text x="1224" y="756" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">friends: squirrel, rabbit, robin, bluebird, butterfly, snail</text>
+    </g>
+  </g>
+
+  <!-- Bottom row: depth, UI pairs, typography -->
+  <g id="palette-depth">
+    <text x="64" y="784" class="head section" fill="var(--art-ui-ink, #2b2118)">Depth &amp; atmosphere</text>
+    <rect x="64" y="804" width="82" height="54" rx="12" fill="var(--art-depth-sky-top, #bfe3ef)" />
+    <rect x="154" y="804" width="82" height="54" rx="12" fill="var(--art-depth-sky-low, #e9f3d8)" />
+    <rect x="244" y="804" width="82" height="54" rx="12" fill="var(--art-depth-far, #8fbfa0)" />
+    <rect x="334" y="804" width="82" height="54" rx="12" fill="var(--art-depth-mid, #6fa86a)" />
+    <rect x="424" y="804" width="82" height="54" rx="12" fill="var(--art-depth-foreground, #3f7a48)" />
+    <rect x="514" y="804" width="82" height="54" rx="12" fill="var(--art-depth-haze, #f4efd8)" />
+    <rect x="64" y="874" width="82" height="54" rx="12" fill="var(--art-depth-overlay, #ffcf87)" />
+    <rect x="154" y="874" width="82" height="54" rx="12" fill="var(--art-depth-evening, #f2b48a)" />
+    <text x="64" y="950" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">--art-depth-*: sky-top, sky-low, far, mid, foreground, haze, overlay, evening</text>
+  </g>
+  <g id="palette-ui">
+    <text x="630" y="784" class="head section" fill="var(--art-ui-ink, #2b2118)">Text-safe UI pairs</text>
+    <rect x="630" y="804" width="352" height="56" rx="14" fill="var(--art-ui-surface, #fffaf1)" stroke="var(--art-ui-ink-soft, #574535)" stroke-width="2" />
+    <text x="648" y="838" class="label swatch-label" fill="var(--art-ui-ink, #2b2118)">Ink on paper · 14.3:1</text>
+    <rect x="630" y="872" width="352" height="56" rx="14" fill="var(--art-ui-accent, #a6432a)" />
+    <text x="648" y="906" class="label swatch-label" fill="var(--art-ui-on-accent, #fffaf1)">On-accent on accent · 5.8:1</text>
+    <rect x="630" y="940" width="352" height="28" rx="14" fill="var(--art-ui-surface, #fffaf1)" stroke="var(--art-ui-cue, #7a315f)" stroke-width="3" stroke-dasharray="8 5" />
+    <text x="806" y="960" class="label tiny" text-anchor="middle" fill="var(--art-ui-cue, #7a315f)">Cue ring + visible caption, never color alone</text>
+  </g>
+  <g id="type-sample">
+    <text x="1030" y="784" class="head section" fill="var(--art-ui-ink, #2b2118)">Typography · HTML overlays</text>
+    <text x="1030" y="828" class="head" font-size="36" fill="var(--art-ui-ink, #2b2118)">The Sunny Meadow Race</text>
+    <text x="1030" y="860" class="label" font-size="18" fill="var(--art-ui-ink-soft, #574535)">Andika body: warm, clear, unhurried read-aloud text.</text>
+    <text x="1030" y="890" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">Fredoka 500/600 display · Andika 400/700 body</text>
+    <text x="1030" y="910" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">Self-hosted OFL fonts in the app; plates use fallbacks and no web-font requests</text>
+  </g>
+
+  <text x="64" y="964" class="label tiny" fill="var(--art-ui-ink-soft, #574535)">Reference sheet · docs-only · standalone var() fallbacks mirror src/styles/art-tokens.css · no pure black</text>
+</svg>

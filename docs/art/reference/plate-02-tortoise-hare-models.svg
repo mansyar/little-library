@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Plate 2 — Tortoise and Hare model sheet</title>
+  <desc id="plate-desc">Character model sheet for the lead cast of The Sunny Meadow Race. Tortoise is a gentle green tortoise with a domed terracotta shell and cream belly; Hare is a warm sand-coloured hare with long upright ears, pink inner ears, a cream belly and big bright eyes. Expressions show calm kindness and bouncy joy without mockery.</desc>
+  <style>
+    .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
+    .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
+    .title { font-size: 44px; }
+    .section { font-size: 21px; }
+    .caption { font-size: 15px; }
+    .note { font-size: 14px; }
+  </style>
+
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+  <rect x="24" y="24" width="1552" height="952" rx="28" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="4" />
+
+  <!-- Header -->
+  <g id="plate-header">
+    <circle cx="88" cy="82" r="24" fill="var(--art-char-tortoise-shell, #b9855a)" />
+    <circle cx="88" cy="82" r="12" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+    <text x="132" y="78" class="head title" fill="var(--art-ui-ink, #2b2118)">Lead Cast · Tortoise &amp; Hare</text>
+    <text x="134" y="108" class="label caption" fill="var(--art-ui-ink-soft, #574535)">Plate 2 · Model sheet · rounded gouache forms, warm highlights, indigo-violet shadows, never pure black</text>
+  </g>
+
+  <!-- Tortoise model panel -->
+  <g id="tortoise-panel">
+    <rect x="56" y="140" width="720" height="520" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <ellipse cx="416" cy="580" rx="230" ry="34" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22" />
+    <text x="84" y="186" class="head section" fill="var(--art-ui-ink, #2b2118)">Tortoise (she/her) · steady, kind, unhurried</text>
+
+    <!-- Tortoise body -->
+    <g id="tortoise-front">
+      <!-- back legs -->
+      <rect x="244" y="506" width="72" height="70" rx="34" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+      <rect x="486" y="506" width="72" height="70" rx="34" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+      <!-- tail -->
+      <path d="M646 472 C682 484 686 506 656 514 Z" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <!-- belly -->
+      <ellipse cx="392" cy="512" rx="200" ry="46" fill="var(--art-char-tortoise-belly, #f3dfa8)" />
+      <path d="M218 512 H566" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="4" stroke-linecap="round" opacity="0.35" />
+      <!-- shell dome -->
+      <path d="M196 470 C196 326 278 250 392 250 C506 250 588 326 588 470 C588 500 540 516 392 516 C244 516 196 500 196 470 Z" fill="var(--art-char-tortoise-shell, #b9855a)" />
+      <path d="M392 250 C506 250 588 326 588 470 C588 496 550 512 426 516 C520 486 518 346 392 250 Z" fill="var(--art-char-tortoise-shell-deep, #8a5a3c)" opacity="0.35" />
+      <!-- shell plates -->
+      <path d="M392 268 L448 304 L424 364 L350 366 L326 306 Z" fill="var(--art-char-tortoise-belly, #f3dfa8)" opacity="0.72" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <path d="M326 306 L258 326 L238 396 L310 436 L350 366 Z" fill="var(--art-char-tortoise-belly, #f3dfa8)" opacity="0.5" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <path d="M458 304 L524 328 L548 394 L476 436 L424 364 Z" fill="var(--art-char-tortoise-belly, #f3dfa8)" opacity="0.5" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <path d="M238 396 L230 464 L312 486 L310 436 Z" fill="var(--art-char-tortoise-shell, #b9855a)" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <path d="M310 436 L312 486 L474 486 L476 436 L350 366 Z" fill="var(--art-char-tortoise-belly, #f3dfa8)" opacity="0.4" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <path d="M548 394 L554 464 L474 486 L476 436 Z" fill="var(--art-char-tortoise-shell, #b9855a)" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round" />
+      <!-- head and neck -->
+      <path d="M142 442 C188 438 214 468 224 504 L176 520 C160 494 144 474 118 470 Z" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <ellipse cx="132" cy="430" rx="78" ry="66" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <path d="M70 414 C88 372 160 360 198 390 C170 380 108 388 84 424 Z" fill="var(--art-light-highlight, #fff1c9)" opacity="0.4" />
+      <!-- eyes -->
+      <circle cx="108" cy="420" r="9" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="104" cy="417" r="3" fill="var(--art-meadow-white, #fffdf7)" />
+      <circle cx="160" cy="420" r="9" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="156" cy="417" r="3" fill="var(--art-meadow-white, #fffdf7)" />
+      <!-- cheeks and smile -->
+      <ellipse cx="86" cy="448" rx="12" ry="8" fill="var(--art-char-hare-inner-ear, #f2b4a6)" opacity="0.8" />
+      <ellipse cx="174" cy="448" rx="12" ry="8" fill="var(--art-char-hare-inner-ear, #f2b4a6)" opacity="0.8" />
+      <path d="M118 456 C128 470 146 470 156 456" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <!-- front legs -->
+      <rect x="288" y="516" width="76" height="64" rx="34" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <rect x="456" y="516" width="76" height="64" rx="34" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <path d="M306 568 H346 M476 568 H516" stroke="var(--art-char-tortoise-skin-deep, #5f9367)" stroke-width="4" stroke-linecap="round" />
+    </g>
+
+    <g id="tortoise-notes">
+      <text x="84" y="616" class="label note" fill="var(--art-ui-ink-soft, #574535)">Domed terracotta shell with simple plates · cream plastron · soft leaf-green skin</text>
+      <text x="84" y="640" class="label note" fill="var(--art-ui-ink-soft, #574535)">Expressions: calm smile · warm nod · peaceful closed-eye hum · grateful grin</text>
+    </g>
+  </g>
+
+  <!-- Hare model panel -->
+  <g id="hare-panel">
+    <rect x="824" y="140" width="720" height="520" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <ellipse cx="1184" cy="580" rx="230" ry="34" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22" />
+    <text x="852" y="186" class="head section" fill="var(--art-ui-ink, #2b2118)">Hare (he/him) · bouncy, joyful, never mean</text>
+
+    <!-- Hare body -->
+    <g id="hare-front">
+      <!-- tail -->
+      <circle cx="1402" cy="484" r="34" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <circle cx="1404" cy="480" r="22" fill="var(--art-meadow-white, #fffdf7)" />
+      <!-- ears -->
+      <ellipse cx="1128" cy="298" rx="32" ry="76" transform="rotate(-12 1128 298)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1128" cy="304" rx="14" ry="54" transform="rotate(-12 1128 304)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="1194" cy="294" rx="30" ry="74" transform="rotate(8 1194 294)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="1194" cy="302" rx="13" ry="52" transform="rotate(8 1194 302)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" opacity="0.86" />
+      <!-- body -->
+      <path d="M1048 480 C1040 376 1110 314 1204 316 C1304 318 1380 378 1372 486 C1366 566 1292 600 1198 600 C1102 600 1054 560 1048 480 Z" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <path d="M1372 486 C1366 566 1292 600 1198 600 C1128 600 1082 580 1060 540 C1110 562 1248 548 1310 464 Z" fill="var(--art-char-hare-fur-deep, #c2a57c)" opacity="0.42" />
+      <!-- belly -->
+      <ellipse cx="1200" cy="500" rx="100" ry="86" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <!-- feet -->
+      <ellipse cx="1112" cy="590" rx="72" ry="28" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="1298" cy="590" rx="72" ry="28" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="1100" cy="582" rx="48" ry="16" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <ellipse cx="1286" cy="582" rx="48" ry="16" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <!-- head -->
+      <ellipse cx="1172" cy="346" rx="102" ry="88" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <path d="M1082 318 C1108 268 1180 256 1232 286 C1190 278 1122 288 1098 326 Z" fill="var(--art-light-highlight, #fff1c9)" opacity="0.5" />
+      <!-- muzzle -->
+      <ellipse cx="1154" cy="380" rx="46" ry="34" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <!-- eyes -->
+      <ellipse cx="1124" cy="334" rx="12" ry="15" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="1120" cy="329" r="4" fill="var(--art-meadow-white, #fffdf7)" />
+      <ellipse cx="1206" cy="334" rx="12" ry="15" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="1202" cy="329" r="4" fill="var(--art-meadow-white, #fffdf7)" />
+      <!-- cheeks, nose, smile -->
+      <ellipse cx="1090" cy="374" rx="14" ry="9" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="1240" cy="374" rx="14" ry="9" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="1154" cy="368" rx="12" ry="9" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <path d="M1154 378 C1146 394 1130 394 1120 382 M1154 378 C1162 394 1178 394 1188 382" stroke="var(--art-char-hare-fur-deep, #c2a57c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <!-- paws -->
+      <ellipse cx="1084" cy="468" rx="24" ry="44" transform="rotate(16 1084 468)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1318" cy="462" rx="24" ry="44" transform="rotate(-18 1318 462)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+    </g>
+
+    <g id="hare-notes">
+      <text x="852" y="616" class="label note" fill="var(--art-ui-ink-soft, #574535)">Warm sand fur · cream muzzle and belly · long springy ears · fluffy round tail</text>
+      <text x="852" y="640" class="label note" fill="var(--art-ui-ink-soft, #574535)">Expressions: joyful grin · cheerful pride · contented yawn · sleepy eyes · admiring beam</text>
+    </g>
+  </g>
+
+  <!-- Expression strip -->
+  <g id="expressions">
+    <rect x="56" y="690" width="1488" height="250" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="736" class="head section" fill="var(--art-ui-ink, #2b2118)">Expression notes · feelings stay soft, open and safe</text>
+
+    <!-- Tortoise calm -->
+    <g id="expr-tortoise-calm">
+      <circle cx="156" cy="838" r="58" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+      <circle cx="134" cy="826" r="7" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="178" cy="826" r="7" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M140 860 C150 872 164 872 174 860" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <text x="156" y="916" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Calm smile</text>
+    </g>
+    <!-- Tortoise hum -->
+    <g id="expr-tortoise-hum">
+      <circle cx="346" cy="838" r="58" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+      <path d="M326 830 C332 822 340 822 346 830 M364 830 C370 822 378 822 384 830" stroke="var(--art-char-eye, #2b2118)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <path d="M330 858 C342 870 356 870 366 858" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="394" cy="836" r="8" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <circle cx="410" cy="820" r="5" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <text x="346" y="916" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Peaceful hum</text>
+    </g>
+    <!-- Hare joyful -->
+    <g id="expr-hare-joy">
+      <ellipse cx="642" cy="824" rx="54" ry="50" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="620" cy="766" rx="16" ry="48" transform="rotate(-12 620 766)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="664" cy="764" rx="16" ry="48" transform="rotate(10 664 764)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="620" cy="770" rx="7" ry="30" transform="rotate(-12 620 770)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="664" cy="768" rx="7" ry="30" transform="rotate(10 664 768)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <circle cx="624" cy="818" r="7" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="660" cy="818" r="7" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="642" cy="834" rx="8" ry="6" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <path d="M626 850 C636 868 650 868 660 850" fill="var(--art-char-hare-belly, #fff2dc)" stroke="var(--art-char-hare-fur-deep, #c2a57c)" stroke-width="4" stroke-linejoin="round" />
+      <text x="642" y="916" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Joyful grin</text>
+    </g>
+    <!-- Hare sleepy -->
+    <g id="expr-hare-sleepy">
+      <ellipse cx="938" cy="838" rx="54" ry="46" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="912" cy="790" rx="16" ry="46" transform="rotate(-48 912 790)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="964" cy="790" rx="16" ry="46" transform="rotate(48 964 790)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <path d="M914 838 C920 846 928 846 934 838 M944 838 C950 846 958 846 964 838" stroke="var(--art-char-eye, #2b2118)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <ellipse cx="938" cy="856" rx="8" ry="5" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <path d="M930 866 C936 872 942 872 948 866" stroke="var(--art-char-hare-fur-deep, #c2a57c)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <text x="938" y="916" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Contented sleepy</text>
+    </g>
+    <!-- Hare admire -->
+    <g id="expr-hare-admire">
+      <ellipse cx="1242" cy="824" rx="54" ry="50" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1220" cy="766" rx="16" ry="48" transform="rotate(-12 1220 766)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+      <ellipse cx="1264" cy="764" rx="16" ry="48" transform="rotate(10 1264 764)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      <ellipse cx="1220" cy="770" rx="7" ry="30" transform="rotate(-12 1220 770)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="1264" cy="768" rx="7" ry="30" transform="rotate(10 1264 768)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="1226" cy="818" rx="7" ry="9" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="1260" cy="818" rx="7" ry="9" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="1224" cy="815" r="2.5" fill="var(--art-meadow-white, #fffdf7)" />
+      <circle cx="1258" cy="815" r="2.5" fill="var(--art-meadow-white, #fffdf7)" />
+      <ellipse cx="1242" cy="836" rx="8" ry="5" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <path d="M1230 852 C1238 862 1248 862 1256 852" stroke="var(--art-char-hare-fur-deep, #c2a57c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <text x="1242" y="916" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Admiring beam</text>
+    </g>
+
+    <g id="expression-rules">
+      <rect x="1360" y="760" width="160" height="146" rx="18" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="3" />
+      <text x="1376" y="790" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">Never</text>
+      <text x="1376" y="820" class="label note" fill="var(--art-ui-ink-soft, #574535)">No smugness</text>
+      <text x="1376" y="846" class="label note" fill="var(--art-ui-ink-soft, #574535)">No teasing</text>
+      <text x="1376" y="872" class="label note" fill="var(--art-ui-ink-soft, #574535)">No shame or</text>
+      <text x="1376" y="892" class="label note" fill="var(--art-ui-ink-soft, #574535)">humiliation</text>
+    </g>
+  </g>
+
+  <text x="64" y="964" class="label note" fill="var(--art-ui-ink-soft, #574535)">Reference sheet · docs-only · Tortoise &amp; Hare chapter · silhouettes stay readable at small page sizes</text>
+</svg>

@@ -307,4 +307,43 @@ Each map names framing/camera, lighting, depth-layer usage, key props/friends, t
 
 The five reference plates are authored as token-based SVG masters under [`reference/`](./reference/) and rendered to PNG previews by [`tools/assets/render-art-plates.ts`](../../tools/assets/render-art-plates.ts). Each preview is embedded below for visual review.
 
-_(Preview embeds are added alongside the plates in Phase 2 of the visual-style-bible track.)_
+### Plate 1 — Palette, light and type swatch sheet
+
+![Reference sheet of the sunlit meadow palette, light and shadow swatches, character colours, depth and atmosphere tones, accessible UI pairs, and Fredoka and Andika typography samples.](./reference/previews/plate-01-palette-light-type.png)
+
+- **Master:** [`reference/plate-01-palette-light-type.svg`](./reference/plate-01-palette-light-type.svg)
+- **Use it for:** choosing token-backed colours, checking the warm-highlight / cool-violet-shadow rule, and keeping type overlays in HTML.
+
+### Plate 2 — Lead cast model sheet: Tortoise and Hare
+
+![Model sheet of Tortoise, a gentle green tortoise with a domed terracotta shell, and Hare, a warm sand-coloured hare with long upright ears, shown with calm, joyful, sleepy and admiring expressions.](./reference/previews/plate-02-tortoise-hare-models.png)
+
+- **Master:** [`reference/plate-02-tortoise-hare-models.svg`](./reference/plate-02-tortoise-hare-models.svg)
+- **Use it for:** silhouette, proportion, colour placement and expression range. Hare's ears are a little shorter in this compact sheet than in a full-page bounce pose; keep the same shape language and never make either character smug, teasing or ashamed.
+
+### Plate 3 — Meadow friends, props and landmarks
+
+![Reference sheet of the wordless meadow friends (squirrel, rabbits, robin, bluebird, butterflies and snail) and the key story props and landmarks: big friendly oak, winding path, wooden signpost, leaf-and-vine start line, wildflowers, finish posts with leafy garland, daisy basket, four-leaf clover, bell flower and broad leaf.](./reference/previews/plate-03-meadow-friends-props.png)
+
+- **Master:** [`reference/plate-03-meadow-friends-props.svg`](./reference/plate-03-meadow-friends-props.svg)
+- **Use it for:** supporting-cast colour cues, prop silhouettes and tap-cue anchors. The friends stay wordless, friendly and never mocking.
+
+### Plate 4 — Sunny Meadow world style frame
+
+![Wide storybook world frame with layered blue sky, hills, green meadow, a winding tan path to a big friendly oak, Tortoise and Hare beside wildflowers, foreground leaves and warm sunbeams, with a morning-to-golden-hour lighting strip below.](./reference/previews/plate-04-sunny-meadow-world.png)
+
+- **Master:** [`reference/plate-04-sunny-meadow-world.svg`](./reference/plate-04-sunny-meadow-world.svg)
+- **Use it for:** depth-layer colour separation, landmark placement, calm text-safe sky space and the morning-to-golden-hour arc.
+
+### Plate 5 — Parallax depth-layer and motion-cue study
+
+![Diagram sheet showing seven depth layers in back-to-front order with parallax factors, beside motion examples for a butterfly moving hold, Hare ear follow-through, drifting oak leaves and a bell-flower tap response with calm-mode equivalents.](./reference/previews/plate-05-parallax-motion-study.png)
+
+- **Master:** [`reference/plate-05-parallax-motion-study.svg`](./reference/plate-05-parallax-motion-study.svg)
+- **Use it for:** layer order and depth guidance, moving-hold timing language, follow-through, and reduced-motion equivalents.
+
+All five masters use a consistent `1600×1000` viewBox (the diagram/sheet plates are deliberately laid out as reference sheets, not story scenes). They are docs-only references: never import them into the app bundle or PWA precache. Regenerate every PNG preview with:
+
+```bash
+node tools/assets/render-art-plates.ts
+```

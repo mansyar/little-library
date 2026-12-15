@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Plate 4 — Sunny Meadow world style frame</title>
+  <desc id="plate-desc">A wide storybook world frame for The Sunny Meadow Race showing the warm gouache and paper-cut house style: blue sky, soft far hills, layered green meadow, a winding tan path to a big friendly oak, Tortoise and Hare beside wildflowers, foreground leaves and warm sunbeams. A lighting strip beneath shows the morning-to-golden-hour arc.</desc>
+  <defs>
+    <linearGradient id="sky-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--art-depth-sky-top, #bfe3ef)" />
+      <stop offset="70%" stop-color="var(--art-depth-sky-low, #e9f3d8)" />
+      <stop offset="100%" stop-color="var(--art-light-highlight, #fff1c9)" />
+    </linearGradient>
+    <linearGradient id="path-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--art-meadow-path, #d9b382)" />
+      <stop offset="100%" stop-color="var(--art-meadow-path-deep, #b88b5c)" />
+    </linearGradient>
+    <linearGradient id="warm-overlay" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="var(--art-light-sunbeam, #ffe9a8)" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="var(--art-depth-overlay, #ffcf87)" stop-opacity="0.1" />
+    </linearGradient>
+  </defs>
+  <style>
+    .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
+    .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
+    .title { font-size: 42px; }
+    .section { font-size: 20px; }
+    .caption { font-size: 15px; }
+    .note { font-size: 13px; }
+  </style>
+
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+  <rect x="24" y="24" width="1552" height="952" rx="28" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="4" />
+
+  <g id="plate-header">
+    <circle cx="84" cy="78" r="24" fill="var(--art-light-rim, #ffd97a)" />
+    <text x="126" y="74" class="head title" fill="var(--art-ui-ink, #2b2118)">Sunny Meadow · World Style Frame</text>
+    <text x="128" y="104" class="label caption" fill="var(--art-ui-ink-soft, #574535)">Plate 4 · Gouache picture-book warmth + paper-cut depth · one warm key light, cool violet shadows, generous safe sky</text>
+  </g>
+
+  <!-- World frame with rounded clip -->
+  <defs>
+    <clipPath id="world-frame-clip">
+      <rect x="56" y="136" width="1488" height="644" rx="24" />
+    </clipPath>
+  </defs>
+  <g id="world-frame" clip-path="url(#world-frame-clip)">
+    <!-- sky layer -->
+    <g id="layer-sky" data-layer="sky">
+      <rect x="56" y="136" width="1488" height="644" fill="url(#sky-gradient)" />
+      <circle cx="312" cy="256" r="72" fill="var(--art-light-highlight, #fff1c9)" opacity="0.88" />
+      <circle cx="312" cy="256" r="46" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <g fill="var(--art-meadow-white, #fffdf7)" opacity="0.88">
+        <ellipse cx="610" cy="244" rx="76" ry="26" />
+        <ellipse cx="660" cy="226" rx="54" ry="24" />
+        <ellipse cx="566" cy="230" rx="42" ry="20" />
+        <ellipse cx="1210" cy="286" rx="88" ry="28" />
+        <ellipse cx="1274" cy="268" rx="58" ry="24" />
+        <ellipse cx="1150" cy="274" rx="46" ry="20" />
+      </g>
+    </g>
+
+    <!-- far layer -->
+    <g id="layer-far" data-layer="far">
+      <path d="M56 520 C180 446 282 466 388 498 C512 430 630 446 742 500 C878 438 1010 452 1124 494 C1250 442 1390 468 1544 520 L1544 640 L56 640 Z" fill="var(--art-depth-far, #8fbfa0)" />
+      <path d="M56 548 C226 498 380 524 524 544 C700 508 850 528 1000 548 C1180 512 1360 530 1544 562 L1544 660 L56 660 Z" fill="var(--art-depth-mid, #6fa86a)" />
+      <g fill="var(--art-depth-far, #8fbfa0)" opacity="0.8">
+        <circle cx="142" cy="486" r="38" />
+        <circle cx="184" cy="470" r="30" />
+        <circle cx="1370" cy="486" r="40" />
+        <circle cx="1420" cy="470" r="30" />
+      </g>
+    </g>
+
+    <!-- mid layer -->
+    <g id="layer-mid" data-layer="mid">
+      <path d="M56 610 C268 578 470 600 668 612 C900 626 1170 584 1544 618 L1544 780 L56 780 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M56 660 C320 634 560 648 820 664 C1060 678 1320 648 1544 664 L1544 780 L56 780 Z" fill="var(--art-depth-mid, #6fa86a)" />
+
+      <!-- Winding path to the oak -->
+      <path d="M498 780 C548 742 642 730 692 700 C742 668 710 648 772 622 C832 596 908 584 948 544 L1014 544 C968 600 902 620 856 650 C806 682 826 710 766 742 C726 764 690 772 676 780 Z" fill="url(#path-gradient)" />
+      <path d="M548 766 C606 742 664 724 702 696 M748 654 C788 626 862 600 908 572" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="6" stroke-linecap="round" stroke-dasharray="18 16" fill="none" opacity="0.65" />
+
+      <!-- Big friendly oak -->
+      <g id="oak">
+        <ellipse cx="980" cy="664" rx="156" ry="26" fill="var(--art-light-shadow, #5b4a80)" opacity="0.28" />
+        <path d="M944 664 C956 606 950 552 928 500 L1000 488 C998 556 1008 606 1022 664 Z" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+        <path d="M960 642 C966 594 960 554 946 520" stroke="var(--art-meadow-shell, #b9855a)" stroke-width="8" stroke-linecap="round" fill="none" />
+        <path d="M962 548 C922 526 896 496 878 466 M990 542 C1030 522 1058 492 1074 462" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="12" stroke-linecap="round" fill="none" />
+        <circle cx="900" cy="442" r="74" fill="var(--art-meadow-leaf-deep, #3f7a48)" />
+        <circle cx="1004" cy="430" r="90" fill="var(--art-meadow-leaf, #6fae58)" />
+        <circle cx="1102" cy="462" r="68" fill="var(--art-depth-mid, #6fa86a)" />
+        <circle cx="964" cy="386" r="70" fill="var(--art-meadow-olive, #93a64e)" opacity="0.72" />
+        <circle cx="1048" cy="410" r="48" fill="var(--art-light-dapple, #d9e7a6)" opacity="0.5" />
+        <path d="M936 430 C954 458 986 462 1008 444 C988 446 962 440 950 420 Z" fill="var(--art-light-highlight, #fff1c9)" opacity="0.55" />
+      </g>
+
+      <!-- Wildflower clusters -->
+      <g id="wildflowers">
+        <g fill="var(--art-meadow-white, #fffdf7)">
+          <circle cx="250" cy="692" r="11" />
+          <circle cx="318" cy="714" r="9" />
+          <circle cx="1226" cy="700" r="11" />
+          <circle cx="1378" cy="682" r="10" />
+          <circle cx="1470" cy="716" r="9" />
+        </g>
+        <g fill="var(--art-meadow-sunflower, #f6c445)">
+          <circle cx="250" cy="692" r="5" />
+          <circle cx="318" cy="714" r="4" />
+          <circle cx="1226" cy="700" r="5" />
+          <circle cx="1378" cy="682" r="4" />
+          <circle cx="1470" cy="716" r="4" />
+        </g>
+        <g fill="var(--art-meadow-buttercup, #ffe27a)">
+          <circle cx="404" cy="736" r="8" />
+          <circle cx="1140" cy="740" r="8" />
+          <circle cx="1318" cy="742" r="7" />
+        </g>
+        <g stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="4" stroke-linecap="round" fill="none">
+          <path d="M250 704 L250 732" />
+          <path d="M318 724 L316 746" />
+          <path d="M1226 712 L1228 742" />
+          <path d="M1378 694 L1376 724" />
+          <path d="M404 746 L404 768" />
+        </g>
+      </g>
+    </g>
+
+    <!-- cast layer -->
+    <g id="layer-cast" data-layer="cast">
+      <ellipse cx="596" cy="738" rx="46" ry="9" fill="var(--art-light-shadow, #5b4a80)" opacity="0.24" />
+      <g id="world-tortoise">
+        <rect x="570" y="708" width="18" height="24" rx="9" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+        <rect x="608" y="708" width="18" height="24" rx="9" fill="var(--art-char-tortoise-skin-deep, #5f9367)" />
+        <ellipse cx="600" cy="700" rx="40" ry="10" fill="var(--art-char-tortoise-belly, #f3dfa8)" />
+        <path d="M558 698 C558 654 578 634 604 634 C630 634 648 654 648 698 C648 708 628 712 602 712 C578 712 558 708 558 698 Z" fill="var(--art-char-tortoise-shell, #b9855a)" />
+        <path d="M604 642 C624 642 640 660 640 682" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55" />
+        <ellipse cx="552" cy="680" rx="17" ry="15" fill="var(--art-char-tortoise-skin, #8fbf8a)" />
+        <circle cx="546" cy="677" r="3" fill="var(--art-char-eye, #2b2118)" />
+        <path d="M542 686 C546 690 552 690 556 686" stroke="var(--art-char-tortoise-shell-deep, #8a5a3c)" stroke-width="3" stroke-linecap="round" fill="none" />
+      </g>
+
+      <ellipse cx="724" cy="742" rx="34" ry="8" fill="var(--art-light-shadow, #5b4a80)" opacity="0.22" />
+      <g id="world-hare">
+        <ellipse cx="704" cy="652" rx="11" ry="34" transform="rotate(-12 704 652)" fill="var(--art-char-hare-fur, #e8d3b0)" />
+        <ellipse cx="724" cy="650" rx="10" ry="32" transform="rotate(10 724 650)" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+        <ellipse cx="704" cy="656" rx="5" ry="21" transform="rotate(-12 704 656)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+        <ellipse cx="714" cy="706" rx="27" ry="34" fill="var(--art-char-hare-fur, #e8d3b0)" />
+        <ellipse cx="714" cy="714" rx="15" ry="20" fill="var(--art-char-hare-belly, #fff2dc)" />
+        <ellipse cx="712" cy="676" rx="25" ry="22" fill="var(--art-char-hare-fur, #e8d3b0)" />
+        <circle cx="702" cy="673" r="4" fill="var(--art-char-eye, #2b2118)" />
+        <circle cx="722" cy="673" r="4" fill="var(--art-char-eye, #2b2118)" />
+        <ellipse cx="712" cy="682" rx="4" ry="3" fill="var(--art-char-hare-nose, #d97c7c)" />
+        <ellipse cx="692" cy="736" rx="16" ry="7" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+        <ellipse cx="738" cy="736" rx="16" ry="7" fill="var(--art-char-hare-fur-deep, #c2a57c)" />
+      </g>
+
+      <!-- butterfly + little birds -->
+      <g id="world-butterfly">
+        <ellipse cx="806" cy="666" rx="11" ry="8" fill="var(--art-char-butterfly, #ffe27a)" />
+        <ellipse cx="824" cy="666" rx="11" ry="8" fill="var(--art-char-butterfly-deep, #f6c445)" />
+        <rect x="814" y="662" width="3" height="16" rx="1.5" fill="var(--art-char-eye, #2b2118)" />
+      </g>
+      <g fill="var(--art-char-bluebird, #5f9fd0)">
+        <ellipse cx="1188" cy="352" rx="10" ry="8" />
+        <path d="M1198 350 L1208 354 L1198 358 Z" fill="var(--art-meadow-gold, #e0a12e)" />
+        <ellipse cx="1234" cy="336" rx="8" ry="6" />
+      </g>
+    </g>
+
+    <!-- foreground layer -->
+    <g id="layer-foreground" data-layer="foreground">
+      <path d="M56 780 L56 718 C118 690 178 710 230 736 C294 702 360 720 410 748 C472 724 536 742 584 780 Z" fill="var(--art-depth-foreground, #3f7a48)" />
+      <path d="M1040 780 C1100 734 1176 720 1244 746 C1300 716 1376 712 1430 742 C1480 720 1518 722 1544 738 L1544 780 Z" fill="var(--art-depth-foreground, #3f7a48)" />
+      <g fill="var(--art-meadow-leaf, #6fae58)">
+        <ellipse cx="122" cy="746" rx="34" ry="13" transform="rotate(-18 122 746)" />
+        <ellipse cx="184" cy="728" rx="30" ry="12" transform="rotate(14 184 728)" />
+        <ellipse cx="1436" cy="750" rx="34" ry="13" transform="rotate(18 1436 750)" />
+        <ellipse cx="1378" cy="732" rx="28" ry="11" transform="rotate(-12 1378 732)" />
+      </g>
+      <g fill="var(--art-meadow-blossom, #f6b7b0)">
+        <circle cx="148" cy="704" r="10" />
+        <circle cx="1318" cy="712" r="10" />
+        <circle cx="1478" cy="730" r="8" />
+      </g>
+    </g>
+
+    <!-- light & atmosphere layer -->
+    <g id="layer-light-atmosphere" data-layer="light-atmosphere">
+      <path d="M270 140 L520 140 L1040 780 L740 780 Z" fill="url(#warm-overlay)" />
+      <path d="M520 140 L620 140 L1180 780 L1040 780 Z" fill="url(#warm-overlay)" opacity="0.55" />
+      <ellipse cx="1026" cy="660" rx="140" ry="20" fill="var(--art-light-dapple, #d9e7a6)" opacity="0.4" />
+      <circle cx="312" cy="256" r="92" fill="var(--art-light-rim, #ffd97a)" opacity="0.22" />
+    </g>
+  </g>
+
+  <!-- Layer annotations -->
+  <g id="layer-callouts">
+    <rect x="72" y="154" width="228" height="42" rx="21" fill="var(--art-ui-surface, #fffaf1)" opacity="0.92" />
+    <text x="92" y="181" class="label note" fill="var(--art-ui-ink, #2b2118)">Sky + sun + soft clouds · calm text zone</text>
+    <rect x="1264" y="154" width="262" height="42" rx="21" fill="var(--art-ui-surface, #fffaf1)" opacity="0.92" />
+    <text x="1284" y="181" class="label note" fill="var(--art-ui-ink, #2b2118)">Light overlay: soft warm wedges + dapple</text>
+    <rect x="72" y="704" width="252" height="42" rx="21" fill="var(--art-ui-surface, #fffaf1)" opacity="0.92" />
+    <text x="92" y="731" class="label note" fill="var(--art-ui-ink, #2b2118)">Foreground leaves frame the stage edges</text>
+  </g>
+
+  <!-- Lighting arc strip -->
+  <g id="lighting-arc">
+    <rect x="56" y="800" width="1488" height="138" rx="22" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="838" class="head section" fill="var(--art-ui-ink, #2b2118)">Lighting arc · morning to golden hour</text>
+
+    <g id="light-morning">
+      <rect x="84" y="854" width="430" height="62" rx="14" fill="var(--art-depth-sky-low, #e9f3d8)" />
+      <rect x="84" y="854" width="112" height="62" rx="14" fill="var(--art-depth-sky-top, #bfe3ef)" />
+      <circle cx="140" cy="885" r="18" fill="var(--art-light-highlight, #fff1c9)" />
+      <text x="214" y="880" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">Morning · fresh &amp; clear</text>
+      <text x="214" y="900" class="label note" fill="var(--art-ui-ink-soft, #574535)">Cool sky, light shadows, Pages 1–3</text>
+    </g>
+    <g id="light-midday">
+      <rect x="534" y="854" width="430" height="62" rx="14" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <rect x="534" y="854" width="112" height="62" rx="14" fill="var(--art-meadow-sunflower, #f6c445)" />
+      <circle cx="590" cy="885" r="18" fill="var(--art-light-highlight, #fff1c9)" />
+      <text x="664" y="880" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">Midday · warm &amp; dappled</text>
+      <text x="664" y="900" class="label note" fill="var(--art-ui-ink-soft, #574535)">Shade under oak, Pages 4–6</text>
+    </g>
+    <g id="light-golden">
+      <rect x="984" y="854" width="532" height="62" rx="14" fill="var(--art-depth-overlay, #ffcf87)" />
+      <rect x="984" y="854" width="112" height="62" rx="14" fill="var(--art-depth-evening, #f2b48a)" />
+      <circle cx="1040" cy="885" r="18" fill="var(--art-light-rim, #ffd97a)" />
+      <text x="1114" y="880" class="head" font-size="17" fill="var(--art-ui-ink, #2b2118)">Golden hour · cozy &amp; grateful</text>
+      <text x="1114" y="900" class="label note" fill="var(--art-ui-ink-soft, #574535)">Long warm light, Pages 7–8 + End Page</text>
+    </g>
+  </g>
+
+  <text x="64" y="964" class="label note" fill="var(--art-ui-ink-soft, #574535)">Reference frame · docs-only · 1600×1000 master with centred 4:3 safe zone and 10% bleed for parallax</text>
+</svg>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="plate-title plate-desc">
+  <title id="plate-title">Plate 3 — Meadow friends, props and landmarks</title>
+  <desc id="plate-desc">Reference sheet of the wordless supporting cast and key story props for The Sunny Meadow Race: squirrel, two rabbits, robin, bluebird, butterflies and snail, plus the big friendly oak, winding path, wildflowers, wooden signpost, leaf-and-vine start line, finish posts with leafy garland, daisy basket, four-leaf clover and bell flower.</desc>
+  <style>
+    .head { font-family: Fredoka, Andika, 'Segoe UI', sans-serif; font-weight: 600; }
+    .label { font-family: Andika, 'Segoe UI', sans-serif; font-weight: 400; }
+    .title { font-size: 44px; }
+    .section { font-size: 21px; }
+    .caption { font-size: 15px; }
+    .note { font-size: 13px; }
+  </style>
+
+  <rect width="1600" height="1000" fill="var(--art-meadow-paper, #fbf3e4)" />
+  <rect x="24" y="24" width="1552" height="952" rx="28" fill="var(--art-meadow-cream, #fffaf1)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="4" />
+
+  <g id="plate-header">
+    <path d="M64 86 C64 58 94 44 118 58 C132 40 160 46 162 70 C184 72 188 100 164 106 L74 106 C64 102 62 94 64 86 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+    <text x="210" y="78" class="head title" fill="var(--art-ui-ink, #2b2118)">Meadow Friends, Props &amp; Landmarks</text>
+    <text x="212" y="108" class="label caption" fill="var(--art-ui-ink-soft, #574535)">Plate 3 · Supporting cast is wordless and friendly · every story prop is simple, rounded and readable at tablet size</text>
+  </g>
+
+  <!-- Friends row -->
+  <g id="friends-row">
+    <rect x="56" y="140" width="1488" height="330" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="184" class="head section" fill="var(--art-ui-ink, #2b2118)">Meadow friends</text>
+
+    <!-- Squirrel -->
+    <g id="friend-squirrel">
+      <ellipse cx="180" cy="390" rx="66" ry="14" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <path d="M204 300 C274 252 304 328 256 366 C236 380 212 366 222 342 C232 318 214 306 204 300 Z" fill="var(--art-char-squirrel, #d98e54)" stroke="var(--art-char-squirrel-deep, #b96f3e)" stroke-width="5" />
+      <ellipse cx="162" cy="326" rx="48" ry="62" fill="var(--art-char-squirrel, #d98e54)" />
+      <ellipse cx="160" cy="346" rx="28" ry="36" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <circle cx="144" cy="258" r="38" fill="var(--art-char-squirrel, #d98e54)" />
+      <path d="M120 230 L112 198 L140 220 Z M168 230 L178 198 L184 230 Z" fill="var(--art-char-squirrel-deep, #b96f3e)" />
+      <circle cx="130" cy="254" r="6" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="160" cy="254" r="6" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="146" cy="268" rx="7" ry="5" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="162" cy="350" rx="18" ry="16" fill="var(--art-char-squirrel-deep, #b96f3e)" />
+      <text x="176" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Squirrel · cheerleader</text>
+    </g>
+
+    <!-- Rabbit A -->
+    <g id="friend-rabbit-a">
+      <ellipse cx="414" cy="390" rx="64" ry="14" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <ellipse cx="414" cy="318" rx="48" ry="58" fill="var(--art-char-rabbit, #f4e6d0)" stroke="var(--art-char-rabbit-deep, #d7c2a4)" stroke-width="4" />
+      <ellipse cx="392" cy="252" rx="16" ry="54" transform="rotate(-8 392 252)" fill="var(--art-char-rabbit, #f4e6d0)" stroke="var(--art-char-rabbit-deep, #d7c2a4)" stroke-width="4" />
+      <ellipse cx="434" cy="250" rx="16" ry="54" transform="rotate(8 434 250)" fill="var(--art-char-rabbit, #f4e6d0)" stroke="var(--art-char-rabbit-deep, #d7c2a4)" stroke-width="4" />
+      <ellipse cx="392" cy="258" rx="7" ry="34" transform="rotate(-8 392 258)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <ellipse cx="434" cy="256" rx="7" ry="34" transform="rotate(8 434 256)" fill="var(--art-char-hare-inner-ear, #f2b4a6)" />
+      <circle cx="398" cy="314" r="6" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="428" cy="314" r="6" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="414" cy="326" rx="7" ry="5" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <path d="M402 338 C408 346 420 346 426 338" stroke="var(--art-char-rabbit-deep, #d7c2a4)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <ellipse cx="398" cy="372" rx="20" ry="12" fill="var(--art-char-rabbit-deep, #d7c2a4)" />
+      <ellipse cx="432" cy="372" rx="20" ry="12" fill="var(--art-char-rabbit-deep, #d7c2a4)" />
+      <text x="414" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Rabbits · sideline pair</text>
+    </g>
+
+    <!-- Rabbit B (smaller, different pose) -->
+    <g id="friend-rabbit-b">
+      <ellipse cx="604" cy="390" rx="52" ry="12" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <ellipse cx="604" cy="330" rx="38" ry="46" fill="var(--art-char-rabbit-deep, #d7c2a4)" />
+      <ellipse cx="590" cy="274" rx="13" ry="44" transform="rotate(-18 590 274)" fill="var(--art-char-rabbit-deep, #d7c2a4)" />
+      <ellipse cx="616" cy="270" rx="13" ry="44" transform="rotate(-2 616 270)" fill="var(--art-char-rabbit, #f4e6d0)" />
+      <circle cx="592" cy="326" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="618" cy="326" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <ellipse cx="605" cy="338" rx="6" ry="4" fill="var(--art-char-hare-nose, #d97c7c)" />
+      <text x="604" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Rabbit · waving paw</text>
+    </g>
+
+    <!-- Robin -->
+    <g id="friend-robin">
+      <ellipse cx="792" cy="386" rx="58" ry="12" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <ellipse cx="792" cy="328" rx="46" ry="48" fill="var(--art-char-robin, #8a6a52)" />
+      <ellipse cx="792" cy="340" rx="28" ry="30" fill="var(--art-char-robin-breast, #e9855a)" />
+      <circle cx="792" cy="264" r="32" fill="var(--art-char-robin, #8a6a52)" />
+      <circle cx="804" cy="258" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M820 266 L846 274 L820 282 Z" fill="var(--art-meadow-gold, #e0a12e)" />
+      <path d="M756 330 C730 342 730 366 758 366 Z" fill="var(--art-char-robin, #8a6a52)" />
+      <path d="M766 374 L766 394 M798 374 L798 394" stroke="var(--art-char-robin-breast, #e9855a)" stroke-width="5" stroke-linecap="round" />
+      <text x="792" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Robin · branch watcher</text>
+    </g>
+
+    <!-- Bluebird -->
+    <g id="friend-bluebird">
+      <ellipse cx="996" cy="386" rx="52" ry="11" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <ellipse cx="996" cy="326" rx="42" ry="44" fill="var(--art-char-bluebird, #5f9fd0)" />
+      <ellipse cx="996" cy="338" rx="24" ry="28" fill="var(--art-char-hare-belly, #fff2dc)" />
+      <circle cx="996" cy="266" r="30" fill="var(--art-char-bluebird, #5f9fd0)" />
+      <path d="M1026 268 L1050 276 L1026 284 Z" fill="var(--art-meadow-gold, #e0a12e)" />
+      <circle cx="1008" cy="260" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M962 322 C934 330 934 356 962 354 Z" fill="var(--art-char-bluebird-deep, #3e79a8)" />
+      <path d="M980 370 L980 390 M1010 370 L1010 390" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="5" stroke-linecap="round" />
+      <text x="996" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Bluebird · signpost cue</text>
+    </g>
+
+    <!-- Butterflies -->
+    <g id="friend-butterflies">
+      <ellipse cx="1220" cy="336" rx="36" ry="28" fill="var(--art-char-butterfly, #ffe27a)" stroke="var(--art-char-butterfly-deep, #f6c445)" stroke-width="4" />
+      <ellipse cx="1292" cy="336" rx="36" ry="28" fill="var(--art-char-butterfly-deep, #f6c445)" />
+      <ellipse cx="1228" cy="384" rx="26" ry="24" fill="var(--art-char-butterfly-deep, #f6c445)" />
+      <ellipse cx="1284" cy="384" rx="26" ry="24" fill="var(--art-char-butterfly, #ffe27a)" />
+      <ellipse cx="1256" cy="358" rx="7" ry="34" fill="var(--art-char-eye, #2b2118)" />
+      <path d="M1256 326 C1246 306 1234 304 1228 308 M1256 326 C1266 306 1278 304 1284 308" stroke="var(--art-char-eye, #2b2118)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <text x="1256" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Butterflies · yellow wing</text>
+    </g>
+
+    <!-- Snail -->
+    <g id="friend-snail">
+      <ellipse cx="1436" cy="386" rx="64" ry="11" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.2" />
+      <path d="M1376 378 C1384 352 1440 346 1482 362 C1504 370 1506 384 1486 390 L1388 390 C1378 388 1374 384 1376 378 Z" fill="var(--art-char-snail-body, #e7c9a0)" />
+      <circle cx="1444" cy="342" r="52" fill="var(--art-char-snail-shell, #c79a6b)" stroke="var(--art-char-snail-shell-deep, #8a5a3c)" stroke-width="6" />
+      <path d="M1444 310 C1472 310 1478 344 1454 350 C1436 354 1424 336 1438 326 C1448 320 1456 328 1450 336" stroke="var(--art-char-snail-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <path d="M1386 366 C1380 344 1362 338 1354 340 M1402 364 C1400 342 1390 332 1382 330" stroke="var(--art-char-snail-body, #e7c9a0)" stroke-width="8" stroke-linecap="round" fill="none" />
+      <circle cx="1354" cy="336" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <circle cx="1382" cy="328" r="5" fill="var(--art-char-eye, #2b2118)" />
+      <text x="1436" y="436" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Snail · leaf hello</text>
+    </g>
+  </g>
+
+  <!-- Landmarks row -->
+  <g id="landmarks-row">
+    <rect x="56" y="490" width="724" height="444" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="84" y="534" class="head section" fill="var(--art-ui-ink, #2b2118)">Landmarks</text>
+
+    <!-- Big friendly oak -->
+    <g id="landmark-oak">
+      <ellipse cx="236" cy="792" rx="140" ry="24" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22" />
+      <path d="M196 786 C206 720 200 642 178 578 L246 566 C244 650 252 720 266 786 Z" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+      <path d="M204 760 C212 704 206 646 190 602" stroke="var(--art-meadow-shell, #b9855a)" stroke-width="8" stroke-linecap="round" fill="none" />
+      <path d="M210 634 C168 610 140 580 122 548 M234 628 C278 606 308 574 326 542" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="14" stroke-linecap="round" fill="none" />
+      <circle cx="152" cy="534" r="78" fill="var(--art-meadow-leaf-deep, #3f7a48)" />
+      <circle cx="256" cy="520" r="92" fill="var(--art-meadow-leaf, #6fae58)" />
+      <circle cx="344" cy="552" r="70" fill="var(--art-depth-mid, #6fa86a)" />
+      <circle cx="220" cy="474" r="74" fill="var(--art-meadow-olive, #93a64e)" opacity="0.72" />
+      <circle cx="288" cy="496" r="52" fill="var(--art-light-dapple, #d9e7a6)" opacity="0.45" />
+      <path d="M206 610 C250 612 302 608 338 592 L338 616 C298 632 252 636 206 634 Z" fill="var(--art-meadow-shell, #b9855a)" />
+      <text x="236" y="832" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Big friendly oak · cool shade, warm dapple</text>
+    </g>
+
+    <!-- Winding path + signpost -->
+    <g id="landmark-path-signpost">
+      <rect x="420" y="548" width="324" height="228" rx="18" fill="var(--art-meadow-sky, #a9d8e8)" />
+      <ellipse cx="582" cy="736" rx="140" ry="44" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M440 736 C492 700 520 724 548 692 C582 654 608 668 654 624 C676 602 688 576 696 552 L724 552 C716 592 704 624 678 652 C636 696 608 692 578 728 C548 762 508 748 470 752 Z" fill="var(--art-meadow-path, #d9b382)" />
+      <path d="M462 736 C502 716 528 726 556 698 M604 664 C634 638 660 606 680 574" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="7" stroke-linecap="round" stroke-dasharray="22 18" fill="none" />
+      <!-- signpost -->
+      <rect x="480" y="596" width="12" height="142" rx="6" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+      <path d="M442 610 L528 610 L548 628 L528 646 L442 646 Z" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="4" />
+      <path d="M456 640 C470 628 482 636 488 622 M482 642 C496 630 506 638 512 624" stroke="var(--art-meadow-path, #d9b382)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <text x="582" y="814" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Winding path &amp; wooden signpost</text>
+      <text x="582" y="834" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Start line: leaf-and-vine across the trail</text>
+    </g>
+
+    <!-- start line -->
+    <g id="landmark-start">
+      <path d="M430 680 C462 640 478 700 510 660 C542 620 558 680 590 644" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="9" stroke-linecap="round" fill="none" />
+      <path d="M458 666 C468 646 490 648 494 664 C480 668 468 670 458 666 Z M526 650 C540 632 560 636 562 652 C548 654 536 654 526 650 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M472 708 C482 692 502 696 504 710 C490 714 480 714 472 708 Z M552 706 C564 688 584 692 586 708 C572 710 560 710 552 706 Z" fill="var(--art-meadow-clover, #4f9a6a)" />
+    </g>
+  </g>
+
+  <!-- Props row -->
+  <g id="props-row">
+    <rect x="812" y="490" width="732" height="444" rx="24" fill="var(--art-meadow-paper, #fbf3e4)" />
+    <text x="840" y="534" class="head section" fill="var(--art-ui-ink, #2b2118)">Story props &amp; tap cues</text>
+
+    <!-- wildflowers -->
+    <g id="prop-wildflowers">
+      <path d="M890 660 C886 632 890 604 902 584 M918 660 C924 628 918 604 906 584 M940 660 C948 632 950 612 960 596" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="6" stroke-linecap="round" fill="none" />
+      <circle cx="902" cy="576" r="18" fill="var(--art-meadow-white, #fffdf7)" />
+      <circle cx="902" cy="576" r="8" fill="var(--art-meadow-sunflower, #f6c445)" />
+      <circle cx="970" cy="590" r="18" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <circle cx="970" cy="590" r="8" fill="var(--art-meadow-gold, #e0a12e)" />
+      <circle cx="866" cy="610" r="16" fill="var(--art-meadow-blossom, #f6b7b0)" />
+      <circle cx="866" cy="610" r="7" fill="var(--art-meadow-sunflower, #f6c445)" />
+      <text x="920" y="700" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Wildflowers · daisies &amp; buttercups</text>
+    </g>
+
+    <!-- finish line + garland -->
+    <g id="prop-finish">
+      <rect x="1042" y="574" width="14" height="146" rx="7" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+      <rect x="1216" y="574" width="14" height="146" rx="7" fill="var(--art-meadow-shell-deep, #8a5a3c)" />
+      <path d="M1044 594 C1090 646 1180 646 1224 594" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="9" stroke-linecap="round" fill="none" />
+      <path d="M1068 612 C1080 590 1104 596 1106 614 C1092 616 1080 616 1068 612 Z M1160 614 C1172 592 1196 598 1198 616 C1184 618 1172 618 1160 614 Z M1116 636 C1130 614 1154 620 1156 638 C1142 640 1128 640 1116 636 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+      <circle cx="1086" cy="596" r="10" fill="var(--art-meadow-white, #fffdf7)" />
+      <circle cx="1138" cy="622" r="10" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <circle cx="1182" cy="602" r="10" fill="var(--art-meadow-blossom, #f6b7b0)" />
+      <text x="1136" y="700" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Finish posts + leafy garland</text>
+    </g>
+
+    <!-- daisy basket -->
+    <g id="prop-basket">
+      <path d="M842 780 C846 830 918 838 952 804 L944 762 L850 762 Z" fill="var(--art-meadow-shell, #b9855a)" />
+      <path d="M846 780 H940 M852 800 H936 M860 820 H926 M862 762 C878 744 920 744 938 762" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="876" cy="752" r="13" fill="var(--art-meadow-white, #fffdf7)" />
+      <circle cx="876" cy="752" r="6" fill="var(--art-meadow-sunflower, #f6c445)" />
+      <circle cx="904" cy="744" r="13" fill="var(--art-meadow-buttercup, #ffe27a)" />
+      <circle cx="904" cy="744" r="6" fill="var(--art-meadow-gold, #e0a12e)" />
+      <circle cx="928" cy="756" r="13" fill="var(--art-meadow-blossom, #f6b7b0)" />
+      <text x="898" y="870" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Daisy basket</text>
+    </g>
+
+    <!-- four-leaf clover -->
+    <g id="prop-clover">
+      <path d="M984 770 C984 750 1008 744 1022 754 C1036 744 1060 750 1060 770 C1072 784 1062 810 1040 810 C1034 828 1008 828 1002 810 C980 810 972 786 984 770 Z" fill="var(--art-meadow-clover, #4f9a6a)" />
+      <path d="M1022 762 C1006 758 996 774 1004 786 C1012 778 1018 772 1022 762 Z M1022 762 C1038 758 1048 774 1040 786 C1032 778 1026 772 1022 762 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M1022 808 L1022 836" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="6" stroke-linecap="round" />
+      <circle cx="1022" cy="782" r="5" fill="var(--art-light-highlight, #fff1c9)" />
+      <text x="1022" y="870" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Four-leaf clover</text>
+    </g>
+
+    <!-- bell flower -->
+    <g id="prop-bell">
+      <path d="M1128 828 C1120 790 1128 750 1152 724" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="7" stroke-linecap="round" fill="none" />
+      <path d="M1152 724 C1128 724 1116 746 1120 766 L1176 766 C1182 746 1172 724 1152 724 Z" fill="var(--art-char-bluebird, #5f9fd0)" />
+      <path d="M1120 766 C1132 758 1144 772 1150 766 C1158 774 1168 758 1176 766 C1168 786 1130 786 1120 766 Z" fill="var(--art-char-bluebird-deep, #3e79a8)" />
+      <circle cx="1152" cy="748" r="10" fill="var(--art-char-butterfly, #ffe27a)" />
+      <path d="M1190 726 C1212 714 1226 724 1234 740 M1202 746 C1226 740 1238 750 1242 762" stroke="var(--art-light-rim, #ffd97a)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <text x="1160" y="870" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Bell flower</text>
+    </g>
+
+    <!-- leaf for snail -->
+    <g id="prop-leaf">
+      <path d="M1290 790 C1320 752 1388 754 1424 784 C1390 822 1320 822 1290 790 Z" fill="var(--art-meadow-leaf, #6fae58)" />
+      <path d="M1300 790 C1340 788 1384 784 1414 786 M1348 786 C1352 774 1362 766 1374 762 M1364 786 C1372 798 1384 804 1398 806" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="5" stroke-linecap="round" fill="none" />
+      <text x="1356" y="870" class="label note" text-anchor="middle" fill="var(--art-ui-ink-soft, #574535)">Broad leaf</text>
+    </g>
+  </g>
+
+  <text x="64" y="964" class="label note" fill="var(--art-ui-ink-soft, #574535)">Reference sheet · docs-only · supporting friends never mock or compete with the lead cast</text>
+</svg>
