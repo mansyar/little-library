@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "svelte": true,
+  "singleQuote": true,
+  "ignorePatterns": [
+    ".conductor/**",
+    "AGENTS.md",
+    "conductor/**",
+    "coverage/**",
+    "dist/**",
+    "node_modules/**",
+    "pnpm-lock.yaml",
+    "tests/visual/__screenshots__/**"
+  ]
+}
