@@ -205,7 +205,7 @@ All six phases (1-4, R1, R2) are verified with Result, Checkpoint, and Evidence;
 
 ## Doc sync
 
-`pending` — to be updated after review fixes and post-review sync.
+`updated` — docs synchronized during Phase 4 (`2d85ecb`), corrected after review rounds in `687add8`, and final integrated verification refreshed in this post-review sync.
 
 ## History
 
