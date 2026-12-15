@@ -6,7 +6,7 @@ All build and hosting settings live in the GitHub workflow (`.github/workflows/c
 
 ## Prerequisites
 
-- **Node 24 LTS** — `.nvmrc` pins `24` and `package.json` requires `>=24 <25`. Local and CI baselines use Node `24.22.2`.
+- **Node 24 LTS** — `.nvmrc` pins the Node 24 line (`24`, observed `24.22.2`) and `package.json` requires `>=24 <25`; Cloudflare pins `NODE_VERSION=24.22.2` explicitly.
 - **pnpm 12.21.0** — pinned by `packageManager` in `package.json`.
 - **Git** with `origin` pointing at `https://github.com/mansyar/little-library.git`.
 - **GitHub CLI (`gh`)**, authenticated for live read-only checks and for applying branch protection (`gh auth status`).

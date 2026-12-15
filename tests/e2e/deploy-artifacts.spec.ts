@@ -38,6 +38,8 @@ test.describe('deploy artifacts', () => {
       expect(response.status()).toBe(200);
     }
 
+    // `vite preview` supplies its own SPA fallback; Cloudflare `_redirects`
+    // rewrite semantics are verified on production (and the PR preview).
     const deepLink = await page.request.get('/some/unknown/deep-link');
     expect(deepLink.status()).toBe(200);
     expect(await deepLink.text()).toContain('Little Library');

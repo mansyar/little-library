@@ -5,7 +5,7 @@
 - **Branch:** `chore/20261215-github-remote-cloudflare-pages`
 - **Range:** `9466ed3cc6542802a3977bab07acd3fba440504e..f98029f`
 - **Date:** `2026-12-15`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -78,7 +78,7 @@ The diff implements the three planned phases cleanly and stays strictly inside t
 
 ### Low
 
-- **F1 — Prerequisites wording conflates CI Node line with pinned version**
+- **F1 — Prerequisites wording conflates CI Node line with pinned version** — **fixed in Round 1** (`docs/deployment.md:9` reworded; see `verification/phase-R1.md`).
   - **File:** `docs/deployment.md:9`
   - **What:** "Local and CI baselines use Node `24.22.2`" while CI uses `node-version-file: .nvmrc` (`24`, latest 24.x); `24.22.2` is observed and pinned only in Cloudflare `NODE_VERSION`.
   - **Why:** Minor docs imprecision could mislead readers about CI patch pinning.
@@ -86,7 +86,7 @@ The diff implements the three planned phases cleanly and stays strictly inside t
   - **Requirement:** NFR-5, NFR-3
   - **Test gap:** none (documentation accuracy)
 
-- **F2 — Deep-link preview assertion comment lacks `_redirects` caveat**
+- **F2 — Deep-link preview assertion comment lacks `_redirects` caveat** — **fixed in Round 1** (`tests/e2e/deploy-artifacts.spec.ts:41` comment added; see `verification/phase-R1.md`).
   - **File:** `tests/e2e/deploy-artifacts.spec.ts:40-43`
   - **What:** Deep-link 200 assertion runs against `vite preview`, which has its own SPA fallback; it does not exercise Cloudflare `_redirects` rewrite semantics (the file-content assertion above is the `_redirects` check).
   - **Why:** Test name/message could imply local proof of Cloudflare rewrite behavior.
@@ -119,3 +119,4 @@ Deferred to the tower merge gate (documented in `verification/integrated.md` and
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 0 |
+| 2 | PASS | 0 | 0 | 0 | 0 | 2 |
