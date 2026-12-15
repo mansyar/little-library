@@ -48,10 +48,13 @@
 - **Covers:** FR-10, AC-5, AC-6, AC-7, NFR-1, NFR-3, NFR-4, NFR-8
 - **Touches:** `tools/narrate/README.md`, `docs/audio/narration.md`, `docs/dependency-licenses.md`, `conductor/product.md`, `conductor/tech-stack.md`, `README.md`
 - **Verification:** `tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate --story tortoise-and-hare && pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** c5de55a
+- **Evidence:** conductor/tracks/20261216-kokoro-narration-pipeline/verification/phase-3.md
 
-- [ ] **P3.T1: Write tools/narrate/README.md and docs/audio/narration.md with commands, model/runtime/licence provenance, and audition notes** — covers: FR-10, AC-5, NFR-4
-- [ ] **P3.T2: Update dependency licences, product open questions, tech stack, and README notes; verify links and integrated output** — covers: FR-10, AC-5, AC-6, AC-7, NFR-8
+- [x] **P3.T1: Write tools/narrate/README.md and docs/audio/narration.md with commands, model/runtime/licence provenance, and audition notes** — covers: FR-10, AC-5, NFR-4
+- [x] **P3.T2: Update dependency licences, product open questions, tech stack, and README notes; verify links and integrated output** — covers: FR-10, AC-5, AC-6, AC-7, NFR-8
 
 <!--
 The primary appends after acceptance:
