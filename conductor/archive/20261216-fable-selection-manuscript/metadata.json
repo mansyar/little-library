@@ -2,11 +2,11 @@
   "id": "20261216-fable-selection-manuscript",
   "title": "Select the public-domain fable and write the original page-by-page manuscript",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [],
   "created_at": "2026-12-15T13:48:51.532Z",
-  "updated_at": "2026-12-15T14:24:25.068Z",
+  "updated_at": "2026-12-15T14:26:38.248Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-fable-selection-manuscript",
@@ -22,10 +22,10 @@
   "review_verdict": "PASS",
   "review_rounds": 1,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/2",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-15T14:26:38.248Z",
+  "archive_path": "conductor/archive/20261216-fable-selection-manuscript"
 }
