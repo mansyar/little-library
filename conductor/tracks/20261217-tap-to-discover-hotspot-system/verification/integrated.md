@@ -40,3 +40,7 @@ All track AC-1 through AC-9 and FR-1 through FR-9 are covered across phase-1, ph
 ## Guard note
 
 `phase_guard.py` flagged `conductor/tech-stack.md` under its blanket `conductor/` ownership rule. This is plan-authorized: Phase 3 **Touches** explicitly lists `conductor/tech-stack.md` and P3.T5.2 requires updating its dated Web Audio note. Only that documentation note was changed; no Conductor track-state files were modified by the phase subagent.
+
+## Post-review final-code verification
+
+After review-fix phases R1 (`bda1f10`) and R2 (`0658287`), independent primary `pnpm verify:full` ran on the exact final code tree at checkpoint `0658287` and exited 0: 28 unit files / 462 tests (95.51% statements / 90.01% branches / 98.22% functions / 95.57% lines), assets 8/8, content 1 manifest, docs 27 files / 191 links / 0 issues, build JS `index-CVMQ3CzZ.js` 298.40 kB raw / 83.41 kB gzip, CSS `index-BOuTcq0Y.css` 30.80 kB raw / 5.97 kB gzip, 14-entry precache 400.70 KiB, E2E 229 passed / 3 skipped Chromium+WebKit, visual 26 passed / 40 baselines Chromium. Log: `.conductor/evidence/phase-R2-primary-verify.log`; evidence: `verification/phase-R2.md`. Docs sync updated the merged build figures in `docs/reader-shell.md` and `conductor/tech-stack.md`; subsequent commits change only docs and Conductor state.
