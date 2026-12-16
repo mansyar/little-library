@@ -7,14 +7,28 @@
   import NotFoundView from './components/reader/NotFoundView.svelte';
   import StoryPageView from './components/reader/StoryPageView.svelte';
   import { END_PAGE_ID } from './lib/book/index.ts';
-  import type { LibraryStory, ProgressStorage, ReaderRoute } from './lib/reader/index.ts';
+  import type { NarrationSentence } from './lib/book/index.ts';
+  import type {
+    AudioController,
+    AudioControllerSnapshot,
+    LibraryStory,
+    NarrationControlsView,
+    ProgressStorage,
+    ReaderRoute,
+    SoundStorage,
+  } from './lib/reader/index.ts';
   import {
+    IDLE_AUDIO_SNAPSHOT,
     LIBRARY_STORIES,
     clearReaderProgress,
+    createAudioController,
     findLibraryStory,
+    findStoryNarration,
     formatPageIndicator,
+    getBrowserSoundStorage,
     getContinueReadingTarget,
     getEndPage,
+    getPageSentences,
     getStoryPage,
     getStoryPageNavigation,
     hrefForRoute,
@@ -23,10 +37,12 @@
     needsCanonicalReplace,
     parseRoute,
     pushRoute,
+    readSoundPreference,
     recordReaderProgress,
     replaceRoute,
     resolveKeyboardNavigation,
     resolveSwipeDirection,
+    writeSoundPreference,
   } from './lib/reader/index.ts';
   import { UI_STRINGS } from './lib/ui-strings.ts';
 
@@ -36,7 +52,15 @@
     readonly y: number;
   }
 
+  interface NarrationTarget {
+    readonly pageId: string;
+    readonly sentences: readonly NarrationSentence[];
+  }
+
   function readProgressStorage(): ProgressStorage | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
     try {
       return window.localStorage;
     } catch {
@@ -46,6 +70,13 @@
 
   function resolveRouteFromPathname(pathname: string): ReaderRoute {
     return matchRouteInLibrary(parseRoute(pathname), LIBRARY_STORIES);
+  }
+
+  function resolveInitialRoute(): ReaderRoute {
+    if (typeof window === 'undefined') {
+      return { kind: 'library', path: '/' };
+    }
+    return resolveRouteFromPathname(window.location.pathname);
   }
 
   function saveProgressForRoute(next: ReaderRoute): void {
@@ -80,10 +111,94 @@
     }
   }
 
-  const initialRoute = resolveRouteFromPathname(window.location.pathname);
+  function narrationTargetForRoute(current: ReaderRoute): NarrationTarget | null {
+    if (current.kind !== 'cover' && current.kind !== 'story' && current.kind !== 'end') {
+      return null;
+    }
+    const pageId =
+      current.kind === 'cover' ? 'cover' : current.kind === 'story' ? current.pageId : END_PAGE_ID;
+    const narration = findStoryNarration(current.storyId);
+    return { pageId, sentences: getPageSentences(narration, pageId) };
+  }
+
+  function syncNarrationForRoute(next: ReaderRoute): void {
+    const controller = audioController;
+    if (controller === null) {
+      return;
+    }
+    controller.stop();
+    if (next.kind !== 'story') {
+      return;
+    }
+    const target = narrationTargetForRoute(next);
+    if (target === null || target.sentences.length === 0) {
+      return;
+    }
+    if (!controller.unlocked || controller.muted) {
+      return;
+    }
+    void controller.playPage(target.pageId, target.sentences);
+  }
+
+  function handleStartStory(): void {
+    audioController?.unlock();
+  }
+
+  function handleListen(): void {
+    const controller = audioController;
+    if (controller === null || controller.muted) {
+      return;
+    }
+    controller.unlock();
+    const snapshot = controller.getSnapshot();
+    if (snapshot.state === 'playing' || snapshot.state === 'loading') {
+      controller.pause();
+      return;
+    }
+    if (snapshot.state === 'paused') {
+      void controller.resume();
+      return;
+    }
+    const target = narrationTargetForRoute(activeRoute);
+    if (target === null || target.sentences.length === 0) {
+      return;
+    }
+    void controller.playPage(target.pageId, target.sentences);
+  }
+
+  function handleReplay(): void {
+    const controller = audioController;
+    if (controller === null || controller.muted) {
+      return;
+    }
+    controller.unlock();
+    const target = narrationTargetForRoute(activeRoute);
+    if (target === null || target.sentences.length === 0) {
+      return;
+    }
+    if (controller.activePageId === target.pageId) {
+      void controller.replayPage();
+      return;
+    }
+    void controller.playPage(target.pageId, target.sentences);
+  }
+
+  function handleToggleSound(): void {
+    const controller = audioController;
+    if (controller === null) {
+      return;
+    }
+    const nextMuted = controller.toggleMuted();
+    writeSoundPreference(soundStorage, !nextMuted);
+  }
+
+  const initialRoute = resolveInitialRoute();
   let route = $state<ReaderRoute>(initialRoute);
   let committedHref = hrefForRoute(initialRoute);
   let swipeStart: SwipeStart | null = null;
+  let audioSnapshot = $state<AudioControllerSnapshot>(IDLE_AUDIO_SNAPSHOT);
+  let audioController: AudioController | null = null;
+  let soundStorage: SoundStorage | null = null;
 
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
@@ -104,8 +219,31 @@
       ? getContinueReadingTarget(LIBRARY_STORIES, activeStory.id, readProgressStorage())
       : null,
   );
+  const activeNarrationTarget = $derived(narrationTargetForRoute(activeRoute));
+  const activeNarrationSentences = $derived(
+    activeNarrationTarget === null ? [] : activeNarrationTarget.sentences,
+  );
+  const activeNarrationPageId = $derived(
+    activeNarrationTarget === null ? null : activeNarrationTarget.pageId,
+  );
+  const activeCurrentSentenceId = $derived(
+    audioSnapshot.activePageId === activeNarrationPageId ? audioSnapshot.currentSentenceId : null,
+  );
+  const activeCurrentWordIndex = $derived(
+    audioSnapshot.activePageId === activeNarrationPageId ? audioSnapshot.currentWordIndex : -1,
+  );
+  const narrationView = $derived<NarrationControlsView>({
+    available: activeNarrationSentences.length > 0,
+    snapshot: audioSnapshot,
+    onListen: handleListen,
+    onReplay: handleReplay,
+    onToggleSound: handleToggleSound,
+  });
 
   $effect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
     document.title = titleForRoute(activeRoute, activeStory);
   });
 
@@ -126,6 +264,7 @@
       window.scrollTo(0, 0);
       focusMainContent();
     }
+    syncNarrationForRoute(next);
   }
 
   function navigateTo(next: ReaderRoute): void {
@@ -257,6 +396,22 @@
   }
 
   onMount(() => {
+    const storage = getBrowserSoundStorage();
+    soundStorage = storage;
+    const preference = readSoundPreference(storage);
+    const controller = createAudioController({ muted: !preference.enabled });
+    audioController = controller;
+    audioSnapshot = controller.getSnapshot();
+    const unsubscribe = controller.subscribe((next) => {
+      audioSnapshot = next;
+    });
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === 'hidden') {
+        controller.pause();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     const rawPathname = window.location.pathname;
     const parsed = resolveRouteFromPathname(rawPathname);
     if (needsCanonicalReplace(parsed, rawPathname)) {
@@ -265,6 +420,14 @@
     route = parsed;
     committedHref = hrefForRoute(parsed);
     saveProgressForRoute(parsed);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      unsubscribe();
+      audioController = null;
+      soundStorage = null;
+      controller.destroy();
+    };
   });
 </script>
 
@@ -283,11 +446,24 @@
     {#if activeRoute.kind === 'library'}
       <LibraryView stories={LIBRARY_STORIES} />
     {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
-      <CoverView story={activeStory} {continueTarget} />
+      <CoverView
+        story={activeStory}
+        {continueTarget}
+        narration={narrationView}
+        onStartStory={handleStartStory}
+      />
     {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
-      <StoryPageView story={activeStory} pageNumber={activeRoute.pageNumber} page={storyPage} />
+      <StoryPageView
+        story={activeStory}
+        pageNumber={activeRoute.pageNumber}
+        page={storyPage}
+        narration={narrationView}
+        narrationSentences={activeNarrationSentences}
+        currentSentenceId={activeCurrentSentenceId}
+        currentWordIndex={activeCurrentWordIndex}
+      />
     {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
-      <EndView story={activeStory} {endPage} />
+      <EndView story={activeStory} {endPage} narration={narrationView} />
     {:else}
       <NotFoundView />
     {/if}

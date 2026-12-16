@@ -1,0 +1,35 @@
+{
+  "id": "20261216-audio-controller-readaloud",
+  "title": "Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261216-book-schema-fixture-story",
+    "20261216-reader-shell",
+    "20261216-kokoro-narration-pipeline"
+  ],
+  "created_at": "2026-12-16T12:20:43.401Z",
+  "updated_at": "2026-12-16T14:17:48.925Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261216-audio-controller-readaloud",
+  "base_branch": "main",
+  "base_sha": "311a9bbeb86e20bad39c03740c31a3d2deab022a",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 15,
+    "tasks_done": 15
+  },
+  "last_checkpoint": "e54c973",
+  "review_verdict": "PASS",
+  "review_rounds": 1,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/little-library/pull/9",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-16T14:17:48.925Z",
+  "archive_path": "conductor/archive/20261216-audio-controller-readaloud"
+}

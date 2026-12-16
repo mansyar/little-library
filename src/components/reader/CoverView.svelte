@@ -1,15 +1,32 @@
 <script lang="ts">
-  import type { ContinueReadingTarget, LibraryStory } from '../../lib/reader/index.ts';
-  import { createStoryRoute, getCoverPage, hrefForRoute } from '../../lib/reader/index.ts';
+  import type {
+    ContinueReadingTarget,
+    LibraryStory,
+    NarrationControlsView,
+  } from '../../lib/reader/index.ts';
+  import {
+    UNAVAILABLE_NARRATION_CONTROLS,
+    createStoryRoute,
+    getCoverPage,
+    hrefForRoute,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
+  import NarrationControls from './NarrationControls.svelte';
   import ReaderStage from './ReaderStage.svelte';
 
   interface CoverViewProps {
     readonly story: LibraryStory;
     readonly continueTarget: ContinueReadingTarget | null;
+    readonly narration?: NarrationControlsView;
+    readonly onStartStory?: () => void;
   }
 
-  let { story, continueTarget }: CoverViewProps = $props();
+  let {
+    story,
+    continueTarget,
+    narration = UNAVAILABLE_NARRATION_CONTROLS,
+    onStartStory,
+  }: CoverViewProps = $props();
 
   const cover = $derived(getCoverPage(story.manifest));
   const title = $derived(cover?.title ?? story.title);
@@ -42,6 +59,7 @@
             class="reader-action reader-action--primary"
             href={hrefForRoute(createStoryRoute(story.id, 1))}
             tabindex="0"
+            onclick={() => onStartStory?.()}
           >
             {UI_STRINGS.cover.startStory}
           </a>
@@ -55,6 +73,7 @@
             </a>
           {/if}
         </div>
+        <NarrationControls {narration} />
       </article>
     </div>
   </div>

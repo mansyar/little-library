@@ -527,7 +527,18 @@ test.describe('keyboard, focus and swipe behavior', () => {
     await page.goto(storyPagePath(3));
     await expectStoryPage(page, 3);
 
-    await page.keyboard.press('Tab');
+    let reachedNext = false;
+    for (let step = 0; step < 8; step += 1) {
+      await page.keyboard.press('Tab');
+      const activeText = await page.evaluate(() =>
+        (document.activeElement?.textContent ?? '').trim(),
+      );
+      if (activeText === 'Next') {
+        reachedNext = true;
+        break;
+      }
+    }
+    expect(reachedNext).toBe(true);
     const focused = await page.evaluate(() => {
       const element = document.activeElement;
       if (!(element instanceof HTMLElement)) {
@@ -544,10 +555,6 @@ test.describe('keyboard, focus and swipe behavior', () => {
     expect(focused?.outlineStyle).toBe('solid');
     expect(focused?.outlineWidth ?? 0).toBeGreaterThanOrEqual(3);
 
-    await page.keyboard.press('Tab');
-    await expect
-      .poll(() => page.evaluate(() => (document.activeElement?.textContent ?? '').trim()))
-      .toBe('Next');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expectStoryPage(page, 4);

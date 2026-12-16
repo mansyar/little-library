@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { advanceAudio, installAudioStub, midWordMs, sentencesForPage } from '../e2e/audio-fixtures';
 import { coverTitle, endClosingLine, storyBook, storyPath } from '../e2e/reader-fixtures';
 
 async function waitForFonts(page: Page): Promise<void> {
@@ -48,6 +49,10 @@ async function hideGlyphRasterisation(page: Page): Promise<void> {
 }
 
 test.describe('Little Library reader-shell visual baselines', () => {
+  test.beforeEach(async ({ page }) => {
+    await installAudioStub(page);
+  });
+
   test('library entry at tablet landscape', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
@@ -81,6 +86,51 @@ test.describe('Little Library reader-shell visual baselines', () => {
     await waitForFonts(page);
     await hideGlyphRasterisation(page);
     await expect(page).toHaveScreenshot('story-page.png', {
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: true,
+    });
+  });
+
+  test('story page with active narration highlight while playing', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    const firstSentence = sentencesForPage('page-3')[0];
+    if (firstSentence === undefined) {
+      throw new Error('Fixture narration is missing page-3 first sentence');
+    }
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible();
+    await advanceAudio(page, midWordMs(firstSentence, 2));
+    await expect(page.locator('.story-read-aloud__word--active')).toHaveText(
+      firstSentence.words[2]?.text ?? '',
+    );
+    await waitForFonts(page);
+    await hideGlyphRasterisation(page);
+    await expect(page.locator('.story-read-aloud__word--active')).toHaveText(
+      firstSentence.words[2]?.text ?? '',
+    );
+    await expect(page).toHaveScreenshot('story-page-highlighted.png', {
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: true,
+    });
+  });
+
+  test('story page with sound off and playback controls disabled', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    const sound = page.getByRole('button', { name: 'Sound On', exact: true });
+    await sound.click();
+    const soundOff = page.getByRole('button', { name: 'Sound Off', exact: true });
+    await expect(soundOff).toHaveAttribute('aria-pressed', 'false');
+    await expect(
+      page.getByRole('button', { name: 'Listen to this page', exact: true }),
+    ).toBeDisabled();
+    await waitForFonts(page);
+    await hideGlyphRasterisation(page);
+    await expect(page).toHaveScreenshot('story-page-sound-off.png', {
       animations: 'disabled',
       caret: 'hide',
       fullPage: true,
