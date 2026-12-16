@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import {
@@ -10,12 +12,42 @@ import {
   SOUND_KEY,
 } from './audio-fixtures';
 import {
+  HOTSPOT_SAFE_INSET,
+  HOTSPOT_STAGE_HEIGHT,
+  HOTSPOT_STAGE_WIDTH,
+  getHotspotPreset,
+} from '../../src/lib/reader/hotspots';
+
+const HOTSPOT_TARGET_SIZE = 72;
+const HOTSPOT_VIEWPORT_MARGIN = 8;
+const HOTSPOT_SAFE_AREA_CLEARANCE = 70;
+const HOTSPOT_CUE_VIEWPORT_RADIUS = 79;
+import {
   expectMinimumTargetSizes,
   expectNoHorizontalOverflow,
   storyBook,
   storyPath,
   trackPageHealth,
 } from './reader-fixtures';
+
+interface HotspotBookFixture {
+  readonly pages: readonly {
+    readonly id: string;
+    readonly tapMoment?: { readonly caption: string; readonly accessibleLabel: string };
+  }[];
+}
+
+const hotspotBook = JSON.parse(
+  readFileSync(join(process.cwd(), 'stories', 'tortoise-and-hare', 'book.json'), 'utf8'),
+) as HotspotBookFixture;
+
+function tapMomentFor(pageNumber: number) {
+  const page = hotspotBook.pages.find((entry) => entry.id === `page-${pageNumber}`);
+  if (page?.tapMoment === undefined) {
+    throw new Error(`Missing tap moment for page-${pageNumber}`);
+  }
+  return page.tapMoment;
+}
 
 const readerViews = [
   { name: 'library', path: '/' },
@@ -538,6 +570,415 @@ test.describe('reader accessibility and responsive layout', () => {
       await page.goto(view.path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await page.locator('svg text').count(), view.name).toBe(0);
+    }
+  });
+
+  test('keeps library, cover, end and Sound-off/responding story states axe-clean across normal and calm modes', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    await page.addInitScript((key) => {
+      window.localStorage.removeItem(key);
+    }, SOUND_KEY);
+    const modes = [
+      { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
+      { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
+    ];
+    const staticViews = [
+      { name: 'library', path: '/', hasSound: false },
+      { name: 'cover', path: storyPath, hasSound: true },
+      { name: 'end page', path: `${storyPath}/end`, hasSound: true },
+    ];
+    const seriousViolations: Array<{
+      state: string;
+      id: string;
+      impact: string | null;
+      nodes: string[];
+    }> = [];
+    const analyzeState = async (state: string): Promise<void> => {
+      const results = await new AxeBuilder({ page }).analyze();
+      for (const violation of results.violations) {
+        if (violation.impact === 'serious' || violation.impact === 'critical') {
+          seriousViolations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            state,
+          });
+        }
+      }
+    };
+
+    for (const mode of modes) {
+      await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+      for (const view of staticViews) {
+        const context = `${view.name} (${mode.name})`;
+        await page.goto(view.path);
+        await expect(page.locator('html'), context).toHaveAttribute(
+          'data-calm',
+          mode.calm ? 'true' : 'false',
+        );
+        await expect(page.getByRole('heading', { level: 1 }), context).toBeVisible();
+        await analyzeState(`${context} idle`);
+        if (view.hasSound) {
+          await page.getByRole('button', { name: 'Sound On', exact: true }).click();
+          await expect(
+            page.getByRole('button', { name: 'Sound Off', exact: true }),
+            context,
+          ).toHaveAttribute('aria-pressed', 'false');
+          await analyzeState(`${context} sound-off`);
+        }
+      }
+
+      const context = `story page (${mode.name})`;
+      await page.goto(`${storyPath}/page-3`);
+      await expect(page.locator('html'), context).toHaveAttribute(
+        'data-calm',
+        mode.calm ? 'true' : 'false',
+      );
+      const hotspotGroup = page.locator('.tap-hotspot-layer');
+      await expect(hotspotGroup, context).toHaveAccessibleName('Story hotspot');
+      const hotspot = page.locator('[data-hotspot-button]');
+      await expect(hotspot, context).toHaveCount(1);
+      await expect(hotspot, context).toHaveAccessibleName('Daisies beside the path');
+      await expect(hotspot, context).toHaveAccessibleDescription('The daisies wave hello!');
+      await expect(hotspot, context).toHaveAttribute(
+        'aria-describedby',
+        'story-tap-caption-page-3',
+      );
+      const caption = page.locator('#story-tap-caption-page-3');
+      await expect(caption, context).toHaveText('The daisies wave hello!');
+      await expect(caption, context).toBeVisible();
+      const status = page.locator('[data-story-tap-status]');
+      await expect(status, context).toHaveAttribute('aria-live', 'polite');
+      await expect(status, context).toHaveAttribute('aria-atomic', 'true');
+      await expect(status, context).toHaveAttribute('data-status-label', 'Story hotspot update');
+      await expect(status, context).not.toHaveAttribute('role', 'status');
+      await expect(page.getByRole('status'), context).toHaveCount(0);
+      await analyzeState(`${context} idle`);
+
+      await page.getByRole('button', { name: 'Sound On', exact: true }).click();
+      await expect(
+        page.getByRole('button', { name: 'Sound Off', exact: true }),
+        context,
+      ).toHaveAttribute('aria-pressed', 'false');
+      await analyzeState(`${context} sound-off`);
+
+      await hotspot.click();
+      await expect(status, context).toHaveText('The daisies wave hello!');
+      if (!mode.calm) {
+        await expect(hotspot, context).toHaveAttribute('data-hotspot-active', 'true');
+        await expect(page.locator('[data-hotspot-response]'), context).toHaveCount(1);
+      } else {
+        await expect(page.locator('[data-hotspot-response]'), context).toHaveClass(
+          /hotspot-response--calm-static/,
+        );
+      }
+      await analyzeState(`${context} sound-off responding`);
+    }
+
+    expect(seriousViolations).toEqual([]);
+  });
+
+  test('aligns cue and response over the placeholder stage safe zone, wraps captions and keeps focus order across viewports', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const viewports = [
+      { height: 800, width: 1280 },
+      { height: 768, width: 1024 },
+      { height: 844, width: 390 },
+    ];
+    const pageNumbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+    const expectedFocusLabels = [
+      'Calm mode off',
+      'Listen to this page',
+      'Replay this page from the start',
+      'Sound On',
+      'Back',
+      'Next',
+      'Daisies beside the path',
+    ];
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const pageNumber of pageNumbers) {
+        const context = `${viewport.width}x${viewport.height} page-${pageNumber}`;
+        const preset = getHotspotPreset(`page-${pageNumber}`);
+        if (preset === undefined) {
+          throw new Error(`Missing hotspot preset for page-${pageNumber}`);
+        }
+        await page.goto(`${storyPath}/page-${pageNumber}`);
+        await expect(page.getByRole('heading', { level: 1 }), context).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await expectMinimumTargetSizes(page);
+
+        const button = page.locator('[data-hotspot-button]');
+        const tapMoment = tapMomentFor(pageNumber);
+        await expect(button, context).toHaveAccessibleName(tapMoment.accessibleLabel);
+        await expect(button, context).toHaveAccessibleDescription(tapMoment.caption);
+        const caption = page.locator('.story-tap-caption');
+        const captionMetrics = await caption.evaluate((element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            clientWidth: element.clientWidth,
+            left: rect.left,
+            right: rect.right,
+            scrollWidth: element.scrollWidth,
+            text: (element.textContent ?? '').trim(),
+            whiteSpace: style.whiteSpace,
+          };
+        });
+        expect(captionMetrics.text, context).toBe(tapMoment.caption);
+        expect(captionMetrics.whiteSpace, context).not.toBe('nowrap');
+        expect(captionMetrics.left, context).toBeGreaterThanOrEqual(-1);
+        expect(captionMetrics.right, context).toBeLessThanOrEqual(viewport.width + 1);
+        expect(captionMetrics.scrollWidth, context).toBeLessThanOrEqual(
+          captionMetrics.clientWidth + 1,
+        );
+
+        const box = await button.boundingBox();
+        expect(box, context).not.toBeNull();
+        if (box === null) {
+          throw new Error(`Hotspot target has no bounding box at ${context}`);
+        }
+        expect(box.width, context).toBeGreaterThanOrEqual(64);
+        expect(box.height, context).toBeGreaterThanOrEqual(64);
+        expect(box.x, context).toBeGreaterThanOrEqual(-1);
+        expect(box.y, context).toBeGreaterThanOrEqual(-1);
+        expect(box.x + box.width, context).toBeLessThanOrEqual(viewport.width + 1);
+        expect(box.y + box.height, context).toBeLessThanOrEqual(viewport.height + 1);
+
+        const alignment = await page.evaluate(() => {
+          const layer = document.querySelector('.tap-hotspot-layer');
+          const cue = document.querySelector('[data-hotspot-cue]');
+          const buttonElement = document.querySelector('[data-hotspot-button]');
+          const panel = document.querySelector('.reader-panel');
+          const topbar = document.querySelector('.reader-topbar');
+          const captionElement = document.querySelector('.story-tap-caption');
+          if (
+            !(layer instanceof HTMLElement) ||
+            !(cue instanceof SVGElement) ||
+            !(buttonElement instanceof HTMLElement) ||
+            !(panel instanceof HTMLElement) ||
+            !(topbar instanceof HTMLElement) ||
+            !(captionElement instanceof HTMLElement)
+          ) {
+            throw new Error('Hotspot alignment elements are missing');
+          }
+          const rectOf = (element: Element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              bottom: rect.bottom,
+              height: rect.height,
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              width: rect.width,
+            };
+          };
+          const layerRect = layer.getBoundingClientRect();
+          const cueRect = cue.getBoundingClientRect();
+          const buttonRect = buttonElement.getBoundingClientRect();
+          const panelRect = panel.getBoundingClientRect();
+          const topbarRect = topbar.getBoundingClientRect();
+          return {
+            bundle: rectOf(cue),
+            bundleCenterX: cueRect.left + cueRect.width / 2,
+            bundleCenterY: cueRect.top + cueRect.height / 2,
+            button: rectOf(buttonElement),
+            buttonCenterX: buttonRect.left + buttonRect.width / 2,
+            buttonCenterY: buttonRect.top + buttonRect.height / 2,
+            caption: rectOf(captionElement),
+            cueTransform: cue.getAttribute('transform') ?? '',
+            layerHeight: layerRect.height,
+            layerLeft: layerRect.left,
+            layerTop: layerRect.top,
+            layerWidth: layerRect.width,
+            panel: {
+              bottom: panelRect.bottom - layerRect.top,
+              left: panelRect.left - layerRect.left,
+              right: panelRect.right - layerRect.left,
+              top: panelRect.top - layerRect.top,
+            },
+            panelViewport: rectOf(panel),
+            topbar: {
+              bottom: topbarRect.bottom - layerRect.top,
+              left: topbarRect.left - layerRect.left,
+              right: topbarRect.right - layerRect.left,
+              top: topbarRect.top - layerRect.top,
+            },
+          };
+        });
+        expect(preset.position.x, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
+        expect(preset.position.x, context).toBeLessThanOrEqual(
+          HOTSPOT_STAGE_WIDTH - HOTSPOT_SAFE_INSET,
+        );
+        expect(preset.position.y, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
+        expect(preset.position.y, context).toBeLessThanOrEqual(
+          HOTSPOT_STAGE_HEIGHT - HOTSPOT_SAFE_INSET,
+        );
+        const scale = Math.max(
+          alignment.layerWidth / HOTSPOT_STAGE_WIDTH,
+          alignment.layerHeight / HOTSPOT_STAGE_HEIGHT,
+        );
+        const rawX =
+          alignment.layerLeft +
+          (alignment.layerWidth - HOTSPOT_STAGE_WIDTH * scale) / 2 +
+          preset.position.x * scale;
+        const rawY =
+          alignment.layerTop +
+          (alignment.layerHeight - HOTSPOT_STAGE_HEIGHT * scale) / 2 +
+          preset.position.y * scale;
+        const half = HOTSPOT_TARGET_SIZE / 2;
+        const cueMargin = Math.max(
+          half + HOTSPOT_VIEWPORT_MARGIN,
+          HOTSPOT_CUE_VIEWPORT_RADIUS * scale + HOTSPOT_VIEWPORT_MARGIN,
+        );
+        const minX = cueMargin;
+        const maxX = Math.max(minX, viewport.width - cueMargin);
+        const minY = half + HOTSPOT_VIEWPORT_MARGIN;
+        const maxY = Math.max(minY, viewport.height - half - HOTSPOT_VIEWPORT_MARGIN);
+        let expectedCenterX = Math.min(Math.max(rawX, minX), maxX);
+        let expectedCenterY = Math.min(Math.max(rawY, minY), maxY);
+        const avoidRects = [alignment.panel, alignment.topbar];
+        const avoids = [
+          alignment.panelViewport,
+          await page
+            .locator('.reader-topbar')
+            .boundingBox()
+            .then((box) => {
+              if (box === null) {
+                throw new Error('Missing topbar box');
+              }
+              return {
+                bottom: box.y + box.height,
+                left: box.x,
+                right: box.x + box.width,
+                top: box.y,
+              };
+            }),
+        ];
+        const overlaps = (x: number, y: number): boolean =>
+          avoidRects.some(
+            (rect) =>
+              x > rect.left - HOTSPOT_SAFE_AREA_CLEARANCE &&
+              x < rect.right + HOTSPOT_SAFE_AREA_CLEARANCE &&
+              y > rect.top - HOTSPOT_SAFE_AREA_CLEARANCE &&
+              y < rect.bottom + HOTSPOT_SAFE_AREA_CLEARANCE,
+          );
+        if (overlaps(expectedCenterX, expectedCenterY)) {
+          const candidates = avoidRects.flatMap((rect) => [
+            { x: rect.right + HOTSPOT_SAFE_AREA_CLEARANCE, y: expectedCenterY },
+            { x: rect.left - HOTSPOT_SAFE_AREA_CLEARANCE, y: expectedCenterY },
+            { x: expectedCenterX, y: rect.bottom + HOTSPOT_SAFE_AREA_CLEARANCE },
+            { x: expectedCenterX, y: rect.top - HOTSPOT_SAFE_AREA_CLEARANCE },
+          ]);
+          const safe = candidates.find(
+            (candidate) =>
+              candidate.x >= minX &&
+              candidate.x <= maxX &&
+              candidate.y >= minY &&
+              candidate.y <= maxY &&
+              !overlaps(candidate.x, candidate.y),
+          );
+          if (safe !== undefined) {
+            expectedCenterX = safe.x;
+            expectedCenterY = safe.y;
+          }
+        }
+        expect(Math.abs(alignment.buttonCenterX - expectedCenterX), context).toBeLessThanOrEqual(
+          1.5,
+        );
+        expect(Math.abs(alignment.buttonCenterY - expectedCenterY), context).toBeLessThanOrEqual(
+          1.5,
+        );
+        expect(
+          Math.abs(alignment.bundleCenterX - alignment.buttonCenterX),
+          context,
+        ).toBeLessThanOrEqual(1.5);
+        expect(
+          Math.abs(alignment.bundleCenterY - alignment.buttonCenterY),
+          context,
+        ).toBeLessThanOrEqual(1.5);
+        const cueNumbers = (alignment.cueTransform.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+        const expectedStageX = preset.position.x + (expectedCenterX - rawX) / scale;
+        const expectedStageY = preset.position.y + (expectedCenterY - rawY) / scale;
+        expect(cueNumbers[0], context).toBeCloseTo(expectedStageX, 1);
+        expect(cueNumbers[1], context).toBeCloseTo(expectedStageY, 1);
+        const intersects = (
+          a: { left: number; right: number; top: number; bottom: number },
+          b: { left: number; right: number; top: number; bottom: number },
+        ): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        for (const obstacle of avoids) {
+          expect(intersects(alignment.bundle, obstacle), context).toBe(false);
+          expect(intersects(alignment.button, obstacle), context).toBe(false);
+        }
+        expect(intersects(alignment.bundle, alignment.caption), context).toBe(false);
+        expect(intersects(alignment.button, alignment.caption), context).toBe(false);
+
+        await button.click();
+        await expect(page.locator('[data-hotspot-response]'), context).toHaveCount(1);
+        const responseAlignment = await page.evaluate(() => {
+          const cue = document.querySelector('[data-hotspot-cue]');
+          const response = document.querySelector('[data-hotspot-response]');
+          if (!(cue instanceof SVGElement) || !(response instanceof SVGElement)) {
+            throw new Error('Hotspot cue or response is missing');
+          }
+          return {
+            cueTransform: cue.getAttribute('transform') ?? '',
+            responseTransform: response.getAttribute('transform') ?? '',
+            visualPart: response.getAttribute('data-hotspot-visual-part'),
+          };
+        });
+        expect(responseAlignment.responseTransform, context).toBe(responseAlignment.cueTransform);
+        expect(responseAlignment.visualPart, context).toBe(preset.visualKey);
+      }
+
+      const context = `${viewport.width}x${viewport.height}`;
+      await page.goto(`${storyPath}/page-3`);
+      await expect(page.getByRole('heading', { level: 1 }), context).toBeVisible();
+      const domOrder = await page
+        .locator('a, button')
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => element.getClientRects().length > 0)
+            .map(
+              (element) =>
+                element.getAttribute('aria-label') ??
+                (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            ),
+        );
+      expect(domOrder, context).toEqual(expectedFocusLabels);
+      const tabOrder: string[] = [];
+      for (let index = 0; index < expectedFocusLabels.length; index += 1) {
+        await page.keyboard.press('Tab');
+        const focus = await page.evaluate(() => {
+          const element = document.activeElement;
+          if (!(element instanceof HTMLElement)) {
+            return null;
+          }
+          const style = getComputedStyle(element);
+          return {
+            label:
+              element.getAttribute('aria-label') ??
+              (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            outlineColor: style.outlineColor,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: Number.parseFloat(style.outlineWidth),
+          };
+        });
+        expect(focus, `${context} tab ${index + 1}`).not.toBeNull();
+        if (focus === null) {
+          throw new Error(`No focused control at ${context} tab ${index + 1}`);
+        }
+        expect(focus.outlineStyle, `${context} tab ${index + 1}`).toBe('solid');
+        expect(focus.outlineWidth, `${context} tab ${index + 1}`).toBeGreaterThanOrEqual(3);
+        expect(focus.outlineColor, `${context} tab ${index + 1}`).not.toBe('rgba(0, 0, 0, 0)');
+        tabOrder.push(focus.label);
+      }
+      expect(tabOrder, context).toEqual(expectedFocusLabels);
     }
   });
 });

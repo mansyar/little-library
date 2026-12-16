@@ -4,6 +4,15 @@
 
   export const HOTSPOT_TARGET_SIZE = 72;
   export const HOTSPOT_VIEWPORT_MARGIN = 8;
+  export const HOTSPOT_SAFE_AREA_CLEARANCE = 70;
+  export const HOTSPOT_CUE_VIEWPORT_RADIUS = 79;
+
+  export interface HotspotAvoidRect {
+    readonly left: number;
+    readonly right: number;
+    readonly top: number;
+    readonly bottom: number;
+  }
 
   export interface HotspotViewportMetrics {
     readonly stageWidth: number;
@@ -41,6 +50,7 @@
   export function projectHotspot(
     point: HotspotPoint,
     metrics: HotspotViewportMetrics,
+    avoid: readonly HotspotAvoidRect[] = [],
   ): HotspotProjection {
     const stageWidth = positiveOr(metrics.stageWidth, 1280);
     const stageHeight = positiveOr(metrics.stageHeight, 800);
@@ -53,12 +63,48 @@
     const rawY = offsetY + point.y * scale;
     const size = HOTSPOT_TARGET_SIZE;
     const half = size / 2;
-    const minX = half + HOTSPOT_VIEWPORT_MARGIN;
-    const maxX = Math.max(minX, viewportWidth - half - HOTSPOT_VIEWPORT_MARGIN);
+    const targetMargin = half + HOTSPOT_VIEWPORT_MARGIN;
+    const cueMargin = Math.max(
+      targetMargin,
+      HOTSPOT_CUE_VIEWPORT_RADIUS * scale + HOTSPOT_VIEWPORT_MARGIN,
+    );
+    const horizontalMargin = avoid.length > 0 ? cueMargin : targetMargin;
+    const minX = horizontalMargin;
+    const maxX = Math.max(minX, viewportWidth - horizontalMargin);
     const minY = half + HOTSPOT_VIEWPORT_MARGIN;
     const maxY = Math.max(minY, viewportHeight - half - HOTSPOT_VIEWPORT_MARGIN);
-    const centerX = clamp(rawX, minX, maxX);
-    const centerY = clamp(rawY, minY, maxY);
+    let centerX = clamp(rawX, minX, maxX);
+    let centerY = clamp(rawY, minY, maxY);
+
+    if (avoid.length > 0) {
+      const clearance = HOTSPOT_SAFE_AREA_CLEARANCE;
+      const overlaps = (x: number, y: number): boolean =>
+        avoid.some(
+          (rect) =>
+            x > rect.left - clearance &&
+            x < rect.right + clearance &&
+            y > rect.top - clearance &&
+            y < rect.bottom + clearance,
+        );
+      if (overlaps(centerX, centerY)) {
+        const candidates = avoid.flatMap((rect) => [
+          { x: rect.right + clearance, y: centerY },
+          { x: rect.left - clearance, y: centerY },
+          { x: centerX, y: rect.bottom + clearance },
+          { x: centerX, y: rect.top - clearance },
+        ]);
+        const inBounds = (candidate: { x: number; y: number }): boolean =>
+          candidate.x >= minX && candidate.x <= maxX && candidate.y >= minY && candidate.y <= maxY;
+        const safe = candidates.find(
+          (candidate) => inBounds(candidate) && !overlaps(candidate.x, candidate.y),
+        );
+        if (safe !== undefined) {
+          centerX = safe.x;
+          centerY = safe.y;
+        }
+      }
+    }
+
     return {
       rawX,
       rawY,
@@ -110,8 +156,15 @@
     viewportWidth: 1280,
     viewportHeight: 800,
   });
+  let avoidRects = $state.raw<readonly HotspotAvoidRect[]>([]);
 
-  const projection = $derived(projectHotspot(hotspot.preset.position, metrics));
+  const projection = $derived(projectHotspot(hotspot.preset.position, metrics, avoidRects));
+  const cueStageX = $derived(
+    hotspot.preset.position.x + (projection.centerX - projection.rawX) / projection.scale,
+  );
+  const cueStageY = $derived(
+    hotspot.preset.position.y + (projection.centerY - projection.rawY) / projection.scale,
+  );
   const visualKey = $derived(hotspot.preset.visualKey);
   const calmForDisplay = $derived(calm || snapshot?.calm === true);
   const activeGeneration = $derived(snapshot?.generation ?? 0);
@@ -136,12 +189,27 @@
       return;
     }
     const rect = layerEl.getBoundingClientRect();
+    const view = layerEl.closest('.reader-view');
     metrics = {
       stageWidth: rect.width > 0 ? rect.width : window.innerWidth,
       stageHeight: rect.height > 0 ? rect.height : window.innerHeight,
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
     };
+    const nextAvoid: HotspotAvoidRect[] = [];
+    for (const target of ['.reader-topbar', '.reader-panel']) {
+      const element = view?.querySelector(target) ?? null;
+      const bounds = element?.getBoundingClientRect() ?? null;
+      if (bounds !== null && bounds.width > 0 && bounds.height > 0) {
+        nextAvoid.push({
+          left: bounds.left - rect.left,
+          right: bounds.right - rect.left,
+          top: bounds.top - rect.top,
+          bottom: bounds.bottom - rect.top,
+        });
+      }
+    }
+    avoidRects = nextAvoid;
   }
 
   function handleActivate(): void {
@@ -160,6 +228,13 @@
     if (typeof ResizeObserver !== 'undefined' && layerEl !== null) {
       resizeObserver = new ResizeObserver(() => measure());
       resizeObserver.observe(layerEl);
+      const view = layerEl.closest('.reader-view');
+      for (const selector of ['.reader-topbar', '.reader-panel']) {
+        const element = view?.querySelector(selector) ?? null;
+        if (element !== null) {
+          resizeObserver.observe(element);
+        }
+      }
     }
     window.addEventListener('resize', measure, { passive: true });
 
@@ -217,7 +292,7 @@
   >
     <g
       class={hotspot.preset.cueClassName}
-      transform="translate({hotspot.preset.position.x} {hotspot.preset.position.y})"
+      transform="translate({cueStageX} {cueStageY})"
       data-hotspot-cue
     >
       <circle class="hotspot-cue__glow" r="82" fill="var(--art-meadow-buttercup)" />
@@ -257,7 +332,7 @@
       {#key activeGeneration}
         <g
           class={responseClassName}
-          transform="translate({hotspot.preset.position.x} {hotspot.preset.position.y})"
+          transform="translate({cueStageX} {cueStageY})"
           data-hotspot-response
           data-hotspot-visual-part={visualKey}
           data-hotspot-calm-variant={activeCalmVariant ?? 'none'}

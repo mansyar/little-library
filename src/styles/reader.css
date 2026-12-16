@@ -1323,6 +1323,11 @@
     padding: var(--space-reader-lg) var(--layout-gutter) var(--space-reader-xl);
   }
 
+  .reader-overlay--story {
+    gap: var(--space-reader-sm);
+    padding-top: var(--space-reader-md);
+  }
+
   .library-overlay {
     gap: var(--space-reader-lg);
   }
@@ -1367,6 +1372,10 @@
 
   .reader-topbar__controls {
     justify-content: flex-start;
+  }
+
+  .reader-calm-toggle__meta {
+    display: none;
   }
 
   .library-topbar {
