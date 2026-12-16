@@ -14,20 +14,23 @@
 - **Covers:** FR-1, FR-3, FR-5, FR-6, FR-7; NFR-2, NFR-3, NFR-4, NFR-7; AC-1, AC-4, AC-6, AC-8
 - **Touches:** `src/lib/reader/hotspots.ts`, `src/lib/reader/cue-audio.ts`, `src/lib/reader/hotspot-controller.ts`, `src/lib/reader/index.ts`, `tests/unit/hotspot-model.test.ts`, `tests/unit/cue-audio.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 1b599e4
+- **Evidence:** conductor/tracks/20261217-tap-to-discover-hotspot-system/verification/phase-1.md
 
-- [ ] **P1.T1: Define typed manifest-driven hotspot model and placeholder presets** — covers: FR-1, FR-3, FR-5, FR-7
-  - [ ] **P1.T1.1: Resolve hotspot id, accessibleLabel and caption directly from validated `page.tapMoment`** with a defensive guard; keep story copy out of UI strings.
-  - [ ] **P1.T1.2: Define placeholder 1600×1000 cue placements, 8 page-specific response presets, settle timings and calm static/held variants** for `page-1`..`page-8`.
-- [ ] **P1.T2: Implement lazy Web Audio synthesized cue adapter** — covers: FR-6
-  - [ ] **P1.T2.1: Add per-page gentle cue motifs (notes/envelope)** with no audio assets, network calls or new dependency.
-  - [ ] **P1.T2.2: Inject AudioContext/timer seams** with resume-on-gesture, stop/dispose and silent handling of missing/suspended/rejected audio APIs.
-- [ ] **P1.T3: Implement repeat/cancel hotspot response lifecycle controller** — covers: FR-5, FR-6, FR-7, FR-8
-  - [ ] **P1.T3.1: Enforce one active response with a generation guard** so rapid repeats cancel prior audio/motion/timers and restart cleanly before settling to baseline.
-  - [ ] **P1.T3.2: Handle calm changes, visibility suspend, page/route reset and dispose** without stale callbacks or leaks.
-- [ ] **P1.T4: Add unit coverage and export hotspot APIs** — covers: FR-1, FR-3, FR-5, FR-6, FR-7; NFR-2, NFR-3, NFR-4, NFR-7; AC-1, AC-4, AC-6, AC-8
-  - [ ] **P1.T4.1: Test all 8 manifest mappings, preset bounds/calm variants, repeat/cancel/reset/hidden paths and SSR/no-window safety.**
-  - [ ] **P1.T4.2: Test synthesized cue success, missing/rejected API, rapid repeat, stop/dispose with fake Web Audio/timers** and export helpers from `src/lib/reader/index.ts`.
+- [x] **P1.T1: Define typed manifest-driven hotspot model and placeholder presets** — covers: FR-1, FR-3, FR-5, FR-7
+  - [x] **P1.T1.1: Resolve hotspot id, accessibleLabel and caption directly from validated `page.tapMoment`** with a defensive guard; keep story copy out of UI strings.
+  - [x] **P1.T1.2: Define placeholder 1600×1000 cue placements, 8 page-specific response presets, settle timings and calm static/held variants** for `page-1`..`page-8`.
+- [x] **P1.T2: Implement lazy Web Audio synthesized cue adapter** — covers: FR-6
+  - [x] **P1.T2.1: Add per-page gentle cue motifs (notes/envelope)** with no audio assets, network calls or new dependency.
+  - [x] **P1.T2.2: Inject AudioContext/timer seams** with resume-on-gesture, stop/dispose and silent handling of missing/suspended/rejected audio APIs.
+- [x] **P1.T3: Implement repeat/cancel hotspot response lifecycle controller** — covers: FR-5, FR-6, FR-7, FR-8
+  - [x] **P1.T3.1: Enforce one active response with a generation guard** so rapid repeats cancel prior audio/motion/timers and restart cleanly before settling to baseline.
+  - [x] **P1.T3.2: Handle calm changes, visibility suspend, page/route reset and dispose** without stale callbacks or leaks.
+- [x] **P1.T4: Add unit coverage and export hotspot APIs** — covers: FR-1, FR-3, FR-5, FR-6, FR-7; NFR-2, NFR-3, NFR-4, NFR-7; AC-1, AC-4, AC-6, AC-8
+  - [x] **P1.T4.1: Test all 8 manifest mappings, preset bounds/calm variants, repeat/cancel/reset/hidden paths and SSR/no-window safety.**
+  - [x] **P1.T4.2: Test synthesized cue success, missing/rejected API, rapid repeat, stop/dispose with fake Web Audio/timers** and export helpers from `src/lib/reader/index.ts`.
 
 ## Phase 2: Reader Hotspot UI, Placeholder Responses, Caption & Sound Wiring
 

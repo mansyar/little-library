@@ -49,3 +49,13 @@
 - Commits: `ebdf186` (P1.T1 hotspot model/presets), `07c03f5` (P1.T2 cue-audio adapter), `ee7dd16` (P1.T3 lifecycle controller), `0497192` (P1.T4 exports/unit coverage). This evidence file is committed as a follow-up state commit.
 - Phase 1 is a pure library + unit-test change: no Svelte components, CSS, UI strings, docs, plan/spec/metadata, dependencies, assets, or storage keys were modified.
 - Lint warnings listed by `pnpm lint` are pre-existing in `tests/e2e/reader-motion.spec.ts` and `tests/e2e/audio-fixtures.ts`; the new Phase 1 files introduce none.
+
+## Primary verification
+
+- **Verified by:** Primary orchestrator
+- **Date:** 2026-12-17
+- **Working tree:** clean; changed files are within Phase 1 Touches plus this evidence file; no state or secret violations.
+- **Independent phase guard:** `ok: true`, `can_squash: true`, no blockers.
+- **Command:** `pnpm verify` — exit code `0` (format, lint, typecheck, unit + coverage, assets, content, docs, build all passed; build emitted 75.35 kB gzip JS, 4.59 kB gzip CSS, 14 precache entries).
+- **Review:** Read `hotspots.ts`, `cue-audio.ts`, `hotspot-controller.ts`, tests and evidence; AC-1, AC-4, AC-6, AC-8 are each backed by tests/evidence.
+- **Result:** verified. Phase commits squashed to `1b599e4`.
