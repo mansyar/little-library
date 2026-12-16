@@ -1,149 +1,295 @@
 <script lang="ts">
-  import { START_SCREEN_COPY } from './lib/content';
+  import { onMount, tick } from 'svelte';
+  import './styles/reader.css';
+  import CoverView from './components/reader/CoverView.svelte';
+  import EndView from './components/reader/EndView.svelte';
+  import LibraryView from './components/reader/LibraryView.svelte';
+  import NotFoundView from './components/reader/NotFoundView.svelte';
+  import StoryPageView from './components/reader/StoryPageView.svelte';
+  import { END_PAGE_ID } from './lib/book/index.ts';
+  import type { LibraryStory, ProgressStorage, ReaderRoute } from './lib/reader/index.ts';
+  import {
+    LIBRARY_STORIES,
+    clearReaderProgress,
+    findLibraryStory,
+    formatPageIndicator,
+    getContinueReadingTarget,
+    getEndPage,
+    getStoryPage,
+    getStoryPageNavigation,
+    hrefForRoute,
+    isSwipeBlockedTarget,
+    matchRouteInLibrary,
+    needsCanonicalReplace,
+    parseRoute,
+    pushRoute,
+    recordReaderProgress,
+    replaceRoute,
+    resolveKeyboardNavigation,
+    resolveSwipeDirection,
+  } from './lib/reader/index.ts';
+  import { UI_STRINGS } from './lib/ui-strings.ts';
+
+  interface SwipeStart {
+    readonly pointerId: number;
+    readonly x: number;
+    readonly y: number;
+  }
+
+  function readProgressStorage(): ProgressStorage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveRouteFromPathname(pathname: string): ReaderRoute {
+    return matchRouteInLibrary(parseRoute(pathname), LIBRARY_STORIES);
+  }
+
+  function saveProgressForRoute(next: ReaderRoute): void {
+    if (next.kind === 'story') {
+      recordReaderProgress(readProgressStorage(), next.storyId, next.pageId);
+    } else if (next.kind === 'end') {
+      recordReaderProgress(readProgressStorage(), next.storyId, END_PAGE_ID);
+    }
+  }
+
+  function titleForRoute(current: ReaderRoute, story: LibraryStory | undefined): string {
+    switch (current.kind) {
+      case 'library':
+        return UI_STRINGS.documentTitles.library;
+      case 'cover':
+        return story === undefined
+          ? UI_STRINGS.documentTitles.library
+          : UI_STRINGS.documentTitles.cover(story.title);
+      case 'story':
+        return story === undefined
+          ? UI_STRINGS.documentTitles.notFound
+          : UI_STRINGS.documentTitles.storyPage(
+              story.title,
+              formatPageIndicator(current.pageNumber),
+            );
+      case 'end':
+        return story === undefined
+          ? UI_STRINGS.documentTitles.notFound
+          : UI_STRINGS.documentTitles.end(story.title);
+      case 'not-found':
+        return UI_STRINGS.documentTitles.notFound;
+    }
+  }
+
+  const initialRoute = resolveRouteFromPathname(window.location.pathname);
+  let route = $state<ReaderRoute>(initialRoute);
+  let committedHref = hrefForRoute(initialRoute);
+  let swipeStart: SwipeStart | null = null;
+
+  const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
+  const activeStory = $derived(
+    activeRoute.kind === 'cover' || activeRoute.kind === 'story' || activeRoute.kind === 'end'
+      ? findLibraryStory(LIBRARY_STORIES, activeRoute.storyId)
+      : undefined,
+  );
+  const storyPage = $derived(
+    activeRoute.kind === 'story' && activeStory !== undefined
+      ? getStoryPage(activeStory.manifest, activeRoute.pageNumber)
+      : undefined,
+  );
+  const endPage = $derived(
+    activeStory === undefined ? undefined : getEndPage(activeStory.manifest),
+  );
+  const continueTarget = $derived(
+    activeRoute.kind === 'cover' && activeStory !== undefined
+      ? getContinueReadingTarget(LIBRARY_STORIES, activeStory.id, readProgressStorage())
+      : null,
+  );
+
+  $effect(() => {
+    document.title = titleForRoute(activeRoute, activeStory);
+  });
+
+  function focusMainContent(): void {
+    void tick().then(() => {
+      const main = document.getElementById('reader-main');
+      if (main instanceof HTMLElement) {
+        main.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function completeNavigation(next: ReaderRoute, focus: boolean): void {
+    route = next;
+    committedHref = hrefForRoute(next);
+    saveProgressForRoute(next);
+    if (focus) {
+      window.scrollTo(0, 0);
+      focusMainContent();
+    }
+  }
+
+  function navigateTo(next: ReaderRoute): void {
+    const nextHref = hrefForRoute(next);
+    if (next.kind !== 'not-found' && nextHref === committedHref) {
+      return;
+    }
+    pushRoute(window.history, next);
+    completeNavigation(next, true);
+  }
+
+  function handleDocumentClick(event: MouseEvent): void {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const anchor = target.closest('a[href]');
+    if (!(anchor instanceof HTMLAnchorElement)) {
+      return;
+    }
+    if (anchor.hasAttribute('download')) {
+      return;
+    }
+
+    const anchorTarget = anchor.getAttribute('target');
+    if (anchorTarget !== null && anchorTarget !== '' && anchorTarget !== '_self') {
+      return;
+    }
+
+    const rawHref = anchor.getAttribute('href');
+    if (rawHref === null || rawHref.startsWith('#')) {
+      return;
+    }
+
+    const url = new URL(anchor.href, window.location.href);
+    if (url.origin !== window.location.origin || url.hash.length > 0) {
+      return;
+    }
+
+    const parsed = resolveRouteFromPathname(url.pathname);
+    event.preventDefault();
+
+    if (anchor.hasAttribute('data-read-again')) {
+      const storyId = anchor.dataset.storyId;
+      if (storyId !== undefined && parsed.kind === 'cover' && parsed.storyId === storyId) {
+        clearReaderProgress(readProgressStorage(), storyId);
+      }
+    }
+
+    navigateTo(parsed);
+  }
+
+  function handleKeydown(event: KeyboardEvent): void {
+    if (activeRoute.kind !== 'story') {
+      return;
+    }
+    const direction = resolveKeyboardNavigation(event);
+    if (direction === null) {
+      return;
+    }
+    event.preventDefault();
+    const navigation = getStoryPageNavigation(activeRoute.storyId, activeRoute.pageNumber);
+    navigateTo(direction === 'back' ? navigation.back.route : navigation.next.route);
+  }
+
+  function handlePointerDown(event: PointerEvent): void {
+    if (activeRoute.kind !== 'story' || event.defaultPrevented || swipeStart !== null) {
+      return;
+    }
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof Element) || isSwipeBlockedTarget(target)) {
+      return;
+    }
+    swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function handlePointerUp(event: PointerEvent): void {
+    if (swipeStart === null || event.pointerId !== swipeStart.pointerId) {
+      return;
+    }
+    const start = swipeStart;
+    swipeStart = null;
+    if (activeRoute.kind !== 'story') {
+      return;
+    }
+    const direction = resolveSwipeDirection(
+      { x: start.x, y: start.y },
+      { x: event.clientX, y: event.clientY },
+    );
+    if (direction === null) {
+      return;
+    }
+    const navigation = getStoryPageNavigation(activeRoute.storyId, activeRoute.pageNumber);
+    navigateTo(direction === 'back' ? navigation.back.route : navigation.next.route);
+  }
+
+  function handlePointerCancel(event: PointerEvent): void {
+    if (swipeStart !== null && event.pointerId === swipeStart.pointerId) {
+      swipeStart = null;
+    }
+  }
+
+  function handleDragStart(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  function handlePopState(): void {
+    const rawPathname = window.location.pathname;
+    const parsed = resolveRouteFromPathname(rawPathname);
+    if (needsCanonicalReplace(parsed, rawPathname)) {
+      replaceRoute(window.history, parsed);
+    }
+    completeNavigation(parsed, true);
+  }
+
+  onMount(() => {
+    const rawPathname = window.location.pathname;
+    const parsed = resolveRouteFromPathname(rawPathname);
+    if (needsCanonicalReplace(parsed, rawPathname)) {
+      replaceRoute(window.history, parsed);
+    }
+    route = parsed;
+    committedHref = hrefForRoute(parsed);
+    saveProgressForRoute(parsed);
+  });
 </script>
 
-<main class="start-screen">
-  <div class="start-screen__halo" aria-hidden="true"></div>
-  <div class="start-screen__content">
-    <div class="start-screen__emblem" aria-hidden="true">
-      <span class="start-screen__page start-screen__page--back"></span>
-      <span class="start-screen__page start-screen__page--front"></span>
-      <span class="start-screen__spine"></span>
-    </div>
-    <h1 class="start-screen__title">{START_SCREEN_COPY.heading}</h1>
-    <p class="start-screen__tagline">{START_SCREEN_COPY.tagline}</p>
-  </div>
-</main>
+<svelte:window
+  onclick={handleDocumentClick}
+  ondragstart={handleDragStart}
+  onkeydown={handleKeydown}
+  onpopstate={handlePopState}
+  onpointerdown={handlePointerDown}
+  onpointerup={handlePointerUp}
+  onpointercancel={handlePointerCancel}
+/>
 
-<style>
-  .start-screen {
-    align-items: center;
-    display: grid;
-    justify-items: center;
-    min-height: 100dvh;
-    padding: var(--space-xl) var(--layout-gutter);
-    position: relative;
-  }
-
-  .start-screen__halo {
-    background: radial-gradient(circle at center, var(--color-accent-soft), transparent 68%);
-    border-radius: var(--radius-pill);
-    height: var(--layout-accent-size);
-    left: 50%;
-    opacity: 0.55;
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--layout-accent-size);
-  }
-
-  .start-screen__content {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    max-width: var(--layout-content-width);
-    position: relative;
-    text-align: center;
-    width: 100%;
-    z-index: 1;
-  }
-
-  .start-screen__emblem {
-    animation: calm-float var(--motion-duration-slow) var(--motion-ease-calm) infinite alternate;
-    aspect-ratio: 4 / 3;
-    margin-bottom: var(--space-md);
-    position: relative;
-    width: var(--layout-emblem-width);
-  }
-
-  .start-screen__page {
-    border-radius: var(--radius-md);
-    position: absolute;
-  }
-
-  .start-screen__page--back {
-    background: var(--color-sky);
-    box-shadow: var(--shadow-soft);
-    height: 78%;
-    left: 12%;
-    top: 4%;
-    transform: rotate(5deg);
-    width: 70%;
-  }
-
-  .start-screen__page--front {
-    background: var(--color-surface);
-    border: 0.18rem solid var(--color-accent);
-    box-shadow: var(--shadow-soft);
-    bottom: 4%;
-    height: 78%;
-    right: 12%;
-    width: 70%;
-  }
-
-  .start-screen__spine {
-    background: var(--color-accent);
-    border-radius: var(--radius-sm);
-    bottom: 10%;
-    height: 70%;
-    left: 50%;
-    opacity: 0.8;
-    position: absolute;
-    transform: translateX(-50%) rotate(2deg);
-    width: 0.35rem;
-    z-index: 1;
-  }
-
-  .start-screen__title {
-    color: var(--color-ink);
-    font-family: var(--type-display-family);
-    font-size: var(--type-size-display);
-    font-weight: var(--type-weight-display);
-    letter-spacing: var(--type-letter-spacing-display);
-    line-height: var(--type-line-height-tight);
-    margin: 0;
-    text-wrap: balance;
-  }
-
-  .start-screen__tagline {
-    color: var(--color-ink-soft);
-    font-family: var(--type-body-family);
-    font-size: var(--type-size-tagline);
-    font-weight: var(--type-weight-body);
-    line-height: var(--type-line-height-base);
-    margin: 0;
-    max-width: var(--layout-tagline-width);
-    text-wrap: balance;
-  }
-
-  @keyframes calm-float {
-    from {
-      transform: translateY(calc(var(--motion-float-offset) * -1)) rotate(-1.5deg);
-    }
-
-    to {
-      transform: translateY(var(--motion-float-offset)) rotate(1.5deg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .start-screen__emblem {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .start-screen {
-      padding-block: var(--space-xl);
-    }
-
-    .start-screen__content {
-      gap: var(--space-xs);
-    }
-
-    .start-screen__emblem {
-      margin-bottom: var(--space-sm);
-    }
-  }
-</style>
+<div class="reader-shell">
+  <main id="reader-main" class="reader-main" tabindex="-1">
+    {#if activeRoute.kind === 'library'}
+      <LibraryView stories={LIBRARY_STORIES} />
+    {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
+      <CoverView story={activeStory} {continueTarget} />
+    {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
+      <StoryPageView story={activeStory} pageNumber={activeRoute.pageNumber} page={storyPage} />
+    {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
+      <EndView story={activeStory} {endPage} />
+    {:else}
+      <NotFoundView />
+    {/if}
+  </main>
+</div>
