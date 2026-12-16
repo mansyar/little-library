@@ -2,14 +2,14 @@
   "id": "20261216-reader-shell",
   "title": "Build the library entry screen and reader shell with SVG stage, typography, routing, page navigation, and local state restore",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-visual-style-bible"
   ],
   "created_at": "2026-12-16T08:34:55.272Z",
-  "updated_at": "2026-12-16T08:34:55.272Z",
+  "updated_at": "2026-12-16T08:38:17.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-reader-shell",
