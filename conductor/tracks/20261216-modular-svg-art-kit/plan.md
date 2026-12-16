@@ -76,7 +76,10 @@
 - **Covers:** FR-7, AC-7, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7
 - **Touches:** `docs/art/asset-conventions.md`, `docs/art/style-bible.md`, `docs/art/art-kit.md`, `README.md`, `docs/dependency-licenses.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `conductor/product.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `8932576`
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-5.md`
 
-- [ ] **P5.T1: Update asset-conventions (coordinate/naming/catalog/toolchain/gallery), style-bible kit links, and add the kit usage guide** — covers: FR-7
-- [ ] **P5.T2: Sync README, dependency licence ledger, and Conductor docs; run manual link check and full verification** — covers: FR-7
+- [x] **P5.T1: Update asset-conventions (coordinate/naming/catalog/toolchain/gallery), style-bible kit links, and add the kit usage guide** - covers: FR-7
+- [x] **P5.T2: Sync README, dependency licence ledger, and Conductor docs; run manual link check and full verification** - covers: FR-7
