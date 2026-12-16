@@ -26,7 +26,6 @@
 **Result:** verified
 **Checkpoint:** 96d799f
 **Evidence:** conductor/tracks/20261216-docs-quality-guardrails/verification/phase-1.md
--->
 
 ## Phase 2: Node 24-Compatible GitHub Actions
 
@@ -53,15 +52,13 @@
 - **Covers:** FR-8, NFR-6, AC-4, AC-5, AC-6, AC-7
 - **Touches:** `tools/docs/README.md`, `README.md`, `conductor/workflow.md`, `conductor/tech-stack.md`, `docs/dependency-licenses.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Document the docs checker and sync project docs** - covers: FR-8, NFR-6, AC-6
+- [x] **P3.T1: Document the docs checker and sync project docs** - covers: FR-8, NFR-6, AC-6
   - Add `tools/docs/README.md` (usage, scope, supported syntax, exclusions, diagnostics); update README commands/verification tiers, `conductor/workflow.md` command contract/commands/verification chain, `conductor/tech-stack.md` quality tooling, and `docs/dependency-licenses.md` if a dev dependency was added; remove stale claims about missing automated docs checks or CI deprecation annotations.
-- [ ] **P3.T2: Final integrated verification and scope audit** - covers: FR-5, FR-6, FR-7, FR-8, NFR-3, NFR-6, AC-4, AC-5, AC-6, AC-7
+- [x] **P3.T2: Final integrated verification and scope audit** - covers: FR-5, FR-6, FR-7, FR-8, NFR-3, NFR-6, AC-4, AC-5, AC-6, AC-7
   - Run `pnpm verify` and `pnpm verify:full`, confirm `check:docs` runs in the chain with zero issues, confirm unit coverage ≥ 80% new code, confirm unchanged visual/E2E results and app bundle, confirm RM-1 archive metadata/doctor behavior/archived docs are untouched, and record final evidence including PR CI annotation status.
 
-<!--
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-3.md
--->
+**Checkpoint:** 7f43e61
+**Evidence:** conductor/tracks/20261216-docs-quality-guardrails/verification/phase-3.md
