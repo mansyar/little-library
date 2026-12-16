@@ -100,9 +100,12 @@
 - **Covers:** F1, F2
 - **Touches:** `src/lib/reader/hotspot-controller.ts`, `src/components/reader/StoryPageView.svelte`, `src/components/reader/TapHotspot.svelte`, `tests/unit/cue-audio.test.ts`, `tests/unit/hotspot-model.test.ts`, `tests/unit/hotspot-ui.test.ts`, `tests/e2e/reader-hotspots.spec.ts`, `tests/e2e/reader-motion.spec.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** bda1f10
+- **Evidence:** conductor/tracks/20261217-tap-to-discover-hotspot-system/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve F1** — covers: F1
-  - [ ] **R1.T1.1: Do not stop the synthesized cue from the response settle handler**, letting the audio motif finish via its own cleanup schedule while keeping cancellation on repeat/page/route/hidden/Sound-off/reset/calm-toggle/dispose; add unit and E2E coverage for reduced-motion + Sound-on cue duration.
-- [ ] **R1.T2: Resolve F2** — covers: F2
-  - [ ] **R1.T2.1: Clear the polite live status and invalidate pending announcement tokens when visibility hidden**, unsubscribing on cleanup; extend unit/E2E hidden-tab coverage to assert cleared `[data-story-tap-status]`.
+- [x] **R1.T1: Resolve F1** — covers: F1
+  - [x] **R1.T1.1: Do not stop the synthesized cue from the response settle handler**, letting the audio motif finish via its own cleanup schedule while keeping cancellation on repeat/page/route/hidden/Sound-off/reset/calm-toggle/dispose; add unit and E2E coverage for reduced-motion + Sound-on cue duration.
+- [x] **R1.T2: Resolve F2** — covers: F2
+  - [x] **R1.T2.1: Clear the polite live status and invalidate pending announcement tokens when visibility hidden**, unsubscribing on cleanup; extend unit/E2E hidden-tab coverage to assert cleared `[data-story-tap-status]`.
