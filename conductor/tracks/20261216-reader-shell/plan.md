@@ -60,20 +60,18 @@
 - **Covers:** FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-2, NFR-3, NFR-4, NFR-6, AC-2, AC-4, AC-6, AC-7, AC-8, AC-9, AC-10
 - **Touches:** `tests/e2e/**`, `tests/unit/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Complete the E2E reader journey and state/route edge-case suite** - covers: FR-4, FR-5, FR-6, FR-7, FR-8, AC-4, AC-6, AC-7, AC-8
+- [x] **P3.T1: Complete the E2E reader journey and state/route edge-case suite** - covers: FR-4, FR-5, FR-6, FR-7, FR-8, AC-4, AC-6, AC-7, AC-8
   - Cover library → Open → cover → Start → page-1 → Next/ArrowRight/swipe through page-8 → end → Read again → cover → Back to library; direct deep link + reload; `/cover` alias and trailing slash normalization; unknown story/page/top-level routes; browser Back/Forward; Continue reading restore and cleared progress; corrupt storage; vertical swipe/control safety.
-- [ ] **P3.T2: Complete accessibility, responsive, and offline/PWA verification** - covers: FR-6, NFR-1, NFR-2, NFR-3, NFR-6, AC-9
+- [x] **P3.T2: Complete accessibility, responsive, and offline/PWA verification** - covers: FR-6, NFR-1, NFR-2, NFR-3, NFR-6, AC-9
   - Run axe zero serious/critical on library, cover, story, end, and not-found; assert keyboard reachability, visible focus, 64 px+ controls, focus placement, document titles, no horizontal overflow at 1280×800/1024×768/390×844, zero third-party requests/console errors, production build route/deep-link artifacts, and offline navigation after first load; keep bundle budgets asserted.
-- [ ] **P3.T3: Close unit-test edge cases and confirm coverage/budgets** - covers: FR-2, FR-8, NFR-2, NFR-4, AC-2, AC-7, AC-10
+- [x] **P3.T3: Close unit-test edge cases and confirm coverage/budgets** - covers: FR-2, FR-8, NFR-2, NFR-4, AC-2, AC-7, AC-10
   - Cover remaining branches for empty/invalid/duplicate libraries, storage failures, route edge cases, swipe threshold/direction, keyboard modifiers, and end-copy helpers; confirm new-code coverage ≥ 80% and JS/CSS gzip budgets.
 
-<!--
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-3.md
--->
+**Checkpoint:** 8acf956
+**Evidence:** conductor/tracks/20261216-reader-shell/verification/phase-3.md
 
 ## Phase 4: Product Alignment and Reader Documentation
 
