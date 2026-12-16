@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-kit",
+  "title": "Fixture Meadow Kit",
+  "storyId": "fixture-meadow",
+  "stage": {
+    "width": 1600,
+    "height": 1000,
+    "safeZone": {
+      "x": 133.33,
+      "y": 0,
+      "width": 1333.33,
+      "height": 1000
+    },
+    "bleed": {
+      "x": -160,
+      "y": -100,
+      "width": 1920,
+      "height": 1200
+    }
+  },
+  "parts": []
+}
