@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   expectMinimumTargetSizes,
   expectNoHorizontalOverflow,
+  storyBook,
   storyPath,
   trackPageHealth,
 } from './reader-fixtures';
@@ -95,6 +96,64 @@ test.describe('reader accessibility and responsive layout', () => {
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
+  });
+
+  test('titles every view and makes every interactive control keyboard reachable with visible focus', async ({
+    page,
+  }) => {
+    const titles = new Map<string, string>([
+      ['/', 'Little Library'],
+      [storyPath, `${storyBook.title} · Little Library`],
+      [`${storyPath}/page-3`, `${storyBook.title} · Page 3 of 8 · Little Library`],
+      [`${storyPath}/end`, `${storyBook.title} · The End · Little Library`],
+      ['/stories/unknown-story', 'Page not found · Little Library'],
+    ]);
+
+    for (const view of readerViews) {
+      const expectedTitle = titles.get(view.path);
+      if (expectedTitle === undefined) {
+        throw new Error(`Missing expected title for ${view.name}`);
+      }
+      await page.goto(view.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page).toHaveTitle(expectedTitle);
+
+      const controls = await page
+        .locator('a, button')
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim()),
+        );
+      expect(controls.length, view.name).toBeGreaterThan(0);
+
+      const focusedLabels: string[] = [];
+      for (let index = 0; index < controls.length; index += 1) {
+        await page.keyboard.press('Tab');
+        const focus = await page.evaluate(() => {
+          const element = document.activeElement;
+          if (!(element instanceof HTMLElement)) {
+            return null;
+          }
+          const style = getComputedStyle(element);
+          return {
+            label: (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            outlineColor: style.outlineColor,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: Number.parseFloat(style.outlineWidth),
+          };
+        });
+        expect(focus, view.name).not.toBeNull();
+        if (focus === null) {
+          throw new Error(`No focused control for ${view.name}`);
+        }
+        expect(focus.outlineStyle, view.name).toBe('solid');
+        expect(focus.outlineWidth, view.name).toBeGreaterThanOrEqual(3);
+        expect(focus.outlineColor, view.name).not.toBe('rgba(0, 0, 0, 0)');
+        focusedLabels.push(focus.label);
+      }
+      expect(focusedLabels, view.name).toEqual(controls);
+    }
   });
 
   test('disables nook breathing and control transitions under reduced motion', async ({ page }) => {

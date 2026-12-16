@@ -181,6 +181,7 @@ test.describe('client-side reader journey', () => {
     expect(await marker(page)).toBe('kept');
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expectEnd(page);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('reader-main');
     await expect(page.getByText(storyBook.credit, { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Read again' })).toHaveAttribute('href', storyPath);
     await expect(page.getByRole('link', { name: 'Back to library' })).toHaveAttribute('href', '/');
@@ -357,7 +358,9 @@ test.describe('friendly not-found and canonical routes', () => {
     const health = trackPageHealth(page, baseURL);
     const missingPaths = [
       '/stories/unknown-story',
+      '/stories/unknown-story/cover',
       '/stories/unknown-story/page-2',
+      '/stories/unknown-story/end',
       `${storyPath}/page-9`,
       `${storyPath}/page-1/extra`,
       `${storyPath}/end/extra`,
@@ -643,6 +646,187 @@ test.describe('keyboard, focus and swipe behavior', () => {
     await expectStoryPage(page, 5);
     const historyAfter = await page.evaluate(() => window.history.length);
     expect(historyAfter - historyBefore).toBe(1);
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('direct first-load deep links render pages and end with progress and boundary actions', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+
+    for (const pageNumber of [1, 4, 8]) {
+      await page.goto(storyPagePath(pageNumber));
+      await expectStoryPage(page, pageNumber);
+      expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe(`page-${pageNumber}`);
+      await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveAttribute(
+        'href',
+        pageNumber === 1 ? storyPath : storyPagePath(pageNumber - 1),
+      );
+      await expect(page.getByRole('link', { name: 'Next', exact: true })).toHaveAttribute(
+        'href',
+        pageNumber === 8 ? endPath : storyPagePath(pageNumber + 1),
+      );
+    }
+
+    await page.goto(endPath);
+    await expectEnd(page);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('end');
+    await expect(page.getByRole('link', { name: 'Read again' })).toHaveAttribute('href', storyPath);
+    await page.getByRole('link', { name: 'Back to library' }).click();
+    await expectPathname(page, '/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('end');
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('rapid repeated Enter navigates once without duplicate history entries or focus loss', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+    await page.goto(storyPagePath(3));
+    await expectStoryPage(page, 3);
+    const historyBefore = await page.evaluate(() => window.history.length);
+
+    await page.getByRole('link', { name: 'Next', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+
+    await expectStoryPage(page, 4);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('reader-main');
+    expect((await page.evaluate(() => window.history.length)) - historyBefore).toBe(1);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-4');
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('never auto-advances pages or leaves the end page without reader input', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+    await page.goto(storyPagePath(2));
+    await expectStoryPage(page, 2);
+    const historyBefore = await page.evaluate(() => window.history.length);
+
+    await page.waitForTimeout(1_200);
+    await expectStoryPage(page, 2);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-2');
+    expect(await page.evaluate(() => window.history.length)).toBe(historyBefore);
+
+    await page.goto(endPath);
+    await expectEnd(page);
+    await page.waitForTimeout(1_200);
+    await expectEnd(page);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('end');
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('keeps reading and navigating when storage quota rejects progress writes', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+    await page.addInitScript((key) => {
+      const state = window as unknown as Record<string, unknown>;
+      state.readerQuotaRejections = 0;
+      const originalSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name: string, value: string) {
+        if (name === key) {
+          state.readerQuotaRejections = Number(state.readerQuotaRejections) + 1;
+          throw new DOMException('quota exceeded', 'QuotaExceededError');
+        }
+        return originalSetItem.call(this, name, value);
+      };
+    }, PROGRESS_KEY);
+
+    await page.goto('/');
+    await page.getByRole('link', { name: /Open/ }).click();
+    await expectCover(page);
+    await page.getByRole('link', { name: 'Start story' }).click();
+    await expectStoryPage(page, 1);
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expectStoryPage(page, 2);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('reader-main');
+    await page.keyboard.press('ArrowRight');
+    await expectStoryPage(page, 3);
+    expect(await page.evaluate((key) => localStorage.getItem(key), PROGRESS_KEY)).toBeNull();
+    expect(
+      await page.evaluate(
+        () => (window as unknown as Record<string, unknown>).readerQuotaRejections,
+      ),
+    ).toBeGreaterThan(0);
+
+    await page.goto(endPath);
+    await expectEnd(page);
+    await page.getByRole('link', { name: 'Read again' }).click();
+    await expectCover(page);
+    await expect(page.getByRole('link', { name: 'Continue reading' })).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('reader-main');
+    expect(await page.evaluate((key) => localStorage.getItem(key), PROGRESS_KEY)).toBeNull();
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('library and cover visits preserve saved progress while Start story begins at page 1', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+    await page.goto('/');
+    await page.evaluate(
+      ({ key, storyId }) => {
+        localStorage.setItem(
+          key,
+          JSON.stringify({ version: 1, lastPageByStory: { [storyId]: 'page-3' } }),
+        );
+      },
+      { key: PROGRESS_KEY, storyId: STORY_ID },
+    );
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-3');
+
+    await page.getByRole('link', { name: /Open/ }).click();
+    await expectCover(page);
+    await expect(page.getByRole('link', { name: 'Continue reading' })).toHaveAttribute(
+      'href',
+      storyPagePath(3),
+    );
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-3');
+
+    await page.goto('/');
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-3');
+    await page.getByRole('link', { name: /Open/ }).click();
+    await expectCover(page);
+    await page.getByRole('link', { name: 'Start story' }).click();
+    await expectStoryPage(page, 1);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-1');
+
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expectStoryPage(page, 2);
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-2');
+
+    await page.goto(storyPath);
+    await expectCover(page);
+    await expect(page.getByRole('link', { name: 'Continue reading' })).toHaveAttribute(
+      'href',
+      storyPagePath(2),
+    );
+    await page.getByRole('link', { name: 'Back to library' }).click();
+    await expectPathname(page, '/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    expect((await readProgress(page))?.lastPageByStory?.[STORY_ID]).toBe('page-2');
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
