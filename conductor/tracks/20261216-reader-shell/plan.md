@@ -36,24 +36,22 @@
 - **Covers:** FR-1, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, NFR-1, NFR-2, NFR-5, NFR-6, AC-1, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10
 - **Touches:** `src/App.svelte`, `src/lib/ui-strings.ts`, `src/lib/content.ts`, `src/lib/reader/**`, `src/components/reader/**`, `src/styles/**`, `index.html`, `tests/e2e/**`, `tests/visual/**`, `tests/unit/reader-*.test.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Add centralised reader UI strings, reader tokens, and responsive layout styles** - covers: FR-9, FR-10, NFR-1, NFR-5
+- [x] **P2.T1: Add centralised reader UI strings, reader tokens, and responsive layout styles** - covers: FR-9, FR-10, NFR-1, NFR-5
   - Add the typed UI strings module, retire start-screen-only copy, define reader typography/spacing/layout tokens using existing `--type-*`/`--art-*` values, and implement the full-bleed 16:10 stage frame with safe-zone HTML overlays and portrait best-effort flow.
-- [ ] **P2.T2: Build the library entry screen with the sunlit reading-nook placeholder** - covers: FR-1, FR-2, NFR-5
+- [x] **P2.T2: Build the library entry screen with the sunlit reading-nook placeholder** - covers: FR-1, FR-2, NFR-5
   - Build the polished inline token-SVG nook (paper wall, sunbeam, honey-oak shelf, terracotta plant, face-out book cover placeholder, bookend/future shelf space) with accessible HTML wordmark and one large Open card per discovered story; render friendly empty state when no valid stories exist.
-- [ ] **P2.T3: Build cover, story, end, not-found, and placeholder-stage components** - covers: FR-3, FR-4, FR-5, FR-9, NFR-1, NFR-5
+- [x] **P2.T3: Build cover, story, end, not-found, and placeholder-stage components** - covers: FR-3, FR-4, FR-5, FR-9, NFR-1, NFR-5
   - Build the shared 1600×1000 placeholder stage with page-specific token-SVG compositions (focal content in the 4:3 safe zone), cover title/tagline/credit with Start story and conditional Continue reading, story read-aloud overlay + "Page N of 8" + Back/Next, end closing line + moral callout + credit + Read again/Back to library, and the friendly not-found view.
-- [ ] **P2.T4: Wire the app shell, router, navigation inputs, focus, and document titles** - covers: FR-6, FR-7, FR-8, FR-10, NFR-1
+- [x] **P2.T4: Wire the app shell, router, navigation inputs, focus, and document titles** - covers: FR-6, FR-7, FR-8, FR-10, NFR-1
   - Replace `App.svelte`'s start screen with the route-driven reader shell: click interception with History API push/replace, popstate handling, progress save/clear, keyboard ArrowLeft/ArrowRight, horizontal swipe on the stage, focus placement after navigation, and per-view document titles.
-- [ ] **P2.T5: Replace start-screen browser coverage and regenerate visual baselines** - covers: FR-10, NFR-1, NFR-2, NFR-6, AC-1, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10
+- [x] **P2.T5: Replace start-screen browser coverage and regenerate visual baselines** - covers: FR-10, NFR-1, NFR-2, NFR-6, AC-1, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10
   - Replace start-screen E2E/visual tests with reader coverage (library, cover, story page, end page, not-found; journey and axe baseline; overflow at 1280×800, 1024×768, 390×844; zero third-party requests/console errors), update PWA/deploy-artifact tests if needed, remove the old start-screen baseline, and regenerate four Linux-canonical Chromium baselines (library, cover, story page, end) using the documented Playwright container recipe.
 
-<!--
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-2.md
--->
+**Checkpoint:** 61eedca
+**Evidence:** conductor/tracks/20261216-reader-shell/verification/phase-2.md
 
 ## Phase 3: Reader Journeys, Accessibility, and Offline Hardening
 
