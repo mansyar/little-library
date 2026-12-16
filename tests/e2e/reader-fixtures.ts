@@ -131,7 +131,7 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const metrics = await page.evaluate(() => {
     const overflowing = [
       ...document.querySelectorAll(
-        '.reader-panel, .library-card, .library-empty, .reader-action, .reader-title, .reader-story-heading, .library-wordmark',
+        '.reader-panel, .narration-controls, .library-card, .library-empty, .reader-action, .reader-title, .reader-story-heading, .library-wordmark',
       ),
     ]
       .filter((element) => {

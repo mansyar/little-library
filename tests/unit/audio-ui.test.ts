@@ -206,7 +206,7 @@ describe('reader narration UI rendering', () => {
     expect(body).toContain(UI_STRINGS.narration.controlsLabel);
     expect(body).toContain(UI_STRINGS.narration.listenLabel);
     expect(body).toContain(UI_STRINGS.narration.replayLabel);
-    expect(body).toContain(UI_STRINGS.narration.soundToggleLabel);
+    expect(body).toContain(UI_STRINGS.narration.sound);
     expect(body).toContain('aria-pressed="true"');
     expect(body).toContain(UI_STRINGS.narration.soundOn);
     expect(body.match(/<button/g) ?? []).toHaveLength(3);
@@ -245,8 +245,9 @@ describe('reader narration UI rendering', () => {
     expect(body).toContain('aria-pressed="false"');
     expect(body).toContain(UI_STRINGS.narration.soundOff);
     expect(body.match(/<button[^>]*disabled/g) ?? []).toHaveLength(2);
-    expect(body).toMatch(/aria-label="Sound"[^>]*aria-pressed="false"/);
-    expect(body).not.toMatch(/aria-label="Sound"[^>]*disabled/);
+    expect(body).toMatch(/narration-action--sound[^>]*aria-pressed="false"/);
+    expect(body).not.toMatch(/narration-action--sound[^>]*disabled/);
+    expect(body).not.toMatch(/narration-action--sound[^>]*aria-label/);
   });
 
   it('shows a calm error status with Listen available to retry', () => {

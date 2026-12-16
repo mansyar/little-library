@@ -28,7 +28,6 @@ export const UI_STRINGS = {
     pauseLabel: 'Pause narration',
     resumeLabel: 'Resume narration',
     replayLabel: 'Replay this page from the start',
-    soundToggleLabel: 'Sound',
     loading: 'Getting the narration ready…',
     error: 'Narration could not play right now. Tap Listen to try again.',
   },

@@ -59,12 +59,11 @@
       <button
         type="button"
         class="reader-action reader-action--quiet narration-action narration-action--sound"
-        aria-label={UI_STRINGS.narration.soundToggleLabel}
         aria-pressed={soundEnabled}
         onclick={narration.onToggleSound}
       >
         <span>{UI_STRINGS.narration.sound}</span>
-        <span class="narration-action__state" aria-hidden="true">
+        <span class="narration-action__state">
           {soundEnabled ? UI_STRINGS.narration.soundOn : UI_STRINGS.narration.soundOff}
         </span>
       </button>

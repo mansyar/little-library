@@ -19,10 +19,35 @@ as one set, encodes mono MP3 clips and writes a typed timing manifest.
   `af_nicole`.
 - **Voice approval is pending human listening.** The default `af_heart` is a
   provisional choice for this track; no final voice has been approved yet.
-- Narration is **not yet wired into the reader app or PWA precache**. The app
-  runtime has no Python/TTS dependency, makes no third-party network requests,
-  and the production precache is unchanged. Playback and read-along
-  highlighting arrive in later tracks.
+- **Reader playback and read-along are delivered (RM-9).** The reader
+  `AudioController` streams the committed manifest clips on demand with
+  gesture unlock, page/story lifecycle cleanup, Pause/Resume/Replay and
+  read-along word highlighting; Sound persists under
+  `little-library.reader.sound` (`{ "version": 1, "enabled": boolean }`,
+  default on, safe fallback on corrupt/unavailable storage). Missing or
+  blocked clips show a calm retry status via Listen. The app runtime still has
+  no Python/TTS dependency and makes no third-party network requests.
+- **PWA precache is intentionally unchanged (RM-16 deferral).** Narration MP3
+  clips are **not** precached; the production precache remains the app-shell
+  glob (`**/*.{js,css,html,woff2,txt}` plus manifest icons), and production
+  offline audio caching/precache-scope review is deferred to RM-16.
+
+## Reader playback integration (RM-9)
+
+The reader resolves clips from `stories/<story-id>/narration.json` through
+`src/lib/reader/audio.ts` (`AudioController`) and `narration-ui.ts`; there is
+no Python/TTS code in the app bundle. Cover and end pages offer explicit-only
+Listen; `Start story` or Listen unlocks audio inside the user gesture, and
+story pages auto-play after unlock while Sound is on. Pause/Resume holds and
+continues the current sentence/word, Replay restarts the page and resets the
+highlight, navigation/Back/Forward/`Read again` stops and resets playback,
+hidden tabs pause until resumed, and clip end does not auto-advance the page.
+Sound defaults on and persists under `little-library.reader.sound`; turning it
+off mutes/stops active narration and blocks auto-start on reload or unmute.
+Missing, blocked or decode-failed clips show `Narration could not play right
+now. Tap Listen to try again.` in a status element with no uncaught errors.
+Playback consumes one native `HTMLAudioElement` per reader lifetime (no Web
+Audio scheduler or third-party runtime dependency).
 
 ## Model, runtime and local tool provenance
 
