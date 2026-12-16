@@ -60,11 +60,14 @@
 - **Covers:** FR-4, FR-6, FR-8, AC-3, AC-4, AC-6, AC-8
 - **Touches:** `tools/assets/validate-assets.ts`, `tools/assets/build-kit-gallery.ts`, `tests/unit/validate-assets.test.ts`, `tests/unit/art-kit-gallery.test.ts`, `tests/fixtures/art/**`, `tests/e2e/art-kit.spec.ts`, `docs/art/gallery/**`, `package.json`, `src/lib/art/kits/tortoise-and-hare/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `ea64020`
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-4.md`
 
-- [ ] **P4.T1: Extend validate-assets with catalog, inventory, SVG safety/token, rig/layer, canonical, and gallery-freshness checks plus negative tests** — covers: FR-4
-- [ ] **P4.T2: Implement the deterministic static gallery generator, wire `pnpm gallery:assets`, generate docs/art/gallery, and test determinism/escaping** — covers: FR-6
-- [ ] **P4.T3: Add Chromium + WebKit Playwright tests for every kit SVG and gallery interactions, including non-shipping assertions and review screenshots** — covers: FR-8
+- [x] **P4.T1: Extend validate-assets with catalog, inventory, SVG safety/token, rig/layer, canonical, and gallery-freshness checks plus negative tests** - covers: FR-4
+- [x] **P4.T2: Implement the deterministic static gallery generator, wire `pnpm gallery:assets`, generate docs/art/gallery, and test determinism/escaping** - covers: FR-6
+- [x] **P4.T3: Add Chromium + WebKit Playwright tests for every kit SVG and gallery interactions, including non-shipping assertions and review screenshots** - covers: FR-8
 
 ## Phase 5: Documentation Sync and Integrated Verification
 
