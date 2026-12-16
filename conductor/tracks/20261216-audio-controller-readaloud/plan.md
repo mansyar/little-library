@@ -66,15 +66,20 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `tests/e2e/**`, `tests/visual/**`, `docs/reader-shell.md`, `docs/audio/narration.md`, `conductor/tech-stack.md`, `conductor/product.md`, `README.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Add deterministic audio-stub E2E journeys in Chromium and WebKit** — covers: AC-3, AC-4, AC-5, AC-6
+**Result:** verified
+**Checkpoint:** e54c973
+**Evidence:** conductor/tracks/20261216-audio-controller-readaloud/verification/phase-3.md
+
+- [x] **P3.T1: Add deterministic audio-stub E2E journeys in Chromium and WebKit** — covers: AC-3, AC-4, AC-5, AC-6
   - Stub `HTMLAudioElement` playback/time to prove no pre-gesture play, unlock, auto-play, highlight progression, pause/replay/mute persistence, navigation/visibility lifecycle, and missing/blocked clip fallback.
-- [ ] **P3.T2: Add axe, accessibility, target, and responsive checks** — covers: AC-7
+- [x] **P3.T2: Add axe, accessibility, target, and responsive checks** — covers: AC-7
   - Run axe across reader views with narration controls and assert labels/states, visible focus, 64px+ targets, contrast, and overflow at the three viewports.
-- [ ] **P3.T3: Update or add visual baselines for narration controls and highlight states** — covers: AC-3, AC-4
+- [x] **P3.T3: Update or add visual baselines for narration controls and highlight states** — covers: AC-3, AC-4
   - Keep the existing text-glyph masking policy and freeze deterministic audio/highlight timing for stable screenshots.
-- [ ] **P3.T4: Verify budgets, coverage, and unchanged precache config** — covers: AC-8
+- [x] **P3.T4: Verify budgets, coverage, and unchanged precache config** — covers: AC-8
   - Confirm ≤100 KB gzip JS and ≤30 KB gzip CSS, ≥80% changed/new-code coverage, no new runtime dependency, no precache glob changes, and record evidence.
-- [ ] **P3.T5: Sync documentation and run the full gate** — covers: AC-9
+- [x] **P3.T5: Sync documentation and run the full gate** — covers: AC-9
   - Document playback behavior, sound persistence key, fallback UX, and the RM-16 precache deferral in reader/narration/tech-stack/product docs; run `pnpm verify:full` and capture evidence.
+
