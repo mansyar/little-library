@@ -2,14 +2,14 @@
   "id": "20261216-motion-parallax-calm-mode",
   "title": "Build parallax depth, page transitions, and the reduced-motion calm-mode motion system",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261216-modular-svg-art-kit",
     "20261216-reader-shell"
   ],
   "created_at": "2026-12-16T12:21:28.841Z",
-  "updated_at": "2026-12-16T12:21:28.841Z",
+  "updated_at": "2026-12-16T12:23:41.943Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-motion-parallax-calm-mode",
