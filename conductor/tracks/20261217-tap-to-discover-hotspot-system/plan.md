@@ -109,3 +109,15 @@
   - [x] **R1.T1.1: Do not stop the synthesized cue from the response settle handler**, letting the audio motif finish via its own cleanup schedule while keeping cancellation on repeat/page/route/hidden/Sound-off/reset/calm-toggle/dispose; add unit and E2E coverage for reduced-motion + Sound-on cue duration.
 - [x] **R1.T2: Resolve F2** — covers: F2
   - [x] **R1.T2.1: Clear the polite live status and invalidate pending announcement tokens when visibility hidden**, unsubscribing on cleanup; extend unit/E2E hidden-tab coverage to assert cleared `[data-story-tap-status]`.
+
+## Phase R2: Review Fixes
+
+- **Goal:** Resolve review finding F3.
+- **Depends on:** Phase R1
+- **Covers:** F3
+- **Touches:** `src/lib/reader/hotspot-controller.ts`, `tests/unit/hotspot-model.test.ts`, `tests/unit/cue-audio.test.ts`, `tests/e2e/reader-hotspots.spec.ts`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R2.T1: Resolve F3** — covers: F3
+  - [ ] **R2.T1.1: Stop any still-sounding cue tail on hidden/reset/page-change/calm-change cancellation** even after visual settle has set `activeState=false`, preserving passive settle behavior and repeat cancellation; add unit and E2E coverage firing calm settle before hidden/reset/page/calm cancellation.

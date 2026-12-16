@@ -4,12 +4,12 @@
 - **Type:** `feature`
 - **Branch:** `feat/20261217-tap-to-discover-hotspot-system`
 - **Range:** `90618d81d135aa4932a66c7618e572af32efee1f..8de2e51`
-- **Date:** `2026-12-16T18:15:00Z`
+- **Date:** `2026-12-16T18:45:00Z`
 - **Verdict:** `PASS WITH FINDINGS`
 
 ## Summary
 
-Read-only round 1 reviewed the large track by phase checkpoint plus cross-phase integration: Phase 1 `16a6e01..1b599e4`, Phase 2 `cd6b69a..49ab9fe`, Phase 3 `d50c9e9..7bb88c2`, and integration `16a6e01..7bb88c2 -- . ':!conductor'` (53 changed files, +7424/-52 excluding conductor). The implementation satisfies FR-1..FR-9, NFR-1..NFR-7 and AC-1..AC-9 in structure, docs, tests and recorded verification, with no Critical or High findings. Two findings remain: one Medium edge-case bug where the calm-mode settle timer cancels the synthesized cue after 140 ms even with Sound on (`F1`), and one Low literal AC-8 cleanup gap where the polite live status is not cleared on visibility hidden (`F2`). Both are local, in scope and scheduled for the Review Fixes phase before a delta re-review.
+Round 1 read-only review covered the large track by phase checkpoint plus cross-phase integration: Phase 1 `16a6e01..1b599e4`, Phase 2 `cd6b69a..49ab9fe`, Phase 3 `d50c9e9..7bb88c2`, and integration `16a6e01..7bb88c2 -- . ':!conductor'` (53 changed files, +7424/-52 excluding conductor). It found no Critical/High issues and raised Medium `F1` (calm settle truncated the Sound-on cue at 140 ms) and Low `F2` (polite live status not cleared on hidden). Phase R1 fixed both (`bda1f10`) with unit/E2E coverage and a fresh green `pnpm verify:full`; round 2 delta review confirmed both fixed. Round 2 found one new Medium regression `F3`: after the calm settle fires but before the cue's own cleanup timer, hidden/reset/page-change/calm-change cancellation paths route through `cancelActive()`, which returns early when `activeState` is false, so the still-sounding cue is not stopped. No Critical/High findings remain; `F3` is scheduled for a second (final) review-fix round before a delta re-review.
 
 ## Verification
 
@@ -68,7 +68,7 @@ Freshness reuse applied: `integrated.md` (commit `8de2e51`) records a full `pnpm
 
 ### Medium
 
-- **F1 — Calm settle timer truncates the Sound-on synthesized cue**
+- **F1 — Calm settle timer truncates the Sound-on synthesized cue** — *fixed in round 2 (`bda1f10`), regression tests added*
   - **File:** `src/lib/reader/hotspot-controller.ts:313`
   - **What:** The response settle timer always calls `this.stopCue()`, and in calm mode the settle timer is scheduled with the calm fade duration (140 ms). With reduced motion/calm and Sound on, activating a hotspot starts the page cue and then cancels it after 140 ms, truncating every ~160–570 ms motif before it can finish.
   - **Why:** The spec edge case requires reduced-motion + Sound on to keep visual motion static/held while the optional gentle cue audio still plays. FR-5 requires stopping active motion on calm, not the audio cue, on passive visual settle. Ending the synth voice early makes the calm-mode cue an abrupt blip and contradicts the full-length gentle motif contract.
@@ -76,9 +76,19 @@ Freshness reuse applied: `integrated.md` (commit `8de2e51`) records a full `pnpm
   - **Requirement:** FR-5 / FR-6; spec Edge Cases (Reduced-motion + Sound on)
   - **Test gap:** Add a unit test asserting `HotspotController` does not call `audio.stop` when the calm settle timer fires, and an E2E test with `reducedMotion=reduce` and Sound on asserting the cue starts and its oscillator stop is not invoked at ~140 ms (motif remains active/cleanup timer not prematurely cleared).
 
+### Medium (round 2)
+
+- **F3 — Post-settle calm cue tail is not stopped on hidden/reset/page/calm cancellation**
+  - **File:** `src/lib/reader/hotspot-controller.ts:278`
+  - **What:** After the F1 fix, the calm settle timer (140 ms) sets `activeState=false` while the synthesized cue keeps playing until its own cleanup timer (370–630 ms depending on page). The visibility-hidden handler (lines 130–138) and `reset()`/`setPage()`/`setCalm()` cancel via `cancelActive()`, which returns immediately at lines 278–280 when `!activeState`, before reaching `stopCue()` at line 287. Hiding the tab, resetting, changing page state, or toggling calm during the 140–630 ms calm cue tail therefore leaves the cue playing until the engine cleanup timer fires.
+  - **Why:** FR-6 requires cancel/cleanup of the cue on route/page change, hidden tab, reset and calm change; AC-6 requires route/page/hidden/reset to cancel the cue; AC-8 requires visibility hidden to clean up audio. This is a narrow but reachable regression introduced by removing `stopCue()` from the settle handler, specifically in calm mode where the cue now outlives the active response.
+  - **Fix:** Track whether a cue is sounding (e.g. a cue-active flag set in `playCue` and cleared on `stopCue`/engine cleanup, or have `cancelActive` call `stopCue` even when `!wasActive` for hidden/page-change/calm/reset reasons) so the hidden listener, `reset()`, `setPage()` and `setCalm()` stop any still-sounding cue regardless of `activeState`; preserve dispose path semantics and avoid breaking the passive settle behavior. Also ensure repeated activation during the cue tail cancels the prior cue cleanly.
+  - **Requirement:** FR-6, FR-7, AC-6, AC-8
+  - **Test gap:** Existing hidden-cancel unit/E2E tests (`tests/unit/hotspot-model.test.ts:654-680`, `tests/e2e/reader-hotspots.spec.ts:1049-1075` and `1551-1576`) trigger hidden immediately after activation while `activeState` is still true (before the 140 ms calm settle), so they do not cover hiding/resetting/toggling calm during the post-settle cue tail.
+
 ### Low
 
-- **F2 — Polite live status is not cleared when the document becomes hidden**
+- **F2 — Polite live status is not cleared when the document becomes hidden** — *fixed in round 2 (`bda1f10`), unit/E2E tests added*
   - **File:** `src/components/reader/StoryPageView.svelte:58`
   - **What:** `liveMessage` is cleared only in the `$effect` on `page.id` change and on remount. When the document becomes hidden, `HotspotController`'s visibility handler cancels active response/audio/timers, but nothing tells `StoryPageView` to clear the polite live status (or invalidate a pending announcement token).
   - **Why:** AC-8 literally requires visibility hidden (and remount) to clean up response/audio/timers/live status and reset the baseline. The last caption text stays in `[data-story-tap-status]` while hidden; it is inert today because no callbacks remain, but the hidden-tab cleanup contract is incomplete and any future pending announcement path would not be invalidated by the controller's hidden cancel.
@@ -113,4 +123,5 @@ All phases P1, P2 and P3 are checked complete with Result/Checkpoint/Evidence, c
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 1 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 1 (F1) | 1 (F2) | 0 |
+| 2 | PASS WITH FINDINGS | 0 | 0 | 1 (F3, new) | 0 | F1, F2 |
