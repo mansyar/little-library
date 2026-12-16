@@ -2,7 +2,7 @@
 
 A quiet corner for stories, made for children and their grown-ups.
 
-**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA scaffold with a real start screen, the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, and a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates). The reader shell, narration runtime, production art kits and audio are still planned for later tracks.
+**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA scaffold with a real start screen, the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates), and a build-time narration pipeline with committed `af_heart` sentence clips, a timing manifest and three docs-only voice audition samples. The reader shell, narration playback integration, production art kits and final voice approval are still planned for later tracks; voice approval is pending human listening.
 
 ## What it is
 
@@ -18,11 +18,13 @@ Little Library is a static single-page progressive web app built with Vite, Svel
 - `zod` (exact-pinned `4.6.7`) for strict story and narration schemas, with a Node/TypeScript content validator
 - Wrangler (exact-pinned) and a static-assets Worker config for Cloudflare Workers Builds, including the required `previews` block for Worker Previews
 - pnpm with exact version pins
+- Local build-time Python narration tool under `tools/narrate/` (Kokoro-82M v1.0 via pinned `kokoro-onnx`/`onnxruntime`) — not an app runtime dependency
 
 ## Prerequisites
 
 - Node 24 LTS (`.nvmrc` pins `24`; `package.json` requires `>=24 <25`)
 - pnpm 12 (`package.json` pins `pnpm@12.21.0`)
+- Only to regenerate narration (not needed for app development, `pnpm verify` or `pnpm verify:full`): Python 3.13 and local `ffmpeg`/`ffprobe` on `PATH`, plus the local venv and Kokoro ONNX model files described in [`tools/narrate/README.md`](tools/narrate/README.md). `ffmpeg`/`ffprobe` and eSpeak NG are local-only build tools and are not redistributed.
 
 ## Install
 
@@ -77,7 +79,18 @@ The visual baseline is Linux-canonical and compared with a small documented cros
 
 ## Story content
 
-The story and narration manifest contract is documented in [Content schema](docs/content-schema.md). The real story manifest lives at `stories/tortoise-and-hare/book.json` alongside its [`manuscript.md`](stories/tortoise-and-hare/manuscript.md) and [`story-brief.md`](stories/tortoise-and-hare/story-brief.md); authoring-only notes stay in the manuscript. Run `pnpm validate:content` to check schemas, manuscript alignment and any optional narration manifests offline. The reader UI, narration runtime and audio clips for the real story are not implemented yet.
+The story and narration manifest contract is documented in [Content schema](docs/content-schema.md). The real story manifest lives at `stories/tortoise-and-hare/book.json` alongside its [`manuscript.md`](stories/tortoise-and-hare/manuscript.md), [`story-brief.md`](stories/tortoise-and-hare/story-brief.md) and sibling `narration.json` timing manifest; authoring-only notes stay in the manuscript. Run `pnpm validate:content` to check schemas, manuscript alignment and narration manifests offline. The reader UI and narration runtime are not implemented yet.
+
+## Narration
+
+The narration pipeline is an isolated, local build-time Python tool under [`tools/narrate/`](tools/narrate/README.md). It parses the manuscript, synthesizes sentence clips with Kokoro-82M v1.0, loudness-normalises the story and writes a typed timing manifest. The web app consumes only static files and never invokes Python or TTS; the production bundle and precache are unchanged.
+
+- Generated artifacts: 32 sentence MP3 clips under `public/audio/tortoise-and-hare/` and `stories/tortoise-and-hare/narration.json` (schema v1, 78.60 s, 1,292,888 bytes, measured -16.3 LUFS / -2.1 dBTP).
+- Voice auditions (docs-only, not shipped or precached): `docs/audio/auditions/tortoise-and-hare/{af_heart,af_bella,af_nicole}.mp3`.
+- **Voice approval is pending human listening.** The committed story narration uses the provisional default `af_heart`; a chosen voice can be applied with `generate --story tortoise-and-hare --voice <voice> --speed 0.9` and `validate`.
+- Reader/playback integration and read-along highlighting are still planned for later tracks; narration is not yet wired into the app.
+
+Details: [Narration audio](docs/audio/narration.md) (provenance, artifact contract, loudness, auditions, pending approval), [tools/narrate/README.md](tools/narrate/README.md) (setup, commands, troubleshooting) and [Dependency licences](docs/dependency-licenses.md).
 
 ## Art direction
 
@@ -102,9 +115,11 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 .
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
-├── docs/                    # deployment runbook, content schema, dependency licenses and art direction
-│   └── art/                 # style bible, fidelity checklist, asset conventions, reference plates
-├── public/                  # static assets served as-is (icons, font license texts)
+├── docs/                    # deployment runbook, content schema, dependency licenses, art and narration
+│   ├── art/                 # style bible, fidelity checklist, asset conventions, reference plates
+│   └── audio/               # narration docs and docs-only voice auditions
+├── public/                  # static assets served as-is (icons, font license texts, narration clips)
+│   ├── audio/tortoise-and-hare/ # 32 committed sentence MP3 clips
 │   ├── fonts/licenses/      # Andika-OFL.txt, Fredoka-OFL.txt
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
 ├── src/
@@ -119,7 +134,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 │   ├── App.svelte           # start screen
 │   └── main.ts              # app entry
 ├── stories/
-│   └── tortoise-and-hare/   # manuscript, story brief and validated book.json manifest
+│   └── tortoise-and-hare/   # manuscript, story brief, validated book.json and narration.json manifest
 ├── tests/
 │   ├── e2e/                 # Playwright E2E, axe, PWA, art-plate render and dev checks
 │   ├── fixtures/            # valid/invalid book fixtures and synthetic narration clips
@@ -127,7 +142,8 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 │   └── visual/              # Chromium visual baseline and test
 ├── tools/
 │   ├── assets/              # manifest source, validate:assets validator and art-plate render tool
-│   └── content/             # validate-books.ts content validator CLI
+│   ├── content/             # validate-books.ts content validator CLI
+│   └── narrate/             # local build-time Python narration CLI, tests and README
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
@@ -169,7 +185,7 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 ## Pre-alpha caveats and out of scope
 
-The manuscript, story brief, validated `book.json` manifest for _The Sunny Meadow Race_ and the visual art-direction foundation exist in this repository, but there is no reader shell, page navigation, production art pipeline, audio, narration runtime, backend or accounts yet. The real story has no narration manifest or audio files; the strict narration schema and validator support are ready for a future narration track. The start screen remains the only live app surface. CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
+The manuscript, story brief, validated `book.json` manifest and generated narration assets (sentence clips, `narration.json` and docs-only auditions) for _The Sunny Meadow Race_, together with the visual art-direction foundation, exist in this repository, but there is no reader shell, page navigation, production art pipeline, narration playback integration, backend or accounts yet. The start screen remains the only live app surface, and final voice approval is pending human listening — see [docs/audio/narration.md](docs/audio/narration.md). CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Dependency licences
 
-Last verified: 2026-12-16 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`. Only direct dependencies are listed; transitive packages are not enumerated.
+Last verified: 2026-12-16 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16). Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages.
 
 ## Direct dependencies
 
@@ -30,6 +30,50 @@ Last verified: 2026-12-16 from the installed packages under `node_modules/` and 
 | ------- | ---------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------- |
 | Andika  | `src/assets/fonts/andika-latin-400-normal.woff2`, `src/assets/fonts/andika-latin-700-normal.woff2`   | SIL Open Font License 1.1 | `public/fonts/licenses/Andika-OFL.txt`  |
 | Fredoka | `src/assets/fonts/fredoka-latin-500-normal.woff2`, `src/assets/fonts/fredoka-latin-600-normal.woff2` | SIL Open Font License 1.1 | `public/fonts/licenses/Fredoka-OFL.txt` |
+
+## Local-only Python narration tool (not shipped)
+
+The narration pipeline under `tools/narrate/` is a local build-time-only Python
+tool. It is **not** shipped in `dist/`, is not required at app runtime, and the
+app never invokes Python or TTS. Its exact pins live in
+`tools/narrate/requirements.txt`; versions and licences below were verified
+from installed package metadata in `tools/narrate/.venv/Lib/site-packages/`
+on 2026-12-16. Model weights (`tools/narrate/models/`, gitignored) are
+generated from `hexgrad/Kokoro-82M` v1.0 (Apache-2.0) and are never committed.
+
+| Package             | Version  | Scope              | Licence                                                                     |
+| ------------------- | -------- | ------------------ | --------------------------------------------------------------------------- |
+| `kokoro-onnx`       | 0.6.1    | local / runtime    | MIT (installed package `LICENSE`; copyright github.com/thewh1teagle)        |
+| `onnxruntime`       | 1.32.0   | local / runtime    | MIT                                                                         |
+| `numpy`             | 2.5.5    | local / transitive | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0                          |
+| `phonemizer`        | 3.6.0    | local / transitive | GPL-3.0-or-later (GPLv3+)                                                   |
+| `espeakng-loader`   | 0.2.4    | local / transitive | Not declared in installed package metadata; bundles/loads eSpeak NG (GPLv3) |
+| `attrs`             | 26.1.0   | local / transitive | MIT                                                                         |
+| `cloudpickle`       | 3.1.3    | local / transitive | BSD-3-Clause                                                                |
+| `dlinfo`            | 2.0.0    | local / transitive | MIT                                                                         |
+| `flatbuffers`       | 26.12.11 | local / transitive | Apache-2.0                                                                  |
+| `joblib`            | 1.6.0    | local / transitive | BSD-3-Clause                                                                |
+| `packaging`         | 26.4     | local / transitive | Apache-2.0 OR BSD-2-Clause                                                  |
+| `protobuf`          | 7.37.0   | local / transitive | BSD-3-Clause                                                                |
+| `typing_extensions` | 4.16.0   | local / transitive | PSF-2.0                                                                     |
+
+Local-only external tools (not redistributed, not in the app bundle, not
+required at app runtime):
+
+| Tool                 | Version used locally                | Licence | Notes                                                                                          |
+| -------------------- | ----------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `ffmpeg` / `ffprobe` | 8.1.1                               | GPLv3   | Resampling, gain/limiter, MP3 encoding, probing, loudness measurement; local-only build tools. |
+| eSpeak NG            | bundled via `espeakng-loader` 0.2.4 | GPLv3   | Phonemization for the local tool only; not distributed with the app.                           |
+| `phonemizer`         | 3.6.0                               | GPLv3+  | Python phonemization wrapper installed only in the local venv; not distributed with the app.   |
+
+The Kokoro-82M model weights themselves are Apache-2.0, and the generated MP3
+clips/manifest are committed story assets.
+
+`phonemizer` (GPLv3+) and eSpeak NG (GPLv3) are local-only build dependencies
+in the isolated venv; they are not redistributed, not part of `dist/`, and not
+required by the app runtime. `kokoro-onnx`, `onnxruntime`, `numpy` and the
+other transitive packages are likewise local-only. No credentials or secrets
+are needed.
 
 ## Application code
 

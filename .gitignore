@@ -30,3 +30,11 @@ Thumbs.db
 # Environment files
 .env
 .env.*
+
+# Narration tool local environment, model weights, caches, and scratch files
+tools/narrate/.venv/
+tools/narrate/models/
+tools/narrate/.cache/
+tools/narrate/tmp/
+tools/narrate/**/__pycache__/
+tools/narrate/**/*.pyc

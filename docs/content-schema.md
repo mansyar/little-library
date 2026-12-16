@@ -214,12 +214,12 @@ The schema modules are pure TypeScript with **zero Node-only imports and zero br
 
 1. Add `stories/<story-id>/book.json` with `schemaVersion: 1`, metadata, optional `source` provenance, and exactly 10 ordered pages (`cover`, `page-1`…`page-8`, `end`). Keep authoring notes out of the manifest.
 2. Add or update the sibling `stories/<story-id>/manuscript.md` with the 10 prescribed headings and required fields; keep its cover text, read-alouds, tap-moment copy, moral, and 12–24-word story pages aligned with the manifest.
-3. Optionally add narration: place a sibling `narration.json` (auto-detected) or declare `book.narration.manifest`, provide all sentence clips at `public/audio/<story-id>/<sentence-id>.mp3`, and keep sentence text, page order, word timings, and clips consistent with the book. The real story omits the optional narration reference until a narration manifest exists.
+3. Optionally add narration: place a sibling `narration.json` (auto-detected) or declare `book.narration.manifest`, provide all sentence clips at `public/audio/<story-id>/<sentence-id>.mp3`, and keep sentence text, page order, word timings, and clips consistent with the book. The real story omits the optional `book.json` narration reference and relies on sibling auto-detection of `narration.json`.
 4. Run `pnpm validate:content`, then `pnpm verify` (or `pnpm verify:full` before a PR).
 
 ### Reference examples
 
-- Real story: [`stories/tortoise-and-hare/book.json`](../stories/tortoise-and-hare/book.json), its [`manuscript.md`](../stories/tortoise-and-hare/manuscript.md), and [`story-brief.md`](../stories/tortoise-and-hare/story-brief.md). It has 10 pages, reserved `tortoise-and-hare-<page-id>` scene keys, a composed cover read-aloud, a moral end page, and no optional narration manifest yet.
+- Real story: [`stories/tortoise-and-hare/book.json`](../stories/tortoise-and-hare/book.json), its [`manuscript.md`](../stories/tortoise-and-hare/manuscript.md), and [`story-brief.md`](../stories/tortoise-and-hare/story-brief.md). It has 10 pages, reserved `tortoise-and-hare-<page-id>` scene keys, a composed cover read-aloud, a moral end page, and a sibling `narration.json` manifest with 32 committed sentence clips (auto-detected and validated).
 - Valid fixture with narration: `tests/fixtures/books/fixture-pond/` (`book.json`, `manuscript.md`, `narration.json`, and synthetic clips under `public/audio/fixture-pond/`).
 - Invalid fixtures: `tests/fixtures/books/invalid/`.
 - Unit tests: `tests/unit/book-schema.test.ts` and `tests/unit/validate-books.test.ts`.
