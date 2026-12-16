@@ -1,10 +1,16 @@
 <script lang="ts">
   import type { CalmState } from '../../lib/motion/index.ts';
-  import type { StoryPage } from '../../lib/book/index.ts';
-  import type { LibraryStory } from '../../lib/reader/index.ts';
-  import { formatPageIndicator, getStoryPageNavigation } from '../../lib/reader/index.ts';
+  import type { NarrationSentence, StoryPage } from '../../lib/book/index.ts';
+  import type { LibraryStory, NarrationControlsView } from '../../lib/reader/index.ts';
+  import {
+    UNAVAILABLE_NARRATION_CONTROLS,
+    buildReadAlongTokens,
+    formatPageIndicator,
+    getStoryPageNavigation,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import NarrationControls from './NarrationControls.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -16,6 +22,10 @@
     readonly calm?: boolean;
     readonly calmState?: CalmState;
     readonly onToggleCalm?: () => void;
+    readonly narration?: NarrationControlsView;
+    readonly narrationSentences?: readonly NarrationSentence[];
+    readonly currentSentenceId?: string | null;
+    readonly currentWordIndex?: number;
   }
 
   let {
@@ -25,10 +35,17 @@
     calm = false,
     calmState = DEFAULT_CALM_STATE,
     onToggleCalm = () => {},
+    narration = UNAVAILABLE_NARRATION_CONTROLS,
+    narrationSentences = [],
+    currentSentenceId = null,
+    currentWordIndex = -1,
   }: StoryPageViewProps = $props();
 
   const indicator = $derived(formatPageIndicator(pageNumber));
   const navigation = $derived(getStoryPageNavigation(story.id, pageNumber));
+  const readAlongTokens = $derived(
+    buildReadAlongTokens(page.readAloud, narrationSentences, currentSentenceId, currentWordIndex),
+  );
 </script>
 
 <section
@@ -50,7 +67,15 @@
       </div>
     </header>
     <article class="reader-panel story-panel">
-      <p class="reader-body story-read-aloud">{page.readAloud}</p>
+      <p class="reader-body story-read-aloud">
+        {#each readAlongTokens as token (token.index)}{#if token.kind === 'word'}<span
+              class="story-read-aloud__word"
+              class:story-read-aloud__word--active={token.highlighted}
+            >
+              {token.text}
+            </span>{:else}{token.text}{/if}{/each}
+      </p>
+      <NarrationControls {narration} />
       <nav class="reader-actions story-controls" aria-label={UI_STRINGS.storyPage.controlsLabel}>
         <a class="reader-action reader-action--quiet" href={navigation.back.href} tabindex="0">
           {UI_STRINGS.storyPage.back}

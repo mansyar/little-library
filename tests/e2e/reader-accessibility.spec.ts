@@ -1,6 +1,14 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import {
+  advanceAudio,
+  getAudioSnapshot,
+  installAudioStub,
+  midWordMs,
+  queueAudioPlayFailure,
+  sentencesForPage,
+} from './audio-fixtures';
+import {
   expectMinimumTargetSizes,
   expectNoHorizontalOverflow,
   storyBook,
@@ -116,8 +124,18 @@ test.describe('reader accessibility and responsive layout', () => {
     expect(firstFocus?.outlineWidth ?? 0).toBeGreaterThanOrEqual(3);
     expect(firstFocus?.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
 
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    let reachedNext = false;
+    for (let step = 0; step < 8; step += 1) {
+      await page.keyboard.press('Tab');
+      const label = await page.evaluate(() =>
+        (document.activeElement?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      );
+      if (label === 'Next') {
+        reachedNext = true;
+        break;
+      }
+    }
+    expect(reachedNext).toBe(true);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
     await expect(page.getByText('Page 4 of 8', { exact: true })).toBeVisible();
@@ -279,6 +297,105 @@ test.describe('reader accessibility and responsive layout', () => {
         ).toEqual({ calm: false, version: 1 });
       }
     }
+  });
+
+  test('exposes narration names and states and keeps axe clean through playback, highlight, muted and error states', async ({
+    page,
+  }) => {
+    await installAudioStub(page);
+    const narrationPages = [
+      { name: 'cover', path: storyPath },
+      { name: 'story page', path: `${storyPath}/page-3` },
+      { name: 'end page', path: `${storyPath}/end` },
+    ];
+
+    for (const view of narrationPages) {
+      await page.goto(view.path);
+      await expect(page.getByRole('group', { name: 'Read-aloud controls' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Listen to this page', exact: true }),
+      ).toBeEnabled();
+      await expect(
+        page.getByRole('button', { name: 'Replay this page from the start', exact: true }),
+      ).toBeEnabled();
+      const sound = page.getByRole('button', { name: 'Sound On', exact: true });
+      await expect(sound).toHaveAttribute('aria-pressed', 'true');
+      await expect(sound).toContainText('On');
+    }
+    expect((await getAudioSnapshot(page)).playCalls).toBe(0);
+
+    const seriousViolations: Array<{
+      state: string;
+      id: string;
+      impact: string | null;
+      nodes: string[];
+    }> = [];
+    const analyzeState = async (state: string): Promise<void> => {
+      const results = await new AxeBuilder({ page }).analyze();
+      for (const violation of results.violations) {
+        if (violation.impact === 'serious' || violation.impact === 'critical') {
+          seriousViolations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            state,
+          });
+        }
+      }
+    };
+
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    const page3First = sentencesForPage('page-3')[0];
+    if (page3First === undefined) {
+      throw new Error('Fixture narration is missing page-3 first sentence');
+    }
+    await analyzeState('idle');
+
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    const pause = page.getByRole('button', { name: 'Pause narration', exact: true });
+    await expect(pause).toBeVisible();
+    await advanceAudio(page, midWordMs(page3First, 2));
+    await expect(page.locator('.story-read-aloud__word--active')).toHaveText(
+      page3First.words[2]?.text ?? '',
+    );
+    await analyzeState('playing-highlighted');
+
+    await pause.click();
+    const resume = page.getByRole('button', { name: 'Resume narration', exact: true });
+    await expect(resume).toBeVisible();
+    await analyzeState('paused');
+
+    await resume.click();
+    await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible();
+
+    const soundOn = page.getByRole('button', { name: 'Sound On', exact: true });
+    await soundOn.click();
+    const soundOff = page.getByRole('button', { name: 'Sound Off', exact: true });
+    await expect(soundOff).toHaveAttribute('aria-pressed', 'false');
+    await expect(soundOff).toContainText('Off');
+    await expect(
+      page.getByRole('button', { name: 'Listen to this page', exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Replay this page from the start', exact: true }),
+    ).toBeDisabled();
+    await analyzeState('muted');
+
+    await soundOff.click();
+    const soundRestored = page.getByRole('button', { name: 'Sound On', exact: true });
+    await expect(soundRestored).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByRole('button', { name: 'Listen to this page', exact: true }),
+    ).toBeEnabled();
+    await queueAudioPlayFailure(page, { kind: 'reject', name: 'NotAllowedError' });
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      'Narration could not play right now. Tap Listen to try again.',
+    );
+    await analyzeState('error');
+
+    expect(seriousViolations).toEqual([]);
   });
 
   test('disables nook breathing and control transitions under reduced motion', async ({ page }) => {

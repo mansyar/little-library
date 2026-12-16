@@ -1,10 +1,16 @@
 <script lang="ts">
   import type { CalmState } from '../../lib/motion/index.ts';
   import type { EndPage } from '../../lib/book/index.ts';
-  import type { LibraryStory } from '../../lib/reader/index.ts';
-  import { createCoverRoute, deriveEndPageCopy, hrefForRoute } from '../../lib/reader/index.ts';
+  import type { LibraryStory, NarrationControlsView } from '../../lib/reader/index.ts';
+  import {
+    UNAVAILABLE_NARRATION_CONTROLS,
+    createCoverRoute,
+    deriveEndPageCopy,
+    hrefForRoute,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import NarrationControls from './NarrationControls.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -15,6 +21,7 @@
     readonly calm?: boolean;
     readonly calmState?: CalmState;
     readonly onToggleCalm?: () => void;
+    readonly narration?: NarrationControlsView;
   }
 
   let {
@@ -23,6 +30,7 @@
     calm = false,
     calmState = DEFAULT_CALM_STATE,
     onToggleCalm = () => {},
+    narration = UNAVAILABLE_NARRATION_CONTROLS,
   }: EndViewProps = $props();
 
   const copy = $derived(deriveEndPageCopy(endPage));
@@ -65,6 +73,7 @@
           {UI_STRINGS.endPage.backToLibrary}
         </a>
       </div>
+      <NarrationControls {narration} />
     </article>
   </div>
 </section>

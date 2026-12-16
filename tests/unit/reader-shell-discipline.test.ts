@@ -112,6 +112,37 @@ describe('reader art and token discipline', () => {
     expect(readerCss.content).toContain('outline: 0.25rem solid var(--art-ui-focus)');
     expect(readerCss.content).toContain('prefers-reduced-motion: reduce');
   });
+
+  it('renders narration controls as native buttons with centralised copy and pressed state', () => {
+    const controls = componentSources.find((file) =>
+      file.path.endsWith('/NarrationControls.svelte'),
+    );
+    if (controls === undefined) {
+      throw new Error('Missing reader narration controls component');
+    }
+    expect(controls.content).toContain('<button');
+    expect(controls.content).toContain('type="button"');
+    expect(controls.content).toContain('onclick=');
+    expect(controls.content).toContain('aria-label=');
+    expect(controls.content).toContain('aria-pressed=');
+    expect(controls.content).toContain('role="group"');
+    expect(controls.content).toContain('UI_STRINGS.narration.');
+    expectNoMatch(controls, />\s*(?:Listen|Pause|Resume|Replay|Sound)\s*</);
+    expect(readerCss.content).toContain('.narration-action:disabled');
+    expect(readerCss.content).toContain('min-height: var(--layout-reader-action-min)');
+  });
+
+  it('highlights read-along words without changing text or relying on colour alone', () => {
+    const storyPage = componentSources.find((file) => file.path.endsWith('/StoryPageView.svelte'));
+    if (storyPage === undefined) {
+      throw new Error('Missing StoryPageView component');
+    }
+    expect(storyPage.content).toContain('buildReadAlongTokens');
+    expect(storyPage.content).toContain('class:story-read-aloud__word--active');
+    expect(readerCss.content).toContain('.story-read-aloud__word--active');
+    expect(readerCss.content).toContain('text-decoration-line: underline');
+    expect(readerCss.content).toContain('overflow: visible');
+  });
 });
 
 describe('reader parallax layers, calm toggle and motion token discipline', () => {

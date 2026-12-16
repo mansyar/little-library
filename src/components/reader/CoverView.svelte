@@ -1,9 +1,19 @@
 <script lang="ts">
   import type { CalmState } from '../../lib/motion/index.ts';
-  import type { ContinueReadingTarget, LibraryStory } from '../../lib/reader/index.ts';
-  import { createStoryRoute, getCoverPage, hrefForRoute } from '../../lib/reader/index.ts';
+  import type {
+    ContinueReadingTarget,
+    LibraryStory,
+    NarrationControlsView,
+  } from '../../lib/reader/index.ts';
+  import {
+    UNAVAILABLE_NARRATION_CONTROLS,
+    createStoryRoute,
+    getCoverPage,
+    hrefForRoute,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import NarrationControls from './NarrationControls.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -14,6 +24,8 @@
     readonly calm?: boolean;
     readonly calmState?: CalmState;
     readonly onToggleCalm?: () => void;
+    readonly narration?: NarrationControlsView;
+    readonly onStartStory?: () => void;
   }
 
   let {
@@ -22,6 +34,8 @@
     calm = false,
     calmState = DEFAULT_CALM_STATE,
     onToggleCalm = () => {},
+    narration = UNAVAILABLE_NARRATION_CONTROLS,
+    onStartStory,
   }: CoverViewProps = $props();
 
   const cover = $derived(getCoverPage(story.manifest));
@@ -58,6 +72,7 @@
             class="reader-action reader-action--primary"
             href={hrefForRoute(createStoryRoute(story.id, 1))}
             tabindex="0"
+            onclick={() => onStartStory?.()}
           >
             {UI_STRINGS.cover.startStory}
           </a>
@@ -71,6 +86,7 @@
             </a>
           {/if}
         </div>
+        <NarrationControls {narration} />
       </article>
     </div>
   </div>
