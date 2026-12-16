@@ -20,10 +20,23 @@ function compareStories(left: LibraryStory, right: LibraryStory): number {
   return compareText(left.title, right.title) || compareText(left.id, right.id);
 }
 
+function parseStoryModule(moduleValue: unknown): unknown {
+  if (typeof moduleValue !== 'string') {
+    return moduleValue;
+  }
+
+  try {
+    return JSON.parse(moduleValue) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Validates story modules and returns a deterministic title-then-id sorted library.
- * Entries are processed in source-path order; invalid manifests are excluded and the
- * first valid manifest for a duplicate story id wins.
+ * Raw JSON module text is parsed guardedly before schema validation; entries are processed
+ * in source-path order, invalid manifests are excluded and the first valid manifest for a
+ * duplicate story id wins.
  */
 export function buildLibraryFromModules(modules: StoryModuleMap): LibraryStory[] {
   const sourcePaths = Object.keys(modules).toSorted(compareText);
@@ -31,7 +44,7 @@ export function buildLibraryFromModules(modules: StoryModuleMap): LibraryStory[]
   const seenStoryIds = new Set<string>();
 
   for (const sourcePath of sourcePaths) {
-    const result = BookManifestSchema.safeParse(modules[sourcePath]);
+    const result = BookManifestSchema.safeParse(parseStoryModule(modules[sourcePath]));
     if (!result.success) {
       continue;
     }
@@ -56,6 +69,7 @@ export function buildLibraryFromModules(modules: StoryModuleMap): LibraryStory[]
 
 const storyBookModules: StoryModuleMap = import.meta.glob('../../../stories/*/book.json', {
   eager: true,
+  query: '?raw',
   import: 'default',
 });
 

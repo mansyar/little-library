@@ -80,6 +80,20 @@ describe('library discovery and validation', () => {
     expect(library[0]?.id).toBe('valid-story');
   });
 
+  it('excludes malformed JSON module text and keeps valid raw manifests', () => {
+    const validRaw = readFileSync(
+      join(process.cwd(), 'stories', 'tortoise-and-hare', 'book.json'),
+      'utf8',
+    );
+    const library = buildLibraryFromModules({
+      '../../stories/broken-json/book.json': '{not json',
+      '../../stories/valid-raw/book.json': validRaw,
+    });
+
+    expect(library).toHaveLength(1);
+    expect(library[0]?.id).toBe('tortoise-and-hare');
+  });
+
   it('keeps the first valid manifest by sorted source path for duplicate ids', () => {
     const library = buildLibraryFromModules({
       '../../stories/z-copy/book.json': createStory('same-story', 'Z Copy Title'),

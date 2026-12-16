@@ -3,6 +3,51 @@
   // shapes only; story title/subtitle are HTML overlays in the card.
 </script>
 
+{#snippet daisy()}
+  <ellipse cx="0" cy="-18" rx="8" ry="15" fill="var(--art-meadow-white)" />
+  <ellipse
+    cx="17"
+    cy="-6"
+    rx="8"
+    ry="15"
+    transform="rotate(60 17 -6)"
+    fill="var(--art-meadow-white)"
+  />
+  <ellipse
+    cx="17"
+    cy="14"
+    rx="8"
+    ry="15"
+    transform="rotate(120 17 14)"
+    fill="var(--art-meadow-white)"
+  />
+  <ellipse
+    cx="0"
+    cy="20"
+    rx="8"
+    ry="15"
+    transform="rotate(180 0 20)"
+    fill="var(--art-meadow-white)"
+  />
+  <ellipse
+    cx="-17"
+    cy="14"
+    rx="8"
+    ry="15"
+    transform="rotate(240 -17 14)"
+    fill="var(--art-meadow-white)"
+  />
+  <ellipse
+    cx="-17"
+    cy="-6"
+    rx="8"
+    ry="15"
+    transform="rotate(300 -17 -6)"
+    fill="var(--art-meadow-white)"
+  />
+  <circle r="9" fill="var(--art-meadow-gold)" />
+{/snippet}
+
 <svg
   class="book-cover-art"
   viewBox="0 0 600 800"
@@ -125,13 +170,13 @@
   </g>
   <g>
     <g transform="translate(118 652) scale(0.85)">
-      <use href="#cover-daisy" />
+      {@render daisy()}
     </g>
     <g transform="translate(520 742) scale(0.95)">
-      <use href="#cover-daisy" />
+      {@render daisy()}
     </g>
     <g transform="translate(354 760) scale(0.7)">
-      <use href="#cover-daisy" />
+      {@render daisy()}
     </g>
   </g>
   <path
@@ -142,52 +187,6 @@
     d="M 640 840 C 566 740 514 716 476 730 C 438 744 464 786 420 782 C 392 780 388 806 356 840 Z"
     fill="var(--art-depth-foreground)"
   />
-  <defs>
-    <g id="cover-daisy">
-      <ellipse cx="0" cy="-18" rx="8" ry="15" fill="var(--art-meadow-white)" />
-      <ellipse
-        cx="17"
-        cy="-6"
-        rx="8"
-        ry="15"
-        transform="rotate(60 17 -6)"
-        fill="var(--art-meadow-white)"
-      />
-      <ellipse
-        cx="17"
-        cy="14"
-        rx="8"
-        ry="15"
-        transform="rotate(120 17 14)"
-        fill="var(--art-meadow-white)"
-      />
-      <ellipse
-        cx="0"
-        cy="20"
-        rx="8"
-        ry="15"
-        transform="rotate(180 0 20)"
-        fill="var(--art-meadow-white)"
-      />
-      <ellipse
-        cx="-17"
-        cy="14"
-        rx="8"
-        ry="15"
-        transform="rotate(240 -17 14)"
-        fill="var(--art-meadow-white)"
-      />
-      <ellipse
-        cx="-17"
-        cy="-6"
-        rx="8"
-        ry="15"
-        transform="rotate(300 -17 -6)"
-        fill="var(--art-meadow-white)"
-      />
-      <circle r="9" fill="var(--art-meadow-gold)" />
-    </g>
-  </defs>
 </svg>
 
 <style>

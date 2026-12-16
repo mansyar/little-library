@@ -5,11 +5,11 @@
 - **Branch:** `feat/20261216-reader-shell`
 - **Range:** `88cd31d2d3dc2eafe20a45900fff609bcc47d9cb..88085b1`
 - **Date:** `2026-12-16`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS` (initial round-1 verdict `PASS WITH FINDINGS`; both Medium/Low findings resolved below; no Critical/High)
 
 ## Summary
 
-The library-first reader shell meets the functional, non-functional, and acceptance requirements in `spec.md`: eager manifest discovery, canonical History routing, full reader journeys, keyboard/swipe navigation, accessible responsive layouts, progress persistence with safe fallbacks, self-hosted typography, budgets, PWA precache and Linux-canonical visual baselines all pass the full gate. Two non-blocking findings remain: malformed JSON syntax in a `book.json` module is not excluded by the discovery boundary (Medium), and `BookCoverArt` reuses one SVG `<defs>` id per card (Low). The documented visual glyph-capture deviation is accepted: it preserves text layout geometry and E2E asserts visible copy, fonts, titles and focus.
+The library-first reader shell meets the functional, non-functional, and acceptance requirements in `spec.md`: eager manifest discovery, canonical History routing, full reader journeys, keyboard/swipe navigation, accessible responsive layouts, progress persistence with safe fallbacks, self-hosted typography, budgets, PWA precache and Linux-canonical visual baselines all pass the full gate. Two non-blocking findings were reported: malformed JSON syntax in a `book.json` module was not excluded by the discovery boundary (Medium), and `BookCoverArt` reused one SVG `<defs>` id per card (Low). Both were resolved in the round-1 review-fix fast path and verified with `pnpm verify:full`; no findings remain. The documented visual glyph-capture deviation is accepted: it preserves text layout geometry and E2E asserts visible copy, fonts, titles and focus.
 
 ## Verification
 
@@ -34,7 +34,7 @@ Freshness reuse: `pnpm verify:full` exited 0 at `17b9fe5`; `1135cea` is docs-onl
 | ID | Implemented by | Verified by | Status |
 | --- | --- | --- | --- |
 | FR-1 | P2.T1 | `tests/e2e/reader-shell.spec.ts`, `tests/unit/reader-shell-discipline.test.ts`, `tests/visual/reader-shell.spec.ts` | covered |
-| FR-2 | P1.T1, P2.T1 | `tests/unit/reader-library.test.ts`, `tests/unit/reader-library-render.test.ts`, `tests/e2e/reader-shell.spec.ts` | partial — F1 |
+| FR-2 | P1.T1, P2.T1 | `tests/unit/reader-library.test.ts`, `tests/unit/reader-library-render.test.ts`, `tests/e2e/reader-shell.spec.ts` | covered (F1 resolved) |
 | FR-3 | P2.T2, P2.T4 | `tests/e2e/reader-shell.spec.ts`, `tests/unit/reader-copy.test.ts` | covered |
 | FR-4 | P2.T2 | `tests/e2e/reader-shell.spec.ts`, `tests/unit/reader-copy.test.ts` | covered |
 | FR-5 | P1.T4, P2.T2 | `tests/e2e/reader-shell.spec.ts`, `tests/unit/reader-copy.test.ts` | covered |
@@ -50,9 +50,9 @@ Freshness reuse: `pnpm verify:full` exited 0 at `17b9fe5`; `1135cea` is docs-onl
 | NFR-4 | P1, P3.T3 | `tests/unit/reader-*.test.ts`, `pnpm test:coverage` | covered |
 | NFR-5 | P2.T1, P2.T5 | `tests/unit/reader-shell-discipline.test.ts`, `tests/e2e/reader-accessibility.spec.ts` | covered |
 | NFR-6 | P2.T5, P3.T1 | `tests/e2e/**`, `tests/visual/reader-shell.spec.ts`, Linux baselines | covered |
-| NFR-7 | P1.T1, P2.T1, P3.T3 | `tests/unit/reader-*.test.ts`, `tests/e2e/reader-shell.spec.ts` | covered with F2 |
+| NFR-7 | P1.T1, P2.T1, P3.T3 | `tests/unit/reader-*.test.ts`, `tests/e2e/reader-shell.spec.ts` | covered (F2 resolved) |
 | AC-1 | P2.T1, P2.T5 | `tests/e2e/reader-shell.spec.ts`, `library.png` | covered |
-| AC-2 | P1.T1, P1.T2, P3.T3 | `tests/unit/reader-library.test.ts`, `tests/unit/reader-library-render.test.ts` | covered with F1 |
+| AC-2 | P1.T1, P1.T2, P3.T3 | `tests/unit/reader-library.test.ts`, `tests/unit/reader-library-render.test.ts` | covered (F1 resolved) |
 | AC-3 | P2.T2, P2.T4 | `tests/e2e/reader-shell.spec.ts`, `cover.png` | covered |
 | AC-4 | P2.T2, P2.T4 | `tests/e2e/reader-shell.spec.ts`, `story-page.png` | covered |
 | AC-5 | P1.T4, P2.T2, P2.T4 | `tests/e2e/reader-shell.spec.ts`, `end-page.png` | covered |
@@ -93,6 +93,12 @@ Freshness reuse: `pnpm verify:full` exited 0 at `17b9fe5`; `1135cea` is docs-onl
   - **Requirement:** NFR-7.
   - **Test gap:** `reader-library-render.test.ts` only renders the empty library.
 
+## Resolution
+
+- **F1 resolved** in the round-1 review-fix commit: `src/lib/reader/library.ts` uses Vite eager `?raw` imports and parses each module inside `try/catch` before schema validation; `tests/unit/reader-library.test.ts` covers malformed JSON text alongside valid raw manifest text.
+- **F2 resolved** in the round-1 review-fix commit: `src/components/reader/BookCoverArt.svelte` renders daisy geometry via a local snippet without shared SVG ids; `tests/unit/reader-library-render.test.ts` renders two stories and verifies card count, unique ids and absence of `cover-daisy`.
+- Evidence: `conductor/tracks/20261216-reader-shell/verification/phase-R1.md` — targeted tests pass and `pnpm verify:full` exits 0 (281 unit tests; E2E 137 passed / 3 Chromium-only skips; visual 4/4; JS 56.58 kB gzip, CSS 3.89 kB gzip).
+
 ## Overrides
 
 - None.
@@ -118,3 +124,4 @@ Narration/AudioController/Sound toggle (RM-9), motion/parallax/transitions/calm-
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 1 | 0 |
+| 1 (after fixes) | PASS | 0 | 0 | 0 | 0 | 2 |
