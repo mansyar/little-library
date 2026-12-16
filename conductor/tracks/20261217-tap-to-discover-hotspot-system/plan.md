@@ -39,28 +39,31 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8; NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7; AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
 - **Touches:** `src/components/reader/TapHotspot.svelte`, `src/components/reader/StoryPageView.svelte`, `src/App.svelte`, `src/styles/reader.css`, `src/lib/ui-strings.ts`, `src/lib/reader/index.ts`, `tests/unit/hotspot-ui.test.ts`, `tests/unit/reader-ui-strings.test.ts`, `tests/unit/reader-shell-discipline.test.ts`, `tests/e2e/reader-hotspots.spec.ts`, `tests/e2e/reader-accessibility.spec.ts`, `tests/visual/reader-shell.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 49ab9fe
+- **Evidence:** conductor/tracks/20261217-tap-to-discover-hotspot-system/verification/phase-2.md
 
-- [ ] **P2.T1: Render native hotspot control, persistent caption and polite live status** — covers: FR-1, FR-4, FR-8; NFR-1, NFR-5; AC-1, AC-2, AC-5
-  - [ ] **P2.T1.1: Add `TapHotspot.svelte` native `<button type="button">`** with manifest accessibleLabel, `aria-describedby` caption id, visible cue mark, ≥64×64 px target and slice-aligned projection over the placeholder stage.
-  - [ ] **P2.T1.2: Render persistent `.story-tap-caption` HTML text in the story panel** and a polite `aria-live` status that re-announces the manifest caption on each activation (including repeats).
-  - [ ] **P2.T1.3: Render exactly one hotspot on `page-1`..`page-8` and none on cover/end**, preserving focus order and existing reader controls.
-- [ ] **P2.T2: Build placeholder interactive cue/response visuals and calm equivalents** — covers: FR-2, FR-3, FR-5; NFR-1, NFR-2, NFR-5; AC-2, AC-3, AC-4
-  - [ ] **P2.T2.1: Add token-SVG cue/response layer aligned to the placeholder stage viewBox** with visible glow/ring + shape cue and gentle slow non-flashing idle shimmer.
-  - [ ] **P2.T2.2: Implement all 8 page-specific placeholder response visuals** (butterfly flutter, bluebird bob/notes, daisy sway/petals, leaf drift, snail peek/sparkles, bell swing/rings, basket shower, clover glow/sparkles) using transform/opacity-only motion tokens through `motion/mini` or CSS equivalents.
-  - [ ] **P2.T2.3: Add calm/reduced-motion equivalents and `data-calm` overrides** (steady glow/held pose/gentle fade, no loops/trails/bounce) and ensure decorative SVG is aria-hidden.
-- [ ] **P2.T3: Wire lifecycle, calm, navigation and visibility in the reader** — covers: FR-5, FR-7, FR-8; NFR-3, NFR-4; AC-3, AC-4, AC-7, AC-8
-  - [ ] **P2.T3.1: Connect `StoryPageView`/`TapHotspot` to the lifecycle controller keyed by page** so leaving/re-entering, Read again, history changes and hidden tabs cancel/reset without progress writes or navigation.
-  - [ ] **P2.T3.2: Preserve keyboard/touch/swipe behavior** (Enter/Space activation, arrow-key page navigation, swipe starting on hotspot ignored as page swipe) and integration with existing motion/calm state.
-- [ ] **P2.T4: Wire shared-Sound-gated synthesized cue audio** — covers: FR-6, FR-7, FR-8; NFR-2, NFR-3; AC-6, AC-7, AC-8
-  - [ ] **P2.T4.1: Pass existing Sound on/off state from `App`/`StoryPageView` to the hotspot** without new storage keys or toggles; a tap is its own gesture unlock when Sound is on; no cue on arrival.
-  - [ ] **P2.T4.2: Cancel cue on repeat/page/route/hidden/reset**, swallow audio failures silently, and keep narration/read-along untouched.
-- [ ] **P2.T5: Centralize hotspot copy and add UI/view-model unit tests** — covers: FR-1, FR-4, FR-8; NFR-1, NFR-4, NFR-5, NFR-7; AC-2, AC-5
-  - [ ] **P2.T5.1: Add hotspot labels/status copy to `UI_STRINGS`** and extend `reader-ui-strings.test.ts` + `hotspot-ui.test.ts` for markup/ARIA/live/projection/calm class behavior.
-  - [ ] **P2.T5.2: Add SSR render assertions** for one hotspot + caption on story pages and zero hotspots on cover/end, with no `src/lib/art/**` or raw-hex imports.
-- [ ] **P2.T6: Add initial browser coverage and refresh visual baselines** — covers: FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8; NFR-1, NFR-2, NFR-6; AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
-  - [ ] **P2.T6.1: Add `tests/e2e/reader-hotspots.spec.ts`** covering 8-page labels/captions, activation/calm/Sound paths, repeat/reset/keyboard/swipe and extend `reader-accessibility.spec.ts` hotspot axe states.
-  - [ ] **P2.T6.2: Review and intentionally refresh Chromium visual baselines** for story cue/caption states and add activated/calm frames.
+- [x] **P2.T1: Render native hotspot control, persistent caption and polite live status** — covers: FR-1, FR-4, FR-8; NFR-1, NFR-5; AC-1, AC-2, AC-5
+  - [x] **P2.T1.1: Add `TapHotspot.svelte` native `<button type="button">`** with manifest accessibleLabel, `aria-describedby` caption id, visible cue mark, ≥64×64 px target and slice-aligned projection over the placeholder stage.
+  - [x] **P2.T1.2: Render persistent `.story-tap-caption` HTML text in the story panel** and a polite `aria-live` status that re-announces the manifest caption on each activation (including repeats).
+  - [x] **P2.T1.3: Render exactly one hotspot on `page-1`..`page-8` and none on cover/end**, preserving focus order and existing reader controls.
+- [x] **P2.T2: Build placeholder interactive cue/response visuals and calm equivalents** — covers: FR-2, FR-3, FR-5; NFR-1, NFR-2, NFR-5; AC-2, AC-3, AC-4
+  - [x] **P2.T2.1: Add token-SVG cue/response layer aligned to the placeholder stage viewBox** with visible glow/ring + shape cue and gentle slow non-flashing idle shimmer.
+  - [x] **P2.T2.2: Implement all 8 page-specific placeholder response visuals** (butterfly flutter, bluebird bob/notes, daisy sway/petals, leaf drift, snail peek/sparkles, bell swing/rings, basket shower, clover glow/sparkles) using transform/opacity-only motion tokens through `motion/mini` or CSS equivalents.
+  - [x] **P2.T2.3: Add calm/reduced-motion equivalents and `data-calm` overrides** (steady glow/held pose/gentle fade, no loops/trails/bounce) and ensure decorative SVG is aria-hidden.
+- [x] **P2.T3: Wire lifecycle, calm, navigation and visibility in the reader** — covers: FR-5, FR-7, FR-8; NFR-3, NFR-4; AC-3, AC-4, AC-7, AC-8
+  - [x] **P2.T3.1: Connect `StoryPageView`/`TapHotspot` to the lifecycle controller keyed by page** so leaving/re-entering, Read again, history changes and hidden tabs cancel/reset without progress writes or navigation.
+  - [x] **P2.T3.2: Preserve keyboard/touch/swipe behavior** (Enter/Space activation, arrow-key page navigation, swipe starting on hotspot ignored as page swipe) and integration with existing motion/calm state.
+- [x] **P2.T4: Wire shared-Sound-gated synthesized cue audio** — covers: FR-6, FR-7, FR-8; NFR-2, NFR-3; AC-6, AC-7, AC-8
+  - [x] **P2.T4.1: Pass existing Sound on/off state from `App`/`StoryPageView` to the hotspot** without new storage keys or toggles; a tap is its own gesture unlock when Sound is on; no cue on arrival.
+  - [x] **P2.T4.2: Cancel cue on repeat/page/route/hidden/reset**, swallow audio failures silently, and keep narration/read-along untouched.
+- [x] **P2.T5: Centralize hotspot copy and add UI/view-model unit tests** — covers: FR-1, FR-4, FR-8; NFR-1, NFR-4, NFR-5, NFR-7; AC-2, AC-5
+  - [x] **P2.T5.1: Add hotspot labels/status copy to `UI_STRINGS`** and extend `reader-ui-strings.test.ts` + `hotspot-ui.test.ts` for markup/ARIA/live/projection/calm class behavior.
+  - [x] **P2.T5.2: Add SSR render assertions** for one hotspot + caption on story pages and zero hotspots on cover/end, with no `src/lib/art/**` or raw-hex imports.
+- [x] **P2.T6: Add initial browser coverage and refresh visual baselines** — covers: FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8; NFR-1, NFR-2, NFR-6; AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
+  - [x] **P2.T6.1: Add `tests/e2e/reader-hotspots.spec.ts`** covering 8-page labels/captions, activation/calm/Sound paths, repeat/reset/keyboard/swipe and extend `reader-accessibility.spec.ts` hotspot axe states.
+  - [x] **P2.T6.2: Review and intentionally refresh Chromium visual baselines** for story cue/caption states and add activated/calm frames.
 
 ## Phase 3: Cross-Browser Hardening, Documentation & Visual Review
 
