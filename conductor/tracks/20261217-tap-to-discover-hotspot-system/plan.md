@@ -72,20 +72,23 @@
 - **Covers:** FR-2, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9; NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7; AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `src/components/reader/TapHotspot.svelte`, `src/components/reader/StoryPageView.svelte`, `src/styles/reader.css`, `src/lib/ui-strings.ts`, `tests/e2e/reader-hotspots.spec.ts`, `tests/e2e/reader-narration.spec.ts`, `tests/e2e/reader-motion.spec.ts`, `tests/e2e/reader-accessibility.spec.ts`, `tests/visual/reader-shell.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/`, `docs/reader-shell.md`, `README.md`, `conductor/tech-stack.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7bb88c2
+- **Evidence:** conductor/tracks/20261217-tap-to-discover-hotspot-system/verification/phase-3.md
 
-- [ ] **P3.T1: Add narration-independence and gesture-integration E2E coverage** — covers: FR-7, FR-8; NFR-3, NFR-6; AC-7
-  - [ ] **P3.T1.1: Cover Chromium + WebKit activation during narration loading/playing/paused/ended/error** asserting no pause/restart/duck, no Sound preference write and no route/progress change.
-  - [ ] **P3.T1.2: Cover pointer/touch Enter/Space, arrow-key navigation, swipe starting on/off hotspot and focus return** with existing reader-shell/narration tests green.
-- [ ] **P3.T2: Add cross-browser lifecycle and audio edge coverage** — covers: FR-5, FR-6, FR-7; NFR-1, NFR-2, NFR-3, NFR-6; AC-6, AC-8
-  - [ ] **P3.T2.1: Cover OS reduced-motion/in-app calm toggles mid-idle/mid-response, rapid repeat taps and visibility hidden/route reset** in both engines with deterministic audio/timers.
-  - [ ] **P3.T2.2: Assert Sound off/missing/failing Web Audio remains silent/no-error, no cue on arrival, no new storage key/precache/audio asset, and no stale callbacks.**
-- [ ] **P3.T3: Harden accessibility, focus, targets and responsive layouts** — covers: FR-2, FR-4, FR-8; NFR-1, NFR-5; AC-2, AC-3, AC-5
-  - [ ] **P3.T3.1: Run axe across library/cover/story/end normal/calm/Sound-off/responding and fix any contrast, label, focus or live-status findings** to zero serious/critical.
-  - [ ] **P3.T3.2: Verify ≥64×64 px targets, caption wrapping/no-overflow and focus order at 1280×800, 1024×768 and 390×844**, adjusting only minimal component/CSS if findings appear.
-- [ ] **P3.T4: Review placeholder responses against the style bible and refresh baselines** — covers: FR-2, FR-3, FR-5; NFR-2, NFR-5, NFR-6; AC-3, AC-4
-  - [ ] **P3.T4.1: Capture baseline/response/calm frames for all 8 placeholder scenarios** and critique cues/caption readability, motion calmness and transform/opacity-only performance; tune timings/tokens minimally if needed.
-  - [ ] **P3.T4.2: Update deterministic visual tests/baselines** for cue/caption/response/calm states after deliberate review; record refreshed evidence.
-- [ ] **P3.T5: Synchronize reader, README and stack documentation** — covers: FR-9; NFR-5, NFR-7; AC-9
-  - [ ] **P3.T5.1: Update `docs/reader-shell.md`** with delivered hotspot/caption/synthesized Sound-gated cue/calm behavior and future seams for RM-12 art re-anchoring, RM-14 SFX/ducking and RM-32 hints/haptics.
-  - [ ] **P3.T5.2: Update `README.md` status/feature/verification copy and `conductor/tech-stack.md` Web Audio note**, keeping content/progress/Sound/precache contracts unchanged and internal links valid.
+- [x] **P3.T1: Add narration-independence and gesture-integration E2E coverage** — covers: FR-7, FR-8; NFR-3, NFR-6; AC-7
+  - [x] **P3.T1.1: Cover Chromium + WebKit activation during narration loading/playing/paused/ended/error** asserting no pause/restart/duck, no Sound preference write and no route/progress change.
+  - [x] **P3.T1.2: Cover pointer/touch Enter/Space, arrow-key navigation, swipe starting on/off hotspot and focus return** with existing reader-shell/narration tests green.
+- [x] **P3.T2: Add cross-browser lifecycle and audio edge coverage** — covers: FR-5, FR-6, FR-7; NFR-1, NFR-2, NFR-3, NFR-6; AC-6, AC-8
+  - [x] **P3.T2.1: Cover OS reduced-motion/in-app calm toggles mid-idle/mid-response, rapid repeat taps and visibility hidden/route reset** in both engines with deterministic audio/timers.
+  - [x] **P3.T2.2: Assert Sound off/missing/failing Web Audio remains silent/no-error, no cue on arrival, no new storage key/precache/audio asset, and no stale callbacks.**
+- [x] **P3.T3: Harden accessibility, focus, targets and responsive layouts** — covers: FR-2, FR-4, FR-8; NFR-1, NFR-5; AC-2, AC-3, AC-5
+  - [x] **P3.T3.1: Run axe across library/cover/story/end normal/calm/Sound-off/responding and fix any contrast, label, focus or live-status findings** to zero serious/critical.
+  - [x] **P3.T3.2: Verify ≥64×64 px targets, caption wrapping/no-overflow and focus order at 1280×800, 1024×768 and 390×844**, adjusting only minimal component/CSS if findings appear.
+- [x] **P3.T4: Review placeholder responses against the style bible and refresh baselines** — covers: FR-2, FR-3, FR-5; NFR-2, NFR-5, NFR-6; AC-3, AC-4
+  - [x] **P3.T4.1: Capture baseline/response/calm frames for all 8 placeholder scenarios** and critique cues/caption readability, motion calmness and transform/opacity-only performance; tune timings/tokens minimally if needed.
+  - [x] **P3.T4.2: Update deterministic visual tests/baselines** for cue/caption/response/calm states after deliberate review; record refreshed evidence.
+- [x] **P3.T5: Synchronize reader, README and stack documentation** — covers: FR-9; NFR-5, NFR-7; AC-9
+  - [x] **P3.T5.1: Update `docs/reader-shell.md`** with delivered hotspot/caption/synthesized Sound-gated cue/calm behavior and future seams for RM-12 art re-anchoring, RM-14 SFX/ducking and RM-32 hints/haptics.
+  - [x] **P3.T5.2: Update `README.md` status/feature/verification copy and `conductor/tech-stack.md` Web Audio note**, keeping content/progress/Sound/precache contracts unchanged and internal links valid.
