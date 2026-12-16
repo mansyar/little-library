@@ -1,0 +1,203 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import {
+  expectMinimumTargetSizes,
+  expectNoHorizontalOverflow,
+  storyBook,
+  storyPath,
+  trackPageHealth,
+} from './reader-fixtures';
+
+const readerViews = [
+  { name: 'library', path: '/' },
+  { name: 'cover', path: storyPath },
+  { name: 'story page', path: `${storyPath}/page-3` },
+  { name: 'end page', path: `${storyPath}/end` },
+  { name: 'not-found', path: '/stories/unknown-story' },
+] as const;
+
+test.describe('reader accessibility and responsive layout', () => {
+  test('has zero serious or critical axe violations on every reader view', async ({ page }) => {
+    const seriousViolations: Array<{
+      page: string;
+      id: string;
+      impact: string | null;
+      nodes: string[];
+    }> = [];
+
+    for (const view of readerViews) {
+      await page.goto(view.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const results = await new AxeBuilder({ page }).analyze();
+      for (const violation of results.violations) {
+        if (violation.impact === 'serious' || violation.impact === 'critical') {
+          seriousViolations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            page: view.name,
+          });
+        }
+      }
+    }
+
+    expect(seriousViolations).toEqual([]);
+  });
+
+  test('never overflows horizontally and keeps 64px targets across tablet and phone viewports', async ({
+    page,
+  }) => {
+    const viewports = [
+      { height: 800, width: 1280 },
+      { height: 768, width: 1024 },
+      { height: 844, width: 390 },
+    ];
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const view of readerViews) {
+        await page.goto(view.path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await expectMinimumTargetSizes(page);
+      }
+    }
+  });
+
+  test('keeps visible focus styles and moves focus to the main landmark after navigation', async ({
+    page,
+    baseURL,
+  }) => {
+    const health = trackPageHealth(page, baseURL);
+    await page.goto(`${storyPath}/page-3`);
+
+    await page.keyboard.press('Tab');
+    const firstFocus = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!(element instanceof HTMLElement)) {
+        return null;
+      }
+      const style = getComputedStyle(element);
+      return {
+        outlineColor: style.outlineColor,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    expect(firstFocus?.outlineStyle).toBe('solid');
+    expect(firstFocus?.outlineWidth ?? 0).toBeGreaterThanOrEqual(3);
+    expect(firstFocus?.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.getByText('Page 4 of 8', { exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('reader-main');
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('titles every view and makes every interactive control keyboard reachable with visible focus', async ({
+    page,
+  }) => {
+    const titles = new Map<string, string>([
+      ['/', 'Little Library'],
+      [storyPath, `${storyBook.title} · Little Library`],
+      [`${storyPath}/page-3`, `${storyBook.title} · Page 3 of 8 · Little Library`],
+      [`${storyPath}/end`, `${storyBook.title} · The End · Little Library`],
+      ['/stories/unknown-story', 'Page not found · Little Library'],
+    ]);
+
+    for (const view of readerViews) {
+      const expectedTitle = titles.get(view.path);
+      if (expectedTitle === undefined) {
+        throw new Error(`Missing expected title for ${view.name}`);
+      }
+      await page.goto(view.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page).toHaveTitle(expectedTitle);
+
+      const controls = await page
+        .locator('a, button')
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim()),
+        );
+      expect(controls.length, view.name).toBeGreaterThan(0);
+
+      const focusedLabels: string[] = [];
+      for (let index = 0; index < controls.length; index += 1) {
+        await page.keyboard.press('Tab');
+        const focus = await page.evaluate(() => {
+          const element = document.activeElement;
+          if (!(element instanceof HTMLElement)) {
+            return null;
+          }
+          const style = getComputedStyle(element);
+          return {
+            label: (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+            outlineColor: style.outlineColor,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: Number.parseFloat(style.outlineWidth),
+          };
+        });
+        expect(focus, view.name).not.toBeNull();
+        if (focus === null) {
+          throw new Error(`No focused control for ${view.name}`);
+        }
+        expect(focus.outlineStyle, view.name).toBe('solid');
+        expect(focus.outlineWidth, view.name).toBeGreaterThanOrEqual(3);
+        expect(focus.outlineColor, view.name).not.toBe('rgba(0, 0, 0, 0)');
+        focusedLabels.push(focus.label);
+      }
+      expect(focusedLabels, view.name).toEqual(controls);
+    }
+  });
+
+  test('disables nook breathing and control transitions under reduced motion', async ({ page }) => {
+    await page.goto('/');
+    const running = await page.evaluate(() => {
+      const beam = document.querySelector('.library-nook__beam');
+      const card = document.querySelector('.library-card');
+      return {
+        beamAnimation: beam ? getComputedStyle(beam).animationName : '',
+        cardTransition: card ? getComputedStyle(card).transitionDuration : '',
+      };
+    });
+    expect(running.beamAnimation).toBe('library-nook-breathe');
+    expect(running.cardTransition).not.toBe('0s');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const beam = document.querySelector('.library-nook__beam');
+          return beam ? getComputedStyle(beam).animationName : '';
+        }),
+      )
+      .toBe('none');
+
+    const reduced = await page.evaluate(() => {
+      const card = document.querySelector('.library-card');
+      const action = document.querySelector('.reader-action');
+      return {
+        actionTransition: action ? getComputedStyle(action).transitionDuration : '',
+        cardTransition: card ? getComputedStyle(card).transitionDuration : '',
+        matches: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      };
+    });
+    expect(reduced.matches).toBe(true);
+    expect(reduced.cardTransition).toBe('0s');
+    expect(reduced.actionTransition).toBe('0s');
+  });
+
+  test('decorative reader SVGs never embed text elements', async ({ page }) => {
+    for (const view of readerViews) {
+      await page.goto(view.path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await page.locator('svg text').count(), view.name).toBe(0);
+    }
+  });
+});

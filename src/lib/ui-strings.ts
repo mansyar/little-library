@@ -1,0 +1,49 @@
+/** Centralised, typed reader-shell copy. Story text comes only from validated manifests. */
+export const UI_STRINGS = {
+  wordmark: 'Little Library',
+  library: {
+    heading: 'Little Library',
+    regionLabel: 'Little Library bookshelf',
+    openAction: 'Open',
+    emptyHeading: 'No stories on the shelf yet',
+    emptyBody: 'Add a story to the shelf, then reload this page to see it here.',
+  },
+  cover: {
+    startStory: 'Start story',
+    continueReading: 'Continue reading',
+    backToLibrary: 'Back to library',
+    regionLabel: (title: string) => `Book cover for ${title}`,
+    actionsLabel: 'Story options',
+  },
+  storyPage: {
+    back: 'Back',
+    next: 'Next',
+    regionLabel: (title: string, indicator: string) => `${title}, ${indicator}`,
+    pageIndicator: (pageNumber: number, totalPages: number) =>
+      `Page ${pageNumber} of ${totalPages}`,
+    controlsLabel: 'Page navigation',
+  },
+  endPage: {
+    indicator: 'The End',
+    readAgain: 'Read again',
+    backToLibrary: 'Back to library',
+    moralLabel: 'Moral of the story',
+    regionLabel: (title: string) => `End of ${title}`,
+    actionsLabel: 'Story options',
+  },
+  notFound: {
+    heading: 'That page is not on the shelf',
+    body: 'We could not find that story or page. Head back to the library and pick a book to read.',
+    backToLibrary: 'Back to library',
+    regionLabel: 'Page not found',
+  },
+  documentTitles: {
+    library: 'Little Library',
+    cover: (title: string) => `${title} · Little Library`,
+    storyPage: (title: string, indicator: string) => `${title} · ${indicator} · Little Library`,
+    end: (title: string) => `${title} · The End · Little Library`,
+    notFound: 'Page not found · Little Library',
+  },
+} as const;
+
+export type UiStrings = typeof UI_STRINGS;

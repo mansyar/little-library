@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { storyBook, storyPath } from './reader-fixtures';
 
 const require = createRequire(import.meta.url);
 
@@ -117,6 +118,51 @@ test.describe('preview service worker registration', () => {
       const registrations = await navigator.serviceWorker.getRegistrations();
       await Promise.all(registrations.map((entry) => entry.unregister()));
     });
+  });
+
+  test('serves the library, deep links and page navigation offline from precache', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'offline service-worker check is Chromium-only');
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    await context.setOffline(true);
+    const libraryResponse = await page.goto('/');
+    expect(libraryResponse?.status()).toBe(200);
+    expect(libraryResponse?.fromServiceWorker()).toBe(true);
+    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+
+    const deepLinkResponse = await page.goto(`${storyPath}/page-4`);
+    expect(deepLinkResponse?.status()).toBe(200);
+    expect(deepLinkResponse?.fromServiceWorker()).toBe(true);
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page).toHaveTitle(`${storyBook.title} · Page 4 of 8 · Little Library`);
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expect(page.getByText('Page 4 of 8', { exact: true })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-5`);
+    await expect(page.getByText('Page 5 of 8', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.getByText('Page 4 of 8', { exact: true })).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
   });
 });
 

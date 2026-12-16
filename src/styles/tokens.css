@@ -64,6 +64,27 @@
   --layout-gutter: clamp(1.25rem, 4vw, 3rem);
   --layout-emblem-width: clamp(7.5rem, 18vw, 11rem);
   --layout-accent-size: clamp(12rem, 30vw, 24rem);
+
+  /* Reader shell */
+  --type-size-reader-display: clamp(2.5rem, 1.7rem + 4vw, 5rem);
+  --type-size-reader-title: clamp(1.75rem, 1.25rem + 2.2vw, 3rem);
+  --type-size-reader-body: clamp(1.125rem, 1rem + 0.65vw, 1.5rem);
+  --type-size-reader-caption: clamp(0.9375rem, 0.88rem + 0.3vw, 1.0625rem);
+  --type-line-height-reader-body: 1.65;
+  --type-line-height-reader-tight: 1.05;
+  --type-measure-reader-body: 34ch;
+  --space-reader-2xs: var(--space-2xs);
+  --space-reader-xs: var(--space-xs);
+  --space-reader-sm: var(--space-sm);
+  --space-reader-md: var(--space-md);
+  --space-reader-lg: var(--space-lg);
+  --space-reader-xl: clamp(var(--space-lg), 4vw, var(--space-2xl));
+  --radius-reader-panel: var(--radius-lg);
+  --motion-duration-fast: 160ms;
+  --layout-reader-panel-width: 56rem;
+  --layout-reader-card-width: clamp(15rem, 23vw, 19rem);
+  --layout-reader-action-min: 4rem;
+  --layout-reader-stage-inline: 12.5%;
 }
 
 :root[data-theme='dusk'] {

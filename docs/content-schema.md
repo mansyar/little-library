@@ -194,7 +194,7 @@ Import schemas, inferred types, and helpers from `src/lib/book/index.ts` (the `s
 - `primitives.ts`: `schemaVersionSchema`, `nonEmptyString`, `slugSchema`, `languageSchema`, `relativePathSchema`.
 - `helpers.ts`: `COVER_PAGE_ID`, `END_PAGE_ID`, `STORY_PAGE_COUNT` (`8`), `TOTAL_PAGE_COUNT` (`10`), `MIN_STORY_PAGE_WORDS` (`12`), `MAX_STORY_PAGE_WORDS` (`24`), `STORY_PAGE_IDS`, `storyPageId`, `sceneKeyForPage`, `clipPathForSentence`, `countWords`, `composeCoverReadAloud`, `strictRelativePathError`.
 
-The schema modules are pure TypeScript with **zero Node-only imports and zero browser globals**; their only dependency is the exact-pinned `zod` runtime package. They are safe for future reader/runtime imports without Node built-ins. They are not imported by the app entry or start screen in this track, so production bundle behavior and size are unchanged and runtime loading of `book.json` is still future work.
+The schema modules are pure TypeScript with **zero Node-only imports and zero browser globals**; their only dependency is the exact-pinned `zod` runtime package. They are imported by `src/lib/reader/library.ts` (manifest discovery via Vite eager glob, validated with `BookManifestSchema`) and by the Node content validator, with zero Node-only imports in the schema modules. Runtime discovery reads bundled `book.json` modules; runtime fetching of manifests is not used. See [Reader shell](./reader-shell.md).
 
 ### Validator CLI and API
 

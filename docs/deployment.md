@@ -117,7 +117,7 @@ Notes:
 
 ## Visual baseline regeneration and tolerance policy
 
-The committed baseline `tests/visual/__screenshots__/start-screen.spec.ts/start-screen.png` is **Linux-canonical** (generated in the pinned Playwright Linux image). Do not update it from Windows.
+The committed visual baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/` (`library.png`, `cover.png`, `story-page.png`, `end-page.png`) are **Linux-canonical** (generated in the pinned Playwright Linux image). Do not update them from Windows.
 
 ### Regeneration command
 
@@ -135,7 +135,7 @@ Pinned environment used for the committed baseline:
 - pnpm: `12.21.0`
 - Viewport: 1280×800, device scale factor 1, Chromium only, reduced motion
 
-The full container recipe and baseline checksum are recorded in `../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md`.
+The original container recipe and tolerance provenance are recorded in `../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md`. The four reader-shell baselines (library, cover, story page and end page) were regenerated in the same pinned environment; their sizes and SHA-256 hashes are recorded in the reader-shell track's `verification/phase-2.md` (archived under `../conductor/archive/20261216-reader-shell/`).
 
 ### Tolerance policy
 
@@ -146,7 +146,8 @@ Configured in `../playwright.config.visual.ts`:
 
 Rationale and bounds:
 
-- Measured Windows-vs-Linux glyph antialiasing difference is 0.157% (1,609 pixels), with zero layout shift; 0.2% is the smallest clean ratio above that noise.
+- Measured Windows-vs-Linux glyph antialiasing difference on the former start-screen baseline was 0.157% (1,609 pixels), with zero layout shift; 0.2% is the smallest clean ratio above that noise.
+- Reader-shell snapshots reserve text layout but render glyph ink transparent during pixel capture so copy-heavy pages remain within the unchanged 0.2% budget across Windows and Linux glyph rasterisation. E2E tests assert the visible copy, font loading, document titles and focus; art, layout, spacing and control geometry remain full-pixel visual checks.
 - The policy target is **<= 0.5%** differing pixels. Never inflate the tolerance to make a failing visual check pass.
 - The negative check (changing `--color-accent` from `#a6432a` to `#0057d9`) fails at 0.28% (2,863 pixels), above the 0.2% allowance.
 - Update baselines only for reviewed, intentional visual changes, regenerated on Linux with the command above, with before/after screenshots attached as evidence.
@@ -162,7 +163,7 @@ Rationale and bounds:
    - or the Cloudflare-reported deployment entry for that branch.
 4. Preview propagation can lag the push/PR. Poll with a bounded wait/retry rather than assuming failure; record the URL Cloudflare reports.
 5. Verify the preview before merge:
-   - The preview URL returns HTTP 200 with the Little Library start screen (page shell loads `/assets/*.js` and `/assets/*.css`).
+   - The preview URL returns HTTP 200 with the Little Library library entry screen (page shell loads `/assets/*.js` and `/assets/*.css`).
    - Hashed JS/CSS, `/manifest.webmanifest`, `/registerSW.js`, icons and fonts return 200.
    - An unknown deep-link path returns 200 app HTML via `assets.not_found_handling` (not a 404 or redirect loop).
    - The PR's `verify`, `e2e` and `visual` checks are green, and the Workers Builds preview succeeded.
@@ -267,12 +268,12 @@ Run after a PR merges to `main` and Workers Builds reports the production build/
 - [ ] GitHub Actions run for the merge commit on `main` is green (`gh run list --branch main --limit 1`).
 - [ ] Workers Builds production build and deploy for `main` succeeded (`pnpm build` then `pnpm exec wrangler deploy`); build log shows the Node 24 toolchain (Workers Builds image default `24.22.1`, `.nvmrc` `24`) and pnpm `12.21.0` from `packageManager`.
 - [ ] `curl.exe -sS -o NUL -w "%{http_code}" https://little-library.ansyar.dev/` returns `200`.
-- [ ] The HTML shell loads and the built JS bundle contains the start-screen copy (`Little Library`, `A quiet corner for stories.`).
+- [ ] The HTML shell loads and the built JS bundle contains the reader-shell UI copy (`Little Library`, `Open`, `Start story`).
 - [ ] Hashed `/assets/*.js` and `/assets/*.css`, `/manifest.webmanifest`, `/registerSW.js` and icon assets return 200.
 - [ ] An unknown deep-link path returns 200 app HTML via `assets.not_found_handling: "single-page-application"`.
-- [ ] Production browser check shows the start screen and a clean console (no errors).
-- [ ] PR preview build and preview URL were verified before merge (Workers Builds preview check manually reviewed; preview URL recorded from Cloudflare's report; start screen, assets, deep link and clean console).
-- [ ] Quick physical-iPad Safari smoke pass (cover → story → end, offline replay) once the reader and story pages ship; for the current start-screen build, confirm the start screen on desktop and iPad Safari.
+- [ ] Production browser check shows the library entry screen and a clean console (no errors).
+- [ ] PR preview build and preview URL were verified before merge (Workers Builds preview check manually reviewed; preview URL recorded from Cloudflare's report; library screen, assets, deep link and clean console).
+- [ ] Quick physical-iPad Safari smoke pass through the library → cover → story pages → end flow and offline replay.
 - [ ] Branch protection on `main` is active and requires `verify`, `e2e`, `visual` (`gh api repos/mansyar/little-library/branches/main/protection`).
 
 Example read-only production check from PowerShell:

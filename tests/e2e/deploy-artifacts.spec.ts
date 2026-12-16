@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 
 const rootDir = process.cwd();
@@ -56,5 +57,25 @@ test.describe('deploy artifacts', () => {
     const deepLink = await page.request.get('/some/unknown/deep-link');
     expect(deepLink.status()).toBe(200);
     expect(await deepLink.text()).toContain('Little Library');
+  });
+
+  test('keeps built JavaScript and CSS bundles within gzip budgets', () => {
+    const assetsDir = join(distDir, 'assets');
+    const files = readdirSync(assetsDir);
+    const jsFiles = files.filter((file) => file.endsWith('.js'));
+    const cssFiles = files.filter((file) => file.endsWith('.css'));
+    expect(jsFiles.length).toBeGreaterThan(0);
+    expect(cssFiles.length).toBeGreaterThan(0);
+
+    const gzipBytes = (names: string[]) =>
+      names.reduce(
+        (total, name) => total + gzipSync(readFileSync(join(assetsDir, name))).byteLength,
+        0,
+      );
+    const jsGzip = gzipBytes(jsFiles);
+    const cssGzip = gzipBytes(cssFiles);
+
+    expect(jsGzip, `JavaScript gzip ${jsGzip} bytes`).toBeLessThanOrEqual(100 * 1024);
+    expect(cssGzip, `CSS gzip ${cssGzip} bytes`).toBeLessThanOrEqual(30 * 1024);
   });
 });

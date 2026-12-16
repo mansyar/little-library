@@ -30,11 +30,21 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## UX Principles & Interaction Patterns
 
-- **Arrival:** the cover waits for a Start tap, which unlocks audio; nothing plays before it.
-- **Page turn:** narration auto-plays after the page transition, with persistent pause/replay and one clear sound control. Large Prev/Next controls are primary; keyboard and swipe are alternate paths.
-- **Hotspots:** each has a discoverable visual cue (plus an optional gentle idle hint), is repeatable, and responds with visual feedback and ideally sound and/or a short line of text. No hidden-only or timed hotspots.
-- **Pacing:** page turns are child-led by default; no auto-advance unless a grown-up explicitly opts in. No scores, timers, streaks or loot.
-- **Restoring:** last page and sound preference are kept locally; animation pauses when the tab is hidden.
+**Implemented in the delivered reader shell (RM-7; see [reader shell reference](../docs/reader-shell.md)):**
+
+- **Library-first arrival:** `/` opens the calm reading nook showing every valid story on the shelf with large `Open` targets; selecting a story shows its cover with title, tagline, credit, placeholder art, `Start story` and conditional `Continue reading`. `Start story` always begins at page 1; the cover waits for a tap and nothing auto-plays.
+- **Page turn:** story pages present read-aloud text in an HTML panel over the stage with large `Back`/`Next` controls as the primary path; `ArrowLeft`/`ArrowRight` (modifiers and editable fields ignored) and a ~48 px horizontal stage swipe are alternate paths. Swipes never start from panels, read-aloud text, controls or interactive targets; browser Back/Forward and deep links work.
+- **Pacing:** page turns are child-led with no auto-advance; no scores, timers, streaks, loot, ads or tracking. The experience stays noise-free and calm.
+- **Finish and Read again:** the end page shows the closing line, a separate moral callout and credit. `Read again` clears only that story's saved progress and returns to the cover; `Back to library` returns to `/`.
+- **Restoring:** last page per story is kept in local storage (`little-library.reader.progress`, schema version 1); cover/library visits never save or clear it, invalid/corrupt/quota/unavailable storage falls back safely without errors, and `Continue reading` appears only when a valid saved page exists in the manifest.
+- **Focus, titles and motion:** client-side navigation moves focus to `#reader-main` and sets a per-view document title; focus outlines are always visible; targets meet 64 px+; reduced-motion disables the nook animation and transitions; the shell has zero serious/critical axe violations at 1280×800, 1024×768 and 390×844.
+- **Placeholder art:** shell art is clearly placeholder-quality token-SVG authored inside `src/components/reader/**` (no rasters, no `<text>`, no production kit imports); final production spreads remain future work.
+
+**Planned for later tracks (not yet shipped):**
+
+- **Sound and narration:** Start story will unlock audio; narration will auto-play after a page turn with persistent pause/replay and one clear `Sound` control. Sound preference persistence and pause-on-hidden accompany RM-9.
+- **Hotspots:** each will have a discoverable visual cue (plus an optional gentle idle hint), be repeatable, and respond with visual feedback and ideally sound and/or a short line of text. No hidden-only or timed hotspots (RM-11).
+- **Motion and calm mode:** depth parallax, gentle page transitions and an artful in-app calm-mode switch remain RM-10.
 
 ## Accessibility
 
