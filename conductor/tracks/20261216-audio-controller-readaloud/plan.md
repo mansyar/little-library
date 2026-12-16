@@ -14,20 +14,24 @@
 - **Covers:** FR-1, FR-2, FR-5, FR-6, FR-7, FR-9, NFR-4, NFR-6, AC-1, AC-2
 - **Touches:** `src/lib/reader/narration.ts`, `src/lib/reader/audio.ts`, `src/lib/reader/sound-preference.ts`, `src/lib/reader/index.ts`, `tests/unit/narration.test.ts`, `tests/unit/audio.test.ts`, `tests/unit/sound-preference.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Discover and validate narration manifests per story** — covers: FR-1
+**Result:** verified
+**Checkpoint:** 200732c
+**Evidence:** conductor/tracks/20261216-audio-controller-readaloud/verification/phase-1.md
+
+- [x] **P1.T1: Discover and validate narration manifests per story** - covers: FR-1
   - Add guarded raw import of sibling `stories/*/narration.json` files validated with `NarrationManifestSchema`.
   - Map sentence IDs/page IDs to story pages; ignore missing/invalid manifests so book rendering is unaffected.
-- [ ] **P1.T2: Implement the AudioController state machine and sentence queue** — covers: FR-2, FR-5, FR-9
+- [x] **P1.T2: Implement the AudioController state machine and sentence queue** - covers: FR-2, FR-5, FR-9
   - Wrap one reusable `HTMLAudioElement` behind an injectable factory/clock; expose playback state, unlock, play, pause, resume, replay-page, stop, and mute.
   - Sequence page sentences by `ended` events, resolve public clip paths from the manifest, and handle rejected play promises/network/decode errors without uncaught errors.
-- [ ] **P1.T3: Implement the word-highlight timing resolver** — covers: FR-7
+- [x] **P1.T3: Implement the word-highlight timing resolver** - covers: FR-7
   - Resolve the current word from manifest `words[]` times and audio currentTime with clamping, boundary gaps, and estimated timings.
   - Reset/retain highlight rules for stop, replay, pause, and end.
-- [ ] **P1.T4: Add persisted Sound preference storage** — covers: FR-6
+- [x] **P1.T4: Add persisted Sound preference storage** - covers: FR-6
   - Versioned local storage key with default-on value and safe fallbacks for unavailable, corrupt, wrong-version, or quota-failing storage.
-- [ ] **P1.T5: Unit-test the core modules** — covers: AC-1, AC-2
+- [x] **P1.T5: Unit-test the core modules** - covers: AC-1, AC-2
   - Use a fake audio element and fake timers to cover sequencing, controls, mute, errors, highlight timing, narration discovery/fallback, and storage edge cases.
 
 ## Phase 2: Reader Integration & Read-Along UI
