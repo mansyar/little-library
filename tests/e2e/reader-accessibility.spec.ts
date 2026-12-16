@@ -388,6 +388,15 @@ test.describe('reader accessibility and responsive layout', () => {
     await expect(
       page.getByRole('button', { name: 'Listen to this page', exact: true }),
     ).toBeEnabled();
+    const playbackTransitionProperties = await page
+      .locator('.narration-action--playback')
+      .evaluate((element) =>
+        getComputedStyle(element)
+          .transitionProperty.split(',')
+          .map((property) => property.trim()),
+      );
+    expect(playbackTransitionProperties).not.toContain('background-color');
+    expect(playbackTransitionProperties).not.toContain('color');
     await queueAudioPlayFailure(page, { kind: 'reject', name: 'NotAllowedError' });
     await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText(

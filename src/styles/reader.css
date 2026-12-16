@@ -226,6 +226,10 @@
 .narration-action {
   appearance: none;
   padding: 0.75rem 1.25rem;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-calm),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-calm),
+    transform var(--motion-duration-fast) var(--motion-ease-calm);
 }
 
 .narration-action--sound[aria-pressed='true'] {
