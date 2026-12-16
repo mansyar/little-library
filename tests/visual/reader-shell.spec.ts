@@ -83,6 +83,33 @@ async function captureReaderScreen(page: Page, name: string): Promise<void> {
   });
 }
 
+async function freezeHotspotTimers(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.setTimeout = ((_handler: TimerHandler, _timeout?: number, ..._args: unknown[]) =>
+      0) as unknown as typeof setTimeout;
+    window.clearTimeout = (() => {}) as typeof clearTimeout;
+  });
+}
+
+async function captureActivatedReaderScreen(page: Page, name: string): Promise<void> {
+  await waitForFonts(page);
+  await freezeMotion(page);
+  await hideGlyphRasterisation(page);
+  await freezeHotspotTimers(page);
+  const hotspot = page.locator('[data-hotspot-button]');
+  await expect(hotspot).toHaveCount(1);
+  await hotspot.click();
+  await expect(hotspot).toHaveAttribute('data-hotspot-active', 'true');
+  const response = page.locator('[data-hotspot-response]');
+  await expect(response).toHaveCount(1);
+  await expect(response).toHaveClass(/hotspot-response--daisy-sway-petals/);
+  await expect(page).toHaveScreenshot(name, {
+    animations: 'disabled',
+    caret: 'hide',
+    fullPage: true,
+  });
+}
+
 test.describe('Little Library reader-shell visual baselines - normal motion', () => {
   test.use({ reducedMotion: 'no-preference' });
 
@@ -113,6 +140,14 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
     await captureReaderScreen(page, 'story-page.png');
+  });
+
+  test('story page with activated hotspot response', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await captureActivatedReaderScreen(page, 'story-page-hotspot-activated.png');
   });
 
   test('story page with active narration highlight while playing', async ({ page }) => {
@@ -202,6 +237,14 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
     await captureReaderScreen(page, 'story-page-calm.png');
+  });
+
+  test('story page with activated hotspot response in calm mode', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await captureActivatedReaderScreen(page, 'story-page-hotspot-calm-activated.png');
   });
 
   test('end page with closing copy, moral callout and actions in calm mode', async ({ page }) => {

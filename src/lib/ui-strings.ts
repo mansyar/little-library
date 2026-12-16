@@ -39,6 +39,10 @@ export const UI_STRINGS = {
       `Page ${pageNumber} of ${totalPages}`,
     controlsLabel: 'Page navigation',
   },
+  hotspot: {
+    regionLabel: 'Story hotspot',
+    statusLabel: 'Story hotspot update',
+  },
   endPage: {
     indicator: 'The End',
     readAgain: 'Read again',

@@ -7,12 +7,14 @@
     buildReadAlongTokens,
     formatPageIndicator,
     getStoryPageNavigation,
+    resolveHotspot,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
+  import TapHotspot from './TapHotspot.svelte';
   import { stageParallax } from './stage-parallax.ts';
 
   interface StoryPageViewProps {
@@ -26,6 +28,7 @@
     readonly narrationSentences?: readonly NarrationSentence[];
     readonly currentSentenceId?: string | null;
     readonly currentWordIndex?: number;
+    readonly soundEnabled?: boolean;
   }
 
   let {
@@ -39,13 +42,38 @@
     narrationSentences = [],
     currentSentenceId = null,
     currentWordIndex = -1,
+    soundEnabled = true,
   }: StoryPageViewProps = $props();
+
+  let liveMessage = $state('');
+  let announceToken = 0;
 
   const indicator = $derived(formatPageIndicator(pageNumber));
   const navigation = $derived(getStoryPageNavigation(story.id, pageNumber));
   const readAlongTokens = $derived(
     buildReadAlongTokens(page.readAloud, narrationSentences, currentSentenceId, currentWordIndex),
   );
+  const hotspot = $derived(resolveHotspot(page));
+  const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
+
+  $effect(() => {
+    // Invalidate pending microtask announcements when the page changes.
+    void page.id;
+    announceToken += 1;
+    liveMessage = '';
+  });
+
+  function announceCaption(caption: string): void {
+    announceToken += 1;
+    const token = announceToken;
+    liveMessage = '';
+    queueMicrotask(() => {
+      if (token !== announceToken) {
+        return;
+      }
+      liveMessage = caption;
+    });
+  }
 </script>
 
 <section
@@ -75,6 +103,20 @@
               {token.text}
             </span>{:else}{token.text}{/if}{/each}
       </p>
+      {#if hotspot !== null && captionId !== null}
+        <p class="reader-caption story-tap-caption" id={captionId} data-story-tap-caption>
+          {hotspot.caption}
+        </p>
+        <p
+          class="sr-only story-tap-status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-story-tap-status
+          data-status-label={UI_STRINGS.hotspot.statusLabel}
+        >
+          {liveMessage}
+        </p>
+      {/if}
       <NarrationControls {narration} />
       <nav class="reader-actions story-controls" aria-label={UI_STRINGS.storyPage.controlsLabel}>
         <a class="reader-action reader-action--quiet" href={navigation.back.href} tabindex="0">
@@ -86,4 +128,9 @@
       </nav>
     </article>
   </div>
+  {#if hotspot !== null && captionId !== null}
+    {#key hotspot.pageId}
+      <TapHotspot {hotspot} {captionId} {calm} {soundEnabled} onAnnounce={announceCaption} />
+    {/key}
+  {/if}
 </section>

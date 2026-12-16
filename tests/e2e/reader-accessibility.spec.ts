@@ -7,6 +7,7 @@ import {
   midWordMs,
   queueAudioPlayFailure,
   sentencesForPage,
+  SOUND_KEY,
 } from './audio-fixtures';
 import {
   expectMinimumTargetSizes,
@@ -98,6 +99,94 @@ test.describe('reader accessibility and responsive layout', () => {
         }
       }
     }
+  });
+
+  test('keeps hotspot cue, caption, response and Sound-off states axe-clean across viewports and modes', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    await page.addInitScript((key) => {
+      window.localStorage.removeItem(key);
+    }, SOUND_KEY);
+    const viewports = [
+      { height: 800, width: 1280 },
+      { height: 768, width: 1024 },
+      { height: 844, width: 390 },
+    ];
+    const modes = [
+      { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
+      { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
+    ];
+    const seriousViolations: Array<{
+      state: string;
+      id: string;
+      impact: string | null;
+      nodes: string[];
+    }> = [];
+    const analyzeState = async (state: string): Promise<void> => {
+      const results = await new AxeBuilder({ page }).analyze();
+      for (const violation of results.violations) {
+        if (violation.impact === 'serious' || violation.impact === 'critical') {
+          seriousViolations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            state,
+          });
+        }
+      }
+    };
+
+    for (const mode of modes) {
+      await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        const context = `${viewport.width}x${viewport.height} ${mode.name}`;
+        await page.goto(`${storyPath}/page-3`);
+        await expect(page.locator('html'), context).toHaveAttribute(
+          'data-calm',
+          mode.calm ? 'true' : 'false',
+        );
+        const hotspot = page.locator('[data-hotspot-button]');
+        await expect(hotspot, context).toHaveCount(1);
+        await expect(hotspot, context).toBeVisible();
+        await expect(page.locator('.story-tap-caption'), context).toBeVisible();
+        await expect(page.locator('.story-tap-caption'), context).toHaveText(
+          'The daisies wave hello!',
+        );
+        const box = await hotspot.boundingBox();
+        expect(box, context).not.toBeNull();
+        expect(box?.width ?? 0, context).toBeGreaterThanOrEqual(64);
+        expect(box?.height ?? 0, context).toBeGreaterThanOrEqual(64);
+        expect(box?.x ?? -1, context).toBeGreaterThanOrEqual(-1);
+        expect(box?.y ?? -1, context).toBeGreaterThanOrEqual(-1);
+        expect((box?.x ?? 0) + (box?.width ?? 0), context).toBeLessThanOrEqual(viewport.width + 1);
+        expect((box?.y ?? 0) + (box?.height ?? 0), context).toBeLessThanOrEqual(
+          viewport.height + 1,
+        );
+        await expectNoHorizontalOverflow(page);
+        await expectMinimumTargetSizes(page);
+        await analyzeState(`hotspot idle (${context})`);
+
+        await hotspot.click();
+        if (!mode.calm) {
+          await expect(hotspot, context).toHaveAttribute('data-hotspot-active', 'true');
+          await expect(page.locator('[data-hotspot-response]'), context).toHaveCount(1);
+        }
+        await expect(page.locator('[data-story-tap-status]'), context).toHaveText(
+          'The daisies wave hello!',
+        );
+        await analyzeState(`hotspot responding (${context})`);
+
+        const soundOn = page.getByRole('button', { name: 'Sound On', exact: true });
+        await soundOn.click();
+        const soundOff = page.getByRole('button', { name: 'Sound Off', exact: true });
+        await expect(soundOff, context).toHaveAttribute('aria-pressed', 'false');
+        await analyzeState(`hotspot sound-off (${context})`);
+      }
+    }
+
+    expect(seriousViolations).toEqual([]);
   });
 
   test('keeps visible focus styles and moves focus to the main landmark after navigation', async ({
