@@ -117,7 +117,7 @@ Notes:
 
 ## Visual baseline regeneration and tolerance policy
 
-The committed visual baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/` (`library.png`, `cover.png`, `story-page.png`, `story-page-highlighted.png`, `story-page-sound-off.png`, `end-page.png`) are **Linux-canonical** (generated in the pinned Playwright Linux image). Do not update them from Windows.
+The committed visual baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/` (`library.png`, `cover.png`, `story-page.png`, `story-page-highlighted.png`, `story-page-sound-off.png`, `end-page.png`, `library-calm.png`, `cover-calm.png`, `story-page-calm.png`, `end-page-calm.png`) are **Linux-canonical** (generated in the pinned Playwright Linux image). Do not update them from Windows.
 
 ### Regeneration command
 
@@ -135,7 +135,7 @@ Pinned environment used for the committed baseline:
 - pnpm: `12.21.0`
 - Viewport: 1280×800, device scale factor 1, Chromium only, reduced motion
 
-The original container recipe and tolerance provenance are recorded in `../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md`. The original four reader-shell baselines (library, cover, story page and end page) were regenerated in the same pinned environment; their sizes and SHA-256 hashes are recorded in the reader-shell track's `verification/phase-2.md` (archived under `../conductor/archive/20261216-reader-shell/`). The narration track updated `cover.png`, `story-page.png` and `end-page.png` for the new controls, added `story-page-highlighted.png` and `story-page-sound-off.png`, and verified all six baselines in `../conductor/tracks/20261216-audio-controller-readaloud/verification/phase-3.md`.
+The original container recipe and tolerance provenance are recorded in `../conductor/archive/20261215-github-remote-cloudflare-pages/verification/phase-2.md`. The original four reader-shell baselines (library, cover, story page and end page) were regenerated in the same pinned environment; their sizes and SHA-256 hashes are recorded in the archived reader-shell track's `verification/phase-2.md` (under `../conductor/archive/20261216-reader-shell/`). The narration track updated `cover.png`, `story-page.png` and `end-page.png` for the new controls, added `story-page-highlighted.png` and `story-page-sound-off.png`, and verified all six baselines in `../conductor/archive/20261216-audio-controller-readaloud/verification/phase-3.md`. The motion/calm track added `library-calm.png`, `cover-calm.png`, `story-page-calm.png` and `end-page-calm.png` and verified the combined ten baselines in `../conductor/archive/20261216-motion-parallax-calm-mode/verification/phase-3.md`.
 
 ### Tolerance policy
 

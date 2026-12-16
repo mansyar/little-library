@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PARALLAX_LAYERS } from '../../src/lib/motion/index.ts';
 
 const projectRoot = process.cwd();
 const readerComponentDir = join(projectRoot, 'src/components/reader');
@@ -141,5 +142,121 @@ describe('reader art and token discipline', () => {
     expect(readerCss.content).toContain('.story-read-aloud__word--active');
     expect(readerCss.content).toContain('text-decoration-line: underline');
     expect(readerCss.content).toContain('overflow: visible');
+  });
+});
+
+describe('reader parallax layers, calm toggle and motion token discipline', () => {
+  const runtimeSource: SourceFile = {
+    path: 'src/components/reader/motion-runtime.ts',
+    content: readFileSync(join(readerComponentDir, 'motion-runtime.ts'), 'utf8'),
+  };
+  const stageSources = componentSources.filter(
+    (source) =>
+      source.path.endsWith('/ReaderStage.svelte') || source.path.endsWith('/LibraryNook.svelte'),
+  );
+
+  it('groups decorative stage art into valid semantic parallax layers only', () => {
+    expect(stageSources).toHaveLength(2);
+    for (const source of stageSources) {
+      const pairs = [...source.content.matchAll(/data-layer="([^"]+)"\s+data-parallax="([^"]+)"/g)];
+      expect(pairs.length).toBeGreaterThan(0);
+      for (const [, layer, parallax] of pairs) {
+        expect(layer).toBe(parallax);
+        expect((PARALLAX_LAYERS as readonly string[]).includes(layer ?? '')).toBe(true);
+      }
+      expect(source.content).toMatch(/data-layer="sky"\s+data-parallax="sky"/);
+      expect(source.content).toMatch(
+        /data-layer="light-atmosphere"\s+data-parallax="light-atmosphere"/,
+      );
+      expectNoMatch(source, /<(?:a|button|p|h[1-6]|input|nav|header|article)[^>]*data-parallax/);
+    }
+
+    const readerStage = stageSources.find((source) => source.path.endsWith('/ReaderStage.svelte'));
+    for (const layer of ['far', 'mid', 'cast', 'foreground']) {
+      expectMatch(
+        readerStage ?? { path: '', content: '' },
+        new RegExp(`data-layer="${layer}"\\s+data-parallax="${layer}"`),
+      );
+    }
+    expect(readerStage?.content ?? '').toContain('data-ambient-drift');
+
+    for (const source of componentSources) {
+      if (stageSources.includes(source)) continue;
+      expectNoMatch(source, /data-layer="|data-parallax="/);
+    }
+  });
+
+  it('renders an accessible calm toggle in every reader view with UI_STRINGS copy', () => {
+    const toggle = componentSources.find((source) =>
+      source.path.endsWith('/ReaderCalmToggle.svelte'),
+    );
+    if (toggle === undefined) {
+      throw new Error('Missing reader calm toggle component');
+    }
+    expect(toggle.content).toContain('type="button"');
+    expect(toggle.content).toContain('aria-pressed=');
+    expect(toggle.content).toContain('data-calm-toggle');
+    expect(toggle.content).toContain('data-forced-by-system');
+    expect(toggle.content).toContain(
+      'class="reader-action reader-action--quiet reader-calm-toggle"',
+    );
+    expect(toggle.content).toContain('UI_STRINGS.calmMode.onLabel');
+    expect(toggle.content).toContain('UI_STRINGS.calmMode.offLabel');
+    expect(toggle.content).toContain('UI_STRINGS.calmMode.forcedBySystem');
+    expect(toggle.content).toContain('UI_STRINGS.calmMode.actionLabel');
+    expect(toggle.content).toContain('reader-calm-toggle__meta');
+
+    expect(readerCss.content).toContain('min-height: var(--layout-reader-action-min)');
+    expect(readerCss.content).toContain('min-width: var(--layout-reader-action-min)');
+    expect(readerCss.content).toContain('.reader-calm-toggle__meta');
+    expect(readerCss.content).toContain('.reader-calm-toggle[aria-pressed=');
+
+    const viewNames = [
+      'CoverView.svelte',
+      'StoryPageView.svelte',
+      'EndView.svelte',
+      'LibraryView.svelte',
+      'NotFoundView.svelte',
+    ];
+    for (const name of viewNames) {
+      const source = componentSources.find((file) => file.path.endsWith(`/${name}`));
+      if (source === undefined) {
+        throw new Error(`Missing reader view ${name}`);
+      }
+      expect(source.content).toContain("import ReaderCalmToggle from './ReaderCalmToggle.svelte'");
+      expect(source.content).toContain('<ReaderCalmToggle');
+      expect(source.content).toContain('use:stageParallax={{ calm }}');
+      expect(source.content).toContain("from './stage-parallax.ts'");
+    }
+    expect(appSource.content).toContain('createCalmMode');
+    expect(appSource.content).toContain('routeRunner.playEnter');
+  });
+
+  it('disables decorative CSS loops and transitions in calm mode and not only OS media', () => {
+    expect(readerCss.content).toContain(":root[data-calm='true'] .reader-action");
+    expect(readerCss.content).toContain(":root[data-calm='true'] .library-card");
+    expect(readerCss.content).toMatch(
+      /:root\[data-calm='true'\] \.library-nook__beam\s*\{\s*animation: none;/,
+    );
+    expect(readerCss.content).toMatch(
+      /:root\[data-calm='true'\] \.reader-action,\s*:root\[data-calm='true'\] \.library-card\s*\{\s*transition: none;/,
+    );
+    expect(readerCss.content).toContain('@keyframes library-nook-breathe');
+    expect(appSource.content).toContain(
+      "document.documentElement.dataset.calm = state.calm ? 'true' : 'false'",
+    );
+    expect(appSource.content).toContain('createMotionLifecycle');
+  });
+
+  it('keeps motion timing, easing and implementation token-driven with narrow Motion imports', () => {
+    const motionUiSources = [...allSources, runtimeSource];
+    for (const source of motionUiSources) {
+      expectNoMatch(source, /cubic-bezier\(/);
+      expectNoMatch(source, /(?<![\w-])\d+(?:\.\d+)?(?:ms|s)\b/);
+    }
+    expect(runtimeSource.content).toContain("from 'motion/mini'");
+    expect(runtimeSource.content).not.toMatch(/from 'motion'/);
+    expect(runtimeSource.content).toContain("from '../../lib/motion/index.ts'");
+    expect(appSource.content).toContain("from './components/reader/motion-runtime.ts'");
   });
 });

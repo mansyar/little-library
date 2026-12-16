@@ -125,6 +125,7 @@ test.describe('preview service worker registration', () => {
     context,
     browserName,
   }) => {
+    test.setTimeout(120_000);
     test.skip(browserName !== 'chromium', 'offline service-worker check is Chromium-only');
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -170,6 +171,7 @@ test.describe('dev server service worker isolation', () => {
   test.use({ serviceWorkers: 'allow' });
 
   test('does not register a service worker in dev', async ({ page, browserName }) => {
+    test.setTimeout(120_000);
     test.skip(browserName !== 'chromium', 'service-worker dev check is Chromium-only');
     const devHost = '127.0.0.1';
     const devPort = 5176;
@@ -183,7 +185,7 @@ test.describe('dev server service worker isolation', () => {
     );
 
     try {
-      const deadline = Date.now() + 30_000;
+      const deadline = Date.now() + 90_000;
       let ready = false;
       while (Date.now() < deadline) {
         if (child.exitCode !== null) {

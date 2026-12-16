@@ -1,22 +1,37 @@
 <script lang="ts">
+  import type { CalmState } from '../../lib/motion/index.ts';
   import type { LibraryStory } from '../../lib/reader/index.ts';
   import { createCoverRoute, getCoverPage, hrefForRoute } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import BookCoverArt from './BookCoverArt.svelte';
   import LibraryNook from './LibraryNook.svelte';
+  import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import ReaderCalmToggle from './ReaderCalmToggle.svelte';
+  import { stageParallax } from './stage-parallax.ts';
 
   interface LibraryViewProps {
     readonly stories: readonly LibraryStory[];
+    readonly calm?: boolean;
+    readonly calmState?: CalmState;
+    readonly onToggleCalm?: () => void;
   }
 
-  let { stories }: LibraryViewProps = $props();
+  let {
+    stories,
+    calm = false,
+    calmState = DEFAULT_CALM_STATE,
+    onToggleCalm = () => {},
+  }: LibraryViewProps = $props();
 </script>
 
 <section class="reader-view library-view">
-  <div class="reader-stage" data-reader-stage>
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     <LibraryNook />
   </div>
   <div class="reader-overlay library-overlay">
+    <header class="library-topbar" aria-label={UI_STRINGS.calmMode.regionLabel}>
+      <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
+    </header>
     <h1 class="library-wordmark">{UI_STRINGS.library.heading}</h1>
     {#if stories.length > 0}
       <div class="library-cards">

@@ -8,80 +8,86 @@
   focusable="false"
 >
   <rect width="1600" height="1000" fill="var(--art-meadow-paper)" />
-  <ellipse cx="300" cy="180" rx="360" ry="260" fill="var(--art-light-highlight)" opacity="0.34" />
-  <ellipse cx="1210" cy="420" rx="460" ry="320" fill="var(--art-light-highlight)" opacity="0.2" />
-
-  <g class="library-nook__beam">
-    <polygon
-      points="-120,-80 420,-80 1040,880 420,1050"
-      fill="var(--art-light-sunbeam)"
-      opacity="0.42"
-    />
-    <polygon
-      points="120,-80 300,-80 860,900 610,980"
-      fill="var(--art-light-highlight)"
-      opacity="0.32"
-    />
+  <g data-layer="sky" data-parallax="sky">
+    <ellipse cx="300" cy="180" rx="360" ry="260" fill="var(--art-light-highlight)" opacity="0.34" />
+    <ellipse cx="1210" cy="420" rx="460" ry="320" fill="var(--art-light-highlight)" opacity="0.2" />
   </g>
-  <ellipse cx="560" cy="690" rx="360" ry="70" fill="var(--art-light-highlight)" opacity="0.28" />
 
-  <g fill="var(--art-light-highlight)" opacity="0.55">
-    <circle cx="420" cy="180" r="5" />
-    <circle cx="520" cy="300" r="4" />
-    <circle cx="610" cy="440" r="6" />
-    <circle cx="330" cy="420" r="4" />
-    <circle cx="470" cy="540" r="3" />
-    <circle cx="700" cy="220" r="4" />
+  <g data-layer="light-atmosphere" data-parallax="light-atmosphere">
+    <g class="library-nook__beam">
+      <polygon
+        points="-120,-80 420,-80 1040,880 420,1050"
+        fill="var(--art-light-sunbeam)"
+        opacity="0.42"
+      />
+      <polygon
+        points="120,-80 300,-80 860,900 610,980"
+        fill="var(--art-light-highlight)"
+        opacity="0.32"
+      />
+    </g>
+    <ellipse cx="560" cy="690" rx="360" ry="70" fill="var(--art-light-highlight)" opacity="0.28" />
+
+    <g fill="var(--art-light-highlight)" opacity="0.55">
+      <circle cx="420" cy="180" r="5" />
+      <circle cx="520" cy="300" r="4" />
+      <circle cx="610" cy="440" r="6" />
+      <circle cx="330" cy="420" r="4" />
+      <circle cx="470" cy="540" r="3" />
+      <circle cx="700" cy="220" r="4" />
+    </g>
   </g>
 
   <rect x="0" y="940" width="1600" height="60" fill="var(--art-meadow-paper-deep)" opacity="0.7" />
 
   <!-- Honey-oak shelf plank with soft cool cast shadow -->
-  <rect
-    x="196"
-    y="836"
-    width="1250"
-    height="44"
-    rx="22"
-    fill="var(--art-light-shadow-soft)"
-    opacity="0.24"
-  />
-  <rect x="176" y="786" width="1288" height="72" rx="26" fill="var(--art-meadow-shell)" />
-  <rect
-    x="196"
-    y="786"
-    width="1248"
-    height="20"
-    rx="10"
-    fill="var(--art-light-highlight)"
-    opacity="0.48"
-  />
-  <rect
-    x="210"
-    y="846"
-    width="1220"
-    height="12"
-    rx="6"
-    fill="var(--art-meadow-shell-deep)"
-    opacity="0.72"
-  />
-  <path
-    d="M 300 808 C 520 798 780 816 1040 806 M 420 832 C 660 824 900 836 1200 828"
-    fill="none"
-    stroke="var(--art-meadow-shell-deep)"
-    stroke-width="5"
-    stroke-linecap="round"
-    opacity="0.22"
-  />
+  <g data-layer="mid" data-parallax="mid">
+    <rect
+      x="196"
+      y="836"
+      width="1250"
+      height="44"
+      rx="22"
+      fill="var(--art-light-shadow-soft)"
+      opacity="0.24"
+    />
+    <rect x="176" y="786" width="1288" height="72" rx="26" fill="var(--art-meadow-shell)" />
+    <rect
+      x="196"
+      y="786"
+      width="1248"
+      height="20"
+      rx="10"
+      fill="var(--art-light-highlight)"
+      opacity="0.48"
+    />
+    <rect
+      x="210"
+      y="846"
+      width="1220"
+      height="12"
+      rx="6"
+      fill="var(--art-meadow-shell-deep)"
+      opacity="0.72"
+    />
+    <path
+      d="M 300 808 C 520 798 780 816 1040 806 M 420 832 C 660 824 900 836 1200 828"
+      fill="none"
+      stroke="var(--art-meadow-shell-deep)"
+      stroke-width="5"
+      stroke-linecap="round"
+      opacity="0.22"
+    />
 
-  <!-- Quiet shelf space for future books (subtle shelf mark, no baked text) -->
-  <g opacity="0.4">
-    <rect x="1010" y="760" width="242" height="10" rx="5" fill="var(--art-light-shadow-soft)" />
-    <rect x="1010" y="786" width="242" height="16" rx="8" fill="var(--art-light-shadow-soft)" />
+    <!-- Quiet shelf space for future books (subtle shelf mark, no baked text) -->
+    <g opacity="0.4">
+      <rect x="1010" y="760" width="242" height="10" rx="5" fill="var(--art-light-shadow-soft)" />
+      <rect x="1010" y="786" width="242" height="16" rx="8" fill="var(--art-light-shadow-soft)" />
+    </g>
   </g>
 
   <!-- Terracotta plant, left foreground -->
-  <g>
+  <g data-layer="foreground" data-parallax="foreground">
     <ellipse
       cx="172"
       cy="946"
@@ -162,7 +168,7 @@
   </g>
 
   <!-- Wooden bookend and leafy sprig, right side of the shelf -->
-  <g>
+  <g data-layer="foreground" data-parallax="foreground">
     <path
       d="M 1282 786 L 1312 664 C 1318 644 1340 640 1352 654 L 1372 786 Z"
       fill="var(--art-meadow-shell)"

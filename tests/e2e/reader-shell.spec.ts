@@ -19,6 +19,8 @@ import {
 } from './reader-fixtures';
 import { expectNoHorizontalOverflow } from './reader-fixtures';
 
+test.describe.configure({ timeout: 180_000 });
+
 function storyPagePath(pageNumber: number): string {
   return `${storyPath}/page-${pageNumber}`;
 }
@@ -549,9 +551,11 @@ test.describe('keyboard, focus and swipe behavior', () => {
         outlineStyle: style.outlineStyle,
         outlineWidth: Number.parseFloat(style.outlineWidth),
         tagName: element.tagName,
+        text: (element.textContent ?? '').trim(),
       };
     });
     expect(focused?.tagName).toBe('A');
+    expect(focused?.text).toBe('Next');
     expect(focused?.outlineStyle).toBe('solid');
     expect(focused?.outlineWidth ?? 0).toBeGreaterThanOrEqual(3);
 

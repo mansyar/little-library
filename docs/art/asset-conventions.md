@@ -89,6 +89,14 @@ Mark each layer group with `data-layer="<name>"` as well as its ID so runtime an
 - Interactive cue visuals belong in `interactive`; their semantic button/hit area is supplied by the component layer (HTML/SVG with role, label and ≥ 64×64 px target), not by a raw decorative path.
 - Do not nest an entire scene inside another scene's layer for convenience; share via `<symbol>`/`<defs>` instead.
 
+### 2.4 Motion runtime hooks and calm contract (RM-10)
+
+- **Layer hooks.** Production kit SVG layers already carry `data-layer="<name>"` and a numeric `data-parallax` multiplier (for example `data-parallax="0.26"`), validated by `pnpm validate:assets`. The delivered placeholder reader stages (`ReaderStage.svelte`, `LibraryNook.svelte`) use the same `data-layer` attribute and expose the semantic layer name in `data-parallax` (`sky`, `far`, `mid`, `cast`, `foreground`, `light-atmosphere`); `createStageParallax` in `src/components/reader/motion-runtime.ts` resolves those names to token depth factors and animates only `[data-parallax]` SVG layer groups plus `[data-ambient-drift]` inner groups (the `light-atmosphere` beam group) with transform-only WAAPI animations. Production kit-composed scenes must map their numeric multipliers to the same motion tokens (or adopt the semantic hooks) when scene wiring lands in RM-12/RM-13.
+- **Never move UI.** Only decorative stage layers/drift groups are eligible. `.reader-overlay`, links, buttons, form controls, `[role="button"]`, editable elements and all text/panels are excluded by the selector contract and must stay untransformed during parallax or page transitions.
+- **Enabled only for fine pointers.** Pointer parallax runs only when `(hover: hover) and (pointer: fine)` matches; pointer coordinates are clamped to the viewport normalized `[-1, 1]` range and translation is capped by `--motion-parallax-max-x` (14 px) / `--motion-parallax-max-y` (9 px). Coarse/no-hover/touch devices get no pointer parallax; pointer leave, blur, resize, orientation change and hidden-document suspends settle layers to neutral rest.
+- **Calm mode.** Effective calm is the OS `prefers-reduced-motion: reduce` media query or the in-app preference stored in `localStorage` under `little-library.motion.calm.v1` (`{"version":1,"calm":boolean}`, default off, rich/invalid/unavailable values resolve off). `:root[data-calm='true']` and the reduced-motion media query remap `--motion-*` tokens; pointer parallax and ambient drift stop and layer transforms clear, page transitions become opacity-only (`--motion-calm-fade-duration` 140 ms) or immediate with zero travel, and CSS decorative loops/control transitions are disabled. The toggle exposes `aria-pressed`, a state-bearing accessible label and visible forced-by-OS copy when the OS setting forces calm.
+- **Tokens.** All motion durations, eases, distances, depth factors and ambient drift values live in `src/styles/tokens.css` as `--motion-*` and are mirrored in `src/lib/motion/tokens.ts`; components must not hard-code motion literals. WAAPI keyframes are restricted to `transform` and `opacity`; no additional animation library is added beyond the exact-pinned `motion` `15.0.3` (MIT) dependency imported via `motion/mini`.
+
 ---
 
 ## 3. Naming conventions
@@ -182,7 +190,7 @@ Rules for docs annotation text:
 
 Art colors live only in [`src/styles/art-tokens.css`](../../src/styles/art-tokens.css) as `--art-*` custom properties. App components consume them via `var(--art-…)`. Style-bible prose names tokens, not raw hex values, except when quoting an exact token value for explanation.
 
-The existing `--color-*` tokens and dusk theme overrides remain separate and untouched in value; `src/styles/tokens.css` imports `art-tokens.css` so the built CSS includes the art layer.
+The existing `--color-*` tokens and dusk theme overrides remain separate and untouched in value; `src/styles/tokens.css` imports `art-tokens.css` so the built CSS includes the art layer. Motion values similarly live in `src/styles/tokens.css` as `--motion-*` tokens (mirrored by `src/lib/motion/tokens.ts`), with calm remaps in `src/styles/global.css` and calm loop/transition overrides in `src/styles/reader.css`; see §2.4 for the layer/parallax/calm contract.
 
 ### 5.2 Standalone SVG fallback syntax
 
@@ -305,4 +313,4 @@ The delivered reader shell (`src/components/reader/**` and `src/styles/reader.cs
 - These placeholders are **not production kit parts**: they do not live under `src/lib/art/`, are not listed in `kit.json`, are not optimized as kit SVGs and must not be treated as approved final art.
 - The reader shell **must not import `src/lib/art/**`** (or `src/styles/reader.css` from the kit); the production kit and gallery remain unbundled and unprecached.
 - Placeholder SVGs consume `--art-*`/design tokens only, contain **no `<text>`** (all copy is accessible HTML overlays) and **no rasters** (`<img>`, data-URI images or raster files).
-- Replacing these placeholders with production kit-composed spreads, layers and motion wiring (RM-10, RM-12/RM-13) remains future work; keep the stage/overlay separation, token discipline and ≥ 64 px accessible HTML controls when doing so.
+- The placeholder stages already implement the RM-10 motion hooks (`data-layer`, `data-parallax`, `data-ambient-drift`) and calm-mode contract described in §2.4; wiring the production kit into composed spreads (RM-12/RM-13) remains future work. Keep the stage/overlay separation, token discipline, motion/calm contract and ≥ 64 px accessible HTML controls when doing so.

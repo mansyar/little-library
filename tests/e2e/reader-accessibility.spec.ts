@@ -25,9 +25,16 @@ const readerViews = [
 ] as const;
 
 test.describe('reader accessibility and responsive layout', () => {
-  test.describe.configure({ timeout: 60_000 });
+  test.describe.configure({ timeout: 300_000 });
 
-  test('has zero serious or critical axe violations on every reader view', async ({ page }) => {
+  test('has zero serious or critical axe violations on every reader view in normal and calm modes', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const modes = [
+      { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
+      { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
+    ];
     const seriousViolations: Array<{
       page: string;
       id: string;
@@ -35,18 +42,25 @@ test.describe('reader accessibility and responsive layout', () => {
       nodes: string[];
     }> = [];
 
-    for (const view of readerViews) {
-      await page.goto(view.path);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const results = await new AxeBuilder({ page }).analyze();
-      for (const violation of results.violations) {
-        if (violation.impact === 'serious' || violation.impact === 'critical') {
-          seriousViolations.push({
-            id: violation.id,
-            impact: violation.impact,
-            nodes: violation.nodes.map((node) => node.target.join(' ')),
-            page: view.name,
-          });
+    for (const mode of modes) {
+      await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+      for (const view of readerViews) {
+        await page.goto(view.path);
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-calm',
+          mode.calm ? 'true' : 'false',
+        );
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const results = await new AxeBuilder({ page }).analyze();
+        for (const violation of results.violations) {
+          if (violation.impact === 'serious' || violation.impact === 'critical') {
+            seriousViolations.push({
+              id: violation.id,
+              impact: violation.impact,
+              nodes: violation.nodes.map((node) => node.target.join(' ')),
+              page: `${view.name} (${mode.name})`,
+            });
+          }
         }
       }
     }
@@ -54,22 +68,34 @@ test.describe('reader accessibility and responsive layout', () => {
     expect(seriousViolations).toEqual([]);
   });
 
-  test('never overflows horizontally and keeps 64px targets across tablet and phone viewports', async ({
+  test('never overflows horizontally and keeps 64px targets across tablet and phone viewports in normal and calm modes', async ({
     page,
   }) => {
+    test.setTimeout(300_000);
     const viewports = [
       { height: 800, width: 1280 },
       { height: 768, width: 1024 },
       { height: 844, width: 390 },
     ];
+    const modes = [
+      { calm: false, reducedMotion: 'no-preference' as const },
+      { calm: true, reducedMotion: 'reduce' as const },
+    ];
 
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      for (const view of readerViews) {
-        await page.goto(view.path);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        await expectNoHorizontalOverflow(page);
-        await expectMinimumTargetSizes(page);
+    for (const mode of modes) {
+      await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        for (const view of readerViews) {
+          await page.goto(view.path);
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-calm',
+            mode.calm ? 'true' : 'false',
+          );
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+          await expectNoHorizontalOverflow(page);
+          await expectMinimumTargetSizes(page);
+        }
       }
     }
   });
@@ -177,6 +203,102 @@ test.describe('reader accessibility and responsive layout', () => {
     }
   });
 
+  test('exposes calm toggle state, accessible name, 64px target, visible focus and keyboard operation in normal and calm modes', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const modes = [
+      {
+        forced: false,
+        label: 'Calm mode off',
+        name: 'normal',
+        pressed: 'false',
+        reducedMotion: 'no-preference' as const,
+        stateCalm: 'false',
+      },
+      {
+        forced: true,
+        label: 'Calm mode on — Reduced motion from device settings',
+        name: 'calm',
+        pressed: 'true',
+        reducedMotion: 'reduce' as const,
+        stateCalm: 'true',
+      },
+    ];
+
+    for (const mode of modes) {
+      await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+      for (const view of readerViews) {
+        const context = `${view.name} (${mode.name})`;
+        await page.goto(view.path);
+        await expect(page.locator('html')).toHaveAttribute('data-calm', mode.stateCalm);
+        const toggle = page.locator('[data-calm-toggle]');
+        await expect(toggle, context).toHaveCount(1);
+        await expect(toggle, context).toHaveAttribute('aria-label', mode.label);
+        await expect(toggle, context).toHaveAttribute('aria-pressed', mode.pressed);
+        await expect(toggle, context).toHaveAttribute(
+          'data-forced-by-system',
+          mode.forced ? 'true' : 'false',
+        );
+        await expect(toggle, context).toContainText(mode.forced ? 'Calm mode on' : 'Calm mode off');
+        if (mode.forced) {
+          await expect(toggle, context).toContainText('Reduced motion from device settings');
+        } else {
+          await expect(toggle, context).not.toContainText('Reduced motion from device settings');
+        }
+
+        const box = await toggle.boundingBox();
+        expect(box, context).not.toBeNull();
+        expect(box?.width ?? 0, context).toBeGreaterThanOrEqual(64);
+        expect(box?.height ?? 0, context).toBeGreaterThanOrEqual(64);
+
+        let focusInfo: {
+          isToggle: boolean;
+          outlineColor: string;
+          outlineStyle: string;
+          outlineWidth: number;
+        } | null = null;
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          await page.keyboard.press('Tab');
+          focusInfo = await page.evaluate(() => {
+            const element = document.activeElement;
+            if (!(element instanceof HTMLElement)) {
+              return null;
+            }
+            const style = getComputedStyle(element);
+            return {
+              isToggle: element.hasAttribute('data-calm-toggle'),
+              outlineColor: style.outlineColor,
+              outlineStyle: style.outlineStyle,
+              outlineWidth: Number.parseFloat(style.outlineWidth),
+            };
+          });
+          if (focusInfo?.isToggle === true) {
+            break;
+          }
+        }
+        expect(focusInfo?.isToggle, context).toBe(true);
+        expect(focusInfo?.outlineStyle, context).toBe('solid');
+        expect(focusInfo?.outlineWidth ?? 0, context).toBeGreaterThanOrEqual(3);
+        expect(focusInfo?.outlineColor, context).not.toBe('rgba(0, 0, 0, 0)');
+
+        await page.keyboard.press('Enter');
+        await expect(page.locator('html'), context).toHaveAttribute('data-calm', 'true');
+        await expect(toggle, context).toHaveAttribute('aria-pressed', 'true');
+        await page.keyboard.press('Space');
+        await expect(page.locator('html'), context).toHaveAttribute('data-calm', mode.stateCalm);
+        await expect(toggle, context).toHaveAttribute('aria-pressed', mode.pressed);
+        expect(
+          JSON.parse(
+            (await page.evaluate(() => localStorage.getItem('little-library.motion.calm.v1'))) ??
+              'null',
+          ) as unknown,
+          context,
+        ).toEqual({ calm: false, version: 1 });
+      }
+    }
+  });
+
   test('exposes narration names and states and keeps axe clean through playback, highlight, muted and error states', async ({
     page,
   }) => {
@@ -266,6 +388,15 @@ test.describe('reader accessibility and responsive layout', () => {
     await expect(
       page.getByRole('button', { name: 'Listen to this page', exact: true }),
     ).toBeEnabled();
+    const playbackTransitionProperties = await page
+      .locator('.narration-action--playback')
+      .evaluate((element) =>
+        getComputedStyle(element)
+          .transitionProperty.split(',')
+          .map((property) => property.trim()),
+      );
+    expect(playbackTransitionProperties).not.toContain('background-color');
+    expect(playbackTransitionProperties).not.toContain('color');
     await queueAudioPlayFailure(page, { kind: 'reject', name: 'NotAllowedError' });
     await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText(
