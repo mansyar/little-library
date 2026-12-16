@@ -1,0 +1,960 @@
+{
+  "schemaVersion": 1,
+  "id": "tortoise-and-hare",
+  "title": "Sunny Meadow — Tortoise and Hare Modular Art Kit",
+  "storyId": "tortoise-and-hare",
+  "stage": {
+    "width": 1600,
+    "height": 1000,
+    "safeZone": {
+      "x": 133.33,
+      "y": 0,
+      "width": 1333.33,
+      "height": 1000
+    },
+    "bleed": {
+      "x": -160,
+      "y": -100,
+      "width": 1920,
+      "height": 1200
+    }
+  },
+  "parts": [
+    {
+      "id": "char-tortoise",
+      "title": "Tortoise — steady meadow racer",
+      "summary": "Rounded tortoise lead with a domed terracotta shell of simple plates, cream plastron, leaf-green skin and a gentle smile; expressions for calm, nodding, humming and gratitude.",
+      "file": "characters/char-tortoise.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "lead", "expressions"],
+      "pivots": [
+        {
+          "part": "tail",
+          "x": 42,
+          "y": 216
+        },
+        {
+          "part": "leg-back",
+          "x": 114,
+          "y": 234
+        },
+        {
+          "part": "shell",
+          "x": 182,
+          "y": 152
+        },
+        {
+          "part": "leg-front",
+          "x": 272,
+          "y": 234
+        },
+        {
+          "part": "head",
+          "x": 284,
+          "y": 178
+        }
+      ],
+      "ground": {
+        "x": 190,
+        "y": 286
+      },
+      "expressions": [
+        {
+          "id": "calm-smile",
+          "label": "Calm smile",
+          "default": true
+        },
+        {
+          "id": "warm-nod",
+          "label": "Warm nod",
+          "default": false
+        },
+        {
+          "id": "peaceful-hum",
+          "label": "Peaceful hum",
+          "default": false
+        },
+        {
+          "id": "grateful-grin",
+          "label": "Grateful grin",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "char-hare",
+      "title": "Hare — bouncy big-hearted racer",
+      "summary": "Sand-fur hare lead with long upright ears, cream belly, pink nose, rosy cheeks and big bright eyes; expressions for joyful grin, cheerful pride, contented yawn, sleepy and admiring beam.",
+      "file": "characters/char-hare.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "lead", "expressions"],
+      "pivots": [
+        {
+          "part": "body",
+          "x": 170,
+          "y": 222
+        },
+        {
+          "part": "leg-back",
+          "x": 130,
+          "y": 304
+        },
+        {
+          "part": "leg-front",
+          "x": 210,
+          "y": 304
+        },
+        {
+          "part": "arm-left",
+          "x": 98,
+          "y": 218
+        },
+        {
+          "part": "arm-right",
+          "x": 242,
+          "y": 218
+        },
+        {
+          "part": "ear-left",
+          "x": 150,
+          "y": 102
+        },
+        {
+          "part": "ear-right",
+          "x": 190,
+          "y": 102
+        },
+        {
+          "part": "head",
+          "x": 170,
+          "y": 160
+        }
+      ],
+      "ground": {
+        "x": 170,
+        "y": 338
+      },
+      "expressions": [
+        {
+          "id": "joyful-grin",
+          "label": "Joyful grin",
+          "default": true
+        },
+        {
+          "id": "cheerful-pride",
+          "label": "Cheerful pride",
+          "default": false
+        },
+        {
+          "id": "contented-yawn",
+          "label": "Contented yawn",
+          "default": false
+        },
+        {
+          "id": "sleepy",
+          "label": "Sleepy",
+          "default": false
+        },
+        {
+          "id": "admiring-beam",
+          "label": "Admiring beam",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "char-squirrel",
+      "title": "Squirrel — cheerful sideline fan",
+      "summary": "Russet squirrel with a big curling tail, cream belly, little paws and a friendly wave for the racers.",
+      "file": "characters/char-squirrel.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "cheerleader"],
+      "pivots": [
+        {
+          "part": "tail",
+          "x": 72,
+          "y": 168
+        },
+        {
+          "part": "body",
+          "x": 138,
+          "y": 164
+        },
+        {
+          "part": "arm-front",
+          "x": 182,
+          "y": 152
+        },
+        {
+          "part": "head",
+          "x": 164,
+          "y": 106
+        }
+      ],
+      "ground": {
+        "x": 140,
+        "y": 234
+      }
+    },
+    {
+      "id": "char-rabbit-tall",
+      "title": "Tall rabbit — quiet meadow friend",
+      "summary": "Soft cream rabbit with long upright ears, a round belly and gentle smile, standing tall in the meadow.",
+      "file": "characters/char-rabbit-tall.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "rabbit"],
+      "pivots": [
+        {
+          "part": "ear-left",
+          "x": 116,
+          "y": 108
+        },
+        {
+          "part": "ear-right",
+          "x": 146,
+          "y": 108
+        },
+        {
+          "part": "body",
+          "x": 130,
+          "y": 224
+        },
+        {
+          "part": "foot-back",
+          "x": 98,
+          "y": 302
+        },
+        {
+          "part": "foot-front",
+          "x": 164,
+          "y": 302
+        },
+        {
+          "part": "head",
+          "x": 130,
+          "y": 164
+        }
+      ],
+      "ground": {
+        "x": 130,
+        "y": 327
+      }
+    },
+    {
+      "id": "char-rabbit-small",
+      "title": "Small rabbit — round meadow friend",
+      "summary": "Small round cream rabbit with one upright ear and one flopped ear, sitting close to the path.",
+      "file": "characters/char-rabbit-small.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "rabbit"],
+      "pivots": [
+        {
+          "part": "ear-left",
+          "x": 84,
+          "y": 76
+        },
+        {
+          "part": "ear-right",
+          "x": 116,
+          "y": 76
+        },
+        {
+          "part": "body",
+          "x": 100,
+          "y": 152
+        },
+        {
+          "part": "foot",
+          "x": 102,
+          "y": 184
+        },
+        {
+          "part": "head",
+          "x": 100,
+          "y": 106
+        }
+      ],
+      "ground": {
+        "x": 100,
+        "y": 199
+      }
+    },
+    {
+      "id": "char-robin",
+      "title": "Robin — branch watcher",
+      "summary": "Plump brown robin with a warm orange breast, bright eye and orange beak, perched and watching the race.",
+      "file": "characters/char-robin.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "bird"],
+      "pivots": [
+        {
+          "part": "legs",
+          "x": 112,
+          "y": 156
+        },
+        {
+          "part": "tail",
+          "x": 52,
+          "y": 130
+        },
+        {
+          "part": "body",
+          "x": 112,
+          "y": 118
+        },
+        {
+          "part": "wing",
+          "x": 98,
+          "y": 112
+        },
+        {
+          "part": "head",
+          "x": 136,
+          "y": 78
+        }
+      ],
+      "ground": {
+        "x": 110,
+        "y": 178
+      }
+    },
+    {
+      "id": "char-bluebird",
+      "title": "Bluebird — songful signpost cue",
+      "summary": "Round sky-blue bird with a cream belly, tiny golden beak and a happy three-note song for the trail.",
+      "file": "characters/char-bluebird.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "bird"],
+      "pivots": [
+        {
+          "part": "legs",
+          "x": 104,
+          "y": 146
+        },
+        {
+          "part": "tail",
+          "x": 42,
+          "y": 122
+        },
+        {
+          "part": "body",
+          "x": 94,
+          "y": 110
+        },
+        {
+          "part": "wing",
+          "x": 82,
+          "y": 104
+        },
+        {
+          "part": "head",
+          "x": 118,
+          "y": 76
+        }
+      ],
+      "ground": {
+        "x": 100,
+        "y": 168
+      }
+    },
+    {
+      "id": "char-butterfly",
+      "title": "Butterfly — sunny yellow wings",
+      "summary": "Friendly butterfly with rounded golden-yellow wings, tiny dark body and gentle antennae, drifting above the wildflowers.",
+      "file": "characters/char-butterfly.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "insect"],
+      "pivots": [
+        {
+          "part": "wing-left",
+          "x": 108,
+          "y": 96
+        },
+        {
+          "part": "wing-right",
+          "x": 112,
+          "y": 96
+        },
+        {
+          "part": "body",
+          "x": 110,
+          "y": 98
+        },
+        {
+          "part": "head",
+          "x": 110,
+          "y": 68
+        }
+      ],
+      "ground": {
+        "x": 110,
+        "y": 172
+      }
+    },
+    {
+      "id": "char-snail",
+      "title": "Snail — leaf hello",
+      "summary": "Small calm snail with a spiral shell in warm tan, soft cream body and two cheerful eye stalks greeting the meadow.",
+      "file": "characters/char-snail.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["character", "cast", "friend", "snail"],
+      "pivots": [
+        {
+          "part": "body",
+          "x": 96,
+          "y": 108
+        },
+        {
+          "part": "shell",
+          "x": 90,
+          "y": 80
+        },
+        {
+          "part": "head",
+          "x": 152,
+          "y": 96
+        }
+      ],
+      "ground": {
+        "x": 100,
+        "y": 132
+      }
+    },
+    {
+      "id": "prop-oak",
+      "title": "Big friendly oak — meadow landmark",
+      "summary": "Broad rounded oak with a warm brown trunk, welcoming hollow, layered leaf and olive canopy, dappled light and two little acorns.",
+      "file": "props/prop-oak.svg",
+      "kind": "prop",
+      "layer": "mid",
+      "tags": ["landmark", "tree", "oak", "midground"],
+      "pivots": [
+        {
+          "part": "trunk",
+          "x": 180,
+          "y": 332
+        },
+        {
+          "part": "bough-left",
+          "x": 128,
+          "y": 204
+        },
+        {
+          "part": "bough-right",
+          "x": 252,
+          "y": 214
+        },
+        {
+          "part": "canopy",
+          "x": 185,
+          "y": 150
+        }
+      ],
+      "ground": {
+        "x": 180,
+        "y": 432
+      }
+    },
+    {
+      "id": "prop-winding-path",
+      "title": "Winding path — meadow race trail",
+      "summary": "Soft tan ribbon path with deeper edges, warm highlights, stepping dashes and small grass tufts, curving from lower left toward upper right.",
+      "file": "props/prop-winding-path.svg",
+      "kind": "prop",
+      "layer": "mid",
+      "tags": ["landmark", "path", "trail"],
+      "pivots": [
+        {
+          "part": "path",
+          "x": 380,
+          "y": 214
+        }
+      ],
+      "ground": {
+        "x": 380,
+        "y": 352
+      }
+    },
+    {
+      "id": "prop-daisy",
+      "title": "Daisy — white meadow wildflower",
+      "summary": "Friendly white daisy with softly varied petals, a round golden sunflower centre, curved green stem and two leaves.",
+      "file": "props/prop-daisy.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["flower", "wildflower", "daisy"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 70,
+          "y": 128
+        },
+        {
+          "part": "leaf-left",
+          "x": 58,
+          "y": 128
+        },
+        {
+          "part": "leaf-right",
+          "x": 84,
+          "y": 146
+        },
+        {
+          "part": "bloom",
+          "x": 70,
+          "y": 62
+        }
+      ],
+      "ground": {
+        "x": 70,
+        "y": 194
+      }
+    },
+    {
+      "id": "prop-buttercup-cluster",
+      "title": "Buttercup cluster — sunny yellow wildflowers",
+      "summary": "Cluster of three buttercup flowers with rounded sun-yellow petals, golden centres, arching green stems and two soft leaves.",
+      "file": "props/prop-buttercup-cluster.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["flower", "wildflower", "buttercup"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 115,
+          "y": 146
+        },
+        {
+          "part": "leaf",
+          "x": 116,
+          "y": 180
+        },
+        {
+          "part": "bloom-left",
+          "x": 60,
+          "y": 74
+        },
+        {
+          "part": "bloom-center",
+          "x": 118,
+          "y": 46
+        },
+        {
+          "part": "bloom-right",
+          "x": 180,
+          "y": 88
+        }
+      ],
+      "ground": {
+        "x": 115,
+        "y": 204
+      }
+    },
+    {
+      "id": "prop-bluebell",
+      "title": "Bluebell — woodland blue wildflower",
+      "summary": "Arching bluebell wildflower with two hanging sky-blue bell blooms, golden open centres and two long leaves.",
+      "file": "props/prop-bluebell.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["flower", "wildflower", "bluebell"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 75,
+          "y": 132
+        },
+        {
+          "part": "leaf-left",
+          "x": 52,
+          "y": 158
+        },
+        {
+          "part": "leaf-right",
+          "x": 98,
+          "y": 170
+        },
+        {
+          "part": "bloom-side",
+          "x": 52,
+          "y": 104
+        },
+        {
+          "part": "bloom-main",
+          "x": 86,
+          "y": 70
+        }
+      ],
+      "ground": {
+        "x": 75,
+        "y": 214
+      }
+    },
+    {
+      "id": "prop-grass-tuft",
+      "title": "Grass tuft — meadow greenery",
+      "summary": "Rounded clump of long grass blades in leaf, olive and deep greens with warm light edges and a violet ground shadow.",
+      "file": "props/prop-grass-tuft.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["grass", "greenery", "tuft"],
+      "pivots": [
+        {
+          "part": "base",
+          "x": 90,
+          "y": 122
+        },
+        {
+          "part": "blade-left",
+          "x": 58,
+          "y": 120
+        },
+        {
+          "part": "blade-center",
+          "x": 90,
+          "y": 122
+        },
+        {
+          "part": "blade-right",
+          "x": 118,
+          "y": 120
+        }
+      ],
+      "ground": {
+        "x": 90,
+        "y": 134
+      }
+    },
+    {
+      "id": "prop-signpost",
+      "title": "Wooden signpost — meadow trail marker",
+      "summary": "Warm rounded wooden post with a blank arrow board pointing along the trail, decorated with a small leaf and daisy and grass tufts at its base.",
+      "file": "props/prop-signpost.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["landmark", "signpost", "trail", "tap-cue"],
+      "pivots": [
+        {
+          "part": "post",
+          "x": 110,
+          "y": 190
+        },
+        {
+          "part": "board",
+          "x": 132,
+          "y": 92
+        }
+      ],
+      "ground": {
+        "x": 110,
+        "y": 294
+      }
+    },
+    {
+      "id": "prop-start-line",
+      "title": "Leaf-and-vine start line — friendly trail start",
+      "summary": "Two low rounded wooden posts with golden caps joined by a soft green leafy vine swag dotted with buttercup and blossom flowers.",
+      "file": "props/prop-start-line.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["race", "start-line", "vine", "tap-cue"],
+      "pivots": [
+        {
+          "part": "post-left",
+          "x": 64,
+          "y": 138
+        },
+        {
+          "part": "post-right",
+          "x": 296,
+          "y": 138
+        },
+        {
+          "part": "vine-swag",
+          "x": 180,
+          "y": 116
+        }
+      ],
+      "ground": {
+        "x": 180,
+        "y": 204
+      }
+    },
+    {
+      "id": "prop-finish-line",
+      "title": "Leafy garland finish line — friendly celebration",
+      "summary": "Two simple wooden posts with golden knobs and a leafy green garland swag dotted with buttercups, blossoms and a warm terracotta bow.",
+      "file": "props/prop-finish-line.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["race", "finish-line", "garland", "tap-cue"],
+      "pivots": [
+        {
+          "part": "post-left",
+          "x": 68,
+          "y": 160
+        },
+        {
+          "part": "post-right",
+          "x": 312,
+          "y": 160
+        },
+        {
+          "part": "garland",
+          "x": 190,
+          "y": 150
+        },
+        {
+          "part": "bow",
+          "x": 68,
+          "y": 110
+        }
+      ],
+      "ground": {
+        "x": 190,
+        "y": 254
+      }
+    },
+    {
+      "id": "prop-daisy-basket",
+      "title": "Daisy basket — woven basket of meadow flowers",
+      "summary": "Small woven tan basket with an arched handle tied with a blue ribbon, brimming with white daisies, buttercups and fresh green leaves.",
+      "file": "props/prop-daisy-basket.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["basket", "daisies", "story-prop", "tap-cue"],
+      "pivots": [
+        {
+          "part": "handle",
+          "x": 120,
+          "y": 62
+        },
+        {
+          "part": "basket",
+          "x": 120,
+          "y": 144
+        },
+        {
+          "part": "daisies",
+          "x": 120,
+          "y": 98
+        }
+      ],
+      "ground": {
+        "x": 120,
+        "y": 204
+      }
+    },
+    {
+      "id": "prop-clover",
+      "title": "Four-leaf clover — lucky meadow tap cue",
+      "summary": "Rounded heart-shaped clover leaves in fresh green with a soft golden glow, three sparkles and a curved stem.",
+      "file": "props/prop-clover.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["clover", "lucky", "tap-cue"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 85,
+          "y": 138
+        },
+        {
+          "part": "leaf-top",
+          "x": 85,
+          "y": 104
+        },
+        {
+          "part": "leaf-right",
+          "x": 85,
+          "y": 104
+        },
+        {
+          "part": "leaf-bottom",
+          "x": 85,
+          "y": 104
+        },
+        {
+          "part": "leaf-left",
+          "x": 85,
+          "y": 104
+        }
+      ],
+      "ground": {
+        "x": 85,
+        "y": 194
+      }
+    },
+    {
+      "id": "prop-meadow-bell-flower",
+      "title": "Meadow bell flower — blue bell blossom",
+      "summary": "Bell-shaped blue wildflower with a round open golden centre hanging from a curved green stem, with two leaves and soft ringing cue arcs.",
+      "file": "props/prop-meadow-bell-flower.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["flower", "bell-flower", "tap-cue"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 74,
+          "y": 146
+        },
+        {
+          "part": "leaf-left",
+          "x": 64,
+          "y": 174
+        },
+        {
+          "part": "leaf-right",
+          "x": 102,
+          "y": 188
+        },
+        {
+          "part": "bloom",
+          "x": 88,
+          "y": 44
+        }
+      ],
+      "ground": {
+        "x": 80,
+        "y": 234
+      }
+    },
+    {
+      "id": "layer-sky-morning",
+      "title": "Morning sky layer — fresh open meadow sky",
+      "summary": "Full-bleed morning sky with sky-top blue fading to soft low sky, cream cloud lobes and delicate paper grain.",
+      "file": "layers/layer-sky-morning.svg",
+      "kind": "layer",
+      "layer": "sky",
+      "tags": ["layer", "sky", "lighting", "morning"],
+      "pivots": [],
+      "lighting": "morning",
+      "parallax": 0.06
+    },
+    {
+      "id": "layer-sky-midday",
+      "title": "Midday sky layer — bright sunny middle",
+      "summary": "Full-bleed clear midday sky with saturated sky blue, pale horizon glow, big soft cloud lobes and warm paper grain.",
+      "file": "layers/layer-sky-midday.svg",
+      "kind": "layer",
+      "layer": "sky",
+      "tags": ["layer", "sky", "lighting", "midday"],
+      "pivots": [],
+      "lighting": "midday",
+      "parallax": 0.06
+    },
+    {
+      "id": "layer-sky-golden-hour",
+      "title": "Golden-hour sky layer — warm sky wash",
+      "summary": "Full-bleed golden-hour sky with sunbeam cream at the top, peach evening wash near the horizon, warm blossom clouds and golden grain.",
+      "file": "layers/layer-sky-golden-hour.svg",
+      "kind": "layer",
+      "layer": "sky",
+      "tags": ["layer", "sky", "lighting", "golden-hour"],
+      "pivots": [],
+      "lighting": "golden-hour",
+      "parallax": 0.06
+    },
+    {
+      "id": "layer-light-morning",
+      "title": "Morning light overlay — fresh high sun",
+      "summary": "Soft morning light overlay with a high warm sun, gentle halo, one open sunbeam wedge and a light paper-grain wash.",
+      "file": "layers/layer-light-morning.svg",
+      "kind": "layer",
+      "layer": "light-atmosphere",
+      "tags": ["layer", "light", "atmosphere", "morning"],
+      "pivots": [],
+      "lighting": "morning",
+      "parallax": 0.1
+    },
+    {
+      "id": "layer-light-midday",
+      "title": "Midday light overlay — warm long sunbeams",
+      "summary": "Midday light overlay with a bright warm sun, wide golden sunbeams fanning across the meadow, small dapple glints and paper grain.",
+      "file": "layers/layer-light-midday.svg",
+      "kind": "layer",
+      "layer": "light-atmosphere",
+      "tags": ["layer", "light", "atmosphere", "midday"],
+      "pivots": [],
+      "lighting": "midday",
+      "parallax": 0.1
+    },
+    {
+      "id": "layer-light-golden-hour",
+      "title": "Golden-hour light overlay — low warm glow",
+      "summary": "Golden-hour overlay with a low warm sun at the right horizon, broad amber halo, long golden rays across the meadow and a warm peach wash.",
+      "file": "layers/layer-light-golden-hour.svg",
+      "kind": "layer",
+      "layer": "light-atmosphere",
+      "tags": ["layer", "light", "atmosphere", "golden-hour"],
+      "pivots": [],
+      "lighting": "golden-hour",
+      "parallax": 0.1
+    },
+    {
+      "id": "layer-far-hills",
+      "title": "Far hills layer — soft rounded meadow ridges",
+      "summary": "Full-bleed distant rolling hills in soft far green and olive ridges with pale horizon haze and paper grain.",
+      "file": "layers/layer-far-hills.svg",
+      "kind": "layer",
+      "layer": "far",
+      "tags": ["layer", "far", "hills"],
+      "pivots": [],
+      "parallax": 0.26
+    },
+    {
+      "id": "layer-far-treeline",
+      "title": "Far treeline layer — distant rounded woods",
+      "summary": "Full-bleed soft treeline of rounded distant trees along the horizon ridge, with pale haze, soft trunks and paper grain.",
+      "file": "layers/layer-far-treeline.svg",
+      "kind": "layer",
+      "layer": "far",
+      "tags": ["layer", "far", "treeline", "trees"],
+      "pivots": [],
+      "parallax": 0.32
+    },
+    {
+      "id": "layer-mid-meadow-ground",
+      "title": "Mid meadow ground layer — sunny rolling grass",
+      "summary": "Full-bleed sunny meadow ground with layered green bands, warm dapple, soft violet patches, tiny wildflowers, clover dots and paper grain.",
+      "file": "layers/layer-mid-meadow-ground.svg",
+      "kind": "layer",
+      "layer": "mid",
+      "tags": ["layer", "mid", "meadow", "ground"],
+      "pivots": [],
+      "parallax": 0.58
+    },
+    {
+      "id": "layer-foreground-left",
+      "title": "Foreground left layer — leafy frame and daisies",
+      "summary": "Bleed-reaching foreground frame on the left with a dark leafy bank, overhanging branch, tall grass, daisies and buttercups.",
+      "file": "layers/layer-foreground-left.svg",
+      "kind": "layer",
+      "layer": "foreground",
+      "tags": ["layer", "foreground", "frame", "left"],
+      "pivots": [],
+      "parallax": 1.12
+    },
+    {
+      "id": "layer-foreground-right",
+      "title": "Foreground right layer — leafy frame and bell flowers",
+      "summary": "Bleed-reaching foreground frame on the right with dark leafy bank, overhanging branch, tall grass, daisies, clover and bluebell blooms.",
+      "file": "layers/layer-foreground-right.svg",
+      "kind": "layer",
+      "layer": "foreground",
+      "tags": ["layer", "foreground", "frame", "right"],
+      "pivots": [],
+      "parallax": 1.16
+    }
+  ]
+}

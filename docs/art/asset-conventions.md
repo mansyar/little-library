@@ -43,6 +43,15 @@ A layer group that moves under parallax must paint artwork out to these bleed bo
 
 Reference plates are **docs-only masters** under `docs/art/reference/`. They use the 1600×1000 stage, often with sheet-style border framing and annotation labels. They are never imported by `src/`, never enter `dist/`, and never enter the PWA precache. Their PNG previews under `docs/art/reference/previews/` are derived from the SVG masters by `tools/assets/render-art-plates.ts`.
 
+### 1.5 Production kit hybrid coordinates
+
+The production kit (`src/lib/art/kits/<kit-id>/`) applies the stage model in two coordinate modes:
+
+- **Layers (`layers/layer-*.svg`):** authored in master-stage coordinates with the full bleed viewBox `-160 -100 1920 1200` so they cover the stage under parallax shift.
+- **Characters and props (`characters/char-*.svg`, `props/prop-*.svg`):** authored in tight local numeric viewBoxes (`viewBox="0 0 w h"`, origin at local top-left). They are placed and composited by scene code using the kit catalog's ground point and pivots, not by assuming they span the stage.
+- **Rig geometry:** a character/prop root declares `data-ground="x y"` in its local coordinate system when it has a catalog `ground` (required for characters); animatable groups declare `<g data-part="<name>" data-pivot="x y">` in local coordinates, matching the catalog's `pivots[]`. Lead characters add `<g data-expression="<id>">` groups: the catalog's single default expression is visible in the rest pose, and every non-default expression carries `display="none"` so it can be shown without motion.
+- **Catalog coupling:** `kit.json` is the single source of truth for inventory, files, kinds, layers, pivots, ground points, expressions, lighting and parallax; validation cross-checks the catalog against each SVG.
+
 ---
 
 ## 2. Depth layers and parallax
@@ -95,7 +104,8 @@ Keep global reusable primitives separate from story-specific content:
 | Global | Reference plate       | `plate-<nn>-<slug>.svg`               | `plate-04-sunny-meadow-world.svg`                                                                      |
 | Story  | Story folder/prefix   | `story-<slug>`                        | `story-tortoise-and-hare`                                                                              |
 | Story  | Scene/page            | `story-<slug>-p<nn>-<descriptor>.svg` | `story-tortoise-and-hare-p03-action.svg` (Cover = `cover`, End Page = `end`)                           |
-| Story  | Kit part              | `<slug>-<kind>-<subject>.svg`         | `tortoise-and-hare-char-tortoise.svg`, `tortoise-and-hare-prop-daisy-basket.svg`                       |
+| Story  | Kit part              | Kit-relative path                     | `characters/char-tortoise.svg`, `props/prop-daisy-basket.svg`, `layers/layer-sky-morning.svg`          |
+| Story  | Exported/global part  | `<slug>-<kind>-<subject>.svg`         | `tortoise-and-hare-char-tortoise.svg`, `tortoise-and-hare-prop-daisy-basket.svg`                       |
 | Story  | Group/part inside SVG | `<kind>-<subject>` kebab-case         | `cast-hare`, `prop-signpost`, `cue-bluebird`                                                           |
 
 Story-specific tokens are allowed only when a story genuinely extends the global palette; declare them in a story token section/file using `--art-<story-slug>-*` and document them in that story's chapter. Do not fork global tokens under a new name.
@@ -104,8 +114,9 @@ Story-specific tokens are allowed only when a story genuinely extends the global
 
 - **Files:** lowercase kebab-case, ASCII only, `.svg` extension. No spaces, underscores, timestamps or `final`/`v2` suffixes — change history lives in Git.
 - **IDs:** lowercase kebab-case, semantic and stable across edits. Prefix IDs with the story slug when files may be inlined together to avoid collisions (for example `tortoise-and-hare-cast-tortoise` or scoped ID prefixes). Reference plates use `plate-<nn>-...` IDs. Never use auto-generated meaningless IDs (`path1234`) for anything a script or CSS targets.
+- **Class and ID scope for kit parts:** kit part files use the folder/prefix convention above (`char-*`, `prop-*`, `layer-*`) with internal IDs prefixed by the part ID (for example `char-tortoise-head-group`, `char-tortoise-grain`, `char-tortoise-title`) so safely inlined parts never collide; catalog IDs are the stable part identifiers.
 - **Classes:** sparingly, lowercase kebab-case, used only for runtime/CSS hooks; prefer IDs/data attributes for layers and parts.
-- **Data attributes:** `data-layer`, `data-parallax`, `data-pivot="x y"`, `data-part`, `data-cue` as applicable.
+- **Data attributes:** `data-layer`, `data-parallax`, `data-lighting`, `data-ground="x y"`, `data-pivot="x y"`, `data-part`, `data-expression`, `data-cue` as applicable. `data-ground`, pivots, expressions and layer metadata must match the catalog exactly.
 - **CSS custom property names:** all lowercase, `--art-*`; group prefixes are fixed (`meadow`, `light`, `char`, `depth`, `ui`).
 
 ---
@@ -154,7 +165,7 @@ Rules for docs annotation text:
 - Prefer **baked texture**: static vector grain, soft paper blobs, pattern fills and layered translucent shapes. Paper grain should not require per-frame filtering.
 - **No live heavy filters on animated groups** (`feGaussianBlur`, `feTurbulence`, `feDropShadow`, heavy CSS `filter`/`backdrop-filter`). Keep filters on static layers only, at most two lightweight filters per scene with tight bounds.
 - Avoid thousands of tiny path fragments for texture. Use patterns, grouped shapes or repeated `<use>` symbols.
-- Budgets (production spread ≤ 600 KB raw SVG, ≤ 1,500 elements; combined reference plate SVG ≤ 1 MB; ≤ 6 animated groups) are enforced in review and tracked in the [fidelity checklist](./fidelity-checklist.md#210-performance-and-bake-vs-live-filter-budgets).
+- Budgets (production spread ≤ 600 KB raw SVG, ≤ 1,500 elements; **kit part tighter**: ≤ 200 KB raw and ≤ 800 elements per SVG, ≤ 2 MB combined source, ≤ 2 lightweight static filters per part; combined reference plate SVG ≤ 1 MB; ≤ 6 animated groups) are enforced for kit parts by `pnpm validate:assets` and tracked in the [fidelity checklist](./fidelity-checklist.md#210-performance-and-bake-vs-live-filter-budgets).
 
 ### 4.6 Accessibility hooks
 
@@ -211,9 +222,9 @@ The validator fails with the token pair, measured ratio and threshold when a pai
 
 ### 6.1 Formatting and lint
 
-- TypeScript tooling and tests use oxlint/oxfmt as configured. SVG files are documentation/reference art masters; keep them hand-formatted consistently (2-space indentation, lowercase tags/attributes, double-quoted attributes, one element per line where practical) and do not let an optimizer rewrite semantic IDs, `<title>`/`<desc>`, layer order, `data-*` hooks or token fallbacks.
-- If an SVG optimizer is used in RM-5, configure it to preserve IDs, titles/descriptions, data attributes, `var()` fallbacks and `<use>` references, then re-run validation and render checks.
-- No new runtime/dev dependencies are required by the art docs, tokens, renderer or validator; use the existing Playwright/Node toolchain.
+- TypeScript tooling and tests use oxlint/oxfmt as configured. SVG files are documentation/reference art masters and kit sources; canonical production kit SVGs are emitted by the optimizer (single-line, sorted attributes) and must not be hand-formatted out of canonical form. Do not let an optimizer rewrite semantic IDs, `<title>`/`<desc>`, layer order, `data-*` hooks or token fallbacks.
+- **SVG optimizer:** `svgo` `4.1.0` (MIT, exact-pinned devDependency) powers [`tools/assets/optimize-svg.ts`](../../tools/assets/optimize-svg.ts), exposed as `pnpm optimize:assets` (write) and `pnpm optimize:assets:check` (non-writing check). It preserves IDs, `<title>`/`<desc>`, `data-*`, exact `var(--art-*, fallback)` values, `<use>`/`href` references and XML safety, emits deterministic LF output, computes all results before writing (all-or-nothing), and refuses unsafe or malformed input. Only production kit SVGs under `src/lib/art/kits/**` are optimized; docs reference plates and previews are untouched. No app runtime dependency is added.
+- No new runtime dependencies are required by the art docs, tokens, renderer, validator or gallery; the gallery generator and validator are Node/TypeScript tools using existing JS dependencies plus the dev-only `svgo`/`zod` stack.
 
 ### 6.2 Validation and render checks
 
@@ -226,8 +237,10 @@ The validator fails with the token pair, measured ratio and threshold when a pai
 - Each plate is valid XML, has the expected `1600×1000` viewBox, `<title>` and `<desc>`, no `<script>`, no external URLs/resources, no embedded raster `<image>`, and uses art tokens.
 - Every token fallback in a plate matches `src/styles/art-tokens.css` (errors name the token and file). Adding or renaming a token without updating usages fails clearly.
 - Art-token usage and fallback consistency are covered by negative unit tests in `tests/unit/validate-assets.test.ts`.
+- **Art kit (`art-kit` check, added in RM-5):** strict `kit.json` catalog schema (`src/lib/art/kit-schema.ts`), exact required 32-part inventory and naming/file-kind/layer consistency with no missing/extra/orphan SVGs, per-SVG XML safety and token fallback checks, no pure black/raw colors/scripts/external resources/images/`<text>`, kit budgets (≤200 KB raw, ≤800 elements, ≤2 MB combined, ≤2 filters, no heavy filter primitives), `data-ground`/pivot/expression cross-checks, layer bleed viewBox/`data-layer`/`data-parallax`/`data-lighting` checks, canonical optimizer comparison, and generated gallery freshness. Failures name the part ID and file and are aggregated. Wired into `pnpm validate:assets` and `pnpm verify`.
+- **Gallery generator:** `tools/assets/build-kit-gallery.ts` (`pnpm gallery:assets`) deterministically generates committed docs-only `docs/art/gallery/index.html` and `docs/art/gallery/gallery.css` from `kit.json` and kit SVGs; `pnpm validate:assets` fails when committed gallery files are missing or stale.
 
-`tests/e2e/art-plates.spec.ts` renders each reference plate in **Chromium and WebKit**, asserts no console errors and no external requests, checks the rendered plate has non-zero size, and writes review screenshots. It is part of `pnpm test:e2e` / `pnpm verify:full`.
+`tests/e2e/art-plates.spec.ts` renders each reference plate in **Chromium and WebKit**, asserts no console errors and no external requests, checks the rendered plate has non-zero size, and writes review screenshots. [`tests/e2e/art-kit.spec.ts`](../../tests/e2e/art-kit.spec.ts) renders every catalog SVG and the offline `file://` kit gallery in **Chromium and WebKit**, asserts clean consoles/no external requests/no failed local loads, non-zero visible bounds, gallery coverage and accessible metadata, lead expression state toggles, keyboard-operable search/filters, and proves kit/gallery files and names stay out of `dist/` and `sw.js`. Both specs are part of `pnpm test:e2e` / `pnpm verify:full`.
 
 Reproduce committed previews locally with:
 
@@ -239,45 +252,46 @@ The renderer uses the existing Playwright Chromium install, renders each `docs/a
 
 ---
 
-## 7. Proposed folder conventions for the future art kit and gallery
+## 7. Production kit, catalog and gallery layout
 
-RM-5 will build the production art kit, optimization tooling and gallery. To avoid renames later, adopt this layout (or document an equivalent once RM-5 is planned):
+RM-5 delivered the production _Sunny Meadow_ kit, optimizer, validator and docs-only gallery with this layout:
 
 ```text
 docs/art/
-  style-bible.md              # global visual system + story chapters
+  style-bible.md              # global visual system + story chapter
   fidelity-checklist.md       # review bar and verdicts
   asset-conventions.md        # this file
-  reference/
-    plate-01-palette-light-type.svg
-    plate-02-tortoise-hare-models.svg
-    plate-03-meadow-friends-props.svg
-    plate-04-sunny-meadow-world.svg
-    plate-05-parallax-motion-study.svg
-    previews/                 # committed PNG derivatives for docs only
-  stories/                    # future story-specific art notes (optional)
-    tortoise-and-hare/
-      art-notes.md
+  art-kit.md                  # kit inventory, adding parts, rig/expression and toolchain guide
+  reference/                  # docs-only reference plates and committed PNG previews
+  gallery/
+    index.html                # generated docs-only kit gallery (never shipped/precached)
+    gallery.css               # generated gallery styles using --art-* tokens
+  stories/                    # story-specific art notes (optional; none yet)
 
-src/lib/art/                 # future production kit (RM-5), imported by app
+src/lib/art/
+  kit-schema.ts               # pure TypeScript strict Zod kit catalog schema + types
+  index.ts                    # schema exports
   kits/
     tortoise-and-hare/
-      index.ts                # export manifest of kit parts/scenes
-      characters/             # char-tortoise.svg, char-hare.svg, friends...
-      props/                  # prop-oak.svg, prop-signpost.svg, ...
-      scenes/                 # p01-cover.svg, p02-meadow.svg, ...
-      layers/                 # reusable layer fragments if split for size
-      tokens.css              # only if story extends global art tokens
-  components/                 # stage/compositing helpers (RM-7+)
+      kit.json                # single source of truth: 32 catalog parts + stage metadata
+      characters/             # 9 char-*.svg masters (tight local coordinates)
+      props/                  # 12 prop-*.svg masters (tight local coordinates)
+      layers/                 # 11 layer-*.svg primitives (bleed viewBox -160 -100 1920 1200)
+  components/                 # future stage/compositing helpers (later tracks)
+
 tools/assets/
-  validate-assets.ts          # existing validator (extended for art tokens/plates)
+  validate-assets.ts          # validator CLI (tokens, plates, art kit, manifest, icons, fonts, licenses)
+  optimize-svg.ts             # svgo preservation-safe kit SVG optimizer CLI (+ --check)
+  build-kit-gallery.ts        # deterministic docs-only gallery generator
   render-art-plates.ts        # docs reference plate preview renderer
-  manifest.json               # existing PWA manifest source
+  manifest.json               # PWA manifest source
 ```
 
-Rules for the future kit:
+Rules:
 
-- **Global vs story-scoped separation:** reusable staging, layer names, depth rules, tokens and UI pairs stay global; story characters/props/scenes/notes live under their story slug and are never imported by another story unless promoted to a shared kit with a documented design review.
-- **Docs vs production:** `docs/art/reference/**` stays docs-only; production kit art lives under `src/lib/art/` (or `public/` only if truly runtime-fetched, which is not preferred) and is validated before build. Plates/previews must never enter `dist/` or the PWA precache.
-- **Gallery:** a future kit gallery (RM-5/RM-24) reads kit manifests and shows parts/scenes with accessibility annotations; it reuses the token file and reference plates rather than copying hex values.
-- **Source of truth:** SVG masters and token CSS are the sources; any gallery/preview/thumbnail is a generated derivative and clearly labeled.
+- **Global vs story-scoped separation:** reusable staging, layer names, depth rules, tokens and UI pairs stay global; story characters/props/layers and future scenes/notes live under their kit folder under the story's slug and are never imported by another story unless promoted to a shared kit with a documented design review.
+- **Docs vs production:** `docs/art/reference/**` and generated `docs/art/gallery/**` are docs-only. Production kit art lives under `src/lib/art/kits/<story-id>/` and is validated before build. The kit is not imported by the app or start screen yet; kit SVGs, `kit.json`, gallery files and docs must never enter `dist/` or the PWA precache unless a later track explicitly wires them in.
+- **Catalog fields:** `kit.json` (`schemaVersion: 1`) holds `id`, `title`, `storyId`, exact `stage` (`width`, `height`, 4:3 `safeZone`, 10% `bleed`), and `parts[]`. Each part has unique kebab-case `id`, `title`, non-empty `summary`, kit-relative `file`, `kind` (`character`/`prop`/`layer`), global `layer`, `tags`, positive-coordinate `pivots[]`, optional `ground`, optional character-only `expressions[]` (exactly one default, non-empty labels/ids), optional `lighting` (`morning`/`midday`/`golden-hour`), and `parallax` (required for layer parts, within `KIT_PARALLAX_RANGES`). Unknown fields are rejected.
+- **Gallery:** `pnpm gallery:assets` regenerates `docs/art/gallery/` from `kit.json` and kit SVGs. The page is self-contained, works offline from `file://` with relative paths and no external resources/fonts/CDNs, groups all parts by kind/layer, uses HTML-escaped catalog strings, exposes accessible summary labels, metadata/pivot/ground annotations, lead expression radio controls and keyboard-operable search/kind/layer filters. Never hand-edit gallery output.
+- **Source of truth and commands:** SVG masters, `kit.json` and `src/styles/art-tokens.css` are the sources. Canonicalize with `pnpm optimize:assets` (check with `pnpm optimize:assets:check`), regenerate the gallery with `pnpm gallery:assets`, validate with `pnpm validate:assets`, and run the full gate with `pnpm verify:full`. Usage guidance is in [the art kit guide](./art-kit.md); review screenshots live under gitignored `.conductor/evidence/` and are never committed.
+- **Review and approval:** every kit part goes through the visible render → critique → refine loop against the [style bible](./style-bible.md) and [fidelity checklist](./fidelity-checklist.md). Final art approval remains a human merge-gate decision, separate from passing automation.

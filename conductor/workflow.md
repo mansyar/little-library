@@ -101,8 +101,15 @@ pnpm format:check
 pnpm format
 pnpm check
 
-# Validate tokens, art tokens, reference plates, manifest, icons, fonts and licenses
+# Validate tokens, art tokens, contrast pairs, reference plates, art kit (catalog/SVGs/rigs/layers/optimizer/gallery freshness), manifest, icons, fonts and licenses
 pnpm validate:assets
+
+# Canonicalize all production kit SVGs in place / check canonical form without writing
+pnpm optimize:assets
+pnpm optimize:assets:check
+
+# Deterministically regenerate the docs-only art kit gallery from kit.json + kit SVGs
+pnpm gallery:assets
 
 # Validate story book manifests, manuscript cross-checks and optional narration manifests
 pnpm validate:content
@@ -179,9 +186,9 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 
 - **Static:** `pnpm format:check`, `pnpm lint` (oxlint), `pnpm check` (svelte-check), `pnpm build`. Because oxlint does not lint Svelte templates, template correctness leans on svelte-check, axe and Playwright.
 - **Unit (Vitest):** manifest and Zod schema validation, cue/timing helpers, `AudioController` state logic, path/motion utilities, asset validators.
-- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the manifest, icons, fonts and license files (and will cover SVG parts/scenes and audio references as those arrive). It is pure Node and needs no Python environment.
+- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the production art kit (`art-kit` check: strict catalog, exact 32-part inventory, naming/layer/file consistency, no missing/extra/orphan SVGs, SVG safety/tokens/budgets, pivot/ground/expression cross-checks, layer bleed viewBox/`data-layer`/`data-parallax`/`data-lighting`, canonical optimizer form and generated gallery freshness), the manifest, icons, fonts and license files. It is pure Node and needs no Python environment. `pnpm optimize:assets` canonicalizes kit SVGs in place (all-or-nothing, idempotent, LF; `pnpm optimize:assets:check` is non-write), and `pnpm gallery:assets` regenerates the docs-only `docs/art/gallery/**` from `kit.json` + kit SVGs.
 - **Content:** `pnpm validate:content` checks `stories/*/book.json` against strict Zod book schemas, semantic rules and its sibling `manuscript.md`, and validates optional/explicit `narration.json` cross-checks including clip files under `public/audio/<story-id>/`. It is deterministic, offline, pure Node/TypeScript, and the contract is documented in [docs/content-schema.md](../docs/content-schema.md).
-- **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load.
+- **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load. Asset specs also render the five docs-only reference plates and every art-kit SVG plus the offline `file://` docs gallery in both engines, checking clean consoles, no external requests or failed local loads, visible non-zero bounds, gallery coverage/metadata/expression controls/keyboard search-filters and non-shipping of kit/gallery assets from `dist/` and `sw.js`.
 - **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior. Zero critical or serious violations.
 - **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every page and key interaction state.
 

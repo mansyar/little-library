@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-kit",
+  "title": "Fixture Meadow Kit",
+  "storyId": "fixture-meadow",
+  "stage": {
+    "width": 1600,
+    "height": 1000,
+    "safeZone": {
+      "x": 133.33,
+      "y": 0,
+      "width": 1333.33,
+      "height": 1000
+    },
+    "bleed": {
+      "x": -160,
+      "y": -100,
+      "width": 1920,
+      "height": 1200
+    }
+  },
+  "parts": [
+    {
+      "id": "char-hero",
+      "title": "Fixture Hero",
+      "summary": "A friendly fixture hero used to exercise the kit schema.",
+      "file": "characters/char-hero.svg",
+      "kind": "character",
+      "layer": "cast",
+      "tags": ["hero", "fixture"],
+      "pivots": [
+        {
+          "part": "head",
+          "x": 0,
+          "y": 60
+        },
+        {
+          "part": "body",
+          "x": 80,
+          "y": 130
+        }
+      ],
+      "ground": {
+        "x": 80,
+        "y": 190
+      },
+      "expressions": [
+        {
+          "id": "calm-smile",
+          "label": "Calm smile",
+          "default": true
+        },
+        {
+          "id": "warm-nod",
+          "label": "Warm nod",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "prop-ball",
+      "title": "Fixture Ball",
+      "summary": "A small round prop for schema tests.",
+      "file": "props/prop-ball.svg",
+      "kind": "prop",
+      "layer": "mid",
+      "tags": ["toy", "fixture"],
+      "pivots": [
+        {
+          "part": "body",
+          "x": 50,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "id": "layer-sky-morning",
+      "title": "Fixture Morning Sky",
+      "summary": "A full-bleed morning sky layer fixture.",
+      "file": "layers/layer-sky-morning.svg",
+      "kind": "layer",
+      "layer": "sky",
+      "tags": ["sky", "morning"],
+      "pivots": [],
+      "lighting": "morning",
+      "parallax": 0.1
+    }
+  ]
+}
