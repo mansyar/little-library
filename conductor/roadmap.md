@@ -30,7 +30,6 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-7 | Build the library entry screen and reader shell with SVG stage, typography, routing, page navigation, and local state restore | feature | high | RM-1, RM-4 | 20261216-reader-shell | user |
 | RM-9 | Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute | feature | high | RM-6, RM-7, RM-8 | — | user |
 | RM-10 | Build parallax depth, page transitions, and the reduced-motion calm-mode motion system | feature | high | RM-5, RM-7 | — | user |
 | RM-11 | Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility | feature | high | RM-6, RM-7, RM-9 | — | user |

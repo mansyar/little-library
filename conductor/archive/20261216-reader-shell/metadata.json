@@ -2,14 +2,14 @@
   "id": "20261216-reader-shell",
   "title": "Build the library entry screen and reader shell with SVG stage, typography, routing, page navigation, and local state restore",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-visual-style-bible"
   ],
   "created_at": "2026-12-16T08:34:55.272Z",
-  "updated_at": "2026-12-16T11:00:00.000Z",
+  "updated_at": "2026-12-16T10:58:59.295Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-reader-shell",
@@ -25,10 +25,10 @@
   "review_verdict": "PASS",
   "review_rounds": 1,
   "doc_sync": "updated",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/8",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-16T10:58:59.295Z",
+  "archive_path": "conductor/archive/20261216-reader-shell"
 }
