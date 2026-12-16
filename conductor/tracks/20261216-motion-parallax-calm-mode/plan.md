@@ -14,17 +14,20 @@
 - **Covers:** FR-1, FR-2, FR-5, FR-7, FR-8, NFR-1, NFR-4, NFR-5, AC-1, AC-2
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `src/styles/tokens.css`, `src/styles/global.css`, `src/lib/motion/**`, `tests/unit/motion-*.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7ea001d
+- **Evidence:** conductor/tracks/20261216-motion-parallax-calm-mode/verification/phase-1.md
 
-- [ ] **P1.T1: Install and exact-pin Motion 15.0.3** — covers: FR-1, NFR-1
+- [x] **P1.T1: Install and exact-pin Motion 15.0.3** — covers: FR-1, NFR-1
   - Add `motion@15.0.3` (exact) as a runtime dependency, confirm MIT metadata, and check tree-shakeable import impact against the JS/CSS gzip budgets.
-- [ ] **P1.T2: Add motion tokens and typed presets/policy module** — covers: FR-2, FR-8
+- [x] **P1.T2: Add motion tokens and typed presets/policy module** — covers: FR-2, FR-8
   - Define duration/easing/page-transition/parallax depth and ambient-drift tokens; expose typed presets, calm equivalents, and pure clamped depth/travel helpers under `src/lib/motion/`.
-- [ ] **P1.T3: Implement calm-mode detection and persisted preference** — covers: FR-5, NFR-4
+- [x] **P1.T3: Implement calm-mode detection and persisted preference** — covers: FR-5, NFR-4
   - Evaluate `prefers-reduced-motion` live, combine with a versioned in-app preference key with safe storage fallbacks, and expose effective calm state.
-- [ ] **P1.T4: Add lifecycle and SSR safety helpers** — covers: FR-7
+- [x] **P1.T4: Add lifecycle and SSR safety helpers** — covers: FR-7
   - Provide hidden-document suspension/resume and cleanup helpers, plus guards so module evaluation works without `window`/`matchMedia`.
-- [ ] **P1.T5: Unit-test motion foundation** — covers: AC-1, AC-2
+- [x] **P1.T5: Unit-test motion foundation** — covers: AC-1, AC-2
   - Test presets/clamping, calm detection and live media-query changes, storage corruption/fallbacks, and SSR safety with fake matchMedia/storage doubles; record bundle impact evidence.
 
 ## Phase 2: Transitions, Stage Parallax & Calm Toggle

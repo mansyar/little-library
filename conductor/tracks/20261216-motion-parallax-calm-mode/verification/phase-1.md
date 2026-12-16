@@ -77,3 +77,11 @@
 - Markup convention for Phase 2/3: `src/styles/global.css` remaps active motion tokens under `:root[data-calm='true']` and `@media (prefers-reduced-motion: reduce)`. Phase 2 should set `data-calm` on the root element from the effective calm state and consume `src/lib/motion/index.ts` for presets, policy, lifecycle and storage.
 - Production CSS grew by 0.27 kB gzip; production JS is unchanged because Motion is not imported by app code in Phase 1. Existing e2e budget test (`tests/e2e/deploy-artifacts.spec.ts`) was not modified; budget compliance was confirmed by the production build output and measured totals.
 - Initial `pnpm verify` attempts failed only on lint style rules in new motion files (spread in `for…of`, conditional `expect`, missing `toThrow` messages); those were fixed and the final `pnpm verify` passed with exit 0.
+
+## Primary verification
+
+- **Reviewer:** primary agent (independent re-run)
+- **Date:** 2026-12-16
+- **Command:** `pnpm verify` (format:check, lint, check, test:coverage, validate:assets, validate:content, check:docs, build)
+- **Exit code:** 0
+- **Result:** Passed - 20 test files / 329 tests passed; motion modules 96.18% statements / 93.47% branches / 96.55% lines; svelte-check 0 errors / 0 warnings; asset, content, and docs checks OK; production build JS 188.80 kB raw / 56.58 kB gzip, CSS 17.94 kB raw / 4.16 kB gzip. `phase_guard.py` confirms clean working tree except this evidence file, no state/secret violations, and no files outside Touches.
