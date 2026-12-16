@@ -18,6 +18,25 @@ body {
   padding: 0;
 }
 
+/* Calm mode: in-app preference or OS reduced motion remaps active motion tokens. */
+:root[data-calm='true'] {
+  --motion-duration-page-enter: var(--motion-calm-fade-duration);
+  --motion-duration-page-exit: var(--motion-calm-duration);
+  --motion-page-distance-enter: var(--motion-calm-distance);
+  --motion-page-distance-exit: var(--motion-calm-distance);
+  --motion-ambient-drift-distance: var(--motion-calm-ambient-drift-distance);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-page-enter: var(--motion-calm-fade-duration);
+    --motion-duration-page-exit: var(--motion-calm-duration);
+    --motion-page-distance-enter: var(--motion-calm-distance);
+    --motion-page-distance-exit: var(--motion-calm-distance);
+    --motion-ambient-drift-distance: var(--motion-calm-ambient-drift-distance);
+  }
+}
+
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);

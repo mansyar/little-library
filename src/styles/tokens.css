@@ -53,10 +53,35 @@
   --shadow-soft: 0 1rem 2.5rem var(--color-shadow);
   --shadow-book: 0 0.35rem 0 var(--color-paper-deep), var(--shadow-soft);
 
-  /* Motion */
+  /* Motion — calm, slow, weighty, soft (style bible §1.6) */
+  --motion-duration-fast: 160ms;
   --motion-duration-slow: 6s;
+  --motion-duration-page-enter: 420ms;
+  --motion-duration-page-exit: 260ms;
+  --motion-duration-settle: 720ms;
   --motion-ease-calm: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
   --motion-float-offset: 0.35rem;
+  --motion-page-distance-enter: 18px;
+  --motion-page-distance-exit: 12px;
+  --motion-parallax-max-x: 14px;
+  --motion-parallax-max-y: 9px;
+  --motion-parallax-depth-sky: 0.1;
+  --motion-parallax-depth-far: 0.28;
+  --motion-parallax-depth-mid: 0.55;
+  --motion-parallax-depth-cast: 0.82;
+  --motion-parallax-depth-interactive: 0.82;
+  --motion-parallax-depth-foreground: 1.12;
+  --motion-parallax-depth-light-atmosphere: 0.2;
+  --motion-ambient-drift-duration: 14s;
+  --motion-ambient-drift-distance: 5px;
+  --motion-calm-duration: 0ms;
+  --motion-calm-fade-duration: 140ms;
+  --motion-calm-distance: 0px;
+  --motion-calm-parallax-depth: 0;
+  --motion-calm-ambient-drift-distance: 0px;
 
   /* Layout */
   --layout-content-width: 48rem;
@@ -80,7 +105,6 @@
   --space-reader-lg: var(--space-lg);
   --space-reader-xl: clamp(var(--space-lg), 4vw, var(--space-2xl));
   --radius-reader-panel: var(--radius-lg);
-  --motion-duration-fast: 160ms;
   --layout-reader-panel-width: 56rem;
   --layout-reader-card-width: clamp(15rem, 23vw, 19rem);
   --layout-reader-action-min: 4rem;
