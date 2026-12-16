@@ -23,7 +23,7 @@ Last verified: 2026-12-16 from the installed packages under `node_modules/` and 
 | `vitest`                       | 5.1.2   | dev / test    | MIT               |
 | `wrangler`                     | 4.173.1 | dev / deploy  | MIT OR Apache-2.0 |
 
-`@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources; it is not imported by the app and is not included in the production bundle. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
+`@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources while preserving IDs, `<title>`/`<desc>`, `data-*` hooks, token fallbacks and `<use>`/`href` semantics; it is not imported by the app and is not included in the production bundle. The kit gallery generator and validator are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the kit or gallery. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
 
 ## Bundled fonts
 

@@ -2,7 +2,7 @@
 
 A quiet corner for stories, made for children and their grown-ups.
 
-**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA scaffold with a real start screen, the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates), and a build-time narration pipeline with committed `af_heart` sentence clips, a timing manifest and three docs-only voice audition samples. The reader shell, narration playback integration, production art kits and final voice approval are still planned for later tracks; voice approval is pending human listening.
+**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA scaffold with a real start screen, the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates), a 32-part modular SVG production art kit with catalog, optimizer, validator and docs-only gallery, and a build-time narration pipeline with committed `af_heart` sentence clips, a timing manifest and three docs-only voice audition samples. The reader shell, narration playback integration, scene/motion wiring and final art/voice approval are still planned for later tracks or pending human review; voice approval is pending human listening.
 
 ## What it is
 
@@ -16,6 +16,7 @@ Little Library is a static single-page progressive web app built with Vite, Svel
 - Playwright for Chromium and WebKit end-to-end tests, axe accessibility checks and a Chromium visual baseline
 - oxlint, oxfmt and `svelte-check` for static checks
 - `zod` (exact-pinned `4.6.7`) for strict story and narration schemas, with a Node/TypeScript content validator
+- `svgo` (exact-pinned `4.1.0`, MIT, dev/build only) plus Node/TypeScript tools for kit SVG optimization, asset validation and the docs-only kit gallery generator
 - Wrangler (exact-pinned) and a static-assets Worker config for Cloudflare Workers Builds, including the required `previews` block for Worker Previews
 - pnpm with exact version pins
 - Local build-time Python narration tool under `tools/narrate/` (Kokoro-82M v1.0 via pinned `kokoro-onnx`/`onnxruntime`) — not an app runtime dependency
@@ -37,27 +38,30 @@ The second command downloads the Playwright browser engines used by `pnpm test:e
 
 ## Commands
 
-| Command                                             | What it does                                                                                                          |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                          | Start the Vite development server with HMR. Does not register a service worker.                                       |
-| `pnpm build`                                        | Build the production app into `dist/`, including the manifest, icons, fonts and service worker.                       |
-| `pnpm preview`                                      | Serve the production build locally.                                                                                   |
-| `pnpm test`                                         | Run unit tests once.                                                                                                  |
-| `pnpm test:watch`                                   | Run unit tests in watch mode.                                                                                         |
-| `pnpm test:coverage`                                | Run unit tests with v8 coverage and enforce the 80% gate.                                                             |
-| `pnpm lint`                                         | Lint with oxlint.                                                                                                     |
-| `pnpm format`                                       | Format files with oxfmt.                                                                                              |
-| `pnpm format:check`                                 | Check formatting without writing.                                                                                     |
-| `pnpm check`                                        | Typecheck Svelte and TypeScript with `svelte-check`.                                                                  |
-| `pnpm validate:assets`                              | Validate tokens, art tokens, contrast pairs, reference plates, manifest, icons, fonts and licenses.                   |
-| `pnpm validate:content`                             | Validate story book manifests, manuscript cross-checks and optional narration manifests offline.                      |
-| `node tools/content/validate-books.ts [root]`       | Run content validation against a repository root containing `stories/*/book.json` (defaults to cwd).                  |
-| `node tools/assets/render-art-plates.ts`            | Regenerate the PNG previews for the five docs-only SVG reference plates (uses Playwright Chromium).                   |
-| `pnpm test:e2e`                                     | Build, preview and run Playwright E2E, axe and art-plate render checks on Chromium and WebKit.                        |
-| `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                                     |
-| `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `validate:content`, `build`. |
-| `pnpm verify:full`                                  | Run `verify`, then `test:e2e` and `test:visual`.                                                                      |
-| `pnpm build && pnpm exec wrangler deploy --dry-run` | Validate `wrangler.jsonc` and built `dist/` assets offline without deploying.                                         |
+| Command                                             | What it does                                                                                                                                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                          | Start the Vite development server with HMR. Does not register a service worker.                                                                                                           |
+| `pnpm build`                                        | Build the production app into `dist/`, including the manifest, icons, fonts and service worker.                                                                                           |
+| `pnpm preview`                                      | Serve the production build locally.                                                                                                                                                       |
+| `pnpm test`                                         | Run unit tests once.                                                                                                                                                                      |
+| `pnpm test:watch`                                   | Run unit tests in watch mode.                                                                                                                                                             |
+| `pnpm test:coverage`                                | Run unit tests with v8 coverage and enforce the 80% gate.                                                                                                                                 |
+| `pnpm lint`                                         | Lint with oxlint.                                                                                                                                                                         |
+| `pnpm format`                                       | Format files with oxfmt.                                                                                                                                                                  |
+| `pnpm format:check`                                 | Check formatting without writing.                                                                                                                                                         |
+| `pnpm check`                                        | Typecheck Svelte and TypeScript with `svelte-check`.                                                                                                                                      |
+| `pnpm validate:assets`                              | Validate tokens, art tokens, contrast pairs, reference plates, production art kit (catalog, SVGs, rigs, layers, optimizer state, gallery freshness), manifest, icons, fonts and licenses. |
+| `pnpm optimize:assets`                              | Canonicalize all production kit SVGs under `src/lib/art/kits/**` in place (all-or-nothing, idempotent, LF output).                                                                        |
+| `pnpm optimize:assets:check`                        | Check kit SVG canonical form without writing; exits non-zero naming stale files.                                                                                                          |
+| `pnpm gallery:assets`                               | Deterministically regenerate the docs-only kit gallery (`docs/art/gallery/index.html` and `gallery.css`) from `kit.json` and kit SVGs.                                                    |
+| `pnpm validate:content`                             | Validate story book manifests, manuscript cross-checks and optional narration manifests offline.                                                                                          |
+| `node tools/content/validate-books.ts [root]`       | Run content validation against a repository root containing `stories/*/book.json` (defaults to cwd).                                                                                      |
+| `node tools/assets/render-art-plates.ts`            | Regenerate the PNG previews for the five docs-only SVG reference plates (uses Playwright Chromium).                                                                                       |
+| `pnpm test:e2e`                                     | Build, preview and run Playwright E2E, axe and art-plate render checks on Chromium and WebKit.                                                                                            |
+| `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                                                                                                         |
+| `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `validate:content`, `build`.                                                                     |
+| `pnpm verify:full`                                  | Run `verify`, then `test:e2e` and `test:visual`.                                                                                                                                          |
+| `pnpm build && pnpm exec wrangler deploy --dry-run` | Validate `wrangler.jsonc` and built `dist/` assets offline without deploying.                                                                                                             |
 
 Useful focused loops:
 
@@ -98,10 +102,13 @@ The visual system and story art direction are docs-only, token-driven and valida
 
 - [Visual style bible](docs/art/style-bible.md) — global house style, Sunny Meadow palette/light/type, depth-layer and motion language, and 10 page art beat maps for _The Sunny Meadow Race_.
 - [Fidelity checklist](docs/art/fidelity-checklist.md) — production-grade review bar and the generate → render/capture → critique → revise → re-test → approve loop.
-- [Asset conventions](docs/art/asset-conventions.md) — 1600×1000 SVG stage, safe zone/bleed, depth layers, naming, token fallbacks and validation expectations.
-- [Reference plates](docs/art/reference/) — five SVG masters and their PNG previews under `docs/art/reference/previews/`; regenerate previews with `node tools/assets/render-art-plates.ts`.
+- [Asset conventions](docs/art/asset-conventions.md) — 1600×1000 SVG stage, safe zone/bleed, hybrid kit coordinates, depth layers, naming, catalog, token fallbacks, optimizer/validator/gallery toolchain and validation expectations.
+- [Reference plates](docs/art/reference/) - five SVG masters and their PNG previews under `docs/art/reference/previews/`; regenerate previews with `node tools/assets/render-art-plates.ts`.
+- [Art kit usage guide](docs/art/art-kit.md) - the 32-part `tortoise-and-hare` modular kit (9 characters, 12 props/landmarks, 11 layers/lighting primitives), catalog schema, rig/expression conventions, adding parts and regeneration workflow.
+- [Production kit](src/lib/art/kits/tortoise-and-hare/kit.json) - canonical SVG masters under `src/lib/art/kits/tortoise-and-hare/{characters,props,layers}/`, with `kit.json` as the single source of truth and `src/lib/art/kit-schema.ts` as the pure TypeScript strict Zod schema.
+- [Docs-only kit gallery](docs/art/gallery/index.html) - generated offline-browsable gallery with every catalog part, metadata/rig annotations, lead expression toggles and keyboard search/filters; regenerate with `pnpm gallery:assets`.
 
-Art tokens (`--art-*`) live in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`. Reference plates and previews are documentation only: they are not imported by the app, not emitted into `dist/` and not part of the PWA precache.
+Art tokens (`--art-*`) live in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`. Reference plates/previews and the generated kit gallery are documentation only, and the production kit is not imported by the app or start screen yet: none of them are emitted into `dist/` or included in the PWA precache. Canonicalize kit SVGs with `pnpm optimize:assets`, check with `pnpm optimize:assets:check`, and validate everything with `pnpm validate:assets` (wired into `pnpm verify`).
 
 ## CI and deployment
 
@@ -116,7 +123,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
 ├── docs/                    # deployment runbook, content schema, dependency licenses, art and narration
-│   ├── art/                 # style bible, fidelity checklist, asset conventions, reference plates
+│   ├── art/                 # style bible, fidelity checklist, asset conventions, art-kit guide, reference plates, generated gallery
 │   └── audio/               # narration docs and docs-only voice auditions
 ├── public/                  # static assets served as-is (icons, font license texts, narration clips)
 │   ├── audio/tortoise-and-hare/ # 32 committed sentence MP3 clips
@@ -124,6 +131,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
 ├── src/
 │   ├── assets/fonts/        # bundled Andika and Fredoka WOFF2 files
+│   ├── lib/art/             # pure kit catalog schema + modular production art kit (tortoise-and-hare: kit.json, characters/, props/, layers/)
 │   ├── lib/book/            # strict Zod book/narration schemas, types and helpers
 │   ├── lib/content.ts       # start-screen copy
 │   ├── styles/
@@ -136,12 +144,12 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── stories/
 │   └── tortoise-and-hare/   # manuscript, story brief, validated book.json and narration.json manifest
 ├── tests/
-│   ├── e2e/                 # Playwright E2E, axe, PWA, art-plate render and dev checks
-│   ├── fixtures/            # valid/invalid book fixtures and synthetic narration clips
+│   ├── e2e/                 # Playwright E2E, axe, PWA, art-plate/art-kit render, gallery and dev checks
+│   ├── fixtures/            # valid/invalid book fixtures, art kit fixtures and synthetic narration clips
 │   ├── unit/                # Vitest unit tests
 │   └── visual/              # Chromium visual baseline and test
 ├── tools/
-│   ├── assets/              # manifest source, validate:assets validator and art-plate render tool
+│   ├── assets/              # manifest source, validate:assets, SVG optimizer, kit gallery generator and art-plate renderer
 │   ├── content/             # validate-books.ts content validator CLI
 │   └── narrate/             # local build-time Python narration CLI, tests and README
 ├── index.html
@@ -185,7 +193,7 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 ## Pre-alpha caveats and out of scope
 
-The manuscript, story brief, validated `book.json` manifest and generated narration assets (sentence clips, `narration.json` and docs-only auditions) for _The Sunny Meadow Race_, together with the visual art-direction foundation, exist in this repository, but there is no reader shell, page navigation, production art pipeline, narration playback integration, backend or accounts yet. The start screen remains the only live app surface, and final voice approval is pending human listening — see [docs/audio/narration.md](docs/audio/narration.md). CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> — see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
+The manuscript, story brief, validated `book.json` manifest, generated narration assets (sentence clips, `narration.json` and docs-only auditions), visual art-direction foundation and 32-part modular production kit (plus optimizer, validator and docs-only gallery) for _The Sunny Meadow Race_ exist in this repository, but there is no reader shell, page navigation, scene/motion wiring, narration playback integration, backend or accounts yet. The start screen remains the only live app surface, and final art approval and narration voice approval remain human decisions (voice approval is pending human listening - see [docs/audio/narration.md](docs/audio/narration.md)). CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> - see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
 ## License
 
