@@ -290,8 +290,19 @@ tools/assets/
 Rules:
 
 - **Global vs story-scoped separation:** reusable staging, layer names, depth rules, tokens and UI pairs stay global; story characters/props/layers and future scenes/notes live under their kit folder under the story's slug and are never imported by another story unless promoted to a shared kit with a documented design review.
-- **Docs vs production:** `docs/art/reference/**` and generated `docs/art/gallery/**` are docs-only. Production kit art lives under `src/lib/art/kits/<story-id>/` and is validated before build. The kit is not imported by the app or start screen yet; kit SVGs, `kit.json`, gallery files and docs must never enter `dist/` or the PWA precache unless a later track explicitly wires them in.
+- **Docs vs production:** `docs/art/reference/**` and generated `docs/art/gallery/**` are docs-only. Production kit art lives under `src/lib/art/kits/<story-id>/` and is validated before build. The kit is not imported by the app shell yet; kit SVGs, `kit.json`, gallery files and docs must never enter `dist/` or the PWA precache unless a later track explicitly wires them in.
 - **Catalog fields:** `kit.json` (`schemaVersion: 1`) holds `id`, `title`, `storyId`, exact `stage` (`width`, `height`, 4:3 `safeZone`, 10% `bleed`), and `parts[]`. Each part has unique kebab-case `id`, `title`, non-empty `summary`, kit-relative `file`, `kind` (`character`/`prop`/`layer`), global `layer`, `tags`, positive-coordinate `pivots[]`, optional `ground`, optional character-only `expressions[]` (exactly one default, non-empty labels/ids), optional `lighting` (`morning`/`midday`/`golden-hour`), and `parallax` (required for layer parts, within `KIT_PARALLAX_RANGES`). Unknown fields are rejected.
 - **Gallery:** `pnpm gallery:assets` regenerates `docs/art/gallery/` from `kit.json` and kit SVGs. The page is self-contained, works offline from `file://` with relative paths and no external resources/fonts/CDNs, groups all parts by kind/layer, uses HTML-escaped catalog strings, exposes accessible summary labels, metadata/pivot/ground annotations, lead expression radio controls and keyboard-operable search/kind/layer filters. Never hand-edit gallery output.
 - **Source of truth and commands:** SVG masters, `kit.json` and `src/styles/art-tokens.css` are the sources. Canonicalize with `pnpm optimize:assets` (check with `pnpm optimize:assets:check`), regenerate the gallery with `pnpm gallery:assets`, validate with `pnpm validate:assets`, and run the full gate with `pnpm verify:full`. Usage guidance is in [the art kit guide](./art-kit.md); review screenshots live under gitignored `.conductor/evidence/` and are never committed.
 - **Review and approval:** every kit part goes through the visible render → critique → refine loop against the [style bible](./style-bible.md) and [fidelity checklist](./fidelity-checklist.md). Final art approval remains a human merge-gate decision, separate from passing automation.
+
+---
+
+## 8. Reader shell placeholder art
+
+The delivered reader shell (`src/components/reader/**` and `src/styles/reader.css`; see the [reader shell reference](../reader-shell.md)) uses **inline token-SVG placeholder compositions authored inside the reader components** (`ReaderStage`, `LibraryNook`, `BookCoverArt`) as a temporary visual shell.
+
+- These placeholders are **not production kit parts**: they do not live under `src/lib/art/`, are not listed in `kit.json`, are not optimized as kit SVGs and must not be treated as approved final art.
+- The reader shell **must not import `src/lib/art/**`** (or `src/styles/reader.css` from the kit); the production kit and gallery remain unbundled and unprecached.
+- Placeholder SVGs consume `--art-*`/design tokens only, contain **no `<text>`** (all copy is accessible HTML overlays) and **no rasters** (`<img>`, data-URI images or raster files).
+- Replacing these placeholders with production kit-composed spreads, layers and motion wiring (RM-10, RM-12/RM-13) remains future work; keep the stage/overlay separation, token discipline and ≥ 64 px accessible HTML controls when doing so.

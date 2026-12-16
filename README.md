@@ -2,18 +2,18 @@
 
 A quiet corner for stories, made for children and their grown-ups.
 
-**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA scaffold with a real start screen, the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates), a 32-part modular SVG production art kit with catalog, optimizer, validator and docs-only gallery, and a build-time narration pipeline with committed `af_heart` sentence clips, a timing manifest and three docs-only voice audition samples. The reader shell, narration playback integration, scene/motion wiring and final art/voice approval are still planned for later tracks or pending human review; voice approval is pending human listening.
+**Status: pre-alpha.** This repository is a tablet-landscape-first storybook PWA with a delivered library-first reader shell (library reading nook, cover, eight story pages, end and friendly not-found routes with keyboard/swipe navigation and local last-page progress), the approved manuscript and story brief for _The Sunny Meadow Race_, a typed story-content contract with a validated book manifest, a complete art-direction foundation (style bible, fidelity checklist, asset conventions, `--art-*` tokens and five reference plates), a 32-part modular SVG production art kit with catalog, optimizer, validator and docs-only gallery, and a build-time narration pipeline with committed `af_heart` sentence clips, a timing manifest and three docs-only voice audition samples. Reader stage art is token-driven inline SVG placeholder art; narration playback integration, scene/motion wiring, hotspots and final art/voice approval are still planned for later tracks or pending human review; voice approval is pending human listening.
 
 ## What it is
 
-Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It ships a minimal branded start screen on a single design-token source, with self-hosted open-license fonts, no runtime services and no third-party network requests. Story content has a strict, versioned JSON contract validated offline; the reader UI, narration runtime and audio playback are not built yet.
+Little Library is a static single-page progressive web app built with Vite, Svelte and TypeScript. It is library-first: `/` shows the reading nook with every valid story on the shelf, and opening a story leads to its cover, pages 1–8 and end page. The shell runs on a single design-token source with self-hosted open-license fonts, no runtime services and no third-party network requests. Story content has a strict, versioned JSON contract validated offline and loaded into the library at build time via `stories/*/book.json`; navigation, history, accessibility and local progress are implemented. Narration runtime/audio playback, parallax/motion, hotspots and final production art are not built yet.
 
 ## Stack
 
 - Vite + Svelte 5 + TypeScript (strict) single-page app
 - `vite-plugin-pwa` for the web manifest and production service worker
 - Vitest with v8 coverage for unit tests
-- Playwright for Chromium and WebKit end-to-end tests, axe accessibility checks and a Chromium visual baseline
+- Playwright for Chromium and WebKit end-to-end tests, axe accessibility checks and four Linux-canonical Chromium visual baselines (library, cover, story page and end)
 - oxlint, oxfmt and `svelte-check` for static checks
 - `zod` (exact-pinned `4.6.7`) for strict story and narration schemas, with a Node/TypeScript content validator
 - `svgo` (exact-pinned `4.1.0`, MIT, dev/build only) plus Node/TypeScript tools for kit SVG optimization, asset validation and the docs-only kit gallery generator
@@ -59,7 +59,7 @@ The second command downloads the Playwright browser engines used by `pnpm test:e
 | `pnpm check:docs`                                   | Check internal Markdown file links and heading anchors offline for in-scope repository docs (see [`tools/docs/README.md`](tools/docs/README.md)).                                         |
 | `node tools/assets/render-art-plates.ts`            | Regenerate the PNG previews for the five docs-only SVG reference plates (uses Playwright Chromium).                                                                                       |
 | `pnpm test:e2e`                                     | Build, preview and run Playwright E2E, axe and art-plate render checks on Chromium and WebKit.                                                                                            |
-| `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                                                                                                         |
+| `pnpm test:visual`                                  | Build, preview and compare the library, cover, story page and end views against the four Chromium visual baselines.                                                                       |
 | `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `validate:content`, `check:docs`, `build`.                                                       |
 | `pnpm verify:full`                                  | Run `verify`, then `test:e2e` and `test:visual`.                                                                                                                                          |
 | `pnpm build && pnpm exec wrangler deploy --dry-run` | Validate `wrangler.jsonc` and built `dist/` assets offline without deploying.                                                                                                             |
@@ -76,15 +76,19 @@ Useful focused loops:
 | ---------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Inner loop | targeted scripts such as `pnpm test:watch`, filtered unit or E2E runs                                                 | while working                                       |
 | Phase gate | `pnpm verify` — format check, lint, typecheck, unit coverage, asset validation, content validation, docs check, build | before every commit and phase                       |
-| Full gate  | `pnpm verify:full` — `pnpm verify` plus E2E/axe on Chromium and WebKit and the Chromium visual check                  | before opening a pull request and for any UI change |
+| Full gate  | `pnpm verify:full` — `pnpm verify` plus E2E/axe on Chromium and WebKit and the four Chromium visual baselines         | before opening a pull request and for any UI change |
 
-Unit tests check the starter modules, asset validator, content schema/validator and docs checker. Assets are checked by `pnpm validate:assets`; story manifests, manuscript alignment and optional narration manifests are checked by `pnpm validate:content`; internal Markdown links and heading anchors for in-scope repository docs are checked offline by `pnpm check:docs` (tool details in [`tools/docs/README.md`](tools/docs/README.md)). Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks) and the Chromium-only visual baseline. The browser scripts manage their own preview server and stop it when done.
+Unit tests check the reader modules and components (including Svelte SSR rendering of the empty library), starter modules, asset validator, content schema/validator and docs checker. Assets are checked by `pnpm validate:assets`; story manifests, manuscript alignment and optional narration manifests are checked by `pnpm validate:content`; internal Markdown links and heading anchors for in-scope repository docs are checked offline by `pnpm check:docs` (tool details in [`tools/docs/README.md`](tools/docs/README.md)). Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks, responsive checks and offline service-worker precache checks) and the four Chromium-only visual baselines. The browser scripts manage their own preview server and stop it when done.
 
-The visual baseline is Linux-canonical and compared with a small documented cross-OS tolerance (`threshold: 0.2`, `maxDiffPixelRatio: 0.002`) so Windows and Ubuntu agree without hiding real visual changes. Regeneration command, provenance and tolerance policy are in [Deployment and operations](docs/deployment.md#visual-baseline-regeneration-and-tolerance-policy).
+The visual baselines are Linux-canonical and compared with a small documented cross-OS tolerance (`threshold: 0.2`, `maxDiffPixelRatio: 0.002`) so Windows and Ubuntu agree without hiding real visual changes. Regeneration command, provenance and tolerance policy are in [Deployment and operations](docs/deployment.md#visual-baseline-regeneration-and-tolerance-policy).
+
+## Reader shell
+
+The delivered single-story reader shell starts at the library reading nook (`/`) and provides cover, story page, end and not-found routes with History API navigation, keyboard (`ArrowLeft`/`ArrowRight`) and stage swipe controls, accessible focus management and targets, local last-page progress (`little-library.reader.progress`) with `Start story` / conditional `Continue reading` / `Read again`, and offline-capable production precache. The route map, canonicalization, library discovery (`stories/*/book.json`), progress schema, placeholder art rules, budgets and future-track extension points are documented in the canonical [Reader shell reference](docs/reader-shell.md).
 
 ## Story content
 
-The story and narration manifest contract is documented in [Content schema](docs/content-schema.md). The real story manifest lives at `stories/tortoise-and-hare/book.json` alongside its [`manuscript.md`](stories/tortoise-and-hare/manuscript.md), [`story-brief.md`](stories/tortoise-and-hare/story-brief.md) and sibling `narration.json` timing manifest; authoring-only notes stay in the manuscript. Run `pnpm validate:content` to check schemas, manuscript alignment and narration manifests offline. The reader UI and narration runtime are not implemented yet.
+The story and narration manifest contract is documented in [Content schema](docs/content-schema.md). The real story manifest lives at `stories/tortoise-and-hare/book.json` alongside its [`manuscript.md`](stories/tortoise-and-hare/manuscript.md), [`story-brief.md`](stories/tortoise-and-hare/story-brief.md) and sibling `narration.json` timing manifest; authoring-only notes stay in the manuscript. Run `pnpm validate:content` to check schemas, manuscript alignment and narration manifests offline. The reader shell renders validated manifests with placeholder stage art; the narration runtime/audio playback is not implemented yet.
 
 ## Narration
 
@@ -109,7 +113,7 @@ The visual system and story art direction are docs-only, token-driven and valida
 - [Production kit](src/lib/art/kits/tortoise-and-hare/kit.json) - canonical SVG masters under `src/lib/art/kits/tortoise-and-hare/{characters,props,layers}/`, with `kit.json` as the single source of truth and `src/lib/art/kit-schema.ts` as the pure TypeScript strict Zod schema.
 - [Docs-only kit gallery](docs/art/gallery/index.html) - generated offline-browsable gallery with every catalog part, metadata/rig annotations, lead expression toggles and keyboard search/filters; regenerate with `pnpm gallery:assets`.
 
-Art tokens (`--art-*`) live in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`. Reference plates/previews and the generated kit gallery are documentation only, and the production kit is not imported by the app or start screen yet: none of them are emitted into `dist/` or included in the PWA precache. Canonicalize kit SVGs with `pnpm optimize:assets`, check with `pnpm optimize:assets:check`, and validate everything with `pnpm validate:assets` (wired into `pnpm verify`).
+Art tokens (`--art-*`) live in `src/styles/art-tokens.css`, imported by `src/styles/tokens.css`. Reference plates/previews and the generated kit gallery are documentation only, and the production kit is not imported by the app or reader shell yet: none of them are emitted into `dist/` or included in the PWA precache. The delivered reader shell uses its own inline token-SVG placeholder art inside `src/components/reader/**` (see [Reader shell reference](docs/reader-shell.md) and [Asset conventions](docs/art/asset-conventions.md)); it does not import `src/lib/art/**`, contains no `<text>` or rasters, and is not final approved art. Canonicalize kit SVGs with `pnpm optimize:assets`, check with `pnpm optimize:assets:check`, and validate everything with `pnpm validate:assets` (wired into `pnpm verify`).
 
 ## CI and deployment
 
@@ -123,7 +127,8 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 .
 ├── .conductor/              # local Conductor working state and gitignored evidence
 ├── conductor/               # project workflow, specs, plans and phase evidence
-├── docs/                    # deployment runbook, content schema, dependency licenses, art and narration
+├── docs/                    # reader-shell reference, deployment runbook, content schema, dependency licenses, art and narration
+│   ├── reader-shell.md      # routes, discovery, progress, accessibility, art status, budgets and extension points
 │   ├── art/                 # style bible, fidelity checklist, asset conventions, art-kit guide, reference plates, generated gallery
 │   └── audio/               # narration docs and docs-only voice auditions
 ├── public/                  # static assets served as-is (icons, font license texts, narration clips)
@@ -132,23 +137,26 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 │   └── icons/               # placeholder PWA icons (192, 512, maskable 512)
 ├── src/
 │   ├── assets/fonts/        # bundled Andika and Fredoka WOFF2 files
-│   ├── lib/art/             # pure kit catalog schema + modular production art kit (tortoise-and-hare: kit.json, characters/, props/, layers/)
+│   ├── components/reader/   # shared shell views + inline token-SVG placeholder art (ReaderStage, LibraryNook, BookCoverArt)
+│   ├── lib/art/             # pure kit catalog schema + modular production art kit (tortoise-and-hare: kit.json, characters/, props/, layers/); not imported by the shell
 │   ├── lib/book/            # strict Zod book/narration schemas, types and helpers
-│   ├── lib/content.ts       # start-screen copy
+│   ├── lib/reader/          # routes, library discovery, progress storage, view models, page copy and keyboard/swipe input
+│   ├── lib/ui-strings.ts    # reader copy and per-view document titles
 │   ├── styles/
 │   │   ├── art-tokens.css   # --art-* visual system tokens (imported by tokens.css)
 │   │   ├── fonts.css        # @font-face declarations
 │   │   ├── global.css       # base styles
+│   │   ├── reader.css       # reader shell layout, overlays, focus and reduced-motion rules
 │   │   └── tokens.css       # design tokens (single source)
-│   ├── App.svelte           # start screen
+│   ├── App.svelte           # library-first reader shell: routing, history, progress, focus, keyboard/swipe
 │   └── main.ts              # app entry
 ├── stories/
 │   └── tortoise-and-hare/   # manuscript, story brief, validated book.json and narration.json manifest
 ├── tests/
-│   ├── e2e/                 # Playwright E2E, axe, PWA, art-plate/art-kit render, gallery and dev checks
+│   ├── e2e/                 # Playwright E2E, axe, reader, offline PWA, art-plate/art-kit render, gallery and dev checks
 │   ├── fixtures/            # valid/invalid book fixtures, art kit fixtures and synthetic narration clips
-│   ├── unit/                # Vitest unit tests
-│   └── visual/              # Chromium visual baseline and test
+│   ├── unit/                # Vitest unit tests (including reader shell discipline and Svelte SSR empty library)
+│   └── visual/              # Chromium visual test and four Linux-canonical reader baselines (reader-shell.spec.ts)
 ├── tools/
 │   ├── assets/              # manifest source, validate:assets, SVG optimizer, kit gallery generator and art-plate renderer
 │   ├── content/             # validate-books.ts content validator CLI
@@ -190,12 +198,12 @@ Both families are licensed under the SIL Open Font License 1.1.
 
 - The manifest is sourced from `tools/assets/manifest.json` and wired through `vite-plugin-pwa` in `vite.config.ts`.
 - Placeholder icons live in `public/icons/`: `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`. They are simple token-colored marks to be replaced later.
-- The service worker is generated at build time and registered only in production. `pnpm dev` does not register it.
-- Full offline and install/update UX is deferred to RM-16. This scaffold only provides the build foundation.
+- The service worker is generated at build time and registered only in production. `pnpm dev` does not register it. Workbox precaches the built shell (`**/*.{js,css,html,woff2,txt}` plus manifest icons) so the library and reader routes, including deep links, work offline after the first load; narration clips and production kit art are not precached.
+- Offline precache, deep-link navigation and app-shell behavior are covered by Playwright E2E tests. Broader install/update UX (RM-16) is still deferred.
 
 ## Pre-alpha caveats and out of scope
 
-The manuscript, story brief, validated `book.json` manifest, generated narration assets (sentence clips, `narration.json` and docs-only auditions), visual art-direction foundation and 32-part modular production kit (plus optimizer, validator and docs-only gallery) for _The Sunny Meadow Race_ exist in this repository, but there is no reader shell, page navigation, scene/motion wiring, narration playback integration, backend or accounts yet. The start screen remains the only live app surface, and final art approval and narration voice approval remain human decisions (voice approval is pending human listening - see [docs/audio/narration.md](docs/audio/narration.md)). CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> - see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
+The library-first single-story reader shell, page navigation, manuscript, story brief, validated `book.json` manifest, generated narration assets (sentence clips, `narration.json` and docs-only auditions), visual art-direction foundation and 32-part modular production kit (plus optimizer, validator and docs-only gallery) for _The Sunny Meadow Race_ exist in this repository. The reader shell renders validated stories with placeholder token-SVG stage art and covers the full cover → pages 1–8 → end journey with local progress. Production scene/motion wiring, narration playback integration, hotspots, final production art and backend/accounts are not built yet; multi-book catalog management (search, filtering, per-book admin) is out of scope for the single-story shelf-ready library. Final art approval and narration voice approval remain human decisions (voice approval is pending human listening - see [docs/audio/narration.md](docs/audio/narration.md)). CI runs on GitHub Actions and the app is deployed from GitHub via Cloudflare Workers Builds at <https://little-library.ansyar.dev/> - see [docs/deployment.md](docs/deployment.md). Dependencies are pinned exactly and recorded in `docs/dependency-licenses.md`.
 
 ## License
 
