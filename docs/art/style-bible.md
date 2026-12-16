@@ -84,7 +84,7 @@ Every scene is composed as a stack of named depth layers. The layer names are gl
 - Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#1-stage-safe-zone-and-bleed) so edges never reveal empty canvas when layers slide.
 - Interactive cues live in the `interactive` layer with a small visual glow or gentle idle hint; they are not buried inside a flat background.
 - Do not parallax text or UI controls with the art. Text overlays remain readable as layers move.
-- In calm mode, layers hold still or settle to a shallow drift (see §1.6).
+- In calm mode, layers hold still at their neutral `0 0` position with no pointer parallax or ambient drift (see §1.6).
 
 ### 1.6 Motion and interaction visual language
 
@@ -95,6 +95,8 @@ Motion is part of the illustration, not an afterthought. It should feel like pap
 - **One gesture at a time.** Avoid simultaneous large motions. If Hare hops, the flowers respond softly while the background stays calm.
 - **Interaction language.** A tappable element carries a visible cue (gentle glow, soft ring, slight lift or idle shimmer) plus an optional quiet hint. On tap, respond with friendly visual feedback and, when Sound is on, optional audio. Responses are repeatable, no-fail and never timed.
 - **Calm-mode equivalents are artful, not stripped.** Under `prefers-reduced-motion: reduce` or the in-app calm mode, replace travel/spin/bounce with a still, beautiful state: a steady glow, a single gentle fade, or a held pose. The cue remains discoverable and the caption still conveys the moment. Each page beat map below names its calm-mode visual.
+- **Motion tokens (RM-10).** Motion values live in `src/styles/tokens.css` as `--motion-*` custom properties mirrored by `src/lib/motion/tokens.ts` (`MOTION_TOKENS`/`MOTION_PRESETS`), and scene components consume tokens/presets rather than hard-coded durations or distances. Normal motion: `--motion-duration-fast` 160 ms, `--motion-duration-slow` 6 s, page enter 420 ms / exit 260 ms / settle 720 ms, `--motion-float-offset` 0.35rem, page enter distance 18 px / exit 12 px, parallax max travel 14 px x / 9 px y, ambient drift 14 s over ±5 px. Depth factors: `sky` 0.1, `far` 0.28, `mid` 0.55, `cast` 0.82, `interactive` 0.82, `foreground` 1.12 (clamped to the stage max travel), `light-atmosphere` 0.2. Eases include `--motion-ease-calm`, `--motion-ease-enter`, `--motion-ease-exit` and `--motion-ease-drift`. Calm overrides: page transition uses only `--motion-calm-fade-duration` (140 ms opacity-only) or an immediate 0 ms swap, page distance 0 px, parallax depth 0 and ambient drift 0 px.
+- **Calm-mode contract (RM-10).** Effective calm is the OS `prefers-reduced-motion: reduce` setting **or** the persisted in-app preference under versioned key `little-library.motion.calm.v1` (`{"version":1,"calm":boolean}`, default off; corrupt/unavailable storage resolves off); live OS media changes apply immediately. Pointer parallax is enabled only on `(hover: hover) and (pointer: fine)` devices, is clamped to the viewport/travel bounds and never transforms HTML text, panels or controls; the light-atmosphere `data-ambient-drift` group supplies gentle ambient motion. In calm mode pointer parallax and ambient drift stop and layer transforms settle/clear, decorative CSS loops and control/card transitions stop via `:root[data-calm='true']` and `prefers-reduced-motion: reduce`, and route changes fade opacity-only or swap immediately. Each view renders a `ReaderCalmToggle` with `aria-pressed`, state-bearing accessible label and visible "Reduced motion from device settings" text when the OS forces calm. Hidden documents suspend motion loops and restore them safely on visibility. Motion uses transform/opacity-only keyframes; `motion` is exact-pinned `15.0.3` (MIT) and imported through `motion/mini`.
 - **No color-only meaning.** Cues combine shape, position, label/caption and motion; color is reinforcement only.
 
 ### 1.7 Accessibility in art
@@ -103,7 +105,7 @@ Motion is part of the illustration, not an afterthought. It should feel like pap
 - Large display text (≥ 24 px regular or ≥ 18.66 px bold) and non-text UI cues: at least **3:1**.
 - Interactive art cues: at least **64×64 px** CSS hit area, visible focus outline, keyboard/switch operability and a screen-reader name supplied by the component layer.
 - Every tap response has a visible text caption available when the page opens; the story is complete with no taps and with Sound off.
-- Motion respects reduced-motion; no flashing, strobing, rapid zooms or camera shake. No fear-based imagery, no shame, no time pressure.
+- Motion respects reduced-motion through both the OS setting and the in-app Calm mode toggle; no flashing, strobing, rapid zooms or camera shake. No fear-based imagery, no shame, no time pressure.
 
 The declared contrast pairs and their thresholds are enforced by `tools/assets/validate-assets.ts` against `src/styles/art-tokens.css`; the checklist defines how to review contrast inside artwork.
 

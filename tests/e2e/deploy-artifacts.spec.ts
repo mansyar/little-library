@@ -59,6 +59,55 @@ test.describe('deploy artifacts', () => {
     expect(await deepLink.text()).toContain('Little Library');
   });
 
+  test('pins motion exactly, records its MIT license and keeps CSS keyframe loops to transform/opacity', () => {
+    const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.motion).toBe('15.0.3');
+
+    const motionPkg = JSON.parse(
+      readFileSync(join(rootDir, 'node_modules', 'motion', 'package.json'), 'utf8'),
+    ) as { version?: string; license?: string };
+    expect(motionPkg.version).toBe('15.0.3');
+    expect(motionPkg.license).toBe('MIT');
+    expect(existsSync(join(rootDir, 'node_modules', 'motion', 'LICENSE.md'))).toBe(true);
+
+    const readerCss = readFileSync(join(rootDir, 'src', 'styles', 'reader.css'), 'utf8');
+    const keyframePattern = /@keyframes\s+[\w-]+\s*\{/g;
+    const properties = new Set<string>();
+    let declarationCount = 0;
+    let match = keyframePattern.exec(readerCss);
+    while (match !== null) {
+      let depth = 1;
+      let index = keyframePattern.lastIndex;
+      const start = index;
+      while (index < readerCss.length && depth > 0) {
+        const character = readerCss[index];
+        if (character === '{') {
+          depth += 1;
+        } else if (character === '}') {
+          depth -= 1;
+        }
+        index += 1;
+      }
+      expect(depth, 'unbalanced CSS keyframes block').toBe(0);
+      const body = readerCss.slice(start, index - 1);
+      for (const declaration of body.matchAll(/([a-z-]+)\s*:/g)) {
+        const property = declaration[1];
+        if (property !== undefined) {
+          properties.add(property);
+          declarationCount += 1;
+        }
+      }
+      match = keyframePattern.exec(readerCss);
+    }
+
+    expect(declarationCount).toBeGreaterThan(0);
+    for (const property of properties) {
+      expect(['opacity', 'transform']).toContain(property);
+    }
+  });
+
   test('keeps built JavaScript and CSS bundles within gzip budgets', () => {
     const assetsDir = join(distDir, 'assets');
     const files = readdirSync(assetsDir);

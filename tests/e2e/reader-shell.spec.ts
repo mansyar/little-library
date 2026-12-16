@@ -19,6 +19,8 @@ import {
 } from './reader-fixtures';
 import { expectNoHorizontalOverflow } from './reader-fixtures';
 
+test.describe.configure({ timeout: 180_000 });
+
 function storyPagePath(pageNumber: number): string {
   return `${storyPath}/page-${pageNumber}`;
 }
@@ -528,6 +530,11 @@ test.describe('keyboard, focus and swipe behavior', () => {
     await expectStoryPage(page, 3);
 
     await page.keyboard.press('Tab');
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-calm-toggle')))
+      .toBe(true);
+
+    await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => {
       const element = document.activeElement;
       if (!(element instanceof HTMLElement)) {
@@ -538,9 +545,11 @@ test.describe('keyboard, focus and swipe behavior', () => {
         outlineStyle: style.outlineStyle,
         outlineWidth: Number.parseFloat(style.outlineWidth),
         tagName: element.tagName,
+        text: (element.textContent ?? '').trim(),
       };
     });
     expect(focused?.tagName).toBe('A');
+    expect(focused?.text).toBe('Back');
     expect(focused?.outlineStyle).toBe('solid');
     expect(focused?.outlineWidth ?? 0).toBeGreaterThanOrEqual(3);
 

@@ -44,7 +44,7 @@ export const UI_STRINGS = {
     forcedBySystem: 'Reduced motion from device settings',
     actionLabel: (calm: boolean, forcedBySystem: boolean) =>
       forcedBySystem
-        ? `Calm mode ${calm ? 'on' : 'off'} — reduced motion is on in your device settings`
+        ? `${calm ? 'Calm mode on' : 'Calm mode off'} — Reduced motion from device settings`
         : `Calm mode ${calm ? 'on' : 'off'}`,
   },
   documentTitles: {
