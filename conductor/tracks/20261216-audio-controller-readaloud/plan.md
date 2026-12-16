@@ -41,18 +41,22 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, NFR-2, NFR-3, AC-3, AC-4, AC-5, AC-6, AC-7
 - **Touches:** `src/App.svelte`, `src/components/reader/**`, `src/lib/ui-strings.ts`, `src/lib/reader/index.ts`, `src/styles/reader.css`, `tests/unit/reader-shell-discipline.test.ts`, `tests/unit/audio-ui.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Wire narration lifecycle into App and route navigation** — covers: FR-3, FR-4, FR-8, FR-9
+**Result:** verified
+**Checkpoint:** a925faa
+**Evidence:** conductor/tracks/20261216-audio-controller-readaloud/verification/phase-2.md
+
+- [x] **P2.T1: Wire narration lifecycle into App and route navigation** - covers: FR-3, FR-4, FR-8, FR-9
   - Unlock synchronously from `Start story` and Listen gestures; auto-play story pages after unlock when Sound is on; cover/end explicit-only; stop/reset on navigation, history, `Read again`, and teardown.
   - Pause on `visibilitychange` hidden and remain paused on return; clean up listeners.
-- [ ] **P2.T2: Build Listen/Pause, Replay, and Sound controls with UI copy** — covers: FR-5, FR-6, FR-10
+- [x] **P2.T2: Build Listen/Pause, Replay, and Sound controls with UI copy** - covers: FR-5, FR-6, FR-10
   - Add centralised labels/status copy in `UI_STRINGS`, accessible names, `aria-pressed` Sound state, disabled/loading states, and calm error status with retry.
-- [ ] **P2.T3: Render synchronized read-along word highlighting** — covers: FR-7
+- [x] **P2.T3: Render synchronized read-along word highlighting** - covers: FR-7
   - Expose narration-derived word tokens for story-page read-aloud copy without changing displayed text or causing layout shift; apply stable non-color-only highlight styling.
-- [ ] **P2.T4: Style controls and states with tokens and responsive targets** — covers: FR-10, NFR-2, NFR-3
+- [x] **P2.T4: Style controls and states with tokens and responsive targets** - covers: FR-10, NFR-2, NFR-3
   - Use existing design/art tokens only, 64px+ targets, visible focus, sufficient contrast, and layouts that do not overflow at 1280×800, 1024×768, or 390×844.
-- [ ] **P2.T5: Add UI/SSR component tests and update discipline tests** — covers: AC-4, AC-7
+- [x] **P2.T5: Add UI/SSR component tests and update discipline tests** - covers: AC-4, AC-7
   - Verify control labels/states, fallback rendering, SSR safety, and reader-shell discipline checks (copy in `UI_STRINGS`, no raw hex/rasters, etc.).
 
 ## Phase 3: Browser Verification & Docs

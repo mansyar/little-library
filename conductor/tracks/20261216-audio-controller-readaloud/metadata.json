@@ -10,7 +10,7 @@
     "20261216-kokoro-narration-pipeline"
   ],
   "created_at": "2026-12-16T12:20:43.401Z",
-  "updated_at": "2026-12-16T12:39:39.147Z",
+  "updated_at": "2026-12-16T12:58:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-audio-controller-readaloud",
@@ -18,11 +18,11 @@
   "base_sha": "311a9bbeb86e20bad39c03740c31a3d2deab022a",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 1,
+    "phases_verified": 2,
     "tasks_total": 15,
-    "tasks_done": 5
+    "tasks_done": 10
   },
-  "last_checkpoint": "200732c",
+  "last_checkpoint": "a925faa",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
