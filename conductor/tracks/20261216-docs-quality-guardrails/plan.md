@@ -14,20 +14,18 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, NFR-1, NFR-2, NFR-3, NFR-4, AC-1, AC-2, AC-3
 - **Touches:** `tools/docs/**`, `tests/fixtures/docs/**`, `tests/unit/check-docs.test.ts`, `package.json`, `pnpm-lock.yaml`, `docs/dependency-licenses.md`, `README.md`, `docs/**/*.md`, `conductor/*.md`, `stories/**/*.md`, `tools/narrate/README.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Implement the Markdown link/anchor checker API and CLI** - covers: FR-1, FR-2, FR-3, FR-4, NFR-1, NFR-3, NFR-4
+- [x] **P1.T1: Implement the Markdown link/anchor checker API and CLI** - covers: FR-1, FR-2, FR-3, FR-4, NFR-1, NFR-3, NFR-4
   - Build testable pure modules under `tools/docs/` for scope discovery (excluding `node_modules/`, `coverage/`, `dist/`, `.conductor/`, `conductor/archive/`, `conductor/tracks/`), Markdown scanning (inline links/images, reference definitions, angle-bracket destinations, titles, URL decoding; ignoring code fences/inline code/external schemes), path resolution (file/dir, relative/root-relative), GitHub-compatible heading slug generation with duplicate suffixes, and `runDocsCheck(root)`/CLI main with sorted `path:line: message` diagnostics, summary counts, root argument, and exit codes 0/1.
-- [ ] **P1.T2: Add fixture-based unit tests for the docs checker** - covers: FR-2, FR-3, FR-4, FR-6, NFR-4, AC-2
+- [x] **P1.T2: Add fixture-based unit tests for the docs checker** - covers: FR-2, FR-3, FR-4, FR-6, NFR-4, AC-2
   - Use temporary fixture directories (no repo mutation) covering valid files/images/references/angle brackets/encoded spaces/root-relative/directory links, same-file and cross-file anchors, duplicate headings, punctuation and inline formatting in headings, external schemes, fenced/inline code, broken files and anchors with line numbers, missing root, empty docs, exclusion rules, summary counts, and CLI exit codes; meet 80% new-code coverage.
-- [ ] **P1.T3: Wire `check:docs` into the verification chain and fix flagged repo links** - covers: FR-1, FR-3, FR-5, NFR-6, AC-1, AC-3
+- [x] **P1.T3: Wire `check:docs` into the verification chain and fix flagged repo links** - covers: FR-1, FR-3, FR-5, NFR-6, AC-1, AC-3
   - Add the `check:docs` package script, insert it into `verify` after `validate:content` and before `build`, run it across the repository, and fix any broken internal links/anchors found in existing in-scope docs without adding suppressions; record the command summary.
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-1.md
+**Checkpoint:** 96d799f
+**Evidence:** conductor/tracks/20261216-docs-quality-guardrails/verification/phase-1.md
 -->
 
 ## Phase 2: Node 24-Compatible GitHub Actions
