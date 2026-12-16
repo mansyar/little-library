@@ -1,16 +1,23 @@
 <script lang="ts">
   import type { EndPage } from '../../lib/book/index.ts';
-  import type { LibraryStory } from '../../lib/reader/index.ts';
-  import { createCoverRoute, deriveEndPageCopy, hrefForRoute } from '../../lib/reader/index.ts';
+  import type { LibraryStory, NarrationControlsView } from '../../lib/reader/index.ts';
+  import {
+    UNAVAILABLE_NARRATION_CONTROLS,
+    createCoverRoute,
+    deriveEndPageCopy,
+    hrefForRoute,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
+  import NarrationControls from './NarrationControls.svelte';
   import ReaderStage from './ReaderStage.svelte';
 
   interface EndViewProps {
     readonly story: LibraryStory;
     readonly endPage: EndPage;
+    readonly narration?: NarrationControlsView;
   }
 
-  let { story, endPage }: EndViewProps = $props();
+  let { story, endPage, narration = UNAVAILABLE_NARRATION_CONTROLS }: EndViewProps = $props();
 
   const copy = $derived(deriveEndPageCopy(endPage));
   const readAgainHref = $derived(hrefForRoute(createCoverRoute(story.id)));
@@ -49,6 +56,7 @@
           {UI_STRINGS.endPage.backToLibrary}
         </a>
       </div>
+      <NarrationControls {narration} />
     </article>
   </div>
 </section>
