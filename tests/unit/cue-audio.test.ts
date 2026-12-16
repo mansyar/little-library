@@ -1,0 +1,906 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  CUE_MOTIFS,
+  HOTSPOT_PAGE_IDS,
+  createCueAudioEngine,
+  getCueMotif,
+} from '../../src/lib/reader/index.ts';
+import type {
+  CueAudioContextLike,
+  CueAudioNodeLike,
+  CueAudioParamLike,
+  CueAudioTimers,
+  CueGainLike,
+  CueOscillatorLike,
+} from '../../src/lib/reader/index.ts';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+class FakeParam implements CueAudioParamLike {
+  value: number;
+  readonly events: Array<{ kind: 'set' | 'ramp'; value: number; time: number }> = [];
+
+  constructor(value = 0) {
+    this.value = value;
+  }
+
+  setValueAtTime(value: number, startTime: number): void {
+    this.events.push({ kind: 'set', value, time: startTime });
+    this.value = value;
+  }
+
+  linearRampToValueAtTime(value: number, endTime: number): void {
+    this.events.push({ kind: 'ramp', value, time: endTime });
+    this.value = value;
+  }
+}
+
+class FakeOscillator implements CueOscillatorLike {
+  type = 'sine';
+  readonly frequency = new FakeParam();
+  readonly connected: unknown[] = [];
+  readonly startCalls: Array<number | undefined> = [];
+  readonly stopCalls: Array<number | undefined> = [];
+  disconnectCalls = 0;
+  throwOnStart = false;
+  throwOnStop = false;
+  throwOnDisconnect = false;
+
+  connect(destination: unknown): unknown {
+    this.connected.push(destination);
+    return destination;
+  }
+
+  disconnect(): void {
+    if (this.throwOnDisconnect) {
+      throw new Error('oscillator disconnect failed');
+    }
+    this.disconnectCalls += 1;
+  }
+
+  start(when?: number): void {
+    if (this.throwOnStart) {
+      throw new Error('oscillator start failed');
+    }
+    this.startCalls.push(when);
+  }
+
+  stop(when?: number): void {
+    if (this.throwOnStop) {
+      throw new Error('oscillator stop failed');
+    }
+    this.stopCalls.push(when);
+  }
+}
+
+class FakeGain implements CueGainLike {
+  readonly gain = new FakeParam();
+  readonly connected: unknown[] = [];
+  disconnectCalls = 0;
+  throwOnDisconnect = false;
+
+  connect(destination: unknown): unknown {
+    this.connected.push(destination);
+    return destination;
+  }
+
+  disconnect(): void {
+    if (this.throwOnDisconnect) {
+      throw new Error('gain disconnect failed');
+    }
+    this.disconnectCalls += 1;
+  }
+}
+
+type ResumeBehavior = 'resolve' | 'reject' | 'throw' | 'sync' | 'manual' | 'absent';
+type CloseBehavior = 'resolve' | 'reject' | 'throw' | 'absent';
+
+interface FakeContextOptions {
+  state?: string;
+  currentTime?: number;
+  resumeBehavior?: ResumeBehavior;
+  closeBehavior?: CloseBehavior;
+  failOscillatorAt?: number | null;
+  failGainAt?: number | null;
+  oscillatorSetup?: (index: number, oscillator: FakeOscillator) => void;
+  gainSetup?: (index: number, gain: FakeGain) => void;
+}
+
+class FakeAudioContext implements CueAudioContextLike {
+  state: string;
+  currentTime: number;
+  readonly destination: CueAudioNodeLike = { disconnect() {} };
+  readonly oscillators: FakeOscillator[] = [];
+  readonly gains: FakeGain[] = [];
+  readonly resumeDeferred: Array<{ resolve: () => void; reject: (reason: Error) => void }> = [];
+  readonly closeDeferred: Array<{ resolve: () => void; reject: (reason: Error) => void }> = [];
+  resumeCalls = 0;
+  closeCalls = 0;
+  private readonly resumeBehavior: ResumeBehavior;
+  private readonly closeBehavior: CloseBehavior;
+  private readonly failOscillatorAt: number | null;
+  private readonly failGainAt: number | null;
+  private readonly oscillatorSetup: ((index: number, oscillator: FakeOscillator) => void) | null;
+  private readonly gainSetup: ((index: number, gain: FakeGain) => void) | null;
+
+  constructor(options: FakeContextOptions = {}) {
+    this.state = options.state ?? 'running';
+    this.currentTime = options.currentTime ?? 0;
+    this.resumeBehavior = options.resumeBehavior ?? 'resolve';
+    this.closeBehavior = options.closeBehavior ?? 'resolve';
+    this.failOscillatorAt = options.failOscillatorAt ?? null;
+    this.failGainAt = options.failGainAt ?? null;
+    this.oscillatorSetup = options.oscillatorSetup ?? null;
+    this.gainSetup = options.gainSetup ?? null;
+    if (this.resumeBehavior === 'absent') {
+      Object.defineProperty(this, 'resume', { value: undefined, configurable: true });
+    }
+    if (this.closeBehavior === 'absent') {
+      Object.defineProperty(this, 'close', { value: undefined, configurable: true });
+    }
+  }
+
+  resume(): Promise<void> | void {
+    this.resumeCalls += 1;
+    if (this.resumeBehavior === 'throw') {
+      throw new Error('resume failed');
+    }
+    if (this.resumeBehavior === 'reject') {
+      return Promise.reject(new Error('resume rejected'));
+    }
+    if (this.resumeBehavior === 'sync') {
+      this.state = 'running';
+      return;
+    }
+    if (this.resumeBehavior === 'manual') {
+      return new Promise<void>((resolve, reject) => {
+        this.resumeDeferred.push({ resolve, reject });
+      });
+    }
+    this.state = 'running';
+    return Promise.resolve();
+  }
+
+  createOscillator(): CueOscillatorLike {
+    const index = this.oscillators.length;
+    if (this.failOscillatorAt === index) {
+      throw new Error('createOscillator failed');
+    }
+    const oscillator = new FakeOscillator();
+    this.oscillators.push(oscillator);
+    this.oscillatorSetup?.(index, oscillator);
+    return oscillator;
+  }
+
+  createGain(): CueGainLike {
+    const index = this.gains.length;
+    if (this.failGainAt === index) {
+      throw new Error('createGain failed');
+    }
+    const gain = new FakeGain();
+    this.gains.push(gain);
+    this.gainSetup?.(index, gain);
+    return gain;
+  }
+
+  close(): Promise<void> | void {
+    this.closeCalls += 1;
+    if (this.closeBehavior === 'throw') {
+      throw new Error('close failed');
+    }
+    if (this.closeBehavior === 'reject') {
+      return Promise.reject(new Error('close rejected'));
+    }
+    return Promise.resolve();
+  }
+}
+
+interface FakeTimerEntry {
+  readonly id: number;
+  readonly callback: () => void;
+  readonly delayMs: number;
+  cleared: boolean;
+}
+
+function createFakeTimers() {
+  let nextId = 1;
+  const scheduled: FakeTimerEntry[] = [];
+  const timers: CueAudioTimers = {
+    setTimeout(callback, delayMs) {
+      const entry: FakeTimerEntry = { id: nextId, callback, delayMs, cleared: false };
+      nextId += 1;
+      scheduled.push(entry);
+      return entry.id as unknown as ReturnType<typeof setTimeout>;
+    },
+    clearTimeout(handle) {
+      const id = Number(handle);
+      const entry = scheduled.find((item) => item.id === id);
+      if (entry !== undefined) {
+        entry.cleared = true;
+      }
+    },
+  };
+
+  function pending(): FakeTimerEntry[] {
+    return scheduled.filter((entry) => !entry.cleared);
+  }
+
+  function runNext(): boolean {
+    const entry = pending()[0];
+    if (entry === undefined) {
+      return false;
+    }
+    entry.cleared = true;
+    entry.callback();
+    return true;
+  }
+
+  function runAll(): void {
+    while (runNext()) {
+      // Drain every pending timeout in schedule order.
+    }
+  }
+
+  return { timers, scheduled, pending, runNext, runAll };
+}
+
+async function flushMicrotasks(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+function ThrowingDefaultContext(): never {
+  throw new Error('AudioContext constructor failed');
+}
+
+describe('synthesized cue motifs', () => {
+  it('defines a distinct gentle motif for each story page and none for cover/end', () => {
+    expect(Object.keys(CUE_MOTIFS)).toEqual([...HOTSPOT_PAGE_IDS]);
+    const signatures = new Set<string>();
+
+    for (const pageId of HOTSPOT_PAGE_IDS) {
+      const motif = getCueMotif(pageId);
+      if (motif === null) {
+        throw new Error(`Missing motif for ${pageId}`);
+      }
+      expect(motif.pageId).toBe(pageId);
+      expect(['sine', 'triangle']).toContain(motif.waveform);
+      expect(motif.notes.length).toBeGreaterThan(0);
+      expect(motif.envelope.attackMs).toBeGreaterThan(0);
+      expect(motif.envelope.releaseMs).toBeGreaterThan(0);
+
+      let maxEndMs = 0;
+      for (const note of motif.notes) {
+        expect(note.frequencyHz).toBeGreaterThanOrEqual(200);
+        expect(note.frequencyHz).toBeLessThanOrEqual(1200);
+        expect(note.startOffsetMs).toBeGreaterThanOrEqual(0);
+        expect(note.durationMs).toBeGreaterThan(motif.envelope.attackMs + motif.envelope.releaseMs);
+        expect(note.gain).toBeGreaterThan(0);
+        expect(note.gain).toBeLessThanOrEqual(0.05);
+        maxEndMs = Math.max(maxEndMs, note.startOffsetMs + note.durationMs);
+      }
+      expect(maxEndMs).toBeLessThanOrEqual(800);
+      expect(maxEndMs).toBeGreaterThan(0);
+      const signature = `${motif.waveform}:${motif.notes
+        .map((note) => `${note.frequencyHz}@${note.startOffsetMs}+${note.durationMs}`)
+        .join(',')}`;
+      signatures.add(signature);
+    }
+
+    expect(signatures.size).toBe(8);
+    expect(getCueMotif('cover')).toBeNull();
+    expect(getCueMotif('end')).toBeNull();
+    expect(getCueMotif('page-9')).toBeNull();
+    expect(getCueMotif(null)).toBeNull();
+    expect(getCueMotif(42)).toBeNull();
+  });
+});
+
+describe('synthesized cue audio adapter', () => {
+  it('is lazy until play, schedules a page motif and reuses the context', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext({ state: 'running', currentTime: 10 });
+    let factoryCalls = 0;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => {
+        factoryCalls += 1;
+        return context;
+      },
+      timers: fakeTimers.timers,
+    });
+
+    expect(factoryCalls).toBe(0);
+    expect(engine.play('cover')).toBe(false);
+    expect(factoryCalls).toBe(0);
+
+    expect(engine.play('page-1')).toBe(true);
+    expect(factoryCalls).toBe(1);
+
+    const motif = CUE_MOTIFS['page-1'];
+    expect(context.oscillators).toHaveLength(motif.notes.length);
+    expect(context.gains).toHaveLength(motif.notes.length);
+
+    let maxEndMs = 0;
+    for (const [index, note] of motif.notes.entries()) {
+      const oscillator = context.oscillators[index];
+      const gain = context.gains[index];
+      if (oscillator === undefined || gain === undefined) {
+        throw new Error(`Missing voice ${index}`);
+      }
+      const startTime = 10 + note.startOffsetMs / 1000;
+      const endTime = startTime + note.durationMs / 1000;
+      const attackEnd = Math.min(
+        startTime + motif.envelope.attackMs / 1000,
+        startTime + (endTime - startTime) / 2,
+      );
+      const releaseStart = Math.max(attackEnd, endTime - motif.envelope.releaseMs / 1000);
+
+      expect(oscillator.type).toBe(motif.waveform);
+      expect(oscillator.connected).toEqual([gain]);
+      expect(gain.connected).toEqual([context.destination]);
+      expect(oscillator.frequency.events).toEqual([
+        { kind: 'set', value: note.frequencyHz, time: startTime },
+      ]);
+      expect(oscillator.startCalls).toEqual([startTime]);
+      expect(oscillator.stopCalls).toEqual([endTime]);
+      expect(gain.gain.events).toEqual([
+        { kind: 'set', value: 0, time: startTime },
+        { kind: 'ramp', value: note.gain, time: attackEnd },
+        { kind: 'set', value: note.gain, time: releaseStart },
+        { kind: 'ramp', value: 0, time: endTime },
+      ]);
+      maxEndMs = Math.max(maxEndMs, note.startOffsetMs + note.durationMs);
+    }
+
+    expect(fakeTimers.scheduled).toHaveLength(1);
+    expect(fakeTimers.pending()[0]?.delayMs).toBe(maxEndMs);
+
+    expect(engine.play('page-2')).toBe(true);
+    expect(factoryCalls).toBe(1);
+    const pageOneVoices = motif.notes.length;
+    for (const oscillator of context.oscillators.slice(0, pageOneVoices)) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.stopCalls[1]).toBeUndefined();
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    for (const gain of context.gains.slice(0, pageOneVoices)) {
+      expect(gain.disconnectCalls).toBe(1);
+    }
+    expect(fakeTimers.scheduled).toHaveLength(2);
+    expect(fakeTimers.scheduled[0]?.cleared).toBe(true);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    expect(context.oscillators).toHaveLength(
+      motif.notes.length + CUE_MOTIFS['page-2'].notes.length,
+    );
+
+    fakeTimers.runAll();
+    expect(fakeTimers.pending()).toHaveLength(0);
+    for (const oscillator of context.oscillators.slice(pageOneVoices)) {
+      // Natural completion disconnects without scheduling an extra stop call.
+      expect(oscillator.stopCalls).toHaveLength(1);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+
+    // Playback works again after natural cleanup and still reuses the context.
+    expect(engine.play('page-3')).toBe(true);
+    expect(factoryCalls).toBe(1);
+    engine.dispose();
+  });
+
+  it('rapid repeats cancel previous voices and timers without overlap or queueing', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext();
+    const engine = createCueAudioEngine({
+      createAudioContext: () => context,
+      timers: fakeTimers.timers,
+    });
+
+    expect(engine.play('page-1')).toBe(true);
+    const pageOneCount = CUE_MOTIFS['page-1'].notes.length;
+    expect(engine.play('page-2')).toBe(true);
+    const pageTwoEnd = pageOneCount + CUE_MOTIFS['page-2'].notes.length;
+    expect(engine.play('page-3')).toBe(true);
+
+    expect(fakeTimers.scheduled).toHaveLength(3);
+    expect(fakeTimers.scheduled.map((entry) => entry.cleared)).toEqual([true, true, false]);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    expect(context.oscillators).toHaveLength(pageTwoEnd + CUE_MOTIFS['page-3'].notes.length);
+
+    for (const oscillator of context.oscillators.slice(0, pageTwoEnd)) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.stopCalls[1]).toBeUndefined();
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    for (const oscillator of context.oscillators.slice(pageTwoEnd)) {
+      expect(oscillator.stopCalls).toHaveLength(1);
+      expect(oscillator.disconnectCalls).toBe(0);
+    }
+
+    fakeTimers.runAll();
+    expect(fakeTimers.pending()).toHaveLength(0);
+    for (const oscillator of context.oscillators.slice(pageTwoEnd)) {
+      expect(oscillator.stopCalls).toHaveLength(1);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+  });
+
+  it('stop cancels scheduled voices and timers, stays safe before play and allows replay', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext();
+    const engine = createCueAudioEngine({
+      createAudioContext: () => context,
+      timers: fakeTimers.timers,
+    });
+
+    expect(() => engine.stop()).not.toThrow();
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    expect(engine.play('page-1')).toBe(true);
+    engine.stop();
+    expect(fakeTimers.pending()).toHaveLength(0);
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    expect(() => engine.stop()).not.toThrow();
+    expect(context.closeCalls).toBe(0);
+
+    expect(engine.play('page-2')).toBe(true);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    expect(context.closeCalls).toBe(0);
+    fakeTimers.runAll();
+    expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
+  it('dispose stops active voices, closes the context once and ignores later plays', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext({ state: 'running' });
+    let factoryCalls = 0;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => {
+        factoryCalls += 1;
+        return context;
+      },
+      timers: fakeTimers.timers,
+    });
+
+    expect(engine.play('page-1')).toBe(true);
+    engine.dispose();
+    expect(fakeTimers.pending()).toHaveLength(0);
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    expect(context.closeCalls).toBe(1);
+    expect(engine.play('page-2')).toBe(false);
+    expect(factoryCalls).toBe(1);
+    expect(() => engine.stop()).not.toThrow();
+    engine.dispose();
+    expect(context.closeCalls).toBe(1);
+
+    // Disposing before any play never creates a context.
+    let untouchedFactoryCalls = 0;
+    const untouched = createCueAudioEngine({
+      createAudioContext: () => {
+        untouchedFactoryCalls += 1;
+        return new FakeAudioContext();
+      },
+      timers: fakeTimers.timers,
+    });
+    expect(() => untouched.dispose()).not.toThrow();
+    expect(untouchedFactoryCalls).toBe(0);
+    expect(untouched.play('page-1')).toBe(false);
+  });
+
+  it('keeps dispose silent when close is absent, rejects or throws', async () => {
+    const fakeTimers = createFakeTimers();
+    const absent = new FakeAudioContext({ closeBehavior: 'absent' });
+    const absentEngine = createCueAudioEngine({
+      createAudioContext: () => absent,
+      timers: fakeTimers.timers,
+    });
+    expect(absentEngine.play('page-1')).toBe(true);
+    expect(() => absentEngine.dispose()).not.toThrow();
+    expect(absent.closeCalls).toBe(0);
+
+    const rejecting = new FakeAudioContext({ closeBehavior: 'reject' });
+    const rejectingEngine = createCueAudioEngine({
+      createAudioContext: () => rejecting,
+      timers: fakeTimers.timers,
+    });
+    expect(rejectingEngine.play('page-1')).toBe(true);
+    expect(() => rejectingEngine.dispose()).not.toThrow();
+    await flushMicrotasks();
+    expect(rejecting.closeCalls).toBe(1);
+
+    const throwing = new FakeAudioContext({ closeBehavior: 'throw' });
+    const throwingEngine = createCueAudioEngine({
+      createAudioContext: () => throwing,
+      timers: fakeTimers.timers,
+    });
+    expect(throwingEngine.play('page-1')).toBe(true);
+    expect(() => throwingEngine.dispose()).not.toThrow();
+    expect(throwing.closeCalls).toBe(1);
+  });
+
+  it('handles natural cleanup timer and stop failures silently', () => {
+    const fakeTimers = createFakeTimers();
+    const failingStopContext = new FakeAudioContext({
+      oscillatorSetup: (_index, oscillator) => {
+        oscillator.throwOnDisconnect = true;
+      },
+      gainSetup: (_index, gain) => {
+        gain.throwOnDisconnect = true;
+      },
+    });
+    const engine = createCueAudioEngine({
+      createAudioContext: () => failingStopContext,
+      timers: fakeTimers.timers,
+    });
+    expect(engine.play('page-1')).toBe(true);
+    for (const oscillator of failingStopContext.oscillators) {
+      oscillator.throwOnStop = true;
+    }
+    expect(() => engine.stop()).not.toThrow();
+    expect(failingStopContext.oscillators.length).toBe(CUE_MOTIFS['page-1'].notes.length);
+
+    // clearTimeout failures are swallowed while stopping.
+    const failingClearTimers: CueAudioTimers = {
+      setTimeout(callback, delayMs) {
+        return fakeTimers.timers.setTimeout(callback, delayMs);
+      },
+      clearTimeout() {
+        throw new Error('clearTimeout failed');
+      },
+    };
+    const clearContext = new FakeAudioContext();
+    const clearEngine = createCueAudioEngine({
+      createAudioContext: () => clearContext,
+      timers: failingClearTimers,
+    });
+    expect(clearEngine.play('page-1')).toBe(true);
+    expect(() => clearEngine.stop()).not.toThrow();
+  });
+
+  it('handles missing, throwing and rejected audio factories and closed or partial contexts', async () => {
+    const fakeTimers = createFakeTimers();
+    const missingEngine = createCueAudioEngine({
+      createAudioContext: () => null,
+      timers: fakeTimers.timers,
+    });
+    expect(missingEngine.play('page-1')).toBe(false);
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    const undefinedEngine = createCueAudioEngine({
+      createAudioContext: () => undefined as unknown as CueAudioContextLike | null,
+      timers: fakeTimers.timers,
+    });
+    expect(undefinedEngine.play('page-1')).toBe(false);
+
+    let throwingCalls = 0;
+    const throwingEngine = createCueAudioEngine({
+      createAudioContext: () => {
+        throwingCalls += 1;
+        throw new Error('factory failed');
+      },
+      timers: fakeTimers.timers,
+    });
+    expect(throwingEngine.play('page-1')).toBe(false);
+    expect(throwingCalls).toBe(1);
+
+    const closedContext = new FakeAudioContext({ state: 'closed' });
+    const closedEngine = createCueAudioEngine({
+      createAudioContext: () => closedContext,
+      timers: fakeTimers.timers,
+    });
+    expect(closedEngine.play('page-1')).toBe(false);
+    expect(closedContext.oscillators).toHaveLength(0);
+
+    const missingCreatorsContext: CueAudioContextLike = {
+      state: 'running',
+      currentTime: 0,
+      destination: {},
+    };
+    const missingCreatorsEngine = createCueAudioEngine({
+      createAudioContext: () => missingCreatorsContext,
+      timers: fakeTimers.timers,
+    });
+    expect(missingCreatorsEngine.play('page-1')).toBe(false);
+
+    // Missing resume on a suspended context stays silent.
+    const noResumeContext = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'absent',
+    });
+    const noResumeEngine = createCueAudioEngine({
+      createAudioContext: () => noResumeContext,
+      timers: fakeTimers.timers,
+    });
+    expect(noResumeEngine.play('page-1')).toBe(false);
+    expect(noResumeContext.oscillators).toHaveLength(0);
+
+    // A factory may return null again on a later attempt without caching a context.
+    let retryCount = 0;
+    const retryEngine = createCueAudioEngine({
+      createAudioContext: () => {
+        retryCount += 1;
+        return null;
+      },
+      timers: fakeTimers.timers,
+    });
+    expect(retryEngine.play('page-1')).toBe(false);
+    expect(retryEngine.play('page-1')).toBe(false);
+    expect(retryCount).toBe(2);
+
+    // Rejected resume is handled asynchronously without scheduling anything.
+    const rejectingResume = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'reject',
+    });
+    const rejectingResumeEngine = createCueAudioEngine({
+      createAudioContext: () => rejectingResume,
+      timers: fakeTimers.timers,
+    });
+    expect(rejectingResumeEngine.play('page-1')).toBe(true);
+    await flushMicrotasks();
+    expect(rejectingResume.resumeCalls).toBe(1);
+    expect(rejectingResume.oscillators).toHaveLength(0);
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    // Synchronous resume throw is silent.
+    const throwingResume = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'throw',
+    });
+    const throwingResumeEngine = createCueAudioEngine({
+      createAudioContext: () => throwingResume,
+      timers: fakeTimers.timers,
+    });
+    expect(throwingResumeEngine.play('page-1')).toBe(false);
+    expect(throwingResume.oscillators).toHaveLength(0);
+  });
+
+  it('resumes suspended contexts, including synchronous resume, and guards pending resume against stop', async () => {
+    const fakeTimers = createFakeTimers();
+    const resolvingContext = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'resolve',
+    });
+    const resolvingEngine = createCueAudioEngine({
+      createAudioContext: () => resolvingContext,
+      timers: fakeTimers.timers,
+    });
+    expect(resolvingEngine.play('page-1')).toBe(true);
+    expect(resolvingContext.oscillators).toHaveLength(0);
+    await flushMicrotasks();
+    expect(resolvingContext.resumeCalls).toBe(1);
+    expect(resolvingContext.oscillators).toHaveLength(CUE_MOTIFS['page-1'].notes.length);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    resolvingEngine.dispose();
+
+    const syncContext = new FakeAudioContext({ state: 'suspended', resumeBehavior: 'sync' });
+    const syncEngine = createCueAudioEngine({
+      createAudioContext: () => syncContext,
+      timers: fakeTimers.timers,
+    });
+    expect(syncEngine.play('page-2')).toBe(true);
+    expect(syncContext.oscillators).toHaveLength(CUE_MOTIFS['page-2'].notes.length);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    syncEngine.dispose();
+
+    // Pending resume from a repeated play is ignored after the generation changes.
+    const manualContext = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'manual',
+    });
+    const manualEngine = createCueAudioEngine({
+      createAudioContext: () => manualContext,
+      timers: fakeTimers.timers,
+    });
+    expect(manualEngine.play('page-1')).toBe(true);
+    expect(manualEngine.play('page-2')).toBe(true);
+    expect(manualContext.resumeDeferred).toHaveLength(2);
+    manualContext.resumeDeferred[0]?.resolve();
+    await flushMicrotasks();
+    expect(manualContext.oscillators).toHaveLength(0);
+    manualContext.resumeDeferred[1]?.resolve();
+    await flushMicrotasks();
+    expect(manualContext.oscillators).toHaveLength(CUE_MOTIFS['page-2'].notes.length);
+    expect(fakeTimers.pending()).toHaveLength(1);
+    manualEngine.dispose();
+
+    // Stop while a resume is pending leaves no scheduled voices; rejection is also silent.
+    const stoppedContext = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'manual',
+    });
+    const stoppedEngine = createCueAudioEngine({
+      createAudioContext: () => stoppedContext,
+      timers: fakeTimers.timers,
+    });
+    expect(stoppedEngine.play('page-3')).toBe(true);
+    stoppedEngine.stop();
+    stoppedContext.resumeDeferred[0]?.resolve();
+    await flushMicrotasks();
+    expect(stoppedContext.oscillators).toHaveLength(0);
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    const rejectedLater = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'manual',
+    });
+    const rejectedLaterEngine = createCueAudioEngine({
+      createAudioContext: () => rejectedLater,
+      timers: fakeTimers.timers,
+    });
+    expect(rejectedLaterEngine.play('page-4')).toBe(true);
+    rejectedLater.resumeDeferred[0]?.reject(new Error('resume rejected later'));
+    await flushMicrotasks();
+    expect(rejectedLater.oscillators).toHaveLength(0);
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    // A context that closes while resume is pending never schedules voices.
+    const closingContext = new FakeAudioContext({
+      state: 'suspended',
+      resumeBehavior: 'manual',
+    });
+    const closingEngine = createCueAudioEngine({
+      createAudioContext: () => closingContext,
+      timers: fakeTimers.timers,
+    });
+    expect(closingEngine.play('page-5')).toBe(true);
+    closingContext.state = 'closed';
+    closingContext.resumeDeferred[0]?.resolve();
+    await flushMicrotasks();
+    expect(closingContext.oscillators).toHaveLength(0);
+    expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
+  it('cleans up partial node creation and start failures without throwing', () => {
+    const fakeTimers = createFakeTimers();
+
+    const oscillatorFail = new FakeAudioContext({ failOscillatorAt: 0 });
+    const oscillatorFailEngine = createCueAudioEngine({
+      createAudioContext: () => oscillatorFail,
+      timers: fakeTimers.timers,
+    });
+    expect(oscillatorFailEngine.play('page-1')).toBe(false);
+    expect(oscillatorFail.oscillators).toHaveLength(0);
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    const gainFail = new FakeAudioContext({ failGainAt: 0 });
+    const gainFailEngine = createCueAudioEngine({
+      createAudioContext: () => gainFail,
+      timers: fakeTimers.timers,
+    });
+    expect(gainFailEngine.play('page-1')).toBe(false);
+    expect(gainFail.oscillators).toHaveLength(1);
+    expect(gainFail.oscillators[0]?.disconnectCalls).toBe(1);
+    expect(gainFail.oscillators[0]?.stopCalls).toHaveLength(1);
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    const startFail = new FakeAudioContext({
+      oscillatorSetup: (index, oscillator) => {
+        if (index === 1) {
+          oscillator.throwOnStart = true;
+        }
+      },
+    });
+    const startFailEngine = createCueAudioEngine({
+      createAudioContext: () => startFail,
+      timers: fakeTimers.timers,
+    });
+    expect(startFailEngine.play('page-1')).toBe(false);
+    expect(startFail.oscillators).toHaveLength(2);
+    for (const oscillator of startFail.oscillators) {
+      expect(oscillator.disconnectCalls).toBe(1);
+      expect(oscillator.stopCalls.length).toBeGreaterThanOrEqual(1);
+    }
+    expect(startFail.gains).toHaveLength(2);
+    for (const gain of startFail.gains) {
+      expect(gain.disconnectCalls).toBe(1);
+    }
+    expect(fakeTimers.scheduled).toHaveLength(0);
+
+    // Timer scheduling failures stop created voices and do not leak them.
+    const timerFailContext = new FakeAudioContext();
+    const timerFailEngine = createCueAudioEngine({
+      createAudioContext: () => timerFailContext,
+      timers: {
+        setTimeout() {
+          throw new Error('timer failed');
+        },
+        clearTimeout() {},
+      },
+    });
+    expect(timerFailEngine.play('page-2')).toBe(false);
+    for (const oscillator of timerFailContext.oscillators) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    expect(timerFailEngine.play('page-2')).toBe(false);
+  });
+
+  it('uses a finite fallback start time and handles invalid page ids without creating a context', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext({ currentTime: Number.NaN });
+    let factoryCalls = 0;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => {
+        factoryCalls += 1;
+        return context;
+      },
+      timers: fakeTimers.timers,
+    });
+
+    expect(engine.play('not-a-page')).toBe(false);
+    expect(factoryCalls).toBe(0);
+    expect(engine.play('page-1')).toBe(true);
+    expect(context.oscillators[0]?.startCalls).toEqual([0]);
+    engine.dispose();
+
+    // Dispose on a minimal context without close is safe.
+    const minimalContext: CueAudioContextLike = {
+      state: 'running',
+      currentTime: 0,
+      destination: {},
+      createOscillator: () => new FakeOscillator(),
+      createGain: () => new FakeGain(),
+    };
+    const minimalEngine = createCueAudioEngine({
+      createAudioContext: () => minimalContext,
+      timers: fakeTimers.timers,
+    });
+    expect(minimalEngine.play('page-1')).toBe(true);
+    expect(() => minimalEngine.dispose()).not.toThrow();
+  });
+
+  it('is SSR-safe with the default factory and default timers', () => {
+    vi.stubGlobal('AudioContext', undefined);
+    const missingDefault = createCueAudioEngine({
+      timers: createFakeTimers().timers,
+    });
+    expect(missingDefault.play('page-1')).toBe(false);
+    expect(() => missingDefault.dispose()).not.toThrow();
+
+    vi.stubGlobal('AudioContext', ThrowingDefaultContext);
+    const throwingDefault = createCueAudioEngine({
+      timers: createFakeTimers().timers,
+    });
+    expect(throwingDefault.play('page-1')).toBe(false);
+
+    let constructed = 0;
+    class TrackedContext extends FakeAudioContext {
+      constructor() {
+        super();
+        constructed += 1;
+      }
+    }
+    vi.stubGlobal('AudioContext', TrackedContext);
+    const workingDefault = createCueAudioEngine({
+      timers: createFakeTimers().timers,
+    });
+    expect(constructed).toBe(0);
+    expect(workingDefault.play('page-1')).toBe(true);
+    expect(constructed).toBe(1);
+    workingDefault.dispose();
+
+    // Default timers are lazy and cleared on stop.
+    vi.useFakeTimers();
+    const timedContext = new FakeAudioContext();
+    const timedEngine = createCueAudioEngine({
+      createAudioContext: () => timedContext,
+    });
+    expect(timedEngine.play('page-1')).toBe(true);
+    expect(vi.getTimerCount()).toBe(1);
+    expect(timedEngine.play('page-2')).toBe(true);
+    expect(vi.getTimerCount()).toBe(1);
+    timedEngine.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    timedEngine.dispose();
+  });
+});
