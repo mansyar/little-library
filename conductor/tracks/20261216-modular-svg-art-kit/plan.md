@@ -27,13 +27,16 @@
 - **Covers:** FR-2, FR-3, AC-2, AC-3
 - **Touches:** `src/lib/art/kits/tortoise-and-hare/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 45fd633
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-2.md`
 
-- [ ] **P2.T1: Author lead characters (Tortoise and Hare) with rig groups, pivots, ground origins, and expression groups** — covers: FR-2, FR-3
-- [ ] **P2.T2: Author meadow friends (squirrel, two rabbits, robin, bluebird, butterfly, snail) with pivots and ground origins** — covers: FR-2, FR-3
-- [ ] **P2.T3: Author landmarks and props (12 parts) with token styling and animatable pivots** — covers: FR-2, FR-3
-- [ ] **P2.T4: Author reusable layer primitives (11 bleed-viewBox parts across morning, midday, and golden-hour lighting)** — covers: FR-2, FR-3
-- [ ] **P2.T5: Assemble kit.json and run a render/critique/refine pass on all 32 parts with review screenshots** — covers: FR-2, FR-3
+- [x] **P2.T1: Author lead characters (Tortoise and Hare) with rig groups, pivots, ground origins, and expression groups** — covers: FR-2, FR-3
+- [x] **P2.T2: Author meadow friends (squirrel, two rabbits, robin, bluebird, butterfly, snail) with pivots and ground origins** — covers: FR-2, FR-3
+- [x] **P2.T3: Author landmarks and props (12 parts) with token styling and animatable pivots** — covers: FR-2, FR-3
+- [x] **P2.T4: Author reusable layer primitives (11 bleed-viewBox parts across morning, midday, and golden-hour lighting)** — covers: FR-2, FR-3
+- [x] **P2.T5: Assemble kit.json and run a render/critique/refine pass on all 32 parts with review screenshots** — covers: FR-2, FR-3
 
 ## Phase 3: Safe SVG Optimizer CLI and Canonical Kit
 
