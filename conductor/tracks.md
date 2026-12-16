@@ -9,4 +9,4 @@
 - [x] **Track: Build the modular SVG art kit, asset validate/optimize tools, and kit gallery** - [20261216-modular-svg-art-kit](./archive/20261216-modular-svg-art-kit/index.md) - feature - high
 - [x] **Track: Build the library entry screen and reader shell with SVG stage, typography, routing, page navigation, and local state restore** - [20261216-reader-shell](./archive/20261216-reader-shell/index.md) - feature - high
 - [x] **Track: Harden docs link guardrails and CI action versions** - [20261216-docs-quality-guardrails](./archive/20261216-docs-quality-guardrails/index.md) - chore - medium
-- [ ] **Track: Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute** — [20261216-audio-controller-readaloud](./tracks/20261216-audio-controller-readaloud/index.md) — feature — high
+- [~] **Track: Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute** - [20261216-audio-controller-readaloud](./tracks/20261216-audio-controller-readaloud/index.md) - feature - high
