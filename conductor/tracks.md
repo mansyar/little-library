@@ -8,3 +8,4 @@
 - [x] **Track: Build the Kokoro narration pipeline with voice audition, sentence clips, word timings, loudness, and licence metadata** - [20261216-kokoro-narration-pipeline](./archive/20261216-kokoro-narration-pipeline/index.md) - feature - high
 - [x] **Track: Build the modular SVG art kit, asset validate/optimize tools, and kit gallery** - [20261216-modular-svg-art-kit](./archive/20261216-modular-svg-art-kit/index.md) - feature - high
 - [~] **Track: Build the library entry screen and reader shell with SVG stage, typography, routing, page navigation, and local state restore** - [20261216-reader-shell](./tracks/20261216-reader-shell/index.md) - feature - high
+- [x] **Track: Harden docs link guardrails and CI action versions** - [20261216-docs-quality-guardrails](./archive/20261216-docs-quality-guardrails/index.md) - chore - medium

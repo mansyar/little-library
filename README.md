@@ -56,10 +56,11 @@ The second command downloads the Playwright browser engines used by `pnpm test:e
 | `pnpm gallery:assets`                               | Deterministically regenerate the docs-only kit gallery (`docs/art/gallery/index.html` and `gallery.css`) from `kit.json` and kit SVGs.                                                    |
 | `pnpm validate:content`                             | Validate story book manifests, manuscript cross-checks and optional narration manifests offline.                                                                                          |
 | `node tools/content/validate-books.ts [root]`       | Run content validation against a repository root containing `stories/*/book.json` (defaults to cwd).                                                                                      |
+| `pnpm check:docs`                                   | Check internal Markdown file links and heading anchors offline for in-scope repository docs (see [`tools/docs/README.md`](tools/docs/README.md)).                                         |
 | `node tools/assets/render-art-plates.ts`            | Regenerate the PNG previews for the five docs-only SVG reference plates (uses Playwright Chromium).                                                                                       |
 | `pnpm test:e2e`                                     | Build, preview and run Playwright E2E, axe and art-plate render checks on Chromium and WebKit.                                                                                            |
 | `pnpm test:visual`                                  | Build, preview and compare the start screen against the Chromium visual baseline.                                                                                                         |
-| `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `validate:content`, `build`.                                                                     |
+| `pnpm verify`                                       | Run the phase gate: `format:check`, `lint`, `check`, `test:coverage`, `validate:assets`, `validate:content`, `check:docs`, `build`.                                                       |
 | `pnpm verify:full`                                  | Run `verify`, then `test:e2e` and `test:visual`.                                                                                                                                          |
 | `pnpm build && pnpm exec wrangler deploy --dry-run` | Validate `wrangler.jsonc` and built `dist/` assets offline without deploying.                                                                                                             |
 
@@ -71,13 +72,13 @@ Useful focused loops:
 
 ## Verification tiers
 
-| Tier       | Command                                                                                                   | When                                                |
-| ---------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Inner loop | targeted scripts such as `pnpm test:watch`, filtered unit or E2E runs                                     | while working                                       |
-| Phase gate | `pnpm verify` — format check, lint, typecheck, unit coverage, asset validation, content validation, build | before every commit and phase                       |
-| Full gate  | `pnpm verify:full` — `pnpm verify` plus E2E/axe on Chromium and WebKit and the Chromium visual check      | before opening a pull request and for any UI change |
+| Tier       | Command                                                                                                               | When                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Inner loop | targeted scripts such as `pnpm test:watch`, filtered unit or E2E runs                                                 | while working                                       |
+| Phase gate | `pnpm verify` — format check, lint, typecheck, unit coverage, asset validation, content validation, docs check, build | before every commit and phase                       |
+| Full gate  | `pnpm verify:full` — `pnpm verify` plus E2E/axe on Chromium and WebKit and the Chromium visual check                  | before opening a pull request and for any UI change |
 
-Unit tests check the starter modules, asset validator and content schema/validator. Assets are checked by `pnpm validate:assets`; story manifests, manuscript alignment and optional narration manifests are checked by `pnpm validate:content`. Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks) and the Chromium-only visual baseline. The browser scripts manage their own preview server and stop it when done.
+Unit tests check the starter modules, asset validator, content schema/validator and docs checker. Assets are checked by `pnpm validate:assets`; story manifests, manuscript alignment and optional narration manifests are checked by `pnpm validate:content`; internal Markdown links and heading anchors for in-scope repository docs are checked offline by `pnpm check:docs` (tool details in [`tools/docs/README.md`](tools/docs/README.md)). Browser checks are split between Playwright E2E on Chromium and WebKit (including axe accessibility checks) and the Chromium-only visual baseline. The browser scripts manage their own preview server and stop it when done.
 
 The visual baseline is Linux-canonical and compared with a small documented cross-OS tolerance (`threshold: 0.2`, `maxDiffPixelRatio: 0.002`) so Windows and Ubuntu agree without hiding real visual changes. Regeneration command, provenance and tolerance policy are in [Deployment and operations](docs/deployment.md#visual-baseline-regeneration-and-tolerance-policy).
 
@@ -112,7 +113,7 @@ Art tokens (`--art-*`) live in `src/styles/art-tokens.css`, imported by `src/sty
 
 ## CI and deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs three parallel jobs on pull requests to `main`, pushes to `main`, and manual dispatch: `verify` (`pnpm verify`), `e2e` (Chromium + WebKit, axe included) and `visual` (Chromium). Failing browser jobs upload Playwright `test-results/` artifacts for 7 days.
+GitHub Actions (`.github/workflows/ci.yml`) runs three parallel jobs on pull requests to `main`, pushes to `main`, and manual dispatch: `verify` (`pnpm verify`), `e2e` (Chromium + WebKit, axe included) and `visual` (Chromium). Failing browser jobs upload Playwright `test-results/` artifacts for 7 days. Workflow actions use Node 24-compatible major releases (`pnpm/action-setup@v6`, `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`).
 
 Cloudflare Workers Builds is connected to the GitHub repository and serves the production site from `main` as the static-assets Worker `little-library` at **<https://little-library.ansyar.dev/>**, with Worker Preview builds for pull requests. Root `wrangler.jsonc` serves `./dist` with `assets.not_found_handling: "single-page-application"` and includes the required top-level `"previews": {}` block for `wrangler preview` (the block may be empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level, and the deploy-artifact test asserts the block is present; no Worker script and no `_redirects`). Workers Builds dashboard settings use production branch `main`, root directory blank, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, preview command `pnpm exec wrangler preview`, and preview builds enabled; the Workers Builds image provides Node `24.22.1` (reading `.nvmrc` `24`) and reads pnpm `12.21.0` from `packageManager`, so no `NODE_VERSION`/`PNPM_VERSION` variables are needed. The full runbook — prerequisites, remote setup, dashboard settings, PR preview flow, branch protection, rollback via Workers Version History/Deployments and `wrangler deployments`/`versions`, and production verification — is in [docs/deployment.md](docs/deployment.md).
 
@@ -151,6 +152,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── tools/
 │   ├── assets/              # manifest source, validate:assets, SVG optimizer, kit gallery generator and art-plate renderer
 │   ├── content/             # validate-books.ts content validator CLI
+│   ├── docs/                # offline Markdown link/anchor checker CLI (`pnpm check:docs`) and README
 │   └── narrate/             # local build-time Python narration CLI, tests and README
 ├── index.html
 ├── package.json

@@ -60,18 +60,18 @@ Branch flow: work happens on feature/track branches, opens a pull request agains
 - **Triggers:** `pull_request` targeting `main`, `push` to `main`, and `workflow_dispatch`.
 - **Permissions:** top-level `permissions: contents: read` — read-only `GITHUB_TOKEN`; no repository secrets and no write operations.
 - **Concurrency:** group `${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true` cancels superseded runs on the same ref.
-- **Toolchain setup:** `actions/checkout@v5`, `pnpm/action-setup@v4` (reads `packageManager`), and `actions/setup-node@v5` with `node-version-file: .nvmrc` and `cache: pnpm`.
+- **Toolchain setup:** `actions/checkout@v7`, `pnpm/action-setup@v6` (reads `packageManager`), and `actions/setup-node@v7` with `node-version-file: .nvmrc` and `cache: pnpm`.
 - **Install:** `pnpm install --frozen-lockfile`.
 
 ### Jobs
 
 All three jobs run in parallel on `ubuntu-latest` with a 15-minute timeout.
 
-| Job      | What it runs                                                                                                                    | Failure artifacts                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `verify` | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, production build | None                                                                                                                           |
-| `e2e`    | `pnpm exec playwright install --with-deps chromium webkit`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium and WebKit)  | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention    |
-| `visual` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                         | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
+| Job      | What it runs                                                                                                                                                    | Failure artifacts                                                                                                              |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `verify` | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, content validation, docs check, production build | None                                                                                                                           |
+| `e2e`    | `pnpm exec playwright install --with-deps chromium webkit`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium and WebKit)                                  | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention    |
+| `visual` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                                                         | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
 
 Failure artifacts contain Playwright traces, screenshots and visual diff images. They live only in GitHub Actions artifacts for 7 days and are never committed.
 

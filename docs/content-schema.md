@@ -200,7 +200,7 @@ The schema modules are pure TypeScript with **zero Node-only imports and zero br
 
 - **Command:** `pnpm validate:content` runs `node tools/content/validate-books.ts` against the current repository root. It is wired into `pnpm verify` after `validate:assets` and before `build`:
 
-  `format:check` → `lint` → `check` → `test:coverage` → `validate:assets` → `validate:content` → `build`
+  `format:check` → `lint` → `check` → `test:coverage` → `validate:assets` → `validate:content` → `check:docs` → `build`
 
   `pnpm verify:full` runs that chain plus `pnpm test:e2e` and `pnpm test:visual`.
 

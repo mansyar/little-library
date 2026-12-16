@@ -16,12 +16,13 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "validate:assets": "node tools/assets/validate-assets.ts",
     "validate:content": "node tools/content/validate-books.ts",
+    "check:docs": "node tools/docs/check-docs.ts",
     "optimize:assets": "node tools/assets/optimize-svg.ts",
     "optimize:assets:check": "node tools/assets/optimize-svg.ts --check",
     "gallery:assets": "node tools/assets/build-kit-gallery.ts",
     "test:e2e": "node tests/e2e/run.ts",
     "test:visual": "node tests/visual/run.ts",
-    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm validate:content && pnpm build",
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm validate:content && pnpm check:docs && pnpm build",
     "verify:full": "pnpm verify && pnpm test:e2e && pnpm test:visual"
   },
   "dependencies": {
