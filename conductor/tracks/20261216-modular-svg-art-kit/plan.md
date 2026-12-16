@@ -83,3 +83,16 @@
 
 - [x] **P5.T1: Update asset-conventions (coordinate/naming/catalog/toolchain/gallery), style-bible kit links, and add the kit usage guide** - covers: FR-7
 - [x] **P5.T2: Sync README, dependency licence ledger, and Conductor docs; run manual link check and full verification** - covers: FR-7
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings ART-1, ART-2, and ART-3.
+- **Depends on:** Phase 5
+- **Covers:** ART-1, ART-2, ART-3
+- **Touches:** `tools/assets/validate-assets.ts`, `tests/unit/validate-assets.test.ts`, `tests/e2e/art-kit.spec.ts`, `src/lib/art/kits/tortoise-and-hare/**`, `docs/art/gallery/**`, `conductor/tracks/20261216-modular-svg-art-kit/spec.md`, `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-R1.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Fix ART-1 duplicate/unprefixed internal SVG IDs and add validator/e2e checks** — covers: ART-1
+- [ ] **R1.T2: Fix ART-2 validator named/raw colors and pure-black detection with tests** — covers: ART-2
+- [ ] **R1.T3: Fix ART-3 track spec relative links and rerun repo-wide link check** — covers: ART-3
