@@ -45,10 +45,13 @@
 - **Covers:** FR-5, AC-5
 - **Touches:** `package.json`, `pnpm-lock.yaml`, `docs/dependency-licenses.md`, `tools/assets/optimize-svg.ts`, `tests/unit/optimize-svg.test.ts`, `tests/fixtures/art/**`, `src/lib/art/kits/tortoise-and-hare/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `0b0d715`
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-3.md`
 
-- [ ] **P3.T1: Pin SVGO and implement the preservation-safe optimizer CLI with `--check` and write modes plus unit tests** — covers: FR-5
-- [ ] **P3.T2: Wire `pnpm optimize:assets`, canonicalize all kit SVGs, and verify idempotence and preserved semantics** — covers: FR-5
+- [x] **P3.T1: Pin SVGO and implement the preservation-safe optimizer CLI with `--check` and write modes plus unit tests** - covers: FR-5
+- [x] **P3.T2: Wire `pnpm optimize:assets`, canonicalize all kit SVGs, and verify idempotence and preserved semantics** - covers: FR-5
 
 ## Phase 4: Kit Validator, Generated Gallery, and Browser Render Verification
 
