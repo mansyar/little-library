@@ -80,8 +80,8 @@ export function resolveClipUrl(clipPath: string): string {
  * Resolves the highlighted word index for a sentence from word timings and the
  * audio position in milliseconds. Times before the first word clamp to index 0,
  * gaps between words keep the previous word, and times past the last word clamp
- * to the last index. Invalid or non-finite times also clamp to the first word;
- * an empty word list returns -1.
+ * to the last index. `NaN` clamps to the first word, while infinities clamp to
+ * their boundary words; an empty word list returns -1.
  */
 export function resolveHighlightedWordIndex(
   words: readonly NarrationWord[],

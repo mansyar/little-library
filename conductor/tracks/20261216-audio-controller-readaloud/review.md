@@ -5,13 +5,13 @@
 - **Branch:** `feat/20261216-audio-controller-readaloud`
 - **Range:** `311a9bbeb86e20bad39c03740c31a3d2deab022a..d259eec`
 - **Date:** `2026-12-16T14:10:03Z`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
 Read-only review passed the track with no Critical, High, or Medium findings. RM-9 narration playback, read-along highlighting, Sound persistence, and reader lifecycle handling are implemented cohesively through typed `src/lib/reader/` modules, a single injectable native audio element, runes-based reader UI integration, centralized UI strings, token-only styling, and deterministic unit, E2E/axe, and visual tests. All FR-1..FR-10, NFR-1..NFR-6, and AC-1..AC-9 are covered by implementation and verification evidence.
 
-Two Low documentation-only findings remain at the initial verdict: a stale `+Infinity` comment in the highlight resolver and a deployment baseline-policy list that still names four baselines instead of the six now shipped. Neither blocks functionality or review. Final diff fits the union of plan `Touches` plus the reported and accepted deviations: Phase 2 `narration-ui.ts` helper/export and Phase 3 Sound accessible-name alignment in `NarrationControls.svelte`, `ui-strings.ts`, and `audio-ui.test.ts`. The worktree was clean and read-only compliance was confirmed after the reviewer returned.
+Two Low documentation-only findings were raised at the initial verdict and resolved in review-fix round 1: a stale `+Infinity` comment in the highlight resolver and a deployment baseline-policy list that still named four baselines instead of the six now shipped. Neither affected functionality or review; final verdict is `PASS`. Final diff fits the union of plan `Touches` plus the reported and accepted deviations: Phase 2 `narration-ui.ts` helper/export and Phase 3 Sound accessible-name alignment in `NarrationControls.svelte`, `ui-strings.ts`, and `audio-ui.test.ts`. The worktree was clean and read-only compliance was confirmed after the reviewer returned.
 
 ## Verification
 
@@ -82,6 +82,7 @@ Review volume strategy: large diff (31 non-Conductor files, +4268/-52) reviewed 
   - **Fix:** Update the comment to state that `NaN` clamps to the first word and infinities clamp to their boundary words.
   - **Requirement:** FR-7, NFR-4
   - **Test gap:** none; `NaN`, `-Infinity`, and `+Infinity` are already covered.
+  - **Status:** fixed in review-fix round 1 (`verification/phase-R1.md`).
 
 - **F2 (reviewer R2) — Deployment visual-baseline policy still lists four baselines instead of six**
   - **File:** `docs/deployment.md:120`
@@ -90,6 +91,7 @@ Review volume strategy: large diff (31 non-Conductor files, +4268/-52) reviewed 
   - **Fix:** Update the baseline list/count and provenance note in `docs/deployment.md` to include the two new narration snapshots and this track's verification provenance.
   - **Requirement:** NFR-5 (documentation accuracy)
   - **Test gap:** none; documentation-only.
+  - **Status:** fixed in review-fix round 1 (`verification/phase-R1.md`).
 
 ## Overrides
 
@@ -120,4 +122,4 @@ Review volume strategy: large diff (31 non-Conductor files, +4268/-52) reviewed 
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 2 | 0 |
+| 1 | PASS WITH FINDINGS -> PASS | 0 | 0 | 0 | 2 | 2 (F1, F2) |
