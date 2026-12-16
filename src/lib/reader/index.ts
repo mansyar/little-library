@@ -1,4 +1,7 @@
 export * from './audio.ts';
+export * from './cue-audio.ts';
+export * from './hotspot-controller.ts';
+export * from './hotspots.ts';
 export * from './input.ts';
 export * from './library.ts';
 export * from './narration.ts';

@@ -30,6 +30,16 @@ describe('reader UI strings', () => {
     expect(UI_STRINGS.notFound.heading.length).toBeGreaterThan(0);
     expect(UI_STRINGS.notFound.body.length).toBeGreaterThan(0);
     expect(UI_STRINGS.notFound.backToLibrary).toBe('Back to library');
+    expect(UI_STRINGS.hotspot.regionLabel.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.hotspot.statusLabel.length).toBeGreaterThan(0);
+    expect(Object.keys(UI_STRINGS.hotspot).toSorted()).toEqual(['regionLabel', 'statusLabel']);
+  });
+
+  it('keeps story-specific hotspot copy in the story manifest, not UI strings', () => {
+    const serialised = JSON.stringify(UI_STRINGS);
+    expect(serialised).not.toContain('A butterfly flutters by!');
+    expect(serialised).not.toContain('Butterfly on the wildflower');
+    expect(serialised).not.toContain('Sweet clover and a new friend.');
   });
 
   it('still contains the Little Library wordmark for artifact/PWA checks', () => {

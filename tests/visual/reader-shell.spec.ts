@@ -1,7 +1,18 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { getHotspotPreset } from '../../src/lib/reader/hotspots';
 import { advanceAudio, installAudioStub, midWordMs, sentencesForPage } from '../e2e/audio-fixtures';
 import { coverTitle, endClosingLine, storyBook, storyPath } from '../e2e/reader-fixtures';
+
+const additionalHotspotPages = [1, 2, 4, 5, 6, 7, 8] as const;
+
+function hotspotPresetFor(pageNumber: number) {
+  const preset = getHotspotPreset(`page-${pageNumber}`);
+  if (preset === undefined) {
+    throw new Error(`Missing hotspot preset for page-${pageNumber}`);
+  }
+  return preset;
+}
 
 async function waitForFonts(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -83,6 +94,47 @@ async function captureReaderScreen(page: Page, name: string): Promise<void> {
   });
 }
 
+async function freezeHotspotTimers(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.setTimeout = ((_handler: TimerHandler, _timeout?: number, ..._args: unknown[]) =>
+      0) as unknown as typeof setTimeout;
+    window.clearTimeout = (() => {}) as typeof clearTimeout;
+  });
+}
+
+async function captureActivatedReaderScreen(
+  page: Page,
+  name: string,
+  pageNumber = 3,
+  calm = false,
+): Promise<void> {
+  const preset = hotspotPresetFor(pageNumber);
+  await waitForFonts(page);
+  await freezeMotion(page);
+  await hideGlyphRasterisation(page);
+  await freezeHotspotTimers(page);
+  const hotspot = page.locator('[data-hotspot-button]');
+  await expect(hotspot).toHaveCount(1);
+  await hotspot.click();
+  await expect(hotspot).toHaveAttribute('data-hotspot-active', 'true');
+  const response = page.locator('[data-hotspot-response]');
+  await expect(response).toHaveCount(1);
+  await expect(response).toHaveClass(new RegExp(`hotspot-response--${preset.visualKey}`));
+  await expect(response).toHaveAttribute('data-hotspot-visual-part', preset.visualKey);
+  await expect(response).toHaveAttribute(
+    'data-hotspot-calm-variant',
+    calm ? preset.calm.kind : 'none',
+  );
+  if (calm) {
+    await expect(response).toHaveClass(new RegExp(`hotspot-response--calm-${preset.calm.kind}`));
+  }
+  await expect(page).toHaveScreenshot(name, {
+    animations: 'disabled',
+    caret: 'hide',
+    fullPage: true,
+  });
+}
+
 test.describe('Little Library reader-shell visual baselines - normal motion', () => {
   test.use({ reducedMotion: 'no-preference' });
 
@@ -114,6 +166,33 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
     await captureReaderScreen(page, 'story-page.png');
   });
+
+  test('story page with activated hotspot response', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await captureActivatedReaderScreen(page, 'story-page-hotspot-activated.png');
+  });
+
+  for (const pageNumber of additionalHotspotPages) {
+    const preset = hotspotPresetFor(pageNumber);
+    test(`story page ${pageNumber} cue, caption and ${preset.visualKey} response`, async ({
+      page,
+    }) => {
+      await page.goto(`${storyPath}/page-${pageNumber}`);
+      await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+      await expect(page.getByText(`Page ${pageNumber} of 8`, { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+      await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
+      await captureReaderScreen(page, `story-page-${pageNumber}.png`);
+      await captureActivatedReaderScreen(
+        page,
+        `story-page-${pageNumber}-hotspot-activated.png`,
+        pageNumber,
+      );
+    });
+  }
 
   test('story page with active narration highlight while playing', async ({ page }) => {
     await page.goto(`${storyPath}/page-3`);
@@ -203,6 +282,34 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
     await captureReaderScreen(page, 'story-page-calm.png');
   });
+
+  test('story page with activated hotspot response in calm mode', async ({ page }) => {
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await captureActivatedReaderScreen(page, 'story-page-hotspot-calm-activated.png', 3, true);
+  });
+
+  for (const pageNumber of additionalHotspotPages) {
+    const preset = hotspotPresetFor(pageNumber);
+    test(`story page ${pageNumber} cue, caption and calm ${preset.visualKey} response`, async ({
+      page,
+    }) => {
+      await page.goto(`${storyPath}/page-${pageNumber}`);
+      await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+      await expect(page.getByText(`Page ${pageNumber} of 8`, { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+      await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
+      await captureReaderScreen(page, `story-page-${pageNumber}-calm.png`);
+      await captureActivatedReaderScreen(
+        page,
+        `story-page-${pageNumber}-hotspot-calm-activated.png`,
+        pageNumber,
+        true,
+      );
+    });
+  }
 
   test('end page with closing copy, moral callout and actions in calm mode', async ({ page }) => {
     await page.goto(`${storyPath}/end`);

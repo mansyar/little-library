@@ -212,6 +212,7 @@
   let audioController: AudioController | null = null;
   let soundStorage: SoundStorage | null = null;
 
+  const soundEnabled = $derived(!audioSnapshot.muted);
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
     activeRoute.kind === 'cover' || activeRoute.kind === 'story' || activeRoute.kind === 'end'
@@ -536,6 +537,7 @@
           narrationSentences={activeNarrationSentences}
           currentSentenceId={activeCurrentSentenceId}
           currentWordIndex={activeCurrentWordIndex}
+          {soundEnabled}
         />
       {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
         <EndView

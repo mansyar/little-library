@@ -72,13 +72,18 @@
   padding: clamp(1.25rem, 4vh, 2.75rem) var(--layout-gutter);
   pointer-events: none;
   position: relative;
-  z-index: 1;
 }
 
 .reader-overlay a,
 .reader-overlay button,
 .reader-overlay .reader-panel {
   pointer-events: auto;
+}
+
+.reader-overlay a,
+.reader-overlay button {
+  position: relative;
+  z-index: 3;
 }
 
 .reader-wordmark {
@@ -288,7 +293,7 @@
   justify-content: space-between;
   position: relative;
   width: 100%;
-  z-index: 1;
+  z-index: 3;
 }
 
 .reader-topbar__cluster {
@@ -647,6 +652,584 @@
   justify-content: center;
 }
 
+/* Tap-to-discover hotspot layer, cue and placeholder responses */
+.tap-hotspot-layer {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.tap-hotspot-art {
+  display: block;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+.tap-hotspot {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  min-height: var(--layout-reader-action-min);
+  min-width: var(--layout-reader-action-min);
+  padding: 0;
+  pointer-events: auto;
+  position: absolute;
+  touch-action: manipulation;
+  z-index: 1;
+}
+
+.tap-hotspot:focus-visible {
+  outline: 0.25rem solid var(--art-ui-focus);
+  outline-offset: 0.25rem;
+}
+
+.story-tap-caption {
+  background-color: var(--art-meadow-paper);
+  border-left: 0.25rem solid var(--art-ui-cue);
+  border-radius: var(--radius-sm);
+  color: var(--art-ui-ink);
+  padding: var(--space-reader-2xs) var(--space-reader-xs);
+}
+
+.hotspot-cue__glow {
+  animation: hotspot-cue-glow var(--motion-duration-slow) var(--motion-ease-calm) infinite alternate;
+  opacity: 0.44;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-cue__shimmer {
+  animation: hotspot-cue-ring var(--motion-duration-slow) var(--motion-ease-calm) infinite alternate;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-response__calm-glow {
+  opacity: 0;
+}
+
+.hotspot-response--running {
+  transform-box: fill-box;
+}
+
+.hotspot-butterfly__flight {
+  animation: hotspot-butterfly-flight calc(var(--motion-duration-settle) * 2)
+    var(--motion-ease-calm) 1 both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-butterfly__wing {
+  animation: hotspot-butterfly-wing calc(var(--motion-duration-settle) * 0.4)
+    var(--motion-ease-calm) 3 both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-bluebird__bob {
+  animation: hotspot-bluebird-bob calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-bluebird__note {
+  animation: hotspot-note-rise calc(var(--motion-duration-settle) * 1.4) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-bluebird__note--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 1);
+}
+
+.hotspot-bluebird__note--3 {
+  animation-delay: calc(var(--motion-duration-fast) * 2);
+}
+
+.hotspot-daisy__head {
+  animation: hotspot-daisy-sway calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.hotspot-daisy__head--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 0.5);
+}
+
+.hotspot-daisy__head--3 {
+  animation-delay: calc(var(--motion-duration-fast) * 1);
+}
+
+.hotspot-daisy__petal {
+  animation: hotspot-petal-drift calc(var(--motion-duration-settle) * 1.6) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-daisy__petal--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 2);
+}
+
+.hotspot-oak__branch {
+  animation: hotspot-oak-sway calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1 both;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+
+.hotspot-oak__leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-oak__leaf--branch {
+  animation: hotspot-oak-shiver calc(var(--motion-duration-settle) * 1.4) var(--motion-ease-calm) 1
+    both;
+}
+
+.hotspot-oak__leaf--drift {
+  animation: hotspot-oak-drift calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+}
+
+.hotspot-oak__leaf--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 2);
+}
+
+.hotspot-snail__head {
+  animation: hotspot-snail-peek calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+
+.hotspot-sparkle {
+  animation: hotspot-sparkle-glow calc(var(--motion-duration-settle) * 1.2) var(--motion-ease-calm)
+    1 both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-sparkle--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 1);
+}
+
+.hotspot-sparkle--3 {
+  animation-delay: calc(var(--motion-duration-fast) * 2);
+}
+
+.hotspot-sparkle--4 {
+  animation-delay: calc(var(--motion-duration-fast) * 1.5);
+}
+
+.hotspot-bell__swing {
+  animation: hotspot-bell-swing calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.hotspot-bell__ring {
+  animation: hotspot-bell-ring calc(var(--motion-duration-settle) * 0.9) var(--motion-ease-calm) 2
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-bell__ring--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 1.5);
+}
+
+.hotspot-basket__petal {
+  animation: hotspot-basket-shower calc(var(--motion-duration-settle) * 1.6) var(--motion-ease-calm)
+    1 both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-basket__petal--2 {
+  animation-delay: calc(var(--motion-duration-fast) * 1);
+}
+
+.hotspot-basket__petal--3 {
+  animation-delay: calc(var(--motion-duration-fast) * 2);
+}
+
+.hotspot-basket__leaf {
+  animation: hotspot-basket-leaf calc(var(--motion-duration-settle) * 1.4) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hotspot-clover__glow {
+  animation: hotspot-clover-pulse calc(var(--motion-duration-settle) * 2) var(--motion-ease-calm) 1
+    both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes hotspot-cue-glow {
+  from {
+    opacity: 0.34;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 0.58;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes hotspot-cue-ring {
+  from {
+    opacity: 0.45;
+    transform: rotate(0deg) scale(0.95);
+  }
+
+  to {
+    opacity: 0.9;
+    transform: rotate(12deg) scale(1.05);
+  }
+}
+
+@keyframes hotspot-butterfly-flight {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(46px, -72px) rotate(-10deg);
+  }
+
+  50% {
+    transform: translate(76px, -24px) rotate(8deg);
+  }
+
+  75% {
+    transform: translate(38px, 46px) rotate(-4deg);
+  }
+}
+
+@keyframes hotspot-butterfly-wing {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  50% {
+    transform: scaleX(0.55);
+  }
+}
+
+@keyframes hotspot-bluebird-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-12px) rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(2px) rotate(2deg);
+  }
+
+  75% {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+}
+
+@keyframes hotspot-note-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.9);
+  }
+}
+
+@keyframes hotspot-daisy-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-7deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes hotspot-petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate(10px, -18px) rotate(12deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(34px, -56px) rotate(44deg);
+  }
+}
+
+@keyframes hotspot-oak-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  30% {
+    transform: rotate(3deg);
+  }
+
+  60% {
+    transform: rotate(-2deg);
+  }
+
+  80% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes hotspot-oak-shiver {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  35% {
+    transform: rotate(-6deg);
+  }
+
+  65% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes hotspot-oak-drift {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  45% {
+    opacity: 0.95;
+    transform: translate(34px, 42px) rotate(46deg);
+  }
+
+  70% {
+    opacity: 0.8;
+    transform: translate(18px, 26px) rotate(24deg);
+  }
+}
+
+@keyframes hotspot-snail-peek {
+  0%,
+  100% {
+    transform: translateX(-4px) rotate(0deg);
+  }
+
+  30% {
+    transform: translateX(16px) rotate(-3deg);
+  }
+
+  65% {
+    transform: translateX(13px) rotate(2deg);
+  }
+
+  85% {
+    transform: translateX(8px) rotate(0deg);
+  }
+}
+
+@keyframes hotspot-sparkle-glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.5);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+
+  70% {
+    opacity: 0.85;
+    transform: translateY(-20px) scale(0.9);
+  }
+}
+
+@keyframes hotspot-bell-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(10deg);
+  }
+
+  50% {
+    transform: rotate(-8deg);
+  }
+
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes hotspot-bell-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.55);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes hotspot-basket-shower {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) rotate(0deg) scale(0.7);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-24px) rotate(10deg) scale(1);
+  }
+
+  65% {
+    opacity: 0.95;
+    transform: translateY(-42px) rotate(24deg) scale(0.95);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) rotate(40deg) scale(0.85);
+  }
+}
+
+@keyframes hotspot-basket-leaf {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) rotate(-8deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(-14px) rotate(10deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) rotate(-18deg);
+  }
+}
+
+@keyframes hotspot-clover-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 0.62;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hotspot-response-calm-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hotspot-response--calm-static,
+.hotspot-response--calm-held {
+  animation: hotspot-response-calm-fade var(--motion-calm-fade-duration) var(--motion-ease-calm)
+    both;
+}
+
+.hotspot-response--calm-static .hotspot-response__calm-glow,
+.hotspot-response--calm-held .hotspot-response__calm-glow {
+  animation: hotspot-response-calm-fade var(--motion-calm-fade-duration) var(--motion-ease-calm)
+    both;
+  opacity: 0.58;
+}
+
+.hotspot-response--calm-static .hotspot-visual *,
+.hotspot-response--calm-held .hotspot-visual * {
+  animation: none;
+}
+
+.hotspot-response--calm-held .hotspot-bluebird__note,
+.hotspot-response--calm-held .hotspot-sparkle,
+.hotspot-response--calm-held .hotspot-bell__ring,
+.hotspot-response--calm-held .hotspot-oak__leaf--drift,
+.hotspot-response--calm-held .hotspot-basket__petal,
+.hotspot-response--calm-held .hotspot-basket__leaf {
+  opacity: 0;
+}
+
+.hotspot-response--calm-held .hotspot-bluebird__wing {
+  transform: rotate(-22deg);
+  transform-origin: 0 100%;
+}
+
+.hotspot-response--calm-held .hotspot-snail__head {
+  transform: translateX(14px);
+}
+
+.hotspot-response--calm-held .hotspot-bell__swing {
+  transform: rotate(8deg);
+}
+
 /* Gentle nook sunbeam breathing; neutralised under reduced motion. */
 .library-nook__beam {
   animation: library-nook-breathe var(--motion-duration-slow) var(--motion-ease-calm) infinite
@@ -676,9 +1259,29 @@
   animation: none;
 }
 
+:root[data-calm='true'] .hotspot-cue__glow,
+.tap-hotspot-layer[data-hotspot-calm='true'] .hotspot-cue__glow {
+  animation: none;
+  opacity: 0.5;
+  transform: none;
+}
+
+:root[data-calm='true'] .hotspot-cue__shimmer,
+.tap-hotspot-layer[data-hotspot-calm='true'] .hotspot-cue__shimmer {
+  animation: none;
+  opacity: 0.7;
+  transform: none;
+}
+
+:root[data-calm='true'] .hotspot-response *,
+.tap-hotspot-layer[data-hotspot-calm='true'] .hotspot-response * {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reader-action,
-  .library-card {
+  .library-card,
+  .tap-hotspot {
     transition: none;
   }
 
@@ -687,6 +1290,22 @@
   }
 
   .library-nook__beam {
+    animation: none;
+  }
+
+  .tap-hotspot-layer .hotspot-cue__glow {
+    animation: none;
+    opacity: 0.5;
+    transform: none;
+  }
+
+  .tap-hotspot-layer .hotspot-cue__shimmer {
+    animation: none;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .tap-hotspot-layer .hotspot-response * {
     animation: none;
   }
 }
@@ -702,6 +1321,11 @@
   .not-found-overlay {
     min-height: 100dvh;
     padding: var(--space-reader-lg) var(--layout-gutter) var(--space-reader-xl);
+  }
+
+  .reader-overlay--story {
+    gap: var(--space-reader-sm);
+    padding-top: var(--space-reader-md);
   }
 
   .library-overlay {
@@ -748,6 +1372,10 @@
 
   .reader-topbar__controls {
     justify-content: flex-start;
+  }
+
+  .reader-calm-toggle__meta {
+    display: none;
   }
 
   .library-topbar {

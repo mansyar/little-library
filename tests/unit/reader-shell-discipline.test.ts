@@ -85,7 +85,12 @@ describe('reader art and token discipline', () => {
   });
 
   it('marks every root illustration as decorative and accessible-hidden', () => {
-    const svgComponents = ['BookCoverArt.svelte', 'LibraryNook.svelte', 'ReaderStage.svelte'];
+    const svgComponents = [
+      'BookCoverArt.svelte',
+      'LibraryNook.svelte',
+      'ReaderStage.svelte',
+      'TapHotspot.svelte',
+    ];
     for (const name of svgComponents) {
       const source = componentSources.find((file) => file.path.endsWith(`/${name}`));
       if (source === undefined) {
