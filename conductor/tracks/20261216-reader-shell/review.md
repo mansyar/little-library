@@ -117,7 +117,7 @@ Narration/AudioController/Sound toggle (RM-9), motion/parallax/transitions/calm-
 
 ## Doc sync
 
-`pending` — post-review sync runs after the review-fix resolution.
+`updated` — post-review sync updated `docs/reader-shell.md` (raw `?raw` imports plus guarded JSON parse before schema validation; id-free cover snippet and two-story render coverage), `conductor/tech-stack.md` (same discovery note and refreshed 56.58 kB JS / 279.62 KiB precache build figures), and `verification/integrated.md` (post-review delta at `40f0dc9`).
 
 ## History
 

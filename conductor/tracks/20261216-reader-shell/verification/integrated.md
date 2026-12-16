@@ -50,12 +50,19 @@
 - `/cover` and trailing-slash normalization, empty-state SSR render, `tests/unit/content.test.ts` retirement and stale-doc audit edits are documented in `verification/phase-2.md`, `phase-3.md`, `phase-4.md`, and the doc-sync commit `1135cea`.
 - `.conductor/` state/media/logs are gitignored and remain untracked.
 
+## Post-review delta
+
+- Review round 1 returned `PASS WITH FINDINGS` (`F1` Medium: raw malformed JSON syntax broke manifest discovery; `F2` Low: per-card duplicate SVG defs id). Both were resolved in commit `40f0dc9` via the trivial review-fix fast path; detail in `conductor/tracks/20261216-reader-shell/verification/phase-R1.md`.
+- Fresh `pnpm verify:full` at `40f0dc9` exited 0: 16 files / 281 unit tests, 94.76% statements / 88.98% branches / 98.98% functions / 94.81% lines; `check:docs` 27 files / 187 links / 0 issues; Workbox precache 14 entries / 279.62 KiB; JS 188.80 kB raw / 56.58 kB gzip (≤100 kB), CSS 16.41 kB raw / 3.89 kB gzip (≤30 kB); E2E 137 passed / 3 Chromium-only skips; visual 4/4 against unchanged Linux-canonical baselines. Review rechecked to `PASS`.
+- Post-review doc sync updates `docs/reader-shell.md` and `conductor/tech-stack.md` for the raw-import guarded parse, id-free cover geometry and refreshed build sizes; source behavior is unchanged after `40f0dc9`.
+
 ## Evidence index
 
 - `conductor/tracks/20261216-reader-shell/verification/phase-1.md`
 - `conductor/tracks/20261216-reader-shell/verification/phase-2.md`
 - `conductor/tracks/20261216-reader-shell/verification/phase-3.md`
 - `conductor/tracks/20261216-reader-shell/verification/phase-4.md`
+- `conductor/tracks/20261216-reader-shell/verification/phase-R1.md`
 
 ## Deferred to the tower/user merge gate
 

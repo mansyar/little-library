@@ -36,11 +36,11 @@ Routes are path-based (History API, no hash routing). `src/lib/reader/routes.ts`
 
 ## 2. Library discovery and manifest flow
 
-- `src/lib/reader/library.ts` eagerly globs the story manifests at build time with Vite:
-  `import.meta.glob('../../../stories/*/book.json', { eager: true, import: 'default' })`.
-- Modules are processed in sorted source-path order (`localeCompare(..., 'en')`), each validated with the strict `BookManifestSchema.safeParse` from `src/lib/book/`. Invalid manifests are excluded without throwing. If two valid manifests claim the same `id`, the first in source-path order wins.
+- `src/lib/reader/library.ts` eagerly globs the story manifests at build time with Vite using raw text imports:
+  `import.meta.glob('../../../stories/*/book.json', { eager: true, query: '?raw', import: 'default' })`.
+- Modules are processed in sorted source-path order (`localeCompare(..., 'en')`). Each module's raw JSON text is parsed inside a guarded `JSON.parse` and then validated with the strict `BookManifestSchema.safeParse` from `src/lib/book/`. Syntax errors and invalid manifests are excluded without throwing or breaking the build. If two valid manifests claim the same `id`, the first in source-path order wins.
 - The resulting list is sorted deterministically by `title`, then by `id`, and exported as `LIBRARY_STORIES`. Adding a valid `stories/<story-id>/book.json` is enough for the story to appear in the library and open through cover, story pages and end with placeholder stage art — no UI code change is required. Workspace validation still reports invalid manifests.
-- `LibraryView.svelte` renders one large card per story (cover placeholder, title and manifest subtitle/tagline, `Open` action). When the library is empty it renders the friendly `.library-empty` panel with `UI_STRINGS.library.emptyHeading` / `emptyBody` ("No stories on the shelf yet…"), never a blank screen. A real Svelte SSR render with `stories={[]}` is covered by unit tests.
+- `LibraryView.svelte` renders one large card per story (cover placeholder, title and manifest subtitle/tagline, `Open` action); the cover SVG uses local snippet geometry with no shared per-card ids. When the library is empty it renders the friendly `.library-empty` panel with `UI_STRINGS.library.emptyHeading` / `emptyBody` ("No stories on the shelf yet…"), never a blank screen. A real Svelte SSR render with `stories={[]}` and a two-story render checking unique DOM ids are covered by unit tests.
 - Story copy (title, subtitle, tagline, credit, page `readAloud`, end `moral`) comes only from the validated manifest. Shell copy lives in `src/lib/ui-strings.ts` (`UI_STRINGS`).
 
 ## 3. Views, placeholder art status and typography
