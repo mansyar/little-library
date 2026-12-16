@@ -55,3 +55,26 @@ passed (format/lint/svelte-check, 36 vitest tests at 89.69% statements, 7/7
 asset checks, build precache 14 entries / 116.05 KiB, E2E 32 passed / 2 skipped,
 visual 1 passed). See `verification/phase-R1.md`. Delta re-review verdict:
 PASS.
+
+## Post-merge reconciliation verification at `2e46a9d`
+
+After PR #5 (RM-6) merged to `main` as `b1128ba`, `origin/main` was merged into
+`feat/20261216-kokoro-narration-pipeline` without rebase or force-push (merge
+commit `2e46a9d`). Conflicts in `README.md`, `conductor/product.md`,
+`conductor/tech-stack.md`, `conductor/tracks.md`, and
+`docs/dependency-licenses.md` were resolved preserving both tracks' content and
+registry/roadmap state; two stale narration statements in
+`docs/content-schema.md` were updated, and `conductor/roadmap.md` retains both
+tracks' retired rows. The merged story narration manifest passes the RM-6
+content validator (auto-detected sibling `narration.json`, 32 clips). Full
+verification on `2e46a9d` exited `0`:
+
+- `python -m unittest discover -s tools/narrate/tests -p "test_*.py"`: 112
+  tests passed.
+- `tools/narrate/.venv/Scripts/python.exe tools/narrate/narrate.py validate
+  --story tortoise-and-hare`: 10 pages, 32 sentences, 32 clips, 78.60 s,
+  checks=pass.
+- `pnpm verify:full`: format/lint/svelte-check clean; 133 Vitest tests passed
+  at 92.68% statements; `validate:assets` 7/7; `validate:content` passed (real
+  story with sibling narration manifest); build precache 14 entries / 116.05
+  KiB; E2E 32 passed / 2 skipped; visual 1 passed.
