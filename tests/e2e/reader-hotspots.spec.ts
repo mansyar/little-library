@@ -817,6 +817,51 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 1500 });
   });
 
+  test('plays the full gentle cue motif in calm mode after the settle timer fires', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(60_000);
+    await installTimerProbe(page);
+    const health = trackPageHealth(page, baseURL);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(pagePath(6));
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    const button = page.locator('[data-hotspot-button]');
+    const response = page.locator('[data-hotspot-response]');
+    const before = await getCueSnapshot(page);
+
+    const activation = await activateHotspotSynchronously(page);
+    expect(activation.active).toBe('true');
+    expect(activation.className).toContain('hotspot-response--calm-held');
+    const started = await getCueSnapshot(page);
+    expect(started.starts).toBeGreaterThan(before.starts);
+    expect(started.oscillatorCalls).toBeGreaterThan(0);
+
+    // Calm fade settles visuals at 140 ms; the 630 ms cue cleanup stays scheduled.
+    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    const afterSettle = await getCueSnapshot(page);
+    expect(afterSettle.cancelStops).toBe(started.cancelStops);
+    expect(afterSettle.starts).toBe(started.starts);
+    const cleanupTimers = await getHotspotTimers(page, 630);
+    expect(cleanupTimers.length).toBe(1);
+    expect(cleanupTimers[0]?.live).toBe(true);
+    expect(cleanupTimers[0]?.cleared).toBe(false);
+
+    // The cue's own cleanup timer completes the motif without cancel stops.
+    await expect
+      .poll(async () => (await getCueSnapshot(page)).disconnects, { timeout: 2000 })
+      .toBeGreaterThan(started.disconnects);
+    const completed = await getCueSnapshot(page);
+    expect(completed.cancelStops).toBe(started.cancelStops);
+    const finishedTimers = await getHotspotTimers(page, 630);
+    expect(finishedTimers[0]?.fired).toBe(true);
+    expect(finishedTimers[0]?.live).toBe(false);
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
   test('re-announces the caption and restarts the response on repeat without route, progress or narration side effects', async ({
     page,
     baseURL,
@@ -1004,12 +1049,16 @@ test.describe('tap-to-discover hotspots', () => {
       await Promise.resolve();
       await Promise.resolve();
       const before = stub.snapshot();
+      const statusBeforeHidden =
+        document.querySelector('[data-story-tap-status]')?.textContent?.trim() ?? '';
       visibility.set('hidden');
-      return before;
+      return { ...before, statusBeforeHidden };
     });
+    expect(hiddenStart.statusBeforeHidden).toBe(tapMomentFor(3).caption);
     expect(hiddenStart.starts).toBeGreaterThan(beforeHidden.starts);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
     const hidden = await getCueSnapshot(page);
     expect(hidden.cancelStops).toBeGreaterThan(hiddenStart.cancelStops);
 
@@ -1017,6 +1066,7 @@ test.describe('tap-to-discover hotspots', () => {
     await page.waitForTimeout(150);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
     expect((await getCueSnapshot(page)).starts).toBe(hidden.starts);
 
     const navigationStart = await activateHotspotThenNavigate(page);
@@ -1501,9 +1551,11 @@ test.describe('tap-to-discover hotspots', () => {
 
     await button.click();
     await expect(response).toHaveCount(1);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText(tapMomentFor(3).caption);
     await setDocumentVisibility(page, 'hidden');
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     await expect(response).toHaveCount(0);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
     let timers = await getHotspotTimers(page, 1440);
     expect(timers.length).toBe(1);
     expect(timers[0]?.cleared).toBe(true);
@@ -1511,10 +1563,12 @@ test.describe('tap-to-discover hotspots', () => {
     expect(timers[0]?.live).toBe(false);
     await page.waitForTimeout(1500);
     await expect(response).toHaveCount(0);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
     timers = await getHotspotTimers(page, 1440);
     expect(timers[0]?.fired).toBe(false);
 
     await setDocumentVisibility(page, 'visible');
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     await expect(response).toHaveCount(1);

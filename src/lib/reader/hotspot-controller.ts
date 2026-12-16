@@ -310,7 +310,8 @@ export class HotspotController {
         this.generationValue += 1;
         this.activeEvent = null;
         this.activeState = false;
-        this.stopCue();
+        // The cue finishes on its own cleanup schedule so calm visual settle
+        // never truncates the gentle motif.
         this.triggerMotionStop(event, 'settle');
         this.emit();
       }, durationMs);

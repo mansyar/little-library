@@ -1,5 +1,50 @@
+<script module lang="ts">
+  export interface StoryLiveStatusOptions {
+    readonly setMessage: (message: string) => void;
+    readonly queue?: (callback: () => void) => void;
+  }
+
+  export interface StoryLiveStatus {
+    announce(caption: string): void;
+    reset(): void;
+    onVisibilityChange(hidden: boolean): void;
+  }
+
+  export function createStoryLiveStatus(options: StoryLiveStatusOptions): StoryLiveStatus {
+    const queue = options.queue ?? queueMicrotask;
+    let token = 0;
+
+    function reset(): void {
+      token += 1;
+      options.setMessage('');
+    }
+
+    function announce(caption: string): void {
+      token += 1;
+      const announcementToken = token;
+      options.setMessage('');
+      queue(() => {
+        if (announcementToken !== token) {
+          return;
+        }
+        options.setMessage(caption);
+      });
+    }
+
+    function onVisibilityChange(hidden: boolean): void {
+      if (!hidden) {
+        return;
+      }
+      reset();
+    }
+
+    return { announce, reset, onVisibilityChange };
+  }
+</script>
+
 <script lang="ts">
   import type { CalmState } from '../../lib/motion/index.ts';
+  import { subscribeDocumentVisibility } from '../../lib/motion/index.ts';
   import type { NarrationSentence, StoryPage } from '../../lib/book/index.ts';
   import type { LibraryStory, NarrationControlsView } from '../../lib/reader/index.ts';
   import {
@@ -46,7 +91,11 @@
   }: StoryPageViewProps = $props();
 
   let liveMessage = $state('');
-  let announceToken = 0;
+  const liveStatus = createStoryLiveStatus({
+    setMessage: (message) => {
+      liveMessage = message;
+    },
+  });
 
   const indicator = $derived(formatPageIndicator(pageNumber));
   const navigation = $derived(getStoryPageNavigation(story.id, pageNumber));
@@ -59,20 +108,17 @@
   $effect(() => {
     // Invalidate pending microtask announcements when the page changes.
     void page.id;
-    announceToken += 1;
-    liveMessage = '';
+    liveStatus.reset();
+  });
+
+  $effect(() => {
+    return subscribeDocumentVisibility((hidden) => {
+      liveStatus.onVisibilityChange(hidden);
+    });
   });
 
   function announceCaption(caption: string): void {
-    announceToken += 1;
-    const token = announceToken;
-    liveMessage = '';
-    queueMicrotask(() => {
-      if (token !== announceToken) {
-        return;
-      }
-      liveMessage = caption;
-    });
+    liveStatus.announce(caption);
   }
 </script>
 

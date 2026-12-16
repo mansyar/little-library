@@ -3,6 +3,7 @@ import {
   CUE_MOTIFS,
   HOTSPOT_PAGE_IDS,
   createCueAudioEngine,
+  createHotspotController,
   getCueMotif,
 } from '../../src/lib/reader/index.ts';
 import type {
@@ -857,6 +858,50 @@ describe('synthesized cue audio adapter', () => {
     });
     expect(minimalEngine.play('page-1')).toBe(true);
     expect(() => minimalEngine.dispose()).not.toThrow();
+  });
+
+  it('finishes a full calm cue on its own timer after the controller settles', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext();
+    const engine = createCueAudioEngine({
+      createAudioContext: () => context,
+      timers: fakeTimers.timers,
+    });
+    const controller = createHotspotController({
+      audio: engine,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-3')).toBe(true);
+    expect(fakeTimers.pending().map((entry) => entry.delayMs)).toEqual([370, 140]);
+    expect(context.oscillators).toHaveLength(2);
+    expect(
+      context.oscillators.every(
+        (oscillator) =>
+          oscillator.stopCalls.length === 1 && typeof oscillator.stopCalls[0] === 'number',
+      ),
+    ).toBe(true);
+
+    // The calm visual settle timer only clears the response, not the cue.
+    const settle = fakeTimers.pending().find((entry) => entry.delayMs === 140);
+    expect(settle).toBeDefined();
+    if (settle === undefined) return;
+    settle.cleared = true;
+    settle.callback();
+
+    expect(controller.getSnapshot()).toMatchObject({ active: false, calm: true });
+    expect(fakeTimers.pending().map((entry) => entry.delayMs)).toEqual([370]);
+    expect(context.oscillators.every((oscillator) => oscillator.stopCalls.length === 1)).toBe(true);
+    expect(context.oscillators.every((oscillator) => oscillator.disconnectCalls === 0)).toBe(true);
+
+    // The cue cleanup timer disconnects voices without a cancel stop.
+    fakeTimers.runAll();
+    expect(fakeTimers.pending()).toHaveLength(0);
+    expect(context.oscillators.every((oscillator) => oscillator.stopCalls.length === 1)).toBe(true);
+    expect(context.oscillators.every((oscillator) => oscillator.disconnectCalls === 1)).toBe(true);
+    expect(context.gains.every((gain) => gain.disconnectCalls === 1)).toBe(true);
   });
 
   it('is SSR-safe with the default factory and default timers', () => {

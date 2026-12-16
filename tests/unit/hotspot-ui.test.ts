@@ -159,6 +159,14 @@ describe('hotspot projection helper', () => {
 let vite: ViteDevServer;
 let renderView: (typeof import('svelte/server'))['render'];
 let StoryPageView: Component<Record<string, unknown>>;
+let createStoryLiveStatus: (options: {
+  setMessage: (message: string) => void;
+  queue?: (callback: () => void) => void;
+}) => {
+  announce(caption: string): void;
+  reset(): void;
+  onVisibilityChange(hidden: boolean): void;
+};
 let CoverView: Component<Record<string, unknown>>;
 let EndView: Component<Record<string, unknown>>;
 
@@ -175,7 +183,14 @@ describe('hotspot reader UI rendering', () => {
       const module = (await vite.ssrLoadModule(path)) as { default: T };
       return module.default;
     };
-    StoryPageView = await loadComponent('/src/components/reader/StoryPageView.svelte');
+    const storyPageModule = (await vite.ssrLoadModule(
+      '/src/components/reader/StoryPageView.svelte',
+    )) as {
+      default: Component<Record<string, unknown>>;
+      createStoryLiveStatus: typeof createStoryLiveStatus;
+    };
+    StoryPageView = storyPageModule.default;
+    createStoryLiveStatus = storyPageModule.createStoryLiveStatus;
     CoverView = await loadComponent('/src/components/reader/CoverView.svelte');
     EndView = await loadComponent('/src/components/reader/EndView.svelte');
     const serverModule = (await vite.ssrLoadModule('svelte/server')) as {
@@ -294,10 +309,48 @@ describe('hotspot reader UI rendering', () => {
     expect(storyPageSource).toContain('aria-live="polite"');
     expect(storyPageSource).toContain('aria-atomic="true"');
     expect(storyPageSource).not.toContain('role="status"');
-    expect(storyPageSource).toContain("liveMessage = ''");
     expect(storyPageSource).toContain('queueMicrotask');
-    expect(storyPageSource).toContain('liveMessage = caption');
-    expect(storyPageSource).toContain('announceToken += 1');
+    expect(storyPageSource).toContain('options.setMessage(caption)');
+    expect(storyPageSource).toContain("from '../../lib/motion/index.ts'");
+    expect(storyPageSource).toContain('subscribeDocumentVisibility((hidden) => {');
+    expect(storyPageSource).toContain('liveStatus.onVisibilityChange(hidden)');
+  });
+
+  it('clears the live status and invalidates pending announcements when the document hides', () => {
+    const messages: string[] = [];
+    const queued: Array<() => void> = [];
+    const status = createStoryLiveStatus({
+      setMessage: (message) => messages.push(message),
+      queue: (callback) => queued.push(callback),
+    });
+
+    status.announce('Butterfly flutters to the flower.');
+    expect(messages).toEqual(['']);
+    expect(queued).toHaveLength(1);
+
+    // Hiding before the microtask runs cancels the pending announcement.
+    status.onVisibilityChange(true);
+    expect(messages).toEqual(['', '']);
+    queued.shift()?.();
+    expect(messages).toEqual(['', '']);
+
+    // Returning to visible does not replay the cancelled caption.
+    status.onVisibilityChange(false);
+    expect(messages).toEqual(['', '']);
+
+    status.announce('Bluebird bobs to the notes.');
+    queued.shift()?.();
+    expect(messages).toEqual(['', '', '', 'Bluebird bobs to the notes.']);
+
+    // Hiding after an announcement clears the visible polite status text.
+    status.onVisibilityChange(true);
+    expect(messages.at(-1)).toBe('');
+
+    // A later activation after returning still reaches the live region.
+    status.onVisibilityChange(false);
+    status.announce('Daisy sways its petals.');
+    queued.shift()?.();
+    expect(messages.at(-1)).toBe('Daisy sways its petals.');
   });
 
   it('ships all eight response visuals, calm equivalents and decorative-only SVG', () => {

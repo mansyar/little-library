@@ -420,7 +420,7 @@ describe('hotspot lifecycle controller', () => {
       active: false,
       generation: 2,
     });
-    expect(audio.events).toEqual(['play:page-1', 'stop']);
+    expect(audio.events).toEqual(['play:page-1']);
     expect(motion.stops).toEqual([{ pageId: 'page-1', reason: 'settle', calm: false }]);
     expect(fakeTimers.pending()).toHaveLength(0);
     expect(snapshots.length).toBe(2);
@@ -540,7 +540,7 @@ describe('hotspot lifecycle controller', () => {
       calmVariant: HOTSPOT_PRESETS['page-3'].calm,
     });
     expect(motion.stops.at(-1)).toEqual({ pageId: 'page-3', reason: 'calm', calm: false });
-    expect(audio.events).toEqual(['play:page-2', 'stop', 'play:page-3', 'stop']);
+    expect(audio.events).toEqual(['play:page-2', 'play:page-3', 'stop']);
     expect(fakeTimers.pending()).toHaveLength(0);
     const playsBefore = audio.events.filter((event) => event.startsWith('play:')).length;
     fakeTimers.runAll();
@@ -563,6 +563,51 @@ describe('hotspot lifecycle controller', () => {
     expect(controller.getSnapshot()).toEqual(snapshotBefore);
   });
 
+  it('keeps the cue running when the calm visual settle timer fires', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const motion = createFakeMotion();
+    const controller = createHotspotController({
+      audio: audio.player,
+      motion: motion.adapter,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-3')).toBe(true);
+    expect(audio.events).toEqual(['play:page-3']);
+    expect(fakeTimers.pending()[0]?.delayMs).toBe(HOTSPOT_PRESETS['page-3'].calm.durationMs);
+
+    fakeTimers.runAll();
+    expect(controller.getSnapshot()).toMatchObject({ active: false, calm: true });
+    expect(motion.stops).toEqual([{ pageId: 'page-3', reason: 'settle', calm: true }]);
+    expect(audio.events).toEqual(['play:page-3']);
+    expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
+  it('still stops the cue when calm is toggled mid-response after a calm settle', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const controller = createHotspotController({
+      audio: audio.player,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-2')).toBe(true);
+    fakeTimers.runAll();
+    expect(audio.events).toEqual(['play:page-2']);
+
+    controller.setCalm(false);
+    expect(controller.activate('page-3')).toBe(true);
+    controller.setCalm(true);
+    expect(audio.events).toEqual(['play:page-2', 'play:page-3', 'stop']);
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
   it('gates cue playback on sound preference and stops only audio when sound is disabled', () => {
     const fakeTimers = createFakeTimers();
     const audio = createFakeAudio();
@@ -581,18 +626,18 @@ describe('hotspot lifecycle controller', () => {
     expect(controller.getSnapshot().active).toBe(true);
     fakeTimers.runAll();
     expect(motion.stops.at(-1)?.reason).toBe('settle');
-    expect(audio.events).toEqual(['stop']);
+    expect(audio.events).toEqual([]);
 
     controller.setSoundEnabled(true);
     expect(controller.getSnapshot().soundEnabled).toBe(true);
     expect(controller.getSnapshot().active).toBe(false);
     controller.setSoundEnabled(true);
-    expect(audio.events).toEqual(['stop']);
+    expect(audio.events).toEqual([]);
 
     expect(controller.activate('page-2')).toBe(true);
-    expect(audio.events).toEqual(['stop', 'play:page-2']);
+    expect(audio.events).toEqual(['play:page-2']);
     controller.setSoundEnabled(false);
-    expect(audio.events).toEqual(['stop', 'play:page-2', 'stop']);
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
     expect(controller.getSnapshot()).toMatchObject({ active: true, soundEnabled: false });
     expect(motion.stops).toEqual([{ pageId: 'page-1', reason: 'settle', calm: false }]);
     expect(fakeTimers.pending()).toHaveLength(1);
