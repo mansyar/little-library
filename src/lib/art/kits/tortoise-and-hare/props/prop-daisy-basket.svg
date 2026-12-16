@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" role="img" aria-labelledby="prop-daisy-basket-title prop-daisy-basket-desc" id="prop-daisy-basket" data-ground="120 204">
+  <title id="prop-daisy-basket-title">Daisy basket — woven basket of meadow flowers</title>
+  <desc id="prop-daisy-basket-desc">Small woven tan basket with an arched handle tied with a blue ribbon, brimming with white daisies, buttercups and fresh green leaves.</desc>
+  <ellipse cx="120" cy="198" rx="84" ry="10" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22"/>
+  <g data-part="handle" data-pivot="120 62">
+    <path d="M 70 132 Q 66 48 120 48 Q 174 48 170 132" fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 74 128 Q 74 56 120 54 Q 156 54 164 96" fill="none" stroke="var(--art-meadow-shell, #b9855a)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+    <path d="M 154 112 Q 170 100 178 106 Q 174 120 158 122 Z" fill="var(--art-meadow-blue, #4b8eab)" stroke="var(--art-meadow-sky-deep, #6fa9c4)" stroke-width="3.5"/>
+    <path d="M 154 118 Q 166 130 168 144 Q 158 136 150 124 Z" fill="var(--art-meadow-blue, #4b8eab)" stroke="var(--art-meadow-sky-deep, #6fa9c4)" stroke-width="3"/>
+    <path d="M 156 114 Q 148 130 140 140 Q 152 134 160 120 Z" fill="var(--art-meadow-sky-deep, #6fa9c4)"/>
+    <circle cx="155" cy="116" r="5" fill="var(--art-meadow-blue, #4b8eab)" stroke="var(--art-meadow-sky-deep, #6fa9c4)" stroke-width="3"/>
+  </g>
+  <g data-part="basket" data-pivot="120 144">
+    <path d="M 56 124 Q 58 184 82 194 L 158 194 Q 182 184 184 124 Z" fill="var(--art-meadow-path, #d9b382)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 62 130 Q 72 176 86 188 L 104 190 Q 82 170 78 132 Z" fill="var(--art-light-highlight, #fff1c9)" opacity="0.35"/>
+    <path d="M 61 148 Q 120 158 179 148" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+    <path d="M 65 169 Q 120 180 175 169" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+    <path d="M 84 138 L 90 188" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path d="M 106 140 L 108 192" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path d="M 130 140 L 130 192" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path d="M 152 138 L 148 188" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <rect x="52" y="116" width="136" height="24" rx="12" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5"/>
+    <path d="M 62 124 Q 120 128 176 124" fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+    <path d="M 70 133 Q 90 137 110 137" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+    <path d="M 130 137 Q 150 137 170 133" fill="none" stroke="var(--art-meadow-path-deep, #b88b5c)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+    <circle cx="118" cy="128" r="3.2" fill="var(--art-meadow-gold, #e0a12e)"/>
+    <circle cx="101" cy="128" r="3.2" fill="var(--art-meadow-gold, #e0a12e)"/>
+    <circle cx="135" cy="128" r="3.2" fill="var(--art-meadow-gold, #e0a12e)"/>
+  </g>
+  <g data-part="daisies" data-pivot="120 98">
+    <path d="M 78 124 Q 48 98 42 62 Q 68 82 90 118 Z" fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 166 124 Q 196 98 204 70 Q 174 88 152 118 Z" fill="var(--art-meadow-leaf-deep, #3f7a48)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 122 122 Q 114 86 130 54 Q 144 84 136 120 Z" fill="var(--art-meadow-olive, #93a64e)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 74 116 Q 56 92 46 70" fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+    <path d="M 162 116 Q 180 96 196 78" fill="none" stroke="var(--art-meadow-olive, #93a64e)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+    <path d="M 128 116 Q 124 90 130 64" fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+    <circle cx="120" cy="96" r="62" fill="var(--art-light-sunbeam, #ffe9a8)" opacity="0.18"/>
+    <circle cx="86" cy="98" r="22.54" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.16"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(-12 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(24 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(60 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(96 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(132 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(168 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(204 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(240 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(276 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="86" cy="81.74" rx="7.82" ry="11.04" transform="rotate(312 86 96)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <circle cx="86" cy="96" r="7.82" fill="var(--art-meadow-sunflower, #f6c445)"/>
+    <circle cx="83.93" cy="93.47" r="3.22" fill="var(--art-light-highlight, #fff1c9)" opacity="0.65"/>
+    <circle cx="88.3" cy="97.84" r="1.84" fill="var(--art-meadow-gold, #e0a12e)" opacity="0.85"/>
+    <circle cx="132" cy="80" r="27.44" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.16"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(6 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(38.73 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(71.45 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(104.18 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(136.91 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(169.64 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(202.36 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(235.09 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(267.82 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(300.55 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="132" cy="60.64" rx="9.52" ry="13.44" transform="rotate(333.27 132 78)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <circle cx="132" cy="78" r="9.52" fill="var(--art-meadow-sunflower, #f6c445)"/>
+    <circle cx="129.48" cy="74.92" r="3.92" fill="var(--art-light-highlight, #fff1c9)" opacity="0.65"/>
+    <circle cx="134.8" cy="80.24" r="2.24" fill="var(--art-meadow-gold, #e0a12e)" opacity="0.85"/>
+    <circle cx="168" cy="106" r="18.62" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.16"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(20 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(60 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(100 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(140 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(180 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(220 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(260 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(300 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <ellipse cx="168" cy="92.22" rx="6.46" ry="9.12" transform="rotate(340 168 104)" fill="var(--art-meadow-white, #fffdf7)" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="2.5"/>
+    <circle cx="168" cy="104" r="6.46" fill="var(--art-meadow-sunflower, #f6c445)"/>
+    <circle cx="166.29" cy="101.91" r="2.66" fill="var(--art-light-highlight, #fff1c9)" opacity="0.65"/>
+    <circle cx="169.9" cy="105.52" r="1.52" fill="var(--art-meadow-gold, #e0a12e)" opacity="0.85"/>
+    <circle cx="110" cy="113.5" r="12.35" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.14"/>
+    <ellipse cx="110" cy="105.76" rx="5.46" ry="5.72" transform="rotate(14 110 112)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="110" cy="105.76" rx="5.46" ry="5.72" transform="rotate(86 110 112)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="110" cy="105.76" rx="5.46" ry="5.72" transform="rotate(158 110 112)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="110" cy="105.76" rx="5.46" ry="5.72" transform="rotate(230 110 112)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="110" cy="105.76" rx="5.46" ry="5.72" transform="rotate(302 110 112)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <circle cx="110" cy="112" r="3.9" fill="var(--art-meadow-gold, #e0a12e)"/>
+    <circle cx="108.96" cy="110.7" r="1.43" fill="var(--art-light-highlight, #fff1c9)" opacity="0.7"/>
+    <circle cx="150" cy="119.5" r="11.4" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.14"/>
+    <ellipse cx="150" cy="112.24" rx="5.04" ry="5.28" transform="rotate(-8 150 118)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="150" cy="112.24" rx="5.04" ry="5.28" transform="rotate(64 150 118)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="150" cy="112.24" rx="5.04" ry="5.28" transform="rotate(136 150 118)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="150" cy="112.24" rx="5.04" ry="5.28" transform="rotate(208 150 118)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <ellipse cx="150" cy="112.24" rx="5.04" ry="5.28" transform="rotate(280 150 118)" fill="var(--art-meadow-buttercup, #ffe27a)" stroke="var(--art-meadow-gold, #e0a12e)" stroke-width="2.4"/>
+    <circle cx="150" cy="118" r="3.6" fill="var(--art-meadow-gold, #e0a12e)"/>
+    <circle cx="149.04" cy="116.8" r="1.32" fill="var(--art-light-highlight, #fff1c9)" opacity="0.7"/>
+    <circle cx="72" cy="116" r="4" fill="var(--art-meadow-blossom, #f6b7b0)"/>
+    <circle cx="190" cy="112" r="4" fill="var(--art-meadow-blossom, #f6b7b0)"/>
+    <circle cx="102" cy="78" r="3" fill="var(--art-meadow-buttercup, #ffe27a)"/>
+    <circle cx="154" cy="66" r="3.2" fill="var(--art-meadow-buttercup, #ffe27a)"/>
+  </g>
+</svg>

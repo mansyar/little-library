@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -100 1920 1200" role="img" aria-labelledby="layer-sky-morning-title layer-sky-morning-desc" id="layer-sky-morning" data-layer="sky" data-parallax="0.06" data-lighting="morning">
+  <title id="layer-sky-morning-title">Morning sky layer — fresh open meadow sky</title>
+  <desc id="layer-sky-morning-desc">Full-bleed morning sky with sky-top blue fading to soft low sky, cream cloud lobes and delicate paper grain.</desc>
+  <defs>
+    <pattern id="sky-morning-grain" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="6.8" cy="8.16" r="1.5" fill="var(--art-light-highlight, #fff1c9)" opacity="0.16"/>
+      <circle cx="24.48" cy="21.08" r="1.1" fill="var(--art-light-highlight, #fff1c9)" opacity="0.12"/>
+      <ellipse cx="14.96" cy="29.24" rx="2" ry="1.1" fill="var(--art-light-highlight, #fff1c9)" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect x="-160" y="-100" width="1920" height="1200" fill="var(--art-depth-sky-top, #bfe3ef)"/>
+  <ellipse cx="760" cy="570" rx="1120" ry="420" fill="var(--art-meadow-sky, #a9d8e8)" opacity="0.55"/>
+  <path d="M -160 460 Q 260 380 560 480 Q 900 390 1200 470 Q 1500 410 1760 500 L 1760 1100 L -160 1100 Z" fill="var(--art-depth-sky-low, #e9f3d8)"/>
+  <ellipse cx="300" cy="840" rx="880" ry="280" fill="var(--art-meadow-cream, #fffaf1)" opacity="0.35"/>
+  <g transform="translate(300 168) scale(1.25)" opacity="0.86">
+    <ellipse cx="0" cy="10" rx="92" ry="26" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="-46" cy="-6" rx="44" ry="28" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="4" cy="-22" rx="52" ry="34" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="56" cy="-4" rx="40" ry="24" fill="var(--art-meadow-cream, #fffaf1)"/>
+  </g>
+  <g transform="translate(1340 156) scale(1.4)" opacity="0.82">
+    <ellipse cx="0" cy="10" rx="92" ry="26" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="-46" cy="-6" rx="44" ry="28" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="4" cy="-22" rx="52" ry="34" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="56" cy="-4" rx="40" ry="24" fill="var(--art-meadow-cream, #fffaf1)"/>
+  </g>
+  <g transform="translate(1030 318) scale(0.7)" opacity="0.5">
+    <ellipse cx="0" cy="10" rx="92" ry="26" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="-46" cy="-6" rx="44" ry="28" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="4" cy="-22" rx="52" ry="34" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="56" cy="-4" rx="40" ry="24" fill="var(--art-meadow-cream, #fffaf1)"/>
+  </g>
+  <g transform="translate(160 352) scale(0.6)" opacity="0.42">
+    <ellipse cx="0" cy="10" rx="92" ry="26" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="-46" cy="-6" rx="44" ry="28" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="4" cy="-22" rx="52" ry="34" fill="var(--art-meadow-cream, #fffaf1)"/>
+    <ellipse cx="56" cy="-4" rx="40" ry="24" fill="var(--art-meadow-cream, #fffaf1)"/>
+  </g>
+  <ellipse cx="910" cy="250" rx="240" ry="30" fill="var(--art-light-highlight, #fff1c9)" opacity="0.25"/>
+  <rect x="-160" y="-100" width="1920" height="1200" fill="url(#sky-morning-grain)"/>
+</svg>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -100 1920 1200" role="img" aria-labelledby="layer-far-treeline-title layer-far-treeline-desc" id="layer-far-treeline" data-layer="far" data-parallax="0.32">
+  <title id="layer-far-treeline-title">Far treeline layer — distant rounded woods</title>
+  <desc id="layer-far-treeline-desc">Full-bleed soft treeline of rounded distant trees along the horizon ridge, with pale haze, soft trunks and paper grain.</desc>
+  <defs>
+    <pattern id="far-treeline-grain" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="7.2" r="1.5" fill="var(--art-depth-haze, #f4efd8)" opacity="0.18"/>
+      <circle cx="21.6" cy="18.6" r="1.1" fill="var(--art-depth-haze, #f4efd8)" opacity="0.14"/>
+      <ellipse cx="13.2" cy="25.8" rx="2" ry="1.1" fill="var(--art-depth-haze, #f4efd8)" opacity="0.15"/>
+    </pattern>
+  </defs>
+  <path d="M -160 620 C 80 560 300 548 520 590 C 760 636 980 566 1220 572 C 1440 578 1620 600 1760 566 L 1760 1100 L -160 1100 Z" fill="var(--art-depth-far, #8fbfa0)"/>
+  <path d="M -160 680 C 180 640 420 640 700 672 C 980 704 1280 664 1760 680 L 1760 1100 L -160 1100 Z" fill="var(--art-meadow-leaf, #6fae58)" opacity="0.35"/>
+  <g opacity="0.55">
+    <ellipse cx="-80" cy="556" rx="44" ry="39.6" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="-110.8" cy="566.56" rx="27.28" ry="24.64" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="-49.2" cy="564.8" rx="29.04" ry="26.4" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <circle cx="-80" cy="531.8" r="22" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <rect x="-85.28" y="578" width="10.56" height="26.4" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.9">
+    <ellipse cx="60" cy="548" rx="52" ry="46.8" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="23.6" cy="560.48" rx="32.24" ry="29.12" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="96.4" cy="558.4" rx="34.32" ry="31.2" fill="var(--art-depth-far, #8fbfa0)"/>
+    <circle cx="60" cy="519.4" r="26" fill="var(--art-depth-far, #8fbfa0)"/>
+    <rect x="53.76" y="574" width="12.48" height="31.2" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.55">
+    <ellipse cx="210" cy="560" rx="46" ry="41.4" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="177.8" cy="571.04" rx="28.52" ry="25.76" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="242.2" cy="569.2" rx="30.36" ry="27.6" fill="var(--art-meadow-olive, #93a64e)"/>
+    <circle cx="210" cy="534.7" r="23" fill="var(--art-meadow-olive, #93a64e)"/>
+    <rect x="204.48" y="583" width="11.04" height="27.6" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.55">
+    <ellipse cx="350" cy="540" rx="58" ry="52.2" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="309.4" cy="553.92" rx="35.96" ry="32.48" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="390.6" cy="551.6" rx="38.28" ry="34.8" fill="var(--art-depth-mid, #6fa86a)"/>
+    <circle cx="350" cy="508.1" r="29" fill="var(--art-depth-mid, #6fa86a)"/>
+    <rect x="343.04" y="569" width="13.92" height="34.8" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.5">
+    <ellipse cx="510" cy="564" rx="44" ry="39.6" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="479.2" cy="574.56" rx="27.28" ry="24.64" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="540.8" cy="572.8" rx="29.04" ry="26.4" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <circle cx="510" cy="539.8" r="22" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <rect x="504.72" y="586" width="10.56" height="26.4" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.9">
+    <ellipse cx="640" cy="548" rx="54" ry="48.6" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="602.2" cy="560.96" rx="33.48" ry="30.24" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="677.8" cy="558.8" rx="35.64" ry="32.4" fill="var(--art-depth-far, #8fbfa0)"/>
+    <circle cx="640" cy="518.3" r="27" fill="var(--art-depth-far, #8fbfa0)"/>
+    <rect x="633.52" y="575" width="12.96" height="32.4" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.58">
+    <ellipse cx="790" cy="534" rx="48" ry="43.2" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="756.4" cy="545.52" rx="29.76" ry="26.88" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="823.6" cy="543.6" rx="31.68" ry="28.8" fill="var(--art-meadow-olive, #93a64e)"/>
+    <circle cx="790" cy="507.6" r="24" fill="var(--art-meadow-olive, #93a64e)"/>
+    <rect x="784.24" y="558" width="11.52" height="28.8" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.5">
+    <ellipse cx="930" cy="552" rx="60" ry="54" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="888" cy="566.4" rx="37.2" ry="33.6" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="972" cy="564" rx="39.6" ry="36" fill="var(--art-depth-mid, #6fa86a)"/>
+    <circle cx="930" cy="519" r="30" fill="var(--art-depth-mid, #6fa86a)"/>
+    <rect x="922.8" y="582" width="14.4" height="36" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.52">
+    <ellipse cx="1090" cy="558" rx="48" ry="43.2" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="1056.4" cy="569.52" rx="29.76" ry="26.88" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="1123.6" cy="567.6" rx="31.68" ry="28.8" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <circle cx="1090" cy="531.6" r="24" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <rect x="1084.24" y="582" width="11.52" height="28.8" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.9">
+    <ellipse cx="1230" cy="540" rx="56" ry="50.4" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="1190.8" cy="553.44" rx="34.72" ry="31.36" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="1269.2" cy="551.2" rx="36.96" ry="33.6" fill="var(--art-depth-far, #8fbfa0)"/>
+    <circle cx="1230" cy="509.2" r="28" fill="var(--art-depth-far, #8fbfa0)"/>
+    <rect x="1223.28" y="568" width="13.44" height="33.6" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.56">
+    <ellipse cx="1380" cy="556" rx="46" ry="41.4" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="1347.8" cy="567.04" rx="28.52" ry="25.76" fill="var(--art-meadow-olive, #93a64e)"/>
+    <ellipse cx="1412.2" cy="565.2" rx="30.36" ry="27.6" fill="var(--art-meadow-olive, #93a64e)"/>
+    <circle cx="1380" cy="530.7" r="23" fill="var(--art-meadow-olive, #93a64e)"/>
+    <rect x="1374.48" y="579" width="11.04" height="27.6" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.5">
+    <ellipse cx="1520" cy="548" rx="54" ry="48.6" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="1482.2" cy="560.96" rx="33.48" ry="30.24" fill="var(--art-depth-mid, #6fa86a)"/>
+    <ellipse cx="1557.8" cy="558.8" rx="35.64" ry="32.4" fill="var(--art-depth-mid, #6fa86a)"/>
+    <circle cx="1520" cy="518.3" r="27" fill="var(--art-depth-mid, #6fa86a)"/>
+    <rect x="1513.52" y="575" width="12.96" height="32.4" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.55">
+    <ellipse cx="1670" cy="536" rx="46" ry="41.4" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="1637.8" cy="547.04" rx="28.52" ry="25.76" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <ellipse cx="1702.2" cy="545.2" rx="30.36" ry="27.6" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <circle cx="1670" cy="510.7" r="23" fill="var(--art-meadow-leaf, #6fae58)"/>
+    <rect x="1664.48" y="559" width="11.04" height="27.6" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <g opacity="0.88">
+    <ellipse cx="1750" cy="560" rx="40" ry="36" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="1722" cy="569.6" rx="24.8" ry="22.4" fill="var(--art-depth-far, #8fbfa0)"/>
+    <ellipse cx="1778" cy="568" rx="26.4" ry="24" fill="var(--art-depth-far, #8fbfa0)"/>
+    <circle cx="1750" cy="538" r="20" fill="var(--art-depth-far, #8fbfa0)"/>
+    <rect x="1745.2" y="580" width="9.6" height="24" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35"/>
+  </g>
+  <ellipse cx="880" cy="604" rx="120" ry="22" fill="var(--art-depth-haze, #f4efd8)" opacity="0.3"/>
+  <ellipse cx="360" cy="618" rx="96" ry="18" fill="var(--art-depth-haze, #f4efd8)" opacity="0.25"/>
+  <rect x="-160" y="-100" width="1920" height="1200" fill="url(#far-treeline-grain)"/>
+</svg>
