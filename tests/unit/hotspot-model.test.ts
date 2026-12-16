@@ -540,7 +540,7 @@ describe('hotspot lifecycle controller', () => {
       calmVariant: HOTSPOT_PRESETS['page-3'].calm,
     });
     expect(motion.stops.at(-1)).toEqual({ pageId: 'page-3', reason: 'calm', calm: false });
-    expect(audio.events).toEqual(['play:page-2', 'play:page-3', 'stop']);
+    expect(audio.events).toEqual(['play:page-2', 'stop', 'play:page-3', 'stop']);
     expect(fakeTimers.pending()).toHaveLength(0);
     const playsBefore = audio.events.filter((event) => event.startsWith('play:')).length;
     fakeTimers.runAll();
@@ -586,7 +586,7 @@ describe('hotspot lifecycle controller', () => {
     expect(fakeTimers.pending()).toHaveLength(0);
   });
 
-  it('still stops the cue when calm is toggled mid-response after a calm settle', () => {
+  it('stops the calm cue tail when calm is toggled after settle without replaying', () => {
     const fakeTimers = createFakeTimers();
     const audio = createFakeAudio();
     const controller = createHotspotController({
@@ -599,13 +599,194 @@ describe('hotspot lifecycle controller', () => {
     expect(controller.activate('page-2')).toBe(true);
     fakeTimers.runAll();
     expect(audio.events).toEqual(['play:page-2']);
+    expect(controller.getSnapshot().active).toBe(false);
 
     controller.setCalm(false);
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
+    expect(controller.getSnapshot()).toMatchObject({ active: false, calm: false });
+    expect(fakeTimers.pending()).toHaveLength(0);
+
     expect(controller.activate('page-3')).toBe(true);
     controller.setCalm(true);
-    expect(audio.events).toEqual(['play:page-2', 'play:page-3', 'stop']);
+    expect(audio.events).toEqual(['play:page-2', 'stop', 'play:page-3', 'stop']);
     expect(controller.getSnapshot().active).toBe(false);
     expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
+  it('stops a still-sounding calm cue tail when the document hides after settle', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const motion = createFakeMotion();
+    const fakeDocument = createFakeDocument(false);
+    const snapshots: HotspotControllerSnapshot[] = [];
+    const controller = createHotspotController({
+      audio: audio.player,
+      motion: motion.adapter,
+      timers: fakeTimers.timers,
+      document: fakeDocument.doc,
+      initialCalm: true,
+      onSnapshot: (snapshot) => snapshots.push(snapshot),
+    });
+
+    expect(controller.activate('page-2')).toBe(true);
+    expect(fakeTimers.pending().map((entry) => entry.delayMs)).toEqual([
+      HOTSPOT_PRESETS['page-2'].calm.durationMs,
+    ]);
+    fakeTimers.runNext();
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(audio.events).toEqual(['play:page-2']);
+    expect(motion.stops).toEqual([{ pageId: 'page-2', reason: 'settle', calm: true }]);
+    const snapshotCount = snapshots.length;
+
+    fakeDocument.setHidden(true);
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
+    expect(controller.getSnapshot()).toMatchObject({ active: false, pageId: 'page-2' });
+    expect(snapshots.length).toBe(snapshotCount);
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    fakeDocument.setHidden(false);
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(controller.activate('page-3')).toBe(true);
+    expect(audio.events).toEqual(['play:page-2', 'stop', 'play:page-3']);
+    controller.dispose();
+  });
+
+  it('stops a still-sounding calm cue tail on reset and page state changes', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const motion = createFakeMotion();
+    const snapshots: HotspotControllerSnapshot[] = [];
+    const controller = createHotspotController({
+      audio: audio.player,
+      motion: motion.adapter,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+      onSnapshot: (snapshot) => snapshots.push(snapshot),
+    });
+
+    expect(controller.activate('page-2')).toBe(true);
+    fakeTimers.runNext();
+    const afterSettleSnapshots = snapshots.length;
+    controller.reset();
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
+    expect(snapshots.length).toBe(afterSettleSnapshots);
+    expect(motion.stops).toEqual([{ pageId: 'page-2', reason: 'settle', calm: true }]);
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    // Same-page re-entry during the cue tail stops it without a snapshot emit.
+    expect(controller.activate('page-2')).toBe(true);
+    fakeTimers.runNext();
+    const beforeSamePage = audio.events.length;
+    const samePageSnapshots = snapshots.length;
+    controller.setPage('page-2');
+    expect(audio.events.slice(beforeSamePage)).toEqual(['stop']);
+    expect(snapshots.length).toBe(samePageSnapshots);
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    // A page change during the cue tail also stops it and updates the page.
+    expect(controller.activate('page-2')).toBe(true);
+    fakeTimers.runNext();
+    const beforePageChange = audio.events.length;
+    controller.setPage('page-3');
+    expect(audio.events.slice(beforePageChange)).toEqual(['stop']);
+    expect(controller.getSnapshot()).toMatchObject({ pageId: 'page-3', active: false });
+    expect(snapshots.at(-1)).toMatchObject({ pageId: 'page-3', active: false });
+    expect(fakeTimers.pending()).toHaveLength(0);
+    controller.dispose();
+  });
+
+  it('cancels a still-sounding calm cue tail on repeat activation and restarts cleanly', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const motion = createFakeMotion();
+    const controller = createHotspotController({
+      audio: audio.player,
+      motion: motion.adapter,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-1')).toBe(true);
+    fakeTimers.runNext();
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(audio.events).toEqual(['play:page-1']);
+
+    expect(controller.activate('page-1')).toBe(true);
+    expect(controller.getSnapshot()).toMatchObject({ pageId: 'page-1', active: true });
+    expect(audio.events).toEqual(['play:page-1', 'stop', 'play:page-1']);
+    expect(motion.starts).toHaveLength(2);
+    expect(motion.stops).toEqual([{ pageId: 'page-1', reason: 'settle', calm: true }]);
+    expect(fakeTimers.pending().map((entry) => entry.delayMs)).toEqual([
+      HOTSPOT_PRESETS['page-1'].calm.durationMs,
+    ]);
+
+    fakeTimers.runAll();
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(audio.events).toEqual(['play:page-1', 'stop', 'play:page-1']);
+    expect(motion.stops).toEqual([
+      { pageId: 'page-1', reason: 'settle', calm: true },
+      { pageId: 'page-1', reason: 'settle', calm: true },
+    ]);
+  });
+
+  it('stops or disposes a still-sounding calm cue tail when Sound turns off or on dispose', () => {
+    const fakeTimers = createFakeTimers();
+    const audio = createFakeAudio();
+    const controller = createHotspotController({
+      audio: audio.player,
+      timers: fakeTimers.timers,
+      document: null,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-2')).toBe(true);
+    fakeTimers.runNext();
+    controller.setSoundEnabled(false);
+    expect(audio.events).toEqual(['play:page-2', 'stop']);
+    expect(controller.getSnapshot()).toMatchObject({ active: false, soundEnabled: false });
+    expect(fakeTimers.pending()).toHaveLength(0);
+
+    controller.setSoundEnabled(true);
+    expect(controller.activate('page-3')).toBe(true);
+    fakeTimers.runNext();
+    controller.dispose();
+    expect(audio.events).toEqual(['play:page-2', 'stop', 'play:page-3', 'dispose']);
+    expect(controller.getSnapshot().active).toBe(false);
+    expect(fakeTimers.pending()).toHaveLength(0);
+  });
+
+  it('swallows throwing audio.stop while cancelling a calm cue tail', () => {
+    const fakeTimers = createFakeTimers();
+    const fakeDocument = createFakeDocument(false);
+    let plays = 0;
+    let stops = 0;
+    const controller = createHotspotController({
+      audio: {
+        play() {
+          plays += 1;
+        },
+        stop() {
+          stops += 1;
+          throw new Error('audio stop failed');
+        },
+      },
+      timers: fakeTimers.timers,
+      document: fakeDocument.doc,
+      initialCalm: true,
+    });
+
+    expect(controller.activate('page-1')).toBe(true);
+    fakeTimers.runNext();
+    expect(plays).toBe(1);
+    expect(() => fakeDocument.setHidden(true)).not.toThrow();
+    expect(stops).toBe(1);
+    fakeDocument.setHidden(false);
+    expect(() => controller.reset()).not.toThrow();
+    expect(stops).toBe(1);
+    expect(() => controller.dispose()).not.toThrow();
   });
 
   it('gates cue playback on sound preference and stops only audio when sound is disabled', () => {

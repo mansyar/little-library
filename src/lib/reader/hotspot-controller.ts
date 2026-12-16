@@ -108,6 +108,7 @@ export class HotspotController {
   private calmState: boolean;
   private soundEnabledState: boolean;
   private activeState = false;
+  private cueActive = false;
   private generationValue = 0;
   private activeEvent: HotspotMotionStartEvent | null = null;
   private settleHandle: ReturnType<typeof setTimeout> | null = null;
@@ -175,7 +176,7 @@ export class HotspotController {
     }
 
     const previousPage = this.activeEvent?.pageId ?? this.pageId;
-    if (this.activeState) {
+    if (this.activeState || this.cueActive) {
       this.cancelActive(previousPage === preset.pageId ? 'repeat' : 'page-change', false);
     }
     this.pageId = preset.pageId;
@@ -276,6 +277,11 @@ export class HotspotController {
   private cancelActive(reason: HotspotEndReason, shouldEmit = true): boolean {
     const wasActive = this.activeState;
     if (!wasActive) {
+      // The cue outlives the calm visual settle, so cancellations must still
+      // stop a still-sounding tail even when no response is active.
+      if (reason !== 'dispose' && this.cueActive) {
+        this.stopCue();
+      }
       return false;
     }
     this.generationValue += 1;
@@ -335,28 +341,35 @@ export class HotspotController {
 
   private playCue(pageId: HotspotPageId): void {
     if (this.audio === null) {
+      this.cueActive = false;
       return;
     }
     try {
       this.audio.play(pageId);
+      this.cueActive = true;
     } catch {
+      this.cueActive = false;
       // Audio failures stay silent; the visual response still runs.
     }
   }
 
   private stopCue(): void {
     if (this.audio === null) {
+      this.cueActive = false;
       return;
     }
     try {
       this.audio.stop();
     } catch {
       // Audio cleanup failures stay silent.
+    } finally {
+      this.cueActive = false;
     }
   }
 
   private disposeCue(): void {
     if (this.audio === null) {
+      this.cueActive = false;
       return;
     }
     try {
@@ -367,6 +380,8 @@ export class HotspotController {
       }
     } catch {
       // Audio disposal failures stay silent.
+    } finally {
+      this.cueActive = false;
     }
   }
 

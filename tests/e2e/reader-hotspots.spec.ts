@@ -327,6 +327,34 @@ async function installTimerProbe(page: Page): Promise<void> {
   await page.addInitScript(installTimerProbeScript);
 }
 
+/**
+ * Stretches only the requested cue cleanup timers so assertions can inspect
+ * their pending state without racing slower worker scheduling.
+ */
+async function extendCueCleanupTimers(
+  page: Page,
+  delays: readonly number[],
+  extraMs = 5_000,
+): Promise<void> {
+  await page.addInitScript(
+    ({ targetDelays, extensionMs }) => {
+      const originalSetTimeout = window.setTimeout.bind(window);
+      window.setTimeout = ((
+        handler: TimerHandler,
+        timeout?: number,
+        ...args: unknown[]
+      ): number => {
+        const adjusted =
+          typeof timeout === 'number' && targetDelays.includes(timeout)
+            ? timeout + extensionMs
+            : timeout;
+        return originalSetTimeout(handler, adjusted, ...args);
+      }) as typeof setTimeout;
+    },
+    { targetDelays: [...delays], extensionMs: extraMs },
+  );
+}
+
 async function setTimerHold(page: Page, minimumMs: number | null): Promise<void> {
   await page.evaluate((value) => {
     (window as unknown as { __timerProbe: TimerProbeApi }).__timerProbe.hold(value);
@@ -858,6 +886,152 @@ test.describe('tap-to-discover hotspots', () => {
     const finishedTimers = await getHotspotTimers(page, 630);
     expect(finishedTimers[0]?.fired).toBe(true);
     expect(finishedTimers[0]?.live).toBe(false);
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('stops the still-sounding calm cue tail on hidden without stale cleanup callbacks', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(60_000);
+    await installVisibilityStub(page);
+    await extendCueCleanupTimers(page, [630]);
+    await installTimerProbe(page);
+    const health = trackPageHealth(page, baseURL);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(pagePath(6));
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    const button = page.locator('[data-hotspot-button]');
+    const response = page.locator('[data-hotspot-response]');
+
+    const activation = await activateHotspotSynchronously(page);
+    expect(activation.active).toBe('true');
+    const started = await getCueSnapshot(page);
+
+    // Calm settle ends visuals at 140 ms while the 630 ms cue tail still sounds.
+    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    const afterSettle = await getCueSnapshot(page);
+    expect(afterSettle.cancelStops).toBe(started.cancelStops);
+    const cleanupTimers = await getHotspotTimers(page, 630);
+    expect(cleanupTimers).toHaveLength(1);
+    expect(cleanupTimers[0]?.live).toBe(true);
+    expect(cleanupTimers[0]?.cleared).toBe(false);
+
+    await setDocumentVisibility(page, 'hidden');
+    await expect
+      .poll(async () => (await getCueSnapshot(page)).cancelStops, { timeout: 2000 })
+      .toBeGreaterThan(afterSettle.cancelStops);
+    const hidden = await getCueSnapshot(page);
+    expect(hidden.starts).toBe(started.starts);
+    expect(hidden.disconnects).toBeGreaterThan(afterSettle.disconnects);
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    await expect(response).toHaveCount(0);
+    await expect(page.locator('[data-story-tap-status]')).toHaveText('');
+    const clearedTimers = await getHotspotTimers(page, 630);
+    expect(clearedTimers[0]?.cleared).toBe(true);
+    expect(clearedTimers[0]?.live).toBe(false);
+
+    await page.waitForTimeout(700);
+    expect((await getHotspotTimers(page, 630))[0]?.fired).toBe(false);
+
+    await setDocumentVisibility(page, 'visible');
+    await page.waitForTimeout(200);
+    expect((await getCueSnapshot(page)).starts).toBe(started.starts);
+    await button.click();
+    await expect(button).toHaveAttribute('data-hotspot-active', 'true');
+    await expect
+      .poll(async () => (await getCueSnapshot(page)).starts, { timeout: 2000 })
+      .toBeGreaterThan(started.starts);
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+  });
+
+  test('stops the calm cue tail on calm toggle, route change and repeat activation', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [370, 460]);
+    await installTimerProbe(page);
+    const health = trackPageHealth(page, baseURL);
+    await page.goto(pagePath(3));
+    const button = page.locator('[data-hotspot-button]');
+    const response = page.locator('[data-hotspot-response]');
+
+    await page.locator('[data-calm-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    const beforeCalm = await getCueSnapshot(page);
+    expect((await activateHotspotSynchronously(page)).active).toBe('true');
+    const calmStart = await getCueSnapshot(page);
+    expect(calmStart.starts).toBeGreaterThan(beforeCalm.starts);
+    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    const calmAfterSettle = await getCueSnapshot(page);
+    expect(calmAfterSettle.cancelStops).toBe(calmStart.cancelStops);
+    const calmTimers = await getHotspotTimers(page, 370);
+    expect(calmTimers).toHaveLength(1);
+    expect(calmTimers[0]?.live).toBe(true);
+
+    // Turning calm off during the cue tail stops the tail without replaying.
+    await page.locator('[data-calm-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+    await expect
+      .poll(async () => (await getCueSnapshot(page)).cancelStops, { timeout: 2000 })
+      .toBeGreaterThan(calmAfterSettle.cancelStops);
+    expect((await getCueSnapshot(page)).starts).toBe(calmAfterSettle.starts);
+    const calmClearedTimers = await getHotspotTimers(page, 370);
+    expect(calmClearedTimers[0]?.cleared).toBe(true);
+    expect(calmClearedTimers[0]?.live).toBe(false);
+    await page.waitForTimeout(400);
+    expect((await getHotspotTimers(page, 370))[0]?.fired).toBe(false);
+
+    // A route change during a fresh calm cue tail cancels it and clears cleanup.
+    await page.locator('[data-calm-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    const beforeRoute = await getCueSnapshot(page);
+    expect((await activateHotspotSynchronously(page)).active).toBe('true');
+    const routeStart = await getCueSnapshot(page);
+    expect(routeStart.starts).toBeGreaterThan(beforeRoute.starts);
+    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    const routeAfterSettle = await getCueSnapshot(page);
+    expect(routeAfterSettle.cancelStops).toBe(routeStart.cancelStops);
+    expect((await getHotspotTimers(page, 370)).at(-1)?.live).toBe(true);
+
+    await page.locator('.story-controls a').filter({ hasText: 'Next' }).click();
+    await expect(page).toHaveURL(pagePath(4));
+    await expect(button).toHaveAttribute('data-hotspot-page', 'page-4');
+    await expect
+      .poll(async () => (await getCueSnapshot(page)).cancelStops, { timeout: 2000 })
+      .toBeGreaterThan(routeAfterSettle.cancelStops);
+    expect((await getCueSnapshot(page)).starts).toBe(routeAfterSettle.starts);
+    expect((await getHotspotTimers(page, 370)).every((entry) => !entry.live)).toBe(true);
+
+    // Repeat activation during the tail cancels the old motif and restarts cleanly.
+    const beforeRepeat = await getCueSnapshot(page);
+    expect((await activateHotspotSynchronously(page)).active).toBe('true');
+    const repeatStart = await getCueSnapshot(page);
+    expect(repeatStart.starts).toBeGreaterThan(beforeRepeat.starts);
+    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
+    const repeatAfterSettle = await getCueSnapshot(page);
+    expect(repeatAfterSettle.cancelStops).toBe(repeatStart.cancelStops);
+    const repeatTimers = await getHotspotTimers(page, 460);
+    expect(repeatTimers).toHaveLength(1);
+    expect(repeatTimers[0]?.live).toBe(true);
+
+    expect((await activateHotspotSynchronously(page)).active).toBe('true');
+    const repeatActive = await getCueSnapshot(page);
+    expect(repeatActive.starts).toBeGreaterThan(repeatAfterSettle.starts);
+    expect(repeatActive.cancelStops).toBeGreaterThan(repeatAfterSettle.cancelStops);
+    const afterRepeatTimers = await getHotspotTimers(page, 460);
+    expect(afterRepeatTimers).toHaveLength(2);
+    expect(afterRepeatTimers[0]?.cleared).toBe(true);
+    expect(afterRepeatTimers[0]?.live).toBe(false);
+    expect(afterRepeatTimers[1]?.live).toBe(true);
+    await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { VisibilityDocument } from '../../src/lib/motion/index.ts';
 import {
   CUE_MOTIFS,
   HOTSPOT_PAGE_IDS,
@@ -246,6 +247,43 @@ function createFakeTimers() {
   }
 
   return { timers, scheduled, pending, runNext, runAll };
+}
+
+function firePendingTimer(fakeTimers: ReturnType<typeof createFakeTimers>, delayMs: number): void {
+  const entry = fakeTimers.pending().find((item) => item.delayMs === delayMs);
+  if (entry === undefined) {
+    throw new Error(`Missing pending timer with delay ${delayMs}`);
+  }
+  entry.cleared = true;
+  entry.callback();
+}
+
+function createFakeVisibilityDocument() {
+  let hidden = false;
+  const listeners = new Set<() => void>();
+  const doc: VisibilityDocument = {
+    get hidden() {
+      return hidden;
+    },
+    get visibilityState() {
+      return hidden ? 'hidden' : 'visible';
+    },
+    addEventListener(_type, listener) {
+      listeners.add(listener);
+    },
+    removeEventListener(_type, listener) {
+      listeners.delete(listener);
+    },
+  };
+  return {
+    doc,
+    setHidden(next: boolean) {
+      hidden = next;
+      for (const listener of listeners) {
+        listener();
+      }
+    },
+  };
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -902,6 +940,124 @@ describe('synthesized cue audio adapter', () => {
     expect(context.oscillators.every((oscillator) => oscillator.stopCalls.length === 1)).toBe(true);
     expect(context.oscillators.every((oscillator) => oscillator.disconnectCalls === 1)).toBe(true);
     expect(context.gains.every((gain) => gain.disconnectCalls === 1)).toBe(true);
+  });
+
+  it('clears the calm cue cleanup timer and cancels voices on hidden, reset, page, calm and repeat after settle', () => {
+    function setupTail(options: { withDocument?: boolean } = {}) {
+      const fakeTimers = createFakeTimers();
+      const context = new FakeAudioContext();
+      const engine = createCueAudioEngine({
+        createAudioContext: () => context,
+        timers: fakeTimers.timers,
+      });
+      const visibility = options.withDocument === true ? createFakeVisibilityDocument() : null;
+      const controller = createHotspotController({
+        audio: engine,
+        timers: fakeTimers.timers,
+        document: visibility?.doc ?? null,
+        initialCalm: true,
+      });
+      expect(controller.activate('page-3')).toBe(true);
+      expect(
+        fakeTimers
+          .pending()
+          .map((entry) => entry.delayMs)
+          .sort((a, b) => a - b),
+      ).toEqual([140, 370]);
+      firePendingTimer(fakeTimers, 140);
+      expect(controller.getSnapshot()).toMatchObject({ active: false, calm: true });
+      expect(fakeTimers.pending().map((entry) => entry.delayMs)).toEqual([370]);
+      expect(
+        context.oscillators.every(
+          (oscillator) => oscillator.stopCalls.length === 1 && oscillator.disconnectCalls === 0,
+        ),
+      ).toBe(true);
+      return { fakeTimers, context, controller, visibility };
+    }
+
+    // Hidden cancels the still-sounding tail and leaves no stale cleanup timer.
+    const hiddenSetup = setupTail({ withDocument: true });
+    hiddenSetup.visibility?.setHidden(true);
+    expect(hiddenSetup.fakeTimers.pending()).toHaveLength(0);
+    expect(
+      hiddenSetup.context.oscillators.every((oscillator) => oscillator.stopCalls.length === 2),
+    ).toBe(true);
+    expect(
+      hiddenSetup.context.oscillators.every((oscillator) => oscillator.disconnectCalls === 1),
+    ).toBe(true);
+    hiddenSetup.fakeTimers.runAll();
+    expect(
+      hiddenSetup.context.oscillators.every((oscillator) => oscillator.disconnectCalls === 1),
+    ).toBe(true);
+    hiddenSetup.controller.dispose();
+
+    // Reset cancels the tail and allows a clean replay.
+    const resetSetup = setupTail();
+    resetSetup.controller.reset();
+    expect(resetSetup.fakeTimers.pending()).toHaveLength(0);
+    expect(
+      resetSetup.context.oscillators.every((oscillator) => oscillator.stopCalls.length === 2),
+    ).toBe(true);
+    expect(resetSetup.controller.activate('page-3')).toBe(true);
+    expect(
+      resetSetup.fakeTimers
+        .pending()
+        .map((entry) => entry.delayMs)
+        .sort((a, b) => a - b),
+    ).toEqual([140, 370]);
+    resetSetup.controller.dispose();
+
+    // Page changes cancel the tail and clear its cleanup timer.
+    const pageSetup = setupTail();
+    pageSetup.controller.setPage('page-4');
+    expect(pageSetup.fakeTimers.pending()).toHaveLength(0);
+    expect(
+      pageSetup.context.oscillators.every((oscillator) => oscillator.stopCalls.length === 2),
+    ).toBe(true);
+    expect(pageSetup.controller.getSnapshot()).toMatchObject({ pageId: 'page-4', active: false });
+    pageSetup.controller.dispose();
+
+    // Calm toggles cancel the tail without replaying.
+    const calmSetup = setupTail();
+    calmSetup.controller.setCalm(false);
+    expect(calmSetup.fakeTimers.pending()).toHaveLength(0);
+    expect(
+      calmSetup.context.oscillators.every((oscillator) => oscillator.stopCalls.length === 2),
+    ).toBe(true);
+    expect(calmSetup.controller.getSnapshot()).toMatchObject({ calm: false, active: false });
+    expect(calmSetup.context.oscillators).toHaveLength(CUE_MOTIFS['page-3'].notes.length);
+    calmSetup.controller.dispose();
+
+    // Repeat activation cancels the old tail and starts a fresh overlap-free motif.
+    const repeatSetup = setupTail();
+    const firstVoices = repeatSetup.context.oscillators.length;
+    expect(repeatSetup.controller.activate('page-3')).toBe(true);
+    const voices = repeatSetup.context.oscillators;
+    expect(voices).toHaveLength(firstVoices * 2);
+    for (const oscillator of voices.slice(0, firstVoices)) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    for (const oscillator of voices.slice(firstVoices)) {
+      expect(oscillator.stopCalls).toHaveLength(1);
+      expect(oscillator.disconnectCalls).toBe(0);
+    }
+    expect(
+      repeatSetup.fakeTimers
+        .pending()
+        .map((entry) => entry.delayMs)
+        .sort((a, b) => a - b),
+    ).toEqual([140, 370]);
+    firePendingTimer(repeatSetup.fakeTimers, 140);
+    repeatSetup.fakeTimers.runAll();
+    for (const oscillator of voices.slice(0, firstVoices)) {
+      expect(oscillator.stopCalls).toHaveLength(2);
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    for (const oscillator of voices.slice(firstVoices)) {
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    repeatSetup.controller.dispose();
   });
 
   it('is SSR-safe with the default factory and default timers', () => {
