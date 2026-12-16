@@ -2,14 +2,14 @@
   "id": "20261216-modular-svg-art-kit",
   "title": "Build the modular SVG art kit, asset validate/optimize tools, and kit gallery",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-visual-style-bible"
   ],
   "created_at": "2026-12-16T06:12:45.078Z",
-  "updated_at": "2026-12-16T19:45:00+11:00",
+  "updated_at": "2026-12-16T20:00:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-modular-svg-art-kit",
@@ -25,10 +25,10 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/6",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-16T20:00:00+11:00",
+  "archive_path": "conductor/archive/20261216-modular-svg-art-kit"
 }
