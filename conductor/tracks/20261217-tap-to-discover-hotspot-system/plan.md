@@ -117,7 +117,10 @@
 - **Covers:** F3
 - **Touches:** `src/lib/reader/hotspot-controller.ts`, `tests/unit/hotspot-model.test.ts`, `tests/unit/cue-audio.test.ts`, `tests/e2e/reader-hotspots.spec.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 9e49447
+- **Evidence:** conductor/tracks/20261217-tap-to-discover-hotspot-system/verification/phase-R2.md
 
-- [ ] **R2.T1: Resolve F3** — covers: F3
-  - [ ] **R2.T1.1: Stop any still-sounding cue tail on hidden/reset/page-change/calm-change cancellation** even after visual settle has set `activeState=false`, preserving passive settle behavior and repeat cancellation; add unit and E2E coverage firing calm settle before hidden/reset/page/calm cancellation.
+- [x] **R2.T1: Resolve F3** — covers: F3
+  - [x] **R2.T1.1: Stop any still-sounding cue tail on hidden/reset/page-change/calm-change cancellation** even after visual settle has set `activeState=false`, preserving passive settle behavior and repeat cancellation; add unit and E2E coverage firing calm settle before hidden/reset/page/calm cancellation.

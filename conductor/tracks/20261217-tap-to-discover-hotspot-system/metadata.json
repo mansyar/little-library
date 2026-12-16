@@ -10,7 +10,7 @@
     "20261216-audio-controller-readaloud"
   ],
   "created_at": "2026-12-16T15:58:02.713Z",
-  "updated_at": "2026-12-16T18:50:00.000Z",
+  "updated_at": "2026-12-16T19:05:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261217-tap-to-discover-hotspot-system",
@@ -22,7 +22,7 @@
     "tasks_total": 47,
     "tasks_done": 47
   },
-  "last_checkpoint": "bda1f10",
+  "last_checkpoint": "9e49447",
   "review_verdict": "BLOCK",
   "review_rounds": 2,
   "doc_sync": "pending",
