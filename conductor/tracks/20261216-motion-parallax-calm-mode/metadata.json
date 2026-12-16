@@ -9,7 +9,7 @@
     "20261216-reader-shell"
   ],
   "created_at": "2026-12-16T12:21:28.841Z",
-  "updated_at": "2026-12-16T14:29:18.274Z",
+  "updated_at": "2026-12-16T14:32:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-motion-parallax-calm-mode",
@@ -24,7 +24,7 @@
   "last_checkpoint": "fbaa5a0",
   "review_verdict": "PASS",
   "review_rounds": 1,
-  "doc_sync": "pending",
+  "doc_sync": "updated",
   "pr_url": null,
   "reverted_at": null,
   "revert_commit": null,

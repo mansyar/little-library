@@ -100,7 +100,7 @@ None observed. Production kit scene/motion wiring, narration playback, hotspots,
 
 ## Doc sync
 
-`pending` — post-review sync applied after the review-fix commit.
+`updated` — post-review sync updated `docs/dependency-licenses.md` (new `motion@15.0.3` MIT runtime row, verified 2026-12-17) during review-fix round 1; pre-review sync updated `conductor/product-guidelines.md` for shipped RM-10 motion/calm behavior. No further spec/tech-stack/product contract changes were needed after review.
 
 ## History
 
