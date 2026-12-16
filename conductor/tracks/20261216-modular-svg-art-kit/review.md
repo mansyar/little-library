@@ -5,11 +5,11 @@
 - **Branch:** `feat/20261216-modular-svg-art-kit`
 - **Range:** `18d3f5fd092eede2e30e5555be1467659e15a5f4..4805eab6c388347b126cfd9f29b0864e7cac670a`
 - **Date:** `2026-12-16`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
-The track delivers the strict kit catalog schema, the complete 32-part `tortoise-and-hare` SVG kit, the preservation-safe SVGO optimizer, the extended `art-kit` asset validator, the deterministic offline docs gallery, Chromium + WebKit Playwright coverage, and the documentation sync. No Critical or High findings were found. Three Medium/Low findings remain: internal SVG IDs are duplicated/unprefixed and not checked by the validator (ART-1), the validator misses CSS named colors and some pure-black forms (ART-2), and nine relative links in the track spec resolve from the wrong directory (ART-3). All three are objective and will be fixed in the review-fix phase before re-review.
+The track delivers the strict kit catalog schema, the complete 32-part `tortoise-and-hare` SVG kit, the preservation-safe SVGO optimizer, the extended `art-kit` asset validator, the deterministic offline docs gallery, Chromium + WebKit Playwright coverage, and the documentation sync. Round 1 found no Critical or High findings and recorded three Medium/Low findings: ART-1 (internal SVG IDs duplicated/unprefixed and unchecked by the validator), ART-2 (validator missed CSS named colors and some pure-black forms), and ART-3 (nine broken relative links in the track spec). Phase R1 fixed all three at commit `6060605` with regression tests; a fresh read-only round 2 delta re-review returned **PASS** with 0 remaining Critical/High/Medium/Low findings.
 
 ## Verification
 
@@ -25,6 +25,7 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
 | validate | `pnpm validate:assets` | pass | 8/8 checks OK including `art-kit`; content 1 story |
 | build | `pnpm build` | pass | unchanged app bundle/precache; kit/gallery absent from `dist/` and `sw.js` |
 | e2e / visual | `pnpm test:e2e`, `pnpm test:visual` | pass | Chromium + WebKit; existing Chromium baseline untouched |
+| review fix (Phase R1) | `pnpm verify:full` at `6060605`, `pnpm optimize:assets:check`, Markdown link check | pass | `verification/phase-R1.md`: 176 unit tests, 102 e2e passed / 2 skipped, visual 1 passed, 8/8 asset checks, 0 broken links in 35 non-archived Markdown files |
 
 ## Requirements
 
@@ -32,11 +33,11 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
 | --- | --- | --- | --- |
 | FR-1 | P1.T1, P1.T2 | `src/lib/art/kit-schema.ts`, `tests/unit/art-kit-schema.test.ts` | covered |
 | FR-2 | P2.T1–P2.T5, P4.T1 | `kit.json` + 32 canonical SVGs, `art-kit` validator checks, `tests/unit/validate-assets.test.ts` | covered |
-| FR-3 | P2.T1–P2.T4, P4.T1 | `art-kit` safety/token/budget checks; validator misses named-color/alpha-black forms (ART-2) | partial |
-| FR-4 | P4.T1 | `kitCheck` wired as `art-kit`, 8/8 checks, negative tests; duplicate internal SVG IDs unchecked (ART-1) | covered |
+| FR-3 | P2.T1–P2.T4, P4.T1, R1.T1 | `art-kit` safety/token/budget checks incl. named-color and expanded pure-black rejection; 13 SVGs re-prefixed | covered |
+| FR-4 | P4.T1, R1.T1 | `kitCheck` wired as `art-kit`, 8/8 checks, negative tests incl. internal-ID prefix/uniqueness | covered |
 | FR-5 | P3.T1, P3.T2 | exact `svgo@4.1.0`, `tools/assets/optimize-svg.ts`, `tests/unit/optimize-svg.test.ts`, canonicalization check | covered |
 | FR-6 | P4.T2 | `tools/assets/build-kit-gallery.ts`, `docs/art/gallery/{index.html,gallery.css}`, `tests/unit/art-kit-gallery.test.ts`, `tests/e2e/art-kit.spec.ts` | covered |
-| FR-7 | P5.T1, P5.T2 | `docs/art/{art-kit,asset-conventions,style-bible}.md`, `README.md`, licence/conductor docs; track spec links broken (ART-3) | partial |
+| FR-7 | P5.T1, P5.T2, R1.T3 | `docs/art/{art-kit,asset-conventions,style-bible}.md`, `README.md`, licence/conductor docs; spec links fixed and link check clean | covered |
 | FR-8 | P4.T3, P5.T2 | unit suites, `tests/e2e/art-kit.spec.ts`, `pnpm verify:full` | covered |
 | NFR-1 | P1–P5 | deterministic LF outputs/offline tooling/gallery, integrated gate | covered |
 | NFR-2 | P2, P4.T1 | budgets validated: total 216,136 bytes (<2 MB), per-SVG limits, no heavy filters/rasters | covered |
@@ -44,14 +45,14 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
 | NFR-4 | P2, P4.T2, P4.T3 | gallery semantic landmarks/headings, native controls, focus, token contrast, accessible summaries, e2e | covered |
 | NFR-5 | P1–P5 | strict TS/oxlint/oxfmt clean, 174 unit tests, exact svgo pin + licence ledger | covered |
 | NFR-6 | P2, P4, P5 | `kit.json` single source of truth for validator/gallery/optimizer; docs updated | covered |
-| NFR-7 | P3, P4, P5 | fail-closed errors/escaping/optimizer precompute; duplicate/unprefixed SVG IDs (ART-1) | partial |
+| NFR-7 | P3, P4, P5, R1.T1 | fail-closed errors/escaping/optimizer precompute; unique prefixed internal SVG IDs enforced | covered |
 | AC-1 | P1.T1, P1.T2 | schema fixtures/tests, pure module | covered |
-| AC-2 | P2, P4.T1 | 32-part catalog + SVGs validated, no orphans/missing/extra | covered |
-| AC-3 | P4.T1 | validator negative cases + render checks; raw-color gaps (ART-2) | covered |
+| AC-2 | P2, P4.T1, R1.T1 | 32-part catalog + SVGs validated, unique IDs, no orphans/missing/extra | covered |
+| AC-3 | P4.T1, R1.T1 | validator negative cases incl. named-color/pure-black hardening + render checks | covered |
 | AC-4 | P4.T1 | `validate:assets` 8/8, canonical/gallery freshness negative tests | covered |
 | AC-5 | P3.T1, P3.T2 | optimizer write/check/idempotence/all-or-nothing tests; canonical kit | covered |
 | AC-6 | P4.T2, P4.T3 | deterministic gallery, escaping tests, file:// Chromium + WebKit e2e | covered |
-| AC-7 | P5.T1, P5.T2 | docs synced; track spec links broken (ART-3) | partial |
+| AC-7 | P5.T1, P5.T2, R1.T3 | docs synced; spec links fixed; repo-wide non-archive link check 0 broken | covered |
 | AC-8 | P4.T3, P5.T2 | 70 art-kit e2e tests, full gate pass, visual baseline untouched | covered |
 
 ## Findings
@@ -67,6 +68,7 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
 ### Medium
 
 - **ART-1 — Duplicate and unprefixed internal SVG IDs; validator never checks them**
+  - **Status:** Resolved in Phase R1 (`6060605`); confirmed in round 2 re-review. All 120 internal IDs across 32 SVGs are unique and part-prefixed; validator and tests enforce it.
   - **File:** `src/lib/art/kits/tortoise-and-hare/characters/char-rabbit-tall.svg:1`, `.../characters/char-rabbit-small.svg:1`; `.../layers/layer-*.svg:1`; `tools/assets/validate-assets.ts:895-1248`
   - **What:** Both rabbit masters define `char-rabbit-grain`; eleven layer patterns use unprefixed IDs (`sky-morning-grain`, `fg-left-grain`, etc.); gallery inlines all SVGs so duplicate DOM IDs make `url(#...)` ambiguous. Validator has no internal-ID prefix/uniqueness check.
   - **Why:** Duplicate IDs can resolve to the wrong pattern when inlined, and unprefixed IDs contradict documented convention/NFR-7 fail-closed uniqueness.
@@ -75,6 +77,7 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
   - **Test gap:** No tests for duplicate/unprefixed SVG IDs or gallery DOM ID uniqueness.
 
 - **ART-2 — Validator misses CSS named colors and some pure-black literals**
+  - **Status:** Resolved in Phase R1 (`6060605`); confirmed in round 2 re-review. Validator rejects named CSS colors and expanded pure-black forms with safe-keyword allowlist; regression tests added.
   - **File:** `tools/assets/validate-assets.ts:960`, `tools/assets/validate-assets.ts:1024`
   - **What:** Pure-black regex misses `rgba(0,0,0,0.5)`, `rgb(0 0 0 / 50%)`, `hsl(0 0% 0%)`, 4/8-digit black hex and named `black`; raw-color regex misses named CSS colors such as `fill="red"`.
   - **Why:** Such literals pass the kit token/pure-black contract despite FR-3 requiring token-only colors and banning pure black.
@@ -85,6 +88,7 @@ Integration freshness: `verification/integrated.md` records `pnpm verify:full` p
 ### Low
 
 - **ART-3 — Nine broken relative links in track spec; link check missed them**
+  - **Status:** Resolved in Phase R1 (`6060605`); confirmed in round 2 re-review. Nine spec links corrected to `../../../`; git-tracked Markdown link check reports 0 broken in 35 non-archived files.
   - **File:** `conductor/tracks/20261216-modular-svg-art-kit/spec.md:116-122`
   - **What:** Nine links use `../../` from `conductor/tracks/<track>/`, resolving under `conductor/` instead of repo root (`docs/...`, `src/...`, `stories/...`, `tools/...`, `tests/...`).
   - **Why:** Broken references in the track spec violate AC-7 documentation link accuracy; the earlier manual link check did not include this file.
@@ -113,10 +117,11 @@ All phases 1–5 have `Result: verified`, checkpoints (`c3aecc9`, `45fd633`, `0b
 
 ## Doc sync
 
-`pending` — update after review fixes.
+`none` — review fixes changed validator behavior and internal IDs already described by existing docs; track spec link targets were corrected in the Phase R1 fix commit `6060605`. Product/guideline docs required no post-review changes.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 1 | 0 |
+| 2 | PASS | 0 | 0 | 0 | 0 | 3 |
