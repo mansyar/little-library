@@ -11,4 +11,4 @@
 - [x] **Track: Harden docs link guardrails and CI action versions** - [20261216-docs-quality-guardrails](./archive/20261216-docs-quality-guardrails/index.md) - chore - medium
 - [x] **Track: Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute** - [20261216-audio-controller-readaloud](./archive/20261216-audio-controller-readaloud/index.md) - feature - high
 - [x] **Track: Build parallax depth, page transitions, and the reduced-motion calm-mode motion system** - [20261216-motion-parallax-calm-mode](./archive/20261216-motion-parallax-calm-mode/index.md) - feature - high
-- [ ] **Track: Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility** - [20261217-tap-to-discover-hotspot-system](./tracks/20261217-tap-to-discover-hotspot-system/index.md) - feature - high
+- [~] **Track: Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility** - [20261217-tap-to-discover-hotspot-system](./tracks/20261217-tap-to-discover-hotspot-system/index.md) - feature - high
