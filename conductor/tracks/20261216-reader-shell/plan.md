@@ -80,15 +80,13 @@
 - **Covers:** FR-11, NFR-6, NFR-7, AC-11
 - **Touches:** `docs/reader-shell.md`, `docs/art/asset-conventions.md`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Write the reader-shell reference and sync product/tech/README docs** - covers: FR-11, AC-11
+- [x] **P4.T1: Write the reader-shell reference and sync product/tech/README docs** - covers: FR-11, AC-11
   - Document route map, library discovery, progress storage key/schema, placeholder art status, responsive behavior, and RM-9/RM-10/RM-11 extension points; update README status/structure/caveats and Conductor product/guidelines/tech-stack wording for the library-first single-story entry screen and clarify multi-book catalog management remains out of scope; note placeholder stages never import the production kit.
-- [ ] **P4.T2: Audit documentation claims, links, and final integrated verification** - covers: FR-11, NFR-6, AC-11
+- [x] **P4.T2: Audit documentation claims, links, and final integrated verification** - covers: FR-11, NFR-6, AC-11
   - Check every doc/command/route/state description against the implementation, remove stale start-screen-only claims, verify internal links, and run `pnpm verify:full`; record evidence.
 
-<!--
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-4.md
--->
+**Checkpoint:** e281f9a
+**Evidence:** conductor/tracks/20261216-reader-shell/verification/phase-4.md
