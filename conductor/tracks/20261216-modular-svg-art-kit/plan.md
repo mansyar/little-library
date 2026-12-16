@@ -91,8 +91,11 @@
 - **Covers:** ART-1, ART-2, ART-3
 - **Touches:** `tools/assets/validate-assets.ts`, `tests/unit/validate-assets.test.ts`, `tests/e2e/art-kit.spec.ts`, `src/lib/art/kits/tortoise-and-hare/**`, `docs/art/gallery/**`, `conductor/tracks/20261216-modular-svg-art-kit/spec.md`, `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-R1.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `6060605`
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-R1.md`
 
-- [ ] **R1.T1: Fix ART-1 duplicate/unprefixed internal SVG IDs and add validator/e2e checks** — covers: ART-1
-- [ ] **R1.T2: Fix ART-2 validator named/raw colors and pure-black detection with tests** — covers: ART-2
-- [ ] **R1.T3: Fix ART-3 track spec relative links and rerun repo-wide link check** — covers: ART-3
+- [x] **R1.T1: Fix ART-1 duplicate/unprefixed internal SVG IDs and add validator/e2e checks** — covers: ART-1
+- [x] **R1.T2: Fix ART-2 validator named/raw colors and pure-black detection with tests** — covers: ART-2
+- [x] **R1.T3: Fix ART-3 track spec relative links and rerun repo-wide link check** — covers: ART-3
