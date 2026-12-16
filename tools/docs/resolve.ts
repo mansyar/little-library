@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { posix, resolve } from 'node:path';
+import { isAbsolute, posix, relative, resolve } from 'node:path';
 
 export type ParsedLinkTarget =
   | { readonly kind: 'external' }
@@ -58,6 +58,12 @@ export function parseLinkTarget(sourceFile: string, rawTarget: string): ParsedLi
   if (decodedPath === undefined) {
     return { kind: 'error', message: `malformed URL encoding in link target "${target}"` };
   }
+  if (decodedPath.includes('\\')) {
+    return {
+      kind: 'error',
+      message: `link target "${target}" contains a backslash; use "/" path separators`,
+    };
+  }
   let fragment: string | undefined;
   if (rawFragment !== undefined) {
     const decodedFragment = decodeUrlComponent(rawFragment);
@@ -104,6 +110,13 @@ export function validateLink(
   }
 
   const absoluteTarget = resolve(root, parsed.path);
+  const relativeTarget = relative(root, absoluteTarget);
+  if (relativeTarget.startsWith('..') || isAbsolute(relativeTarget)) {
+    return {
+      checked: true,
+      message: `link target "${rawTarget}" resolves outside the repository root`,
+    };
+  }
   let isDirectory = false;
   try {
     isDirectory = statSync(absoluteTarget).isDirectory();

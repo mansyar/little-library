@@ -10,8 +10,9 @@ function stripInlineMarkdown(value: string): string {
       .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
       .replace(/(`+)([^`]*?)\1/g, '$2')
       .replace(/<[^>]+>/g, '')
-      .replace(/(\*\*|__)(.*?)\1/g, '$2')
-      .replace(/(\*|_)(.*?)\1/g, '$2')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/\*(.*?)\*/g, '$1')
+      .replace(/(^|[^\p{L}\p{N}_])(__?)(?=\S)(.+?)(?<=\S)\2(?![\p{L}\p{N}_])/gu, '$1$3')
       .replace(/\\([\\`*{}[\]()#+\-.!_>~|])/g, '$1');
   } while (result !== previous);
   return result;

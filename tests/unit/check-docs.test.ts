@@ -247,8 +247,26 @@ describe('docs checker heading slugs', () => {
     expect(slugifyHeading('Café & 日本語')).toBe('café--日本語');
     expect(slugifyHeading("It's a — Test!")).toBe('its-a--test');
     expect(slugifyHeading('bake-vs-live_budget')).toBe('bake-vs-live_budget');
+    expect(slugifyHeading('snake_case_name')).toBe('snake_case_name');
     expect(flattenInlineMarkdown('<span>Hi</span> **there**')).toBe('Hi there');
     expect(flattenInlineMarkdown('![alt](image.png) _italic_ `code`')).toBe('alt italic code');
+    expect(flattenInlineMarkdown('__bold__ snake_case_name')).toBe('bold snake_case_name');
+  });
+
+  it('resolves intraword underscores in headings and links', () => {
+    const root = createRoot();
+    writeFile(
+      root,
+      'index.md',
+      ['# Underscores', '', '## `snake_case_name`', '', '[anchor](#snake_case_name)', ''].join(
+        '\n',
+      ),
+    );
+
+    const result = runDocsCheck(root);
+    expect(result.ok).toBe(true);
+    expect(result.issues).toEqual([]);
+    expect(result.linksChecked).toBe(1);
   });
 
   it('adds duplicate suffixes and skips empty slugs', () => {
@@ -343,6 +361,60 @@ describe('docs checker failures', () => {
       result.issues.map((issue) => `${issue.file}:${issue.line}: ${issue.message}`),
     );
     expect(result.summary).toBe('Docs check failed: files checked 2, links checked 7, issues 6.');
+  });
+
+  it('reports Windows backslash and mixed-separator escapes even when the outside file exists', () => {
+    const outer = createRoot();
+    const repo = join(outer, 'repo');
+    writeFile(outer, 'outside.md', '# Outside\n');
+    writeFile(
+      repo,
+      'index.md',
+      [
+        '# Escapes',
+        '',
+        '[backslash parent](..\\outside.md)',
+        '[backslash root](\\outside.md)',
+        '[mixed separator](..\\/outside.md)',
+        '[nested mixed](sub/..\\outside.md)',
+        '[encoded backslash](..%5Coutside.md)',
+        '[valid](target.md)',
+        '',
+      ].join('\n'),
+    );
+    writeFile(repo, 'target.md', '# Target\n');
+
+    const result = runDocsCheck(repo);
+    expect(result.ok).toBe(false);
+    expect(result.filesChecked).toBe(2);
+    expect(result.linksChecked).toBe(6);
+    expect(result.issues).toEqual([
+      {
+        file: 'index.md',
+        line: 3,
+        message: 'link target "..\\outside.md" contains a backslash; use "/" path separators',
+      },
+      {
+        file: 'index.md',
+        line: 4,
+        message: 'link target "\\outside.md" contains a backslash; use "/" path separators',
+      },
+      {
+        file: 'index.md',
+        line: 5,
+        message: 'link target "..\\/outside.md" contains a backslash; use "/" path separators',
+      },
+      {
+        file: 'index.md',
+        line: 6,
+        message: 'link target "sub/..\\outside.md" contains a backslash; use "/" path separators',
+      },
+      {
+        file: 'index.md',
+        line: 7,
+        message: 'link target "..%5Coutside.md" contains a backslash; use "/" path separators',
+      },
+    ]);
   });
 
   it('reports malformed links, empty targets, bad encodings, escapes, and malformed references', () => {
