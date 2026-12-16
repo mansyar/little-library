@@ -11,7 +11,7 @@ node tools/docs/check-docs.ts [root]
 
 `root` is optional and defaults to the current working directory. The root must exist and contain at least one in-scope Markdown file, or the checker reports an error.
 
-- Exit code `0`: all in-scope files parsed and every checked internal link and anchor resolved. Prints a summary such as `Docs check passed: files checked 29, links checked 166, issues 0.`
+- Exit code `0`: all in-scope files parsed and every checked internal link and anchor resolved. Prints a summary such as `Docs check passed: files checked 26, links checked 170, issues 0.`
 - Exit code `1`: any broken link/anchor, malformed link syntax, unreadable or non-UTF-8 file, or root/discovery error. Prints a failed summary followed by `  - path:line: message` diagnostics, where `path:line` is the repo-relative POSIX path and 1-based line number.
 
 ## Scope
