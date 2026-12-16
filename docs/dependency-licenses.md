@@ -16,13 +16,14 @@ Last verified: 2026-12-16 from the installed packages under `node_modules/` and 
 | `oxfmt`                        | 0.83.0  | dev / tooling | MIT               |
 | `oxlint`                       | 1.98.0  | dev / tooling | MIT               |
 | `svelte-check`                 | 4.8.0   | dev / tooling | MIT               |
+| `svgo`                         | 4.1.0   | dev / build   | MIT               |
 | `typescript`                   | 6.0.3   | dev / tooling | Apache-2.0        |
 | `vite`                         | 8.4.3   | dev / build   | MIT               |
 | `vite-plugin-pwa`              | 2.0.0   | dev / build   | MIT               |
 | `vitest`                       | 5.1.2   | dev / test    | MIT               |
 | `wrangler`                     | 4.173.1 | dev / deploy  | MIT OR Apache-2.0 |
 
-`@axe-core/playwright` is a test-only tool and is not included in the production build. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
+`@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources; it is not imported by the app and is not included in the production bundle. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
 
 ## Bundled fonts
 
