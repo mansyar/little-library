@@ -12,10 +12,13 @@
 - **Covers:** FR-1, AC-1
 - **Touches:** `src/lib/art/**`, `tests/fixtures/art/**`, `tests/unit/art-kit-schema.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** c3aecc9
+- **Evidence:** `conductor/tracks/20261216-modular-svg-art-kit/verification/phase-1.md`
 
-- [ ] **P1.T1: Implement strict kit catalog schema and types** — covers: FR-1
-- [ ] **P1.T2: Add catalog fixtures and schema unit tests** — covers: FR-1
+- [x] **P1.T1: Implement strict kit catalog schema and types** — covers: FR-1
+- [x] **P1.T2: Add catalog fixtures and schema unit tests** — covers: FR-1
 
 ## Phase 2: Modular Sunny Meadow Kit SVG Masters and Catalog
 
