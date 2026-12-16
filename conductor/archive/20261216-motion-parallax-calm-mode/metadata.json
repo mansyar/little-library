@@ -2,14 +2,14 @@
   "id": "20261216-motion-parallax-calm-mode",
   "title": "Build parallax depth, page transitions, and the reduced-motion calm-mode motion system",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261216-modular-svg-art-kit",
     "20261216-reader-shell"
   ],
   "created_at": "2026-12-16T12:21:28.841Z",
-  "updated_at": "2026-12-16T14:32:00.000Z",
+  "updated_at": "2026-12-16T14:32:44.477Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-motion-parallax-calm-mode",
@@ -25,10 +25,10 @@
   "review_verdict": "PASS",
   "review_rounds": 1,
   "doc_sync": "updated",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/10",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-16T14:32:44.477Z",
+  "archive_path": "conductor/archive/20261216-motion-parallax-calm-mode"
 }

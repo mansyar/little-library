@@ -31,7 +31,6 @@ roadmap.
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-9 | Build the AudioController and read-along narration UI with word highlighting, pause/replay, and mute | feature | high | RM-6, RM-7, RM-8 | — | user |
-| RM-10 | Build parallax depth, page transitions, and the reduced-motion calm-mode motion system | feature | high | RM-5, RM-7 | 20261216-motion-parallax-calm-mode | user |
 | RM-11 | Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility | feature | high | RM-6, RM-7, RM-9 | — | user |
 | RM-12 | Prove the vertical slice: one production-grade spread end-to-end on tablet | feature | high | RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11 | — | user |
 | RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | — | user |
