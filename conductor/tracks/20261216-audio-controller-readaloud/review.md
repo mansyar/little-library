@@ -116,7 +116,7 @@ Review volume strategy: large diff (31 non-Conductor files, +4268/-52) reviewed 
 
 ## Doc sync
 
-`pending` — post-review doc sync runs after the review-fix commit.
+`none` — post-review sync found no changes needed to `spec.md`, `tech-stack.md`, `product.md`, or `product-guidelines.md`; the documentation-only fix already updated `docs/deployment.md`, and Phase 3 sync documented the shipped narration contract.
 
 ## History
 
