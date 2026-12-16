@@ -14,23 +14,20 @@
 - **Covers:** FR-2, FR-7, FR-8, NFR-3, NFR-4, NFR-7, AC-2, AC-7
 - **Touches:** `src/lib/reader/**`, `tests/unit/reader-*.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Build the library discovery and validation module** - covers: FR-2, NFR-7
+- [x] **P1.T1: Build the library discovery and validation module** - covers: FR-2, NFR-7
   - Discover story manifests from `stories/*/book.json` with Vite eager glob imports, validate each with `BookManifestSchema`, expose a deterministic title-then-id sorted library list, and exclude invalid or duplicate-id entries safely.
-- [ ] **P1.T2: Build the canonical route parser, matcher, and URL builder** - covers: FR-7
+- [x] **P1.T2: Build the canonical route parser, matcher, and URL builder** - covers: FR-7
   - Implement canonical views (`/`, `/stories/:storyId`, `/stories/:storyId/page-1`..`page-8`, `/stories/:storyId/end`), `/cover` alias and trailing-slash normalization, unknown/malformed route detection, `href` builders, and history-state/URL helpers with no DOM dependency where possible.
-- [ ] **P1.T3: Build progress persistence, page-copy, and reader view-model helpers** - covers: FR-8, FR-4, FR-5
+- [x] **P1.T3: Build progress persistence, page-copy, and reader view-model helpers** - covers: FR-8, FR-4, FR-5
   - Implement a versioned localStorage schema keyed by story id, safe read/write/clear with corrupt/unavailable/quota fallbacks, Continue-reading eligibility, end closing-line derivation from `readAloud` plus `moral` without duplication, and page-indicator helpers.
-- [ ] **P1.T4: Add unit tests for discovery, routing, progress, and page copy** - covers: FR-2, FR-7, FR-8, NFR-4, AC-2, AC-7
+- [x] **P1.T4: Add unit tests for discovery, routing, progress, and page copy** - covers: FR-2, FR-7, FR-8, NFR-4, AC-2, AC-7
   - Cover valid/invalid/duplicate/empty libraries, every route shape and normalization, unknown routes, storage round-trips with corrupt/outdated/invalid/unavailable storage, Continue eligibility, end copy, and deterministic sorting using fixtures; keep new-code coverage ≥ 80%.
 
-<!--
-The primary appends after acceptance:
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-1.md
--->
+**Checkpoint:** 993a10e
+**Evidence:** conductor/tracks/20261216-reader-shell/verification/phase-1.md
 
 ## Phase 2: Library-First Reader UI, Browser Baseline, and Visual Snapshots
 
