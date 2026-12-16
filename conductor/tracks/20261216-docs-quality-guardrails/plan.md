@@ -62,3 +62,19 @@
 **Result:** verified
 **Checkpoint:** 7f43e61
 **Evidence:** conductor/tracks/20261216-docs-quality-guardrails/verification/phase-3.md
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F3, F4, and F5.
+- **Depends on:** Phase 3
+- **Covers:** F1, F3, F4, F5
+- **Touches:** `tools/docs/resolve.ts`, `tools/docs/slug.ts`, `tests/unit/check-docs.test.ts`, `docs/deployment.md`, `docs/content-schema.md`, `verification/phase-R1.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 — reject Windows backslash root escapes and add containment tests** - covers: F1
+  - Reject backslash-containing decoded URL paths and add defense-in-depth containment using `path.relative` in `validateLink`; add fixture tests for `..\\outside.md`, `\\outside.md`, and mixed-separator escapes.
+- [ ] **R1.T2: Resolve F3 — preserve intraword underscores in heading slugs** - covers: F3
+  - Restrict underscore emphasis stripping to CommonMark word boundaries or separate `_` from `*` handling so intraword underscores survive; add a fixture test for ``## `snake_case_name` `` → `#snake_case_name`.
+- [ ] **R1.T3: Resolve F4 and F5 — update stale docs references** - covers: F4, F5
+  - Update `docs/deployment.md` action refs and verify-job description, and insert `check:docs` into the verify chain in `docs/content-schema.md`; run full checks and record evidence.
