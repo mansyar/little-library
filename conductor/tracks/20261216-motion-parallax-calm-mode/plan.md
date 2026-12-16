@@ -37,17 +37,20 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-2, NFR-3, AC-3, AC-4, AC-5, AC-6, AC-7
 - **Touches:** `src/App.svelte`, `src/components/reader/**`, `src/lib/ui-strings.ts`, `src/styles/reader.css`, `tests/unit/reader-shell-discipline.test.ts`, `tests/unit/motion-ui.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** cfd7e62
+- **Evidence:** conductor/tracks/20261216-motion-parallax-calm-mode/verification/phase-2.md
 
-- [ ] **P2.T1: Add reader route/page transitions via Motion** — covers: FR-3, FR-7
+- [x] **P2.T1: Add reader route/page transitions via Motion** — covers: FR-3, FR-7
   - Wrap route views in a transition mechanism using transform/opacity presets, with no entrance motion on initial/deep-link loads and no impact on focus, titles, history, or links.
-- [ ] **P2.T2: Layer the placeholder stage and add pointer/ambient parallax** — covers: FR-4, FR-8
+- [x] **P2.T2: Layer the placeholder stage and add pointer/ambient parallax** — covers: FR-4, FR-8
   - Group existing stage art into `data-layer`/`data-parallax` depth groups, drive clamped pointer translation plus restrained ambient drift through Motion, exclude text/controls, disable pointer parallax on coarse/no-hover pointers, and suspend when hidden.
-- [ ] **P2.T3: Add the calm-mode toggle and unified calm behavior** — covers: FR-5, FR-6, NFR-2
+- [x] **P2.T3: Add the calm-mode toggle and unified calm behavior** — covers: FR-5, FR-6, NFR-2
   - Render an accessible persisted toggle with `UI_STRINGS` copy, `aria-pressed`, OS-forced indication, 64px+ target, and visible focus; apply calm equivalents to transitions/parallax and disable decorative CSS loops via tokens/classes.
-- [ ] **P2.T4: Harden cleanup and interrupted-navigation handling** — covers: FR-7
+- [x] **P2.T4: Harden cleanup and interrupted-navigation handling** — covers: FR-7
   - Settle or cancel animations safely on rapid navigation, route change, unmount, visibility changes, resize/orientation, and calm toggles without stuck transforms or errors.
-- [ ] **P2.T5: Add UI/component tests and update discipline checks** — covers: AC-5, AC-7
+- [x] **P2.T5: Add UI/component tests and update discipline checks** — covers: AC-5, AC-7
   - Cover toggle labels/state, SSR/component rendering, token-only styling, reader-shell discipline rules, and responsive behavior.
 
 ## Phase 3: Browser Verification, Visuals & Docs
