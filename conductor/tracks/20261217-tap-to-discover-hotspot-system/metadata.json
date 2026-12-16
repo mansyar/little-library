@@ -1,0 +1,35 @@
+{
+  "id": "20261217-tap-to-discover-hotspot-system",
+  "title": "Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility",
+  "type": "feature",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [
+    "20261216-book-schema-fixture-story",
+    "20261216-reader-shell",
+    "20261216-audio-controller-readaloud"
+  ],
+  "created_at": "2026-12-16T15:58:02.713Z",
+  "updated_at": "2026-12-16T15:58:02.713Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261217-tap-to-discover-hotspot-system",
+  "base_branch": "main",
+  "base_sha": "90618d81d135aa4932a66c7618e572af32efee1f",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 15,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
