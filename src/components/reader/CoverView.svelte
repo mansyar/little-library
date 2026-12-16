@@ -1,15 +1,28 @@
 <script lang="ts">
+  import type { CalmState } from '../../lib/motion/index.ts';
   import type { ContinueReadingTarget, LibraryStory } from '../../lib/reader/index.ts';
   import { createStoryRoute, getCoverPage, hrefForRoute } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
+  import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
+  import { stageParallax } from './stage-parallax.ts';
 
   interface CoverViewProps {
     readonly story: LibraryStory;
     readonly continueTarget: ContinueReadingTarget | null;
+    readonly calm?: boolean;
+    readonly calmState?: CalmState;
+    readonly onToggleCalm?: () => void;
   }
 
-  let { story, continueTarget }: CoverViewProps = $props();
+  let {
+    story,
+    continueTarget,
+    calm = false,
+    calmState = DEFAULT_CALM_STATE,
+    onToggleCalm = () => {},
+  }: CoverViewProps = $props();
 
   const cover = $derived(getCoverPage(story.manifest));
   const title = $derived(cover?.title ?? story.title);
@@ -18,15 +31,18 @@
 </script>
 
 <section class="reader-view cover-view" aria-label={UI_STRINGS.cover.regionLabel(title)}>
-  <div class="reader-stage" data-reader-stage>
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     <ReaderStage variant="cover" />
   </div>
   <div class="reader-overlay cover-overlay">
     <header class="reader-topbar">
       <p class="reader-wordmark">{UI_STRINGS.wordmark}</p>
-      <a class="reader-action reader-action--quiet" href="/" tabindex="0">
-        {UI_STRINGS.cover.backToLibrary}
-      </a>
+      <div class="reader-topbar__controls">
+        <a class="reader-action reader-action--quiet" href="/" tabindex="0">
+          {UI_STRINGS.cover.backToLibrary}
+        </a>
+        <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
+      </div>
     </header>
     <div class="cover-content">
       <article class="reader-panel cover-panel">

@@ -6,7 +6,13 @@
   import LibraryView from './components/reader/LibraryView.svelte';
   import NotFoundView from './components/reader/NotFoundView.svelte';
   import StoryPageView from './components/reader/StoryPageView.svelte';
+  import {
+    DEFAULT_CALM_STATE,
+    createMotionTransitionRunner,
+  } from './components/reader/motion-runtime.ts';
   import { END_PAGE_ID } from './lib/book/index.ts';
+  import { createCalmMode, createMotionLifecycle } from './lib/motion/index.ts';
+  import type { CalmState } from './lib/motion/index.ts';
   import type { LibraryStory, ProgressStorage, ReaderRoute } from './lib/reader/index.ts';
   import {
     LIBRARY_STORIES,
@@ -84,6 +90,12 @@
   let route = $state<ReaderRoute>(initialRoute);
   let committedHref = hrefForRoute(initialRoute);
   let swipeStart: SwipeStart | null = null;
+  let routeViewEl = $state<HTMLElement | null>(null);
+  let calmState = $state<CalmState>(DEFAULT_CALM_STATE);
+  let calmController: ReturnType<typeof createCalmMode> | null = null;
+  let hasMountedRoute = false;
+  let navigationVersion = 0;
+  const routeRunner = createMotionTransitionRunner();
 
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
@@ -118,7 +130,22 @@
     });
   }
 
+  function handleToggleCalm(): void {
+    if (calmController === null) {
+      return;
+    }
+    calmController.setInAppCalm(!calmState.inAppCalm);
+  }
+
+  function applyCalmState(state: CalmState): void {
+    calmState = state;
+    document.documentElement.dataset.calm = state.calm ? 'true' : 'false';
+    routeRunner.setCalm(state.calm);
+  }
+
   function completeNavigation(next: ReaderRoute, focus: boolean): void {
+    navigationVersion += 1;
+    routeRunner.settle();
     route = next;
     committedHref = hrefForRoute(next);
     saveProgressForRoute(next);
@@ -126,6 +153,18 @@
       window.scrollTo(0, 0);
       focusMainContent();
     }
+    const version = navigationVersion;
+    void tick().then(() => {
+      if (
+        version !== navigationVersion ||
+        !hasMountedRoute ||
+        routeViewEl === null ||
+        calmController === null
+      ) {
+        return;
+      }
+      routeRunner.playEnter(routeViewEl);
+    });
   }
 
   function navigateTo(next: ReaderRoute): void {
@@ -265,6 +304,30 @@
     route = parsed;
     committedHref = hrefForRoute(parsed);
     saveProgressForRoute(parsed);
+    hasMountedRoute = true;
+  });
+
+  onMount(() => {
+    const controller = createCalmMode();
+    calmController = controller;
+    applyCalmState(controller.getState());
+    const unsubscribeCalm = controller.subscribe(applyCalmState);
+    const visibilityLifecycle = createMotionLifecycle({
+      onSuspend: () => routeRunner.suspend(),
+      onResume: () => routeRunner.resume(),
+    });
+    if (visibilityLifecycle.isSuspended()) {
+      routeRunner.suspend();
+    }
+    return () => {
+      navigationVersion += 1;
+      unsubscribeCalm();
+      controller.destroy();
+      calmController = null;
+      visibilityLifecycle.dispose();
+      routeRunner.dispose();
+      document.documentElement.removeAttribute('data-calm');
+    };
   });
 </script>
 
@@ -280,16 +343,42 @@
 
 <div class="reader-shell">
   <main id="reader-main" class="reader-main" tabindex="-1">
-    {#if activeRoute.kind === 'library'}
-      <LibraryView stories={LIBRARY_STORIES} />
-    {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
-      <CoverView story={activeStory} {continueTarget} />
-    {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
-      <StoryPageView story={activeStory} pageNumber={activeRoute.pageNumber} page={storyPage} />
-    {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
-      <EndView story={activeStory} {endPage} />
-    {:else}
-      <NotFoundView />
-    {/if}
+    <div class="reader-route" data-reader-route bind:this={routeViewEl}>
+      {#if activeRoute.kind === 'library'}
+        <LibraryView
+          stories={LIBRARY_STORIES}
+          calm={calmState.calm}
+          {calmState}
+          onToggleCalm={handleToggleCalm}
+        />
+      {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
+        <CoverView
+          story={activeStory}
+          {continueTarget}
+          calm={calmState.calm}
+          {calmState}
+          onToggleCalm={handleToggleCalm}
+        />
+      {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
+        <StoryPageView
+          story={activeStory}
+          pageNumber={activeRoute.pageNumber}
+          page={storyPage}
+          calm={calmState.calm}
+          {calmState}
+          onToggleCalm={handleToggleCalm}
+        />
+      {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
+        <EndView
+          story={activeStory}
+          {endPage}
+          calm={calmState.calm}
+          {calmState}
+          onToggleCalm={handleToggleCalm}
+        />
+      {:else}
+        <NotFoundView calm={calmState.calm} {calmState} onToggleCalm={handleToggleCalm} />
+      {/if}
+    </div>
   </main>
 </div>

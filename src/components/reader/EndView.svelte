@@ -1,23 +1,36 @@
 <script lang="ts">
+  import type { CalmState } from '../../lib/motion/index.ts';
   import type { EndPage } from '../../lib/book/index.ts';
   import type { LibraryStory } from '../../lib/reader/index.ts';
   import { createCoverRoute, deriveEndPageCopy, hrefForRoute } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
+  import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
+  import { stageParallax } from './stage-parallax.ts';
 
   interface EndViewProps {
     readonly story: LibraryStory;
     readonly endPage: EndPage;
+    readonly calm?: boolean;
+    readonly calmState?: CalmState;
+    readonly onToggleCalm?: () => void;
   }
 
-  let { story, endPage }: EndViewProps = $props();
+  let {
+    story,
+    endPage,
+    calm = false,
+    calmState = DEFAULT_CALM_STATE,
+    onToggleCalm = () => {},
+  }: EndViewProps = $props();
 
   const copy = $derived(deriveEndPageCopy(endPage));
   const readAgainHref = $derived(hrefForRoute(createCoverRoute(story.id)));
 </script>
 
 <section class="reader-view end-view" aria-label={UI_STRINGS.endPage.regionLabel(story.title)}>
-  <div class="reader-stage" data-reader-stage>
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     <ReaderStage variant="end" />
   </div>
   <div class="reader-overlay reader-overlay--story">
@@ -26,7 +39,10 @@
         <p class="reader-wordmark">{UI_STRINGS.wordmark}</p>
         <h1 class="reader-story-heading">{story.title}</h1>
       </div>
-      <p class="reader-indicator">{UI_STRINGS.endPage.indicator}</p>
+      <div class="reader-topbar__controls">
+        <p class="reader-indicator">{UI_STRINGS.endPage.indicator}</p>
+        <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
+      </div>
     </header>
     <article class="reader-panel end-panel">
       <p class="reader-body end-closing">{copy.closingLine}</p>

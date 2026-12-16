@@ -37,6 +37,16 @@ export const UI_STRINGS = {
     backToLibrary: 'Back to library',
     regionLabel: 'Page not found',
   },
+  calmMode: {
+    regionLabel: 'Motion preferences',
+    onLabel: 'Calm mode on',
+    offLabel: 'Calm mode off',
+    forcedBySystem: 'Reduced motion from device settings',
+    actionLabel: (calm: boolean, forcedBySystem: boolean) =>
+      forcedBySystem
+        ? `Calm mode ${calm ? 'on' : 'off'} — reduced motion is on in your device settings`
+        : `Calm mode ${calm ? 'on' : 'off'}`,
+  },
   documentTitles: {
     library: 'Little Library',
     cover: (title: string) => `${title} · Little Library`,
