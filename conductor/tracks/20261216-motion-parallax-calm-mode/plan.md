@@ -60,15 +60,18 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `tests/e2e/**`, `tests/visual/**`, `docs/reader-shell.md`, `docs/art/style-bible.md`, `docs/art/asset-conventions.md`, `conductor/tech-stack.md`, `conductor/product.md`, `README.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** fbaa5a0
+- **Evidence:** conductor/tracks/20261216-motion-parallax-calm-mode/verification/phase-3.md
 
-- [ ] **P3.T1: Add deterministic E2E journeys for transitions, parallax, and calm behavior** — covers: AC-3, AC-4, AC-5, AC-6
+- [x] **P3.T1: Add deterministic E2E journeys for transitions, parallax, and calm behavior** — covers: AC-3, AC-4, AC-5, AC-6
   - In Chromium and WebKit, verify transition integrity (focus/title/history/deep link/rapid nav), pointer/ambient parallax and coarse-pointer disable, system reduced-motion emulation + toggle persistence + live media change, visibility suspension, and zero console errors.
-- [ ] **P3.T2: Add axe, accessibility, target, and responsive checks** — covers: AC-7
+- [x] **P3.T2: Add axe, accessibility, target, and responsive checks** — covers: AC-7
   - Run axe across reader views in normal and calm modes and assert toggle labels/state, visible focus, 64px+ target, and no overflow at the three viewports.
-- [ ] **P3.T3: Add deterministic normal/calm visual baselines** — covers: AC-8
+- [x] **P3.T3: Add deterministic normal/calm visual baselines** — covers: AC-8
   - Freeze animations at defined settle states and update/add baselines under the existing glyph-masking policy; include calm-mode screenshots.
-- [ ] **P3.T4: Verify performance and bundle budgets** — covers: AC-1, NFR-1
+- [x] **P3.T4: Verify performance and bundle budgets** — covers: AC-1, NFR-1
   - Confirm exact pin, JS ≤100 KB gzip and CSS ≤30 KB gzip, transform/opacity-only animation, no idle loops when hidden/static, and record evidence.
-- [ ] **P3.T5: Sync documentation and run the full gate** — covers: AC-9
+- [x] **P3.T5: Sync documentation and run the full gate** — covers: AC-9
   - Update reader shell, style bible/asset conventions motion tokens, tech-stack, product assumptions, and README; run `pnpm verify:full` and capture evidence.
