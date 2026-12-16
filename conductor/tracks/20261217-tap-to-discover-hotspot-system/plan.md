@@ -92,3 +92,17 @@
 - [x] **P3.T5: Synchronize reader, README and stack documentation** — covers: FR-9; NFR-5, NFR-7; AC-9
   - [x] **P3.T5.1: Update `docs/reader-shell.md`** with delivered hotspot/caption/synthesized Sound-gated cue/calm behavior and future seams for RM-12 art re-anchoring, RM-14 SFX/ducking and RM-32 hints/haptics.
   - [x] **P3.T5.2: Update `README.md` status/feature/verification copy and `conductor/tech-stack.md` Web Audio note**, keeping content/progress/Sound/precache contracts unchanged and internal links valid.
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2.
+- **Depends on:** Phase 3
+- **Covers:** F1, F2
+- **Touches:** `src/lib/reader/hotspot-controller.ts`, `src/components/reader/StoryPageView.svelte`, `src/components/reader/TapHotspot.svelte`, `tests/unit/cue-audio.test.ts`, `tests/unit/hotspot-model.test.ts`, `tests/unit/hotspot-ui.test.ts`, `tests/e2e/reader-hotspots.spec.ts`, `tests/e2e/reader-motion.spec.ts`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1** — covers: F1
+  - [ ] **R1.T1.1: Do not stop the synthesized cue from the response settle handler**, letting the audio motif finish via its own cleanup schedule while keeping cancellation on repeat/page/route/hidden/Sound-off/reset/calm-toggle/dispose; add unit and E2E coverage for reduced-motion + Sound-on cue duration.
+- [ ] **R1.T2: Resolve F2** — covers: F2
+  - [ ] **R1.T2.1: Clear the polite live status and invalidate pending announcement tokens when visibility hidden**, unsubscribing on cleanup; extend unit/E2E hidden-tab coverage to assert cleared `[data-story-tap-status]`.
