@@ -90,6 +90,12 @@ test.describe('kit gallery', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(manifest.title);
     await expect(page.locator('.part-card')).toHaveCount(parts.length);
 
+    const duplicateDocumentIds = await page.evaluate(() => {
+      const ids = Array.from(document.querySelectorAll('[id]'), (element) => element.id);
+      return ids.filter((id, index) => ids.indexOf(id) !== index);
+    });
+    expect(duplicateDocumentIds).toEqual([]);
+
     const cards = await page.locator('.part-card').evaluateAll((elements) =>
       elements.map((element) => {
         const card = element as HTMLElement;

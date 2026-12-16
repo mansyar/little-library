@@ -1522,4 +1522,83 @@ describe('art-kit validation', () => {
       expect(kitCheck.run(missingGalleryRoot)).toEqual([]);
     },
   );
+
+  it('reports duplicate and unprefixed internal SVG ids', { timeout: 30_000 }, () => {
+    const unprefixedRoot = createKitFixture();
+    mutateFixture(unprefixedRoot, kitSvg('characters/char-snail.svg'), (source) =>
+      source
+        .replace('id="char-snail-grain"', 'id="shared-grain"')
+        .replace('url(#char-snail-grain)', 'url(#shared-grain)'),
+    );
+    expect(kitCheck.run(unprefixedRoot).join('\n')).toContain(
+      'kit part "char-snail" (characters/char-snail.svg): internal SVG id "shared-grain" must equal "char-snail" or start with "char-snail-"',
+    );
+
+    const duplicateInSvgRoot = createKitFixture();
+    mutateFixture(duplicateInSvgRoot, kitSvg('characters/char-snail.svg'), (source) =>
+      source.replace('</svg>', '<pattern id="char-snail-grain"/></svg>'),
+    );
+    expect(kitCheck.run(duplicateInSvgRoot).join('\n')).toContain(
+      'kit part "char-snail" (characters/char-snail.svg): duplicate internal SVG id "char-snail-grain"',
+    );
+
+    const duplicateAcrossPartsRoot = createKitFixture();
+    mutateFixture(duplicateAcrossPartsRoot, kitSvg('characters/char-rabbit-small.svg'), (source) =>
+      source.replace('</svg>', '<pattern id="char-rabbit-tall-grain"/></svg>'),
+    );
+    expect(kitCheck.run(duplicateAcrossPartsRoot).join('\n')).toContain(
+      'kit part "char-rabbit-small" (characters/char-rabbit-small.svg): duplicate internal SVG id "char-rabbit-tall-grain" already used by kit part "char-rabbit-tall"',
+    );
+  });
+
+  it('rejects CSS named colors and additional pure-black literals', { timeout: 30_000 }, () => {
+    const namedRoot = createKitFixture();
+    mutateFixture(namedRoot, kitSvg('props/prop-daisy.svg'), (source) =>
+      source.replace(/fill="var\([^"]+\)"/, 'fill="red"'),
+    );
+    expect(kitCheck.run(namedRoot).join('\n')).toContain(
+      'kit part "prop-daisy" (props/prop-daisy.svg): uses raw color literal "red" outside an art-token fallback',
+    );
+
+    const styleNamedRoot = createKitFixture();
+    mutateFixture(styleNamedRoot, kitSvg('props/prop-daisy.svg'), (source) =>
+      source.replace(
+        '</svg>',
+        '<rect width="1" height="1" style="fill: teal; stroke: none"/><rect width="1" height="1" fill="currentColor"/></svg>',
+      ),
+    );
+    const styleNamedErrors = kitCheck.run(styleNamedRoot).join('\n');
+    expect(styleNamedErrors).toContain(
+      'kit part "prop-daisy" (props/prop-daisy.svg): uses raw color literal "teal" outside an art-token fallback',
+    );
+    expect(styleNamedErrors).not.toContain('raw color literal "none"');
+    expect(styleNamedErrors).not.toContain('raw color literal "currentcolor"');
+
+    const blackLiterals = [
+      '<rect width="1" height="1" fill="#000"/>',
+      '<rect width="1" height="1" fill="#000000"/>',
+      '<rect width="1" height="1" fill="#000000ff"/>',
+      '<rect width="1" height="1" fill="#000f"/>',
+      '<rect width="1" height="1" fill="rgba(0,0,0,0.5)"/>',
+      '<rect width="1" height="1" fill="rgb(0 0 0 / 50%)"/>',
+      '<rect width="1" height="1" fill="hsl(0 0% 0%)"/>',
+      '<rect width="1" height="1" fill="hsla(0,0%,0%,0.5)"/>',
+      '<rect width="1" height="1" fill="black"/>',
+    ];
+    for (const markup of blackLiterals) {
+      const blackRoot = createKitFixture();
+      mutateFixture(blackRoot, kitSvg('props/prop-daisy.svg'), (source) =>
+        source.replace('</svg>', `${markup}</svg>`),
+      );
+      expect(kitCheck.run(blackRoot).join('\n')).toContain('must not use pure black');
+    }
+
+    const blackStyleRoot = createKitFixture();
+    mutateFixture(blackStyleRoot, kitSvg('props/prop-daisy.svg'), (source) =>
+      source.replace('</svg>', '<rect width="1" height="1" style="fill: black"/></svg>'),
+    );
+    const blackStyleErrors = kitCheck.run(blackStyleRoot).join('\n');
+    expect(blackStyleErrors).toContain('uses raw color literal "black"');
+    expect(blackStyleErrors).toContain('must not use pure black');
+  });
 });

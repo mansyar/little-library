@@ -892,11 +892,79 @@ function walkKitSvgFiles(directory: string, prefix: string, results: string[]): 
   }
 }
 
+const CSS_NAMED_COLORS = new Set(
+  `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen`.split(
+    /\s+/,
+  ),
+);
+
+const SAFE_COLOR_KEYWORDS = new Set([
+  'none',
+  'transparent',
+  'currentcolor',
+  'inherit',
+  'contextfill',
+  'contextstroke',
+]);
+
+const PURE_BLACK_PATTERN =
+  /#000(?:000(?:[0-9a-f]{2})?|[0-9a-f])?(?![0-9a-f])|rgba?\(\s*0+(?:\.0+)?%?(?:\s*[, ]\s*)0+(?:\.0+)?%?(?:\s*[, ]\s*)0+(?:\.0+)?%?(?:\s*[,/]\s*[^)]+)?\s*\)|hsla?\(\s*[^,)\s]+(?:deg|rad|grad|turn)?\s*(?:\s*[, ]\s*)0+(?:\.0+)?%\s*(?:\s*[, ]\s*)0+(?:\.0+)?%(?:\s*[,/]\s*[^)]+)?\s*\)/i;
+
+function collectStyleColorDeclarations(css: string): string[] {
+  const values: string[] = [];
+  for (const match of css.matchAll(
+    /(?<![-\w])(?:fill|stroke|stop-color|flood-color|lighting-color|color|solid-color)\s*:\s*([^;}"']+)/gi,
+  )) {
+    const value = match[1]?.trim();
+    if (value !== undefined && value.length > 0) {
+      values.push(value);
+    }
+  }
+  return values;
+}
+
+function collectColorDeclarationValues(withoutComments: string): string[] {
+  const values: string[] = [];
+  const colorAttributes = new Set([
+    'fill',
+    'stroke',
+    'stop-color',
+    'flood-color',
+    'lighting-color',
+    'color',
+    'solid-color',
+  ]);
+  for (const tagMatch of withoutComments.matchAll(/<[A-Za-z][\w:-]*\b[^>]*>/g)) {
+    const attributes = parseTagAttributes(tagMatch[0]);
+    for (const [name, value] of attributes) {
+      if (colorAttributes.has(name)) {
+        values.push(value);
+      }
+      if (name === 'style') {
+        values.push(...collectStyleColorDeclarations(value));
+      }
+    }
+  }
+  for (const styleBlock of withoutComments.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    values.push(...collectStyleColorDeclarations(styleBlock[1] ?? ''));
+  }
+  return values;
+}
+
+function stripColorTokenAndLocalRefs(value: string): string {
+  return value
+    .replace(/var\(\s*--art-[a-z0-9-]+\s*(?:,[^)]*)?\)/gi, ' ')
+    .replace(/url\(\s*(?:"#[^"]*"|'#[^']*'|#[\w:.-]+)\s*\)/gi, ' ')
+    .replace(/!important/gi, ' ')
+    .trim();
+}
+
 function validateKitPart(
   part: KitPart,
   relativePath: string,
   source: string,
   tokens: ReadonlyMap<string, string> | undefined,
+  idOwners: Map<string, string>,
 ): string[] {
   const prefix = `kit part "${part.id}" (${relativePath})`;
   const errors: string[] = [];
@@ -917,6 +985,31 @@ function validateKitPart(
   if (rootTag !== undefined) {
     if (rootAttributes.get('xmlns') !== 'http://www.w3.org/2000/svg') {
       errors.push(`${prefix}: <svg> root must declare xmlns="http://www.w3.org/2000/svg"`);
+    }
+  }
+
+  const seenIds = new Set<string>();
+  for (const tagMatch of withoutComments.matchAll(/<[A-Za-z][\w:-]*\b[^>]*>/g)) {
+    const id = parseTagAttributes(tagMatch[0]).get('id');
+    if (id === undefined) {
+      continue;
+    }
+    if (seenIds.has(id)) {
+      errors.push(`${prefix}: duplicate internal SVG id "${id}"`);
+    }
+    seenIds.add(id);
+    if (id !== part.id && !id.startsWith(`${part.id}-`)) {
+      errors.push(
+        `${prefix}: internal SVG id "${id}" must equal "${part.id}" or start with "${part.id}-"`,
+      );
+    }
+    const owner = idOwners.get(id);
+    if (owner !== undefined && owner !== part.id) {
+      errors.push(
+        `${prefix}: duplicate internal SVG id "${id}" already used by kit part "${owner}"`,
+      );
+    } else {
+      idOwners.set(id, part.id);
     }
   }
 
@@ -957,7 +1050,7 @@ function validateKitPart(
   if (externalResource !== undefined) {
     errors.push(`${prefix}: must not reference external URLs or resources (${externalResource})`);
   }
-  if (/#000(?:000)?\b|rgb\(\s*0[\s,]+0[\s,]+0\s*\)/i.test(withoutComments)) {
+  if (PURE_BLACK_PATTERN.test(withoutComments)) {
     errors.push(`${prefix}: must not use pure black`);
   }
   const heavyFilter = /<(feGaussianBlur|feTurbulence|feDropShadow)\b/i.exec(withoutComments);
@@ -1024,6 +1117,25 @@ function validateKitPart(
   const rawColor = /(#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i.exec(withoutLocalReferences);
   if (rawColor?.[0] !== undefined) {
     errors.push(`${prefix}: uses raw color literal "${rawColor[0]}" outside an art-token fallback`);
+  }
+  const reportedNamedColors = new Set<string>();
+  let reportedNamedBlack = false;
+  for (const value of collectColorDeclarationValues(withoutComments)) {
+    const stripped = stripColorTokenAndLocalRefs(value);
+    for (const wordMatch of stripped.matchAll(/[a-z]+/gi)) {
+      const word = (wordMatch[0] ?? '').toLowerCase();
+      if (SAFE_COLOR_KEYWORDS.has(word) || !CSS_NAMED_COLORS.has(word)) {
+        continue;
+      }
+      if (!reportedNamedColors.has(word)) {
+        reportedNamedColors.add(word);
+        errors.push(`${prefix}: uses raw color literal "${word}" outside an art-token fallback`);
+      }
+      if (word === 'black' && !reportedNamedBlack) {
+        reportedNamedBlack = true;
+        errors.push(`${prefix}: must not use pure black`);
+      }
+    }
   }
 
   const byteLength = Buffer.byteLength(source, 'utf8');
@@ -1594,6 +1706,7 @@ export const kitCheck: AssetCheck = {
 
     const kitDir = join(root, KIT_ROOT);
     const catalogFiles = new Set<string>();
+    const idOwners = new Map<string, string>();
     let totalBytes = 0;
     for (const part of manifest.parts) {
       const prefix = `kit part "${part.id}" (${part.file})`;
@@ -1616,7 +1729,7 @@ export const kitCheck: AssetCheck = {
         errors.push(`${prefix}: missing kit SVG file`);
       } else {
         totalBytes += Buffer.byteLength(source, 'utf8');
-        errors.push(...validateKitPart(part, part.file, source, tokens));
+        errors.push(...validateKitPart(part, part.file, source, tokens, idOwners));
         try {
           const canonical = optimizeSvgSource(source, part.file);
           if (canonical !== source) {

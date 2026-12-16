@@ -113,10 +113,10 @@ RM-4 established the visual style bible, fidelity checklist, art tokens, and fiv
 ## References
 
 - [conductor/roadmap.md](../../roadmap.md) — RM-5 (and downstream RM-7, RM-10, RM-12, RM-13).
-- [docs/art/style-bible.md](../../docs/art/style-bible.md) — house style, cast, landmarks/props, reusable scene system, ten-page art beat maps.
-- [docs/art/fidelity-checklist.md](../../docs/art/fidelity-checklist.md) — review dimensions and performance/accessibility budgets.
-- [docs/art/asset-conventions.md](../../docs/art/asset-conventions.md) — stage, layers, naming, SVG authoring, tokens, validation, proposed kit layout (§7).
-- [src/styles/art-tokens.css](../../src/styles/art-tokens.css) — art token source of truth.
-- [stories/tortoise-and-hare/manuscript.md](../../stories/tortoise-and-hare/manuscript.md) and [story-brief.md](../../stories/tortoise-and-hare/story-brief.md).
+- [docs/art/style-bible.md](../../../docs/art/style-bible.md) — house style, cast, landmarks/props, reusable scene system, ten-page art beat maps.
+- [docs/art/fidelity-checklist.md](../../../docs/art/fidelity-checklist.md) — review dimensions and performance/accessibility budgets.
+- [docs/art/asset-conventions.md](../../../docs/art/asset-conventions.md) — stage, layers, naming, SVG authoring, tokens, validation, proposed kit layout (§7).
+- [src/styles/art-tokens.css](../../../src/styles/art-tokens.css) — art token source of truth.
+- [stories/tortoise-and-hare/manuscript.md](../../../stories/tortoise-and-hare/manuscript.md) and [story-brief.md](../../../stories/tortoise-and-hare/story-brief.md).
 - [conductor/product.md](../../product.md), [conductor/product-guidelines.md](../../product-guidelines.md), [conductor/tech-stack.md](../../tech-stack.md), [conductor/workflow.md](../../workflow.md).
-- [tools/assets/validate-assets.ts](../../tools/assets/validate-assets.ts), [tests/unit/validate-assets.test.ts](../../tests/unit/validate-assets.test.ts), [tests/e2e/art-plates.spec.ts](../../tests/e2e/art-plates.spec.ts).
+- [tools/assets/validate-assets.ts](../../../tools/assets/validate-assets.ts), [tests/unit/validate-assets.test.ts](../../../tests/unit/validate-assets.test.ts), [tests/e2e/art-plates.spec.ts](../../../tests/e2e/art-plates.spec.ts).
