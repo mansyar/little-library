@@ -1,0 +1,31 @@
+{
+  "id": "20261216-docs-quality-guardrails",
+  "title": "Harden docs link guardrails and CI action versions",
+  "type": "chore",
+  "status": "new",
+  "priority": "medium",
+  "depends_on": [],
+  "created_at": "2026-12-16T08:35:04.015Z",
+  "updated_at": "2026-12-16T08:35:04.015Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261216-docs-quality-guardrails",
+  "base_branch": "main",
+  "base_sha": "88cd31d2d3dc2eafe20a45900fff609bcc47d9cb",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 7,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}

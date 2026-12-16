@@ -7,3 +7,4 @@
 - [x] **Track: Define the typed book.json story schema, content validation, and fixture story** — [20261216-book-schema-fixture-story](./archive/20261216-book-schema-fixture-story/index.md) — feature — high
 - [x] **Track: Build the Kokoro narration pipeline with voice audition, sentence clips, word timings, loudness, and licence metadata** - [20261216-kokoro-narration-pipeline](./archive/20261216-kokoro-narration-pipeline/index.md) - feature - high
 - [x] **Track: Build the modular SVG art kit, asset validate/optimize tools, and kit gallery** - [20261216-modular-svg-art-kit](./archive/20261216-modular-svg-art-kit/index.md) - feature - high
+- [ ] **Track: Harden docs link guardrails and CI action versions** - [20261216-docs-quality-guardrails](./tracks/20261216-docs-quality-guardrails/index.md) - chore - medium
