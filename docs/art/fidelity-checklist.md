@@ -172,7 +172,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] Paper grain, gouache brush patches and static shadows are baked into static vector/markup once rather than recomputed per frame.
 - [ ] No raster `<image>`, no data-URI bitmaps, no external fonts/resources or network requests in SVG; no `<script>` or inline event handlers.
 - [ ] Adding art tokens changes production CSS only by the small token file; app JS/CSS bundle budgets and PWA precache set remain unchanged (plates and previews are docs-only and never imported into the app).
-- [ ] Start-screen visual baseline remains pixel-passing; dusk theme overrides remain intact.
+- [ ] Reader-shell visual baselines remain pixel-passing; dusk theme overrides remain intact.
 
 ### 2.11 Originality and provenance
 
