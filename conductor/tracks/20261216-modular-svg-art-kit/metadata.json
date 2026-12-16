@@ -2,14 +2,14 @@
   "id": "20261216-modular-svg-art-kit",
   "title": "Build the modular SVG art kit, asset validate/optimize tools, and kit gallery",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261215-scaffold-pwa-foundation",
     "20261216-visual-style-bible"
   ],
   "created_at": "2026-12-16T06:12:45.078Z",
-  "updated_at": "2026-12-16T06:12:45.078Z",
+  "updated_at": "2026-12-16T17:14:37.194Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261216-modular-svg-art-kit",
