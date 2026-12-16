@@ -2,7 +2,7 @@
   "id": "20261217-tap-to-discover-hotspot-system",
   "title": "Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261216-book-schema-fixture-story",
@@ -10,7 +10,7 @@
     "20261216-audio-controller-readaloud"
   ],
   "created_at": "2026-12-16T15:58:02.713Z",
-  "updated_at": "2026-12-16T19:25:00.000Z",
+  "updated_at": "2026-12-16T19:35:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261217-tap-to-discover-hotspot-system",
@@ -26,10 +26,10 @@
   "review_verdict": "PASS",
   "review_rounds": 3,
   "doc_sync": "updated",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/11",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-16T19:35:00.000Z",
+  "archive_path": "conductor/archive/20261217-tap-to-discover-hotspot-system"
 }
