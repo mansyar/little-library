@@ -1,11 +1,12 @@
 # Dependency licences
 
-Last verified: 2026-12-16 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16). Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages.
+Last verified: 2026-12-17 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16). Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages.
 
 ## Direct dependencies
 
 | Package                        | Version | Scope         | Licence           |
 | ------------------------------ | ------- | ------------- | ----------------- |
+| `motion`                       | 15.0.3  | runtime       | MIT               |
 | `svelte`                       | 5.61.1  | runtime       | MIT               |
 | `zod`                          | 4.6.7   | runtime       | MIT               |
 | `@axe-core/playwright`         | 4.14.1  | dev / test    | MPL-2.0           |
@@ -23,7 +24,7 @@ Last verified: 2026-12-16 from the installed packages under `node_modules/` and 
 | `vitest`                       | 5.1.2   | dev / test    | MIT               |
 | `wrangler`                     | 4.173.1 | dev / deploy  | MIT OR Apache-2.0 |
 
-`@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources while preserving IDs, `<title>`/`<desc>`, `data-*` hooks, token fallbacks and `<use>`/`href` semantics; it is not imported by the app and is not included in the production bundle. The kit gallery generator and validator are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the kit or gallery. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
+`motion` (`motion/mini`) is the exact-pinned MIT-licensed motion runtime from Motion B.V. (installed `node_modules/motion/LICENSE.md`); the app imports only `motion/mini`, tree-shaken into the production bundle and recorded in `conductor/tech-stack.md`. `@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources while preserving IDs, `<title>`/`<desc>`, `data-*` hooks, token fallbacks and `<use>`/`href` semantics; it is not imported by the app and is not included in the production bundle. The kit gallery generator and validator are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the kit or gallery. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
 
 ## Bundled fonts
 

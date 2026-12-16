@@ -5,11 +5,11 @@
 - **Branch:** `feat/20261216-motion-parallax-calm-mode`
 - **Range:** `311a9bbeb86e20bad39c03740c31a3d2deab022a..1df655a` (`conductor/`, `pnpm-lock.yaml`, and PNG baselines excluded from code volume)
 - **Date:** `2026-12-17T01:40:00.000Z`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
-Independent read-only review of the full track diff (45 non-conductor files, 6199 insertions / 362 deletions; reviewed per phase checkpoint `7ea001d`, `cfd7e62`, `fbaa5a0` plus the cross-phase integration pass) found the implementation, tests, and recorded verification aligned with FR-1..FR-8, NFR-1..NFR-6, and AC-1..AC-9. No Critical, High, or Medium correctness, accessibility, or scope defects were found: the calm-mode policy, Motion 15.0.3 `motion/mini` integration, commit-before-transition navigation, clamped pointer parallax, ambient drift, lifecycle suspension/cleanup, accessible calm toggle, and budget/discipline checks are backed by code, unit tests, E2E/axe, and eight visual baselines. One Low documentation-accuracy finding remains (`L-1`: `docs/dependency-licenses.md` omits the new direct runtime dependency `motion@15.0.3`). The recorded Phase 3 deviation in `src/lib/ui-strings.ts` is minimal, verified, and accepted.
+Independent read-only review of the full track diff (45 non-conductor files, 6199 insertions / 362 deletions; reviewed per phase checkpoint `7ea001d`, `cfd7e62`, `fbaa5a0` plus the cross-phase integration pass) found the implementation, tests, and recorded verification aligned with FR-1..FR-8, NFR-1..NFR-6, and AC-1..AC-9. No Critical, High, or Medium correctness, accessibility, or scope defects were found: the calm-mode policy, Motion 15.0.3 `motion/mini` integration, commit-before-transition navigation, clamped pointer parallax, ambient drift, lifecycle suspension/cleanup, accessible calm toggle, and budget/discipline checks are backed by code, unit tests, E2E/axe, and eight visual baselines. One Low documentation-accuracy finding remained (`L-1`: `docs/dependency-licenses.md` omitted the new direct runtime dependency `motion@15.0.3`); it was resolved in review-fix round 1 (trivial-fix fast path, `verification/phase-R1.md`), leaving zero open findings. The recorded Phase 3 deviation in `src/lib/ui-strings.ts` is minimal, verified, and accepted.
 
 ## Verification
 
@@ -46,7 +46,7 @@ Freshness reuse from `verification/integrated.md` (commit `80f1494`); no non-con
 | NFR-3 | P3.T1, P3.T2, P3.T3 | Chromium + WebKit E2E/axe; 8 visual baselines | covered |
 | NFR-4 | P1.T3, P1.T4, P3.T1 | `tests/unit/motion-{calm,lifecycle}.test.ts`; `tests/e2e/reader-motion.spec.ts`; local-only versioned storage | covered |
 | NFR-5 | P1.T2, P1.T5, P2, P3 | typed modules; 354-test coverage; exact pin | covered |
-| NFR-6 | P3.T5 | `docs/reader-shell.md`, `docs/art/{style-bible,asset-conventions}.md`, `conductor/tech-stack.md`, `README.md`, `conductor/product-guidelines.md`; `docs/dependency-licenses.md` via L-1 | covered with L-1 |
+| NFR-6 | P3.T5 | `docs/reader-shell.md`, `docs/art/{style-bible,asset-conventions}.md`, `conductor/tech-stack.md`, `README.md`, `conductor/product-guidelines.md`; `docs/dependency-licenses.md` (L-1 resolved in round 1) | covered |
 | AC-1 | P1.T1, P3.T4 | `tests/e2e/deploy-artifacts.spec.ts`; build measurements | covered |
 | AC-2 | P1.T5 | `tests/unit/motion-*.test.ts` | covered |
 | AC-3 | P2.T1, P2.T4, P3.T1 | `tests/e2e/reader-motion.spec.ts` | covered |
@@ -55,7 +55,7 @@ Freshness reuse from `verification/integrated.md` (commit `80f1494`); no non-con
 | AC-6 | P1.T4, P2.T4, P3.T1 | `tests/e2e/reader-motion.spec.ts`; `tests/unit/motion-lifecycle.test.ts` | covered |
 | AC-7 | P3.T2 | `tests/e2e/reader-accessibility.spec.ts` | covered |
 | AC-8 | P3.T3 | `tests/visual/reader-shell.spec.ts` + 8 PNG baselines | covered |
-| AC-9 | P3.T5 | docs, `check:docs`, coverage gate, `verify:full`; L-1 residual | covered with L-1 |
+| AC-9 | P3.T5 | docs, `check:docs`, coverage gate, `verify:full`; L-1 resolved in round 1 | covered |
 
 ## Findings
 
@@ -73,7 +73,7 @@ Freshness reuse from `verification/integrated.md` (commit `80f1494`); no non-con
 
 ### Low
 
-- **L-1 — Motion runtime dependency is missing from the dependency licence record**
+- **L-1 — Motion runtime dependency is missing from the dependency licence record** — *resolved in review-fix round 1 (`verification/phase-R1.md`)*
   - **File:** `docs/dependency-licenses.md:3`
   - **What:** The Direct dependencies table (lines 7-24) lists only `svelte` and `zod` as runtime dependencies; the track adds `motion@15.0.3` (MIT) in `package.json`. The header still says `Last verified: 2026-12-16`, while `README.md` states dependency licences are recorded in `docs/dependency-licenses.md`.
   - **Why:** The canonical dependency-licence record and README's completeness claim are stale after adding a direct runtime dependency.
@@ -96,7 +96,7 @@ None observed. Production kit scene/motion wiring, narration playback, hotspots,
 ## Debt
 
 - `tests/e2e/reader-motion.spec.ts` has 6 non-blocking oxlint warnings recorded in `verification/phase-3.md` and `verification/integrated.md` (lines 81, 178 `no-underscore-dangle` for `__motionProbe`; lines 262, 1082, 1086 `consistent-function-scoping`; line 283 `no-unmodified-loop-condition`). Lint exits 0; clean up opportunistically later.
-- L-1 is resolved in review-fix round 1 (`verification/phase-R1.md`); no deferred findings remain.
+- L-1 is resolved in review-fix round 1 (row `motion@15.0.3` MIT added to `docs/dependency-licenses.md`, `verification/phase-R1.md`); no deferred findings remain.
 
 ## Doc sync
 
@@ -107,3 +107,4 @@ None observed. Production kit scene/motion wiring, narration playback, hotspots,
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 | 0 |
+| 1 (fix round 1) | PASS | 0 | 0 | 0 | 0 | 1 |
