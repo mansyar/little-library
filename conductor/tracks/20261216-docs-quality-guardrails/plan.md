@@ -35,18 +35,16 @@
 - **Covers:** FR-7, NFR-5, AC-5
 - **Touches:** `.github/workflows/ci.yml`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Research and update workflow action versions for Node 24** - covers: FR-7, NFR-5
+- [x] **P2.T1: Research and update workflow action versions for Node 24** - covers: FR-7, NFR-5
   - Check official release notes/tags for each action in `.github/workflows/ci.yml` (at minimum `pnpm/action-setup`, plus checkout/setup-node/upload-artifact), upgrade any that still target Node 20 to the latest stable major that runs on Node 24, and leave job names (`verify`, `e2e`, `visual`), triggers, permissions, concurrency, frozen install, browser install, commands, artifact names/retention, and caching unchanged.
-- [ ] **P2.T2: Audit and record the workflow contract and PR CI annotations** - covers: FR-7, NFR-5, AC-5
+- [x] **P2.T2: Audit and record the workflow contract and PR CI annotations** - covers: FR-7, NFR-5, AC-5
   - Diff the workflow to confirm only action version references changed, record old/new versions, check job names against branch protection contexts, and after pushing the branch verify the PR CI run is green with `verify`, `e2e`, `visual`, and Workers Builds passing and no Node 20 deprecation annotation; record evidence.
 
-<!--
 **Result:** verified
-**Checkpoint:** <short-sha>
-**Evidence:** conductor/tracks/<track-id>/verification/phase-2.md
--->
+**Checkpoint:** 9211d01
+**Evidence:** conductor/tracks/20261216-docs-quality-guardrails/verification/phase-2.md
 
 ## Phase 3: Documentation Sync and Final Verification
 

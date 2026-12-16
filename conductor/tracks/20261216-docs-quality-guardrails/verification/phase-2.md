@@ -63,3 +63,11 @@ None.
 - PR CI status and Node 20 deprecation annotation verification are pending because pushing/opening a PR is forbidden before review under Conductor; the primary will verify them after the PR is created/opened.
 - One initial `pnpm verify:full` run failed only in E2E: 4 Chromium `page.goto` tests hit a 30s timeout with `net::ERR_ABORTED` (98 passed, 2 skipped at that point); no files were changed afterward and an immediate rerun of the exact same command passed all layers (102 E2E passed, 2 skipped; visual passed; exit 0).
 - Branch protection introspection was not possible read-only in this environment; no modifications were attempted.
+
+## Primary verification
+
+- Commands run by primary: `git status --porcelain=v1`, `git log --oneline 6768f79..HEAD`, `git diff 6768f79..HEAD -- .github/workflows/ci.yml`, `pnpm verify:full`, and phase acceptance guards.
+- Diff inspection confirmed `.github/workflows/ci.yml` changed only the 11 `uses:` version lines (`actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`), with all job names, triggers, permissions, concurrency, commands, caching, Playwright setup, and artifact configuration preserved.
+- Primary `pnpm verify:full` exit code: `0` — format/lint/svelte-check passed; 195 unit tests passed; docs check passed (29 files, 166 links, 0 issues); build passed; E2E 102 passed / 2 skipped; visual 1 passed.
+- Acceptance: FR-7 and NFR-5 locally verified; AC-5 local portion verified and PR CI run/Node 20 annotation verification deferred to primary after PR creation/open. No deviations.
+- Working tree clean at verification checkpoint. Recorded local action updates and contract audit; no push, PR, merge, branch-protection, or deployment changes.
