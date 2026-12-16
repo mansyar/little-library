@@ -1,6 +1,29 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import {
+  KIT_BLEED_VIEW_BOX,
+  KIT_PARALLAX_RANGES,
+  KitManifestSchema,
+  formatKitIssues,
+} from '../../src/lib/art/kit-schema.ts';
+import type { KitManifest, KitPart } from '../../src/lib/art/kit-schema.ts';
+import {
+  KIT_GALLERY_CSS_PATH,
+  KIT_GALLERY_INDEX_PATH,
+  KIT_MANIFEST_PATH,
+  KIT_ROOT,
+  buildKitGallery,
+} from './build-kit-gallery.ts';
+import { optimizeSvgSource } from './optimize-svg.ts';
+
+export {
+  KIT_GALLERY_CSS_PATH,
+  KIT_GALLERY_DIR,
+  KIT_GALLERY_INDEX_PATH,
+  KIT_MANIFEST_PATH,
+  KIT_ROOT,
+} from './build-kit-gallery.ts';
 
 export interface TokenGroup {
   readonly name: string;
@@ -290,6 +313,58 @@ export const REQUIRED_PLATES: readonly RequiredPlate[] = [
     preview: 'plate-05-parallax-motion-study.png',
   },
 ];
+
+export const REQUIRED_KIT_PART_IDS: readonly string[] = [
+  'char-tortoise',
+  'char-hare',
+  'char-squirrel',
+  'char-rabbit-tall',
+  'char-rabbit-small',
+  'char-robin',
+  'char-bluebird',
+  'char-butterfly',
+  'char-snail',
+  'prop-oak',
+  'prop-winding-path',
+  'prop-daisy',
+  'prop-buttercup-cluster',
+  'prop-bluebell',
+  'prop-grass-tuft',
+  'prop-signpost',
+  'prop-start-line',
+  'prop-finish-line',
+  'prop-daisy-basket',
+  'prop-clover',
+  'prop-meadow-bell-flower',
+  'layer-sky-morning',
+  'layer-sky-midday',
+  'layer-sky-golden-hour',
+  'layer-light-morning',
+  'layer-light-midday',
+  'layer-light-golden-hour',
+  'layer-far-hills',
+  'layer-far-treeline',
+  'layer-mid-meadow-ground',
+  'layer-foreground-left',
+  'layer-foreground-right',
+];
+
+export const KIT_SVG_MAX_BYTES = 200 * 1024;
+export const KIT_SVG_MAX_ELEMENTS = 800;
+export const KIT_SOURCE_MAX_BYTES = 2 * 1024 * 1024;
+export const KIT_GALLERY_FILES: readonly string[] = [KIT_GALLERY_INDEX_PATH, KIT_GALLERY_CSS_PATH];
+
+const KIT_KIND_DIRS: Readonly<Record<KitPart['kind'], string>> = {
+  character: 'characters',
+  layer: 'layers',
+  prop: 'props',
+};
+
+const KIT_KIND_PREFIXES: Readonly<Record<KitPart['kind'], string>> = {
+  character: 'char-',
+  layer: 'layer-',
+  prop: 'prop-',
+};
 
 function readText(path: string): string | undefined {
   try {
@@ -752,6 +827,426 @@ export const tokensCheck: AssetCheck = {
   },
 };
 
+function parseTagAttributes(tag: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  for (const match of tag.matchAll(/([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    const name = match[1]?.toLowerCase();
+    const value = match[2] ?? match[3] ?? '';
+    if (name !== undefined && !attributes.has(name)) {
+      attributes.set(name, value);
+    }
+  }
+  return attributes;
+}
+
+function parsePoint(value: string): { readonly x: number; readonly y: number } | undefined {
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*$/.exec(value);
+  if (match?.[1] === undefined || match[2] === undefined) {
+    return undefined;
+  }
+  return { x: Number(match[1]), y: Number(match[2]) };
+}
+
+function pointsEqual(
+  left: { readonly x: number; readonly y: number },
+  right: { readonly x: number; readonly y: number },
+): boolean {
+  return Math.abs(left.x - right.x) < 1e-6 && Math.abs(left.y - right.y) < 1e-6;
+}
+
+function numbersEqual(left: number, right: number): boolean {
+  return Math.abs(left - right) < 1e-9;
+}
+
+function extractRootSvgTag(withoutComments: string): string | undefined {
+  const leading = withoutComments.replace(/^\s+/, '').replace(/^<\?[\s\S]*?\?>\s*/, '');
+  return /^<svg\b[^>]*>/i.exec(leading)?.[0];
+}
+
+function collectSvgGroupTags(withoutComments: string): Array<Map<string, string>> {
+  return [...withoutComments.matchAll(/<g\b[^>]*>/gi)].map((match) => parseTagAttributes(match[0]));
+}
+
+function isHiddenExpression(attributes: ReadonlyMap<string, string>): boolean {
+  if (attributes.get('display')?.trim().toLowerCase() === 'none') {
+    return true;
+  }
+  return /display\s*:\s*none/i.test(attributes.get('style') ?? '');
+}
+
+function walkKitSvgFiles(directory: string, prefix: string, results: string[]): void {
+  let entries: import('node:fs').Dirent[];
+  try {
+    entries = readdirSync(directory, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const relativePath = prefix.length > 0 ? `${prefix}/${entry.name}` : entry.name;
+    const fullPath = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      walkKitSvgFiles(fullPath, relativePath, results);
+    } else if (entry.isFile() && entry.name.endsWith('.svg')) {
+      results.push(relativePath);
+    }
+  }
+}
+
+function validateKitPart(
+  part: KitPart,
+  relativePath: string,
+  source: string,
+  tokens: ReadonlyMap<string, string> | undefined,
+): string[] {
+  const prefix = `kit part "${part.id}" (${relativePath})`;
+  const errors: string[] = [];
+  const withoutComments = source.replace(/<!--[\s\S]*?-->/g, '');
+
+  const xmlError = findXmlError(source);
+  if (xmlError !== undefined) {
+    errors.push(`${prefix}: is not valid XML (${xmlError})`);
+  }
+
+  const rootTag = extractRootSvgTag(withoutComments);
+  if (rootTag === undefined) {
+    errors.push(`${prefix}: root element must be <svg>`);
+  }
+  const rootAttributes =
+    rootTag === undefined ? new Map<string, string>() : parseTagAttributes(rootTag);
+
+  if (rootTag !== undefined) {
+    if (rootAttributes.get('xmlns') !== 'http://www.w3.org/2000/svg') {
+      errors.push(`${prefix}: <svg> root must declare xmlns="http://www.w3.org/2000/svg"`);
+    }
+  }
+
+  const title = /<title\b[^>]*>([\s\S]*?)<\/title>/i
+    .exec(withoutComments)?.[1]
+    ?.replace(/<[^>]*>/g, '')
+    .trim();
+  if (title === undefined || title.length === 0) {
+    errors.push(`${prefix}: must include a non-empty <title>`);
+  }
+  const desc = /<desc\b[^>]*>([\s\S]*?)<\/desc>/i
+    .exec(withoutComments)?.[1]
+    ?.replace(/<[^>]*>/g, '')
+    .trim();
+  if (desc === undefined || desc.length === 0) {
+    errors.push(`${prefix}: must include a non-empty <desc>`);
+  }
+
+  if (/<script\b/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain <script>`);
+  }
+  if (/<[^>]+\son[a-z]+\s*=/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain inline event handlers`);
+  }
+  if (/javascript\s*:/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain javascript: URLs`);
+  }
+  if (/<foreignObject\b/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain <foreignObject>`);
+  }
+  if (/<image\b/i.test(withoutComments) || /data\s*:\s*image\//i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain embedded raster images`);
+  }
+  if (/<text\b/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not contain <text> production copy`);
+  }
+  const externalResource = findExternalResource(withoutComments);
+  if (externalResource !== undefined) {
+    errors.push(`${prefix}: must not reference external URLs or resources (${externalResource})`);
+  }
+  if (/#000(?:000)?\b|rgb\(\s*0[\s,]+0[\s,]+0\s*\)/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not use pure black`);
+  }
+  const heavyFilter = /<(feGaussianBlur|feTurbulence|feDropShadow)\b/i.exec(withoutComments);
+  if (heavyFilter?.[1] !== undefined) {
+    errors.push(`${prefix}: must not use heavy filter primitive <${heavyFilter[1]}>`);
+  }
+  const filterCount = (withoutComments.match(/<filter\b/gi) ?? []).length;
+  if (filterCount > 2) {
+    errors.push(`${prefix}: must use at most 2 lightweight static filters (found ${filterCount})`);
+  }
+  if (/filter\s*:[^;"']*(?:blur|drop-shadow)\s*\(/i.test(withoutComments)) {
+    errors.push(`${prefix}: must not use heavy CSS filter functions`);
+  }
+
+  const nonArtToken = /var\(\s*(--(?!art-)[a-z0-9-]+)/i.exec(withoutComments);
+  if (nonArtToken?.[1] !== undefined) {
+    errors.push(
+      `${prefix}: must use --art-* tokens via var(--art-*, fallback) (found ${nonArtToken[1]})`,
+    );
+  }
+
+  if (tokens === undefined) {
+    errors.push(
+      `${prefix}: cannot verify token fallbacks: missing art token source ${ART_TOKENS_PATH}`,
+    );
+  } else {
+    let validTokenUses = 0;
+    for (const match of withoutComments.matchAll(
+      /var\(\s*(--art-[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi,
+    )) {
+      const token = match[1]?.toLowerCase();
+      const fallback = match[2]?.trim();
+      if (token === undefined) {
+        continue;
+      }
+      const expected = tokens.get(token);
+      if (expected === undefined) {
+        errors.push(`${prefix}: uses unknown art token "${token}"`);
+        continue;
+      }
+      validTokenUses += 1;
+      if (fallback === undefined || fallback.length === 0) {
+        errors.push(`${prefix}: uses ${token} without a fallback value`);
+        continue;
+      }
+      if (normalizeTokenValue(fallback) !== normalizeTokenValue(expected)) {
+        errors.push(
+          `${prefix}: token fallback mismatch for ${token}: "${fallback}" does not match "${expected}" in ${ART_TOKENS_PATH}`,
+        );
+      }
+    }
+    if (validTokenUses === 0) {
+      errors.push(`${prefix}: must use art tokens via var(--art-*, fallback)`);
+    }
+  }
+
+  const withoutTokenUses = withoutComments.replace(
+    /var\(\s*--art-[a-z0-9-]+\s*(?:,[^)]*)?\)/gi,
+    '',
+  );
+  const withoutLocalReferences = withoutTokenUses
+    .replace(/\b(?:xlink:)?href\s*=\s*(?:"#[^"]*"|'#[^']*')/gi, '')
+    .replace(/url\(\s*(?:"#[^"]*"|'#[^']*'|#[\w:.-]+)\s*\)/gi, '');
+  const rawColor = /(#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/i.exec(withoutLocalReferences);
+  if (rawColor?.[0] !== undefined) {
+    errors.push(`${prefix}: uses raw color literal "${rawColor[0]}" outside an art-token fallback`);
+  }
+
+  const byteLength = Buffer.byteLength(source, 'utf8');
+  if (byteLength > KIT_SVG_MAX_BYTES) {
+    errors.push(
+      `${prefix}: exceeds the 200 KB SVG budget (${byteLength} bytes > ${KIT_SVG_MAX_BYTES})`,
+    );
+  }
+  const elementCount = (withoutComments.match(/<[A-Za-z][\w:-]*\b/g) ?? []).length;
+  if (elementCount > KIT_SVG_MAX_ELEMENTS) {
+    errors.push(
+      `${prefix}: exceeds the 800 element budget (${elementCount} > ${KIT_SVG_MAX_ELEMENTS})`,
+    );
+  }
+
+  const rawViewBox = rootAttributes.get('viewbox');
+  const viewBox = rawViewBox?.trim().replace(/\s+/g, ' ');
+  if (viewBox === undefined || viewBox.length === 0) {
+    errors.push(`${prefix}: must declare a viewBox`);
+  } else if (part.kind === 'layer') {
+    if (viewBox !== KIT_BLEED_VIEW_BOX) {
+      errors.push(`${prefix}: layer viewBox must be "${KIT_BLEED_VIEW_BOX}" (found "${viewBox}")`);
+    }
+  } else {
+    const localMatch = /^0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/.exec(viewBox);
+    if (localMatch === null || Number(localMatch[1]) <= 0 || Number(localMatch[2]) <= 0) {
+      errors.push(
+        `${prefix}: must use a tight local numeric viewBox "0 0 <width> <height>" (found "${viewBox}")`,
+      );
+    }
+  }
+
+  const svgGroundRaw = rootAttributes.get('data-ground');
+  if (part.ground !== undefined) {
+    if (svgGroundRaw === undefined) {
+      errors.push(
+        `${prefix}: <svg> root must declare data-ground="${part.ground.x} ${part.ground.y}"`,
+      );
+    } else {
+      const svgGround = parsePoint(svgGroundRaw);
+      if (svgGround === undefined || !pointsEqual(svgGround, part.ground)) {
+        errors.push(
+          `${prefix}: root data-ground="${svgGroundRaw}" must match catalog ground (${part.ground.x}, ${part.ground.y})`,
+        );
+      }
+    }
+  } else if (part.kind === 'character') {
+    errors.push(`${prefix}: character catalog entry must declare a ground point`);
+  } else if (svgGroundRaw !== undefined) {
+    errors.push(`${prefix}: root data-ground="${svgGroundRaw}" is not declared in the kit catalog`);
+  }
+
+  const groupTags = collectSvgGroupTags(withoutComments);
+  const svgPivots = new Map<string, { readonly x: number; readonly y: number }>();
+  const svgPivotRaw = new Map<string, string>();
+  for (const group of groupTags) {
+    const partName = group.get('data-part');
+    const pivotRaw = group.get('data-pivot');
+    if (partName === undefined && pivotRaw === undefined) {
+      continue;
+    }
+    if (partName === undefined || pivotRaw === undefined) {
+      errors.push(
+        `${prefix}: every rig group must pair data-part and data-pivot (found ${partName === undefined ? `data-pivot="${pivotRaw ?? ''}"` : `data-part="${partName}"`})`,
+      );
+      continue;
+    }
+    const point = parsePoint(pivotRaw);
+    if (point === undefined) {
+      errors.push(`${prefix}: invalid data-pivot="${pivotRaw}" on data-part "${partName}"`);
+      continue;
+    }
+    if (svgPivots.has(partName)) {
+      errors.push(`${prefix}: duplicate data-part "${partName}"`);
+      continue;
+    }
+    svgPivots.set(partName, point);
+    svgPivotRaw.set(partName, pivotRaw);
+  }
+
+  for (const pivot of part.pivots) {
+    const svgPoint = svgPivots.get(pivot.part);
+    if (svgPoint === undefined) {
+      errors.push(
+        `${prefix}: catalog pivot "${pivot.part}" (${pivot.x}, ${pivot.y}) is missing from SVG data-part groups`,
+      );
+      continue;
+    }
+    if (!pointsEqual(svgPoint, { x: pivot.x, y: pivot.y })) {
+      errors.push(
+        `${prefix}: pivot "${pivot.part}" mismatch: catalog (${pivot.x}, ${pivot.y}), SVG "${svgPivotRaw.get(pivot.part) ?? ''}"`,
+      );
+    }
+  }
+  for (const partName of svgPivots.keys()) {
+    if (!part.pivots.some((pivot) => pivot.part === partName)) {
+      errors.push(`${prefix}: SVG data-part "${partName}" is not listed in catalog pivots`);
+    }
+  }
+
+  const expectedExpressions = part.expressions ?? [];
+  const svgExpressions = new Map<string, { hidden: boolean; count: number }>();
+  for (const group of groupTags) {
+    const expressionId = group.get('data-expression');
+    if (expressionId === undefined) {
+      continue;
+    }
+    const existing = svgExpressions.get(expressionId);
+    if (existing !== undefined) {
+      existing.count += 1;
+      errors.push(`${prefix}: duplicate data-expression "${expressionId}"`);
+      continue;
+    }
+    svgExpressions.set(expressionId, {
+      count: 1,
+      hidden: isHiddenExpression(group),
+    });
+  }
+  for (const expression of expectedExpressions) {
+    const svgExpression = svgExpressions.get(expression.id);
+    if (svgExpression === undefined) {
+      errors.push(
+        `${prefix}: missing expression group data-expression="${expression.id}" (${expression.label})`,
+      );
+      continue;
+    }
+    if (expression.default) {
+      if (svgExpression.hidden) {
+        errors.push(`${prefix}: default expression "${expression.id}" must be visible in the SVG`);
+      }
+    } else if (!svgExpression.hidden) {
+      errors.push(
+        `${prefix}: non-default expression "${expression.id}" must be hidden with display="none"`,
+      );
+    }
+  }
+  for (const expressionId of svgExpressions.keys()) {
+    if (!expectedExpressions.some((expression) => expression.id === expressionId)) {
+      errors.push(
+        `${prefix}: SVG data-expression "${expressionId}" is not declared in the kit catalog`,
+      );
+    }
+  }
+  if (expectedExpressions.length > 0) {
+    const visibleExpressions = [...svgExpressions.entries()]
+      .filter(([, value]) => !value.hidden)
+      .map(([id]) => id);
+    if (visibleExpressions.length !== 1) {
+      errors.push(
+        `${prefix}: expected exactly one visible default expression, found ${visibleExpressions.length} (${visibleExpressions.join(', ') || 'none'})`,
+      );
+    }
+  }
+
+  const svgLayer = rootAttributes.get('data-layer');
+  const svgParallaxRaw = rootAttributes.get('data-parallax');
+  const svgLighting = rootAttributes.get('data-lighting');
+  if (part.kind === 'layer') {
+    if (svgLayer === undefined) {
+      errors.push(`${prefix}: layer SVG must declare root data-layer="${part.layer}"`);
+    } else if (svgLayer !== part.layer) {
+      errors.push(
+        `${prefix}: root data-layer="${svgLayer}" must match catalog layer "${part.layer}"`,
+      );
+    }
+    const range = KIT_PARALLAX_RANGES[part.layer];
+    if (part.parallax === undefined) {
+      errors.push(`${prefix}: catalog layer part must declare parallax`);
+    } else if (part.parallax < range.min || part.parallax > range.max) {
+      errors.push(
+        `${prefix}: catalog parallax ${part.parallax} is outside the ${range.min}–${range.max} range for layer "${part.layer}"`,
+      );
+    }
+    if (svgParallaxRaw === undefined) {
+      errors.push(`${prefix}: layer SVG must declare a numeric root data-parallax`);
+    } else if (!/^-?\d+(?:\.\d+)?$/.test(svgParallaxRaw.trim())) {
+      errors.push(`${prefix}: root data-parallax="${svgParallaxRaw}" must be a numeric value`);
+    } else {
+      const svgParallax = Number(svgParallaxRaw);
+      if (svgParallax < range.min || svgParallax > range.max) {
+        errors.push(
+          `${prefix}: root data-parallax="${svgParallaxRaw}" is outside the ${range.min}–${range.max} range for layer "${part.layer}"`,
+        );
+      }
+      if (part.parallax !== undefined && !numbersEqual(svgParallax, part.parallax)) {
+        errors.push(
+          `${prefix}: root data-parallax="${svgParallaxRaw}" must match catalog parallax ${part.parallax}`,
+        );
+      }
+    }
+    if (
+      (part.layer === 'sky' || part.layer === 'light-atmosphere') &&
+      part.lighting === undefined
+    ) {
+      errors.push(`${prefix}: catalog lighting is required for layer "${part.layer}"`);
+    }
+  } else {
+    if (svgLayer !== undefined) {
+      errors.push(`${prefix}: non-layer part must not declare root data-layer="${svgLayer}"`);
+    }
+    if (svgParallaxRaw !== undefined) {
+      errors.push(
+        `${prefix}: non-layer part must not declare root data-parallax="${svgParallaxRaw}"`,
+      );
+    }
+  }
+  if (part.lighting !== undefined) {
+    if (svgLighting === undefined) {
+      errors.push(`${prefix}: <svg> root must declare data-lighting="${part.lighting}"`);
+    } else if (svgLighting !== part.lighting) {
+      errors.push(
+        `${prefix}: root data-lighting="${svgLighting}" must match catalog lighting "${part.lighting}"`,
+      );
+    }
+  } else if (svgLighting !== undefined) {
+    errors.push(
+      `${prefix}: root data-lighting="${svgLighting}" is not declared in the kit catalog`,
+    );
+  }
+
+  return errors;
+}
+
 /** Verifies the required --art-* token groups, registered properties and WCAG contrast pairs. */
 export const artTokensCheck: AssetCheck = {
   name: 'art-tokens',
@@ -1051,11 +1546,138 @@ export const licensesCheck: AssetCheck = {
   },
 };
 
-/** Default contract: app/art tokens, reference plates, manifest, icons, fonts and OFL licenses. */
+/** Validates the modular kit catalog, SVG masters, rigs/layers, canonical form and gallery freshness. */
+export const kitCheck: AssetCheck = {
+  name: 'art-kit',
+  run(root) {
+    const errors: string[] = [];
+    const manifestText = readText(join(root, KIT_MANIFEST_PATH));
+    if (manifestText === undefined) {
+      return [`missing kit catalog ${KIT_MANIFEST_PATH}`];
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(manifestText);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      return [`kit catalog ${KIT_MANIFEST_PATH} is not valid JSON (${detail})`];
+    }
+    const validated = KitManifestSchema.safeParse(parsed);
+    if (!validated.success) {
+      return formatKitIssues(validated.error).map(
+        (issue) => `kit catalog ${KIT_MANIFEST_PATH}: ${issue}`,
+      );
+    }
+    const manifest: KitManifest = validated.data;
+
+    for (const requiredId of REQUIRED_KIT_PART_IDS) {
+      if (!manifest.parts.some((part) => part.id === requiredId)) {
+        errors.push(`kit catalog ${KIT_MANIFEST_PATH}: missing required kit part "${requiredId}"`);
+      }
+    }
+    for (const part of manifest.parts) {
+      if (!REQUIRED_KIT_PART_IDS.includes(part.id)) {
+        errors.push(
+          `kit catalog ${KIT_MANIFEST_PATH}: unexpected kit part "${part.id}" (not in required inventory)`,
+        );
+      }
+    }
+
+    const artCss = readText(join(root, ART_TOKENS_PATH));
+    const tokens = artCss === undefined ? undefined : parseTokenValues(artCss);
+    if (artCss === undefined) {
+      errors.push(
+        `cannot verify kit SVG token fallbacks: missing art token source ${ART_TOKENS_PATH}`,
+      );
+    }
+
+    const kitDir = join(root, KIT_ROOT);
+    const catalogFiles = new Set<string>();
+    let totalBytes = 0;
+    for (const part of manifest.parts) {
+      const prefix = `kit part "${part.id}" (${part.file})`;
+      catalogFiles.add(part.file);
+
+      const expectedDirectory = KIT_KIND_DIRS[part.kind];
+      const expectedPrefix = KIT_KIND_PREFIXES[part.kind];
+      if (!part.id.startsWith(expectedPrefix)) {
+        errors.push(`${prefix}: id must start with "${expectedPrefix}" for kind "${part.kind}"`);
+      }
+      const expectedFile = `${expectedDirectory}/${part.id}.svg`;
+      if (part.file !== expectedFile) {
+        errors.push(
+          `${prefix}: catalog file must be "${expectedFile}" for kind "${part.kind}" and id "${part.id}"`,
+        );
+      }
+
+      const source = readText(join(kitDir, ...part.file.split('/')));
+      if (source === undefined) {
+        errors.push(`${prefix}: missing kit SVG file`);
+      } else {
+        totalBytes += Buffer.byteLength(source, 'utf8');
+        errors.push(...validateKitPart(part, part.file, source, tokens));
+        try {
+          const canonical = optimizeSvgSource(source, part.file);
+          if (canonical !== source) {
+            errors.push(
+              `${prefix}: kit SVG is not in canonical optimizer form (run pnpm optimize:assets)`,
+            );
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          errors.push(`${prefix}: cannot verify canonical optimizer form (${message})`);
+        }
+      }
+    }
+
+    if (totalBytes > KIT_SOURCE_MAX_BYTES) {
+      errors.push(
+        `kit SVG source total ${totalBytes} bytes exceeds the 2 MB budget (${KIT_SOURCE_MAX_BYTES})`,
+      );
+    }
+
+    const diskFiles: string[] = [];
+    walkKitSvgFiles(kitDir, '', diskFiles);
+    for (const diskFile of diskFiles.toSorted((left, right) => left.localeCompare(right, 'en'))) {
+      if (!catalogFiles.has(diskFile)) {
+        errors.push(
+          `orphan kit SVG "${KIT_ROOT}/${diskFile}" is not referenced by ${KIT_MANIFEST_PATH}`,
+        );
+      }
+    }
+
+    try {
+      const expectedGallery = buildKitGallery(root);
+      const expectedByPath = new Map(
+        expectedGallery.files.map((file) => [file.path, file.contents]),
+      );
+      for (const galleryPath of KIT_GALLERY_FILES) {
+        const actual = readText(join(root, galleryPath));
+        if (actual === undefined) {
+          errors.push(`missing generated gallery file ${galleryPath} (run pnpm gallery:assets)`);
+          continue;
+        }
+        const expectedContent = expectedByPath.get(galleryPath);
+        if (expectedContent !== undefined && actual !== expectedContent) {
+          errors.push(`stale generated gallery file ${galleryPath} (run pnpm gallery:assets)`);
+        }
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`cannot verify gallery freshness: ${message}`);
+    }
+
+    return errors;
+  },
+};
+
+/** Default contract: app/art tokens, reference plates, kit, manifest, icons, fonts and OFL licenses. */
 export const DEFAULT_CHECKS: readonly AssetCheck[] = [
   tokensCheck,
   artTokensCheck,
   artPlatesCheck,
+  kitCheck,
   manifestCheck,
   iconsCheck,
   fontsCheck,
