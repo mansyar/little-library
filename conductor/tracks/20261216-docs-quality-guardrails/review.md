@@ -136,7 +136,7 @@ Confirmed unchanged versus base: app runtime source/styles/assets, deployment/wo
 
 ## Doc sync
 
-`pending` — to be updated after the review fixes.
+`none` — post-review sync confirmed the review fixes only corrected behavior to match documented contracts; no `spec.md`, `tech-stack.md`, `product.md`, or `product-guidelines.md` update was needed.
 
 ## History
 
