@@ -27,13 +27,14 @@ commands:
   format: "pnpm format:check"
   typecheck: "pnpm check"
   validate_content: "pnpm validate:content"
+  check_docs: "pnpm check:docs"
   build: "pnpm build"
   verify_phase: "pnpm verify"
 coverage:
   gate: 80
   scope: "new-code"
 verification:
-  layers: ["static", "unit", "asset", "content", "e2e", "a11y", "visual"]
+  layers: ["static", "unit", "asset", "content", "docs", "e2e", "a11y", "visual"]
   retry: 2
   manual_exceptions: ["real iPad Safari QA", "Cloudflare Workers Builds project/domain dashboard setup", "final art and narration voice approval"]
 git:
@@ -114,6 +115,9 @@ pnpm gallery:assets
 # Validate story book manifests, manuscript cross-checks and optional narration manifests
 pnpm validate:content
 
+# Check internal Markdown file links and heading anchors offline (excludes node_modules/, coverage/, dist/, .conductor/, conductor/archive/, conductor/tracks/)
+pnpm check:docs
+
 # Browser checks
 pnpm test:e2e        # Playwright E2E + axe on Chromium and WebKit
 pnpm test:visual     # deterministic frame snapshots on Chromium
@@ -140,7 +144,7 @@ pnpm verify
 | Tier | Command | Contains | When |
 | --- | --- | --- | --- |
 | Inner loop | targeted scripts (`pnpm test:watch`, filtered unit/E2E/visual runs) | only what is being edited | continuously while working |
-| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm validate:content` → `pnpm build` | every phase, no exceptions |
+| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm validate:content` → `pnpm check:docs` → `pnpm build` | every phase, no exceptions |
 | Track / PR gate | `pnpm verify:full` | `pnpm verify` + `pnpm test:e2e` + `pnpm test:visual` | UI, scene, audio or asset phases; primary runs it before opening the PR; reviewer relies on its results |
 
 - The fast phase gate is designed to finish in seconds on a small storybook. The heavier browser and visual layers are reserved for the phases that can break them and for the full track gate, so logic, tooling and documentation phases stay quick.
@@ -188,6 +192,7 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 - **Unit (Vitest):** manifest and Zod schema validation, cue/timing helpers, `AudioController` state logic, path/motion utilities, asset validators.
 - **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the production art kit (`art-kit` check: strict catalog, exact 32-part inventory, naming/layer/file consistency, no missing/extra/orphan SVGs, SVG safety/tokens/budgets, pivot/ground/expression cross-checks, layer bleed viewBox/`data-layer`/`data-parallax`/`data-lighting`, canonical optimizer form and generated gallery freshness), the manifest, icons, fonts and license files. It is pure Node and needs no Python environment. `pnpm optimize:assets` canonicalizes kit SVGs in place (all-or-nothing, idempotent, LF; `pnpm optimize:assets:check` is non-write), and `pnpm gallery:assets` regenerates the docs-only `docs/art/gallery/**` from `kit.json` + kit SVGs.
 - **Content:** `pnpm validate:content` checks `stories/*/book.json` against strict Zod book schemas, semantic rules and its sibling `manuscript.md`, and validates optional/explicit `narration.json` cross-checks including clip files under `public/audio/<story-id>/`. It is deterministic, offline, pure Node/TypeScript, and the contract is documented in [docs/content-schema.md](../docs/content-schema.md).
+- **Docs:** `pnpm check:docs` is a deterministic, offline Node/TypeScript checker under `tools/docs/` that scans in-scope repository Markdown (excluding `node_modules/`, `coverage/`, `dist/`, `.conductor/`, `conductor/archive/` and `conductor/tracks/`) for broken internal file links and `#fragment` heading anchors. It ignores external URLs and code blocks/spans; spelling and external-link checking are out of scope. Tool details are in [tools/docs/README.md](../tools/docs/README.md).
 - **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load. Asset specs also render the five docs-only reference plates and every art-kit SVG plus the offline `file://` docs gallery in both engines, checking clean consoles, no external requests or failed local loads, visible non-zero bounds, gallery coverage/metadata/expression controls/keyboard search-filters and non-shipping of kit/gallery assets from `dist/` and `sw.js`.
 - **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior. Zero critical or serious violations.
 - **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every page and key interaction state.
@@ -202,6 +207,7 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 | unit | `pnpm test:coverage` (inside `pnpm verify`) | yes — every phase |
 | asset | `pnpm validate:assets` (inside `pnpm verify`) | yes — every phase |
 | content | `pnpm validate:content` (inside `pnpm verify`) | yes — every phase |
+| docs | `pnpm check:docs` (inside `pnpm verify`) | yes — every phase |
 | e2e | `pnpm test:e2e` | yes — UI/scene/audio/asset phases and `pnpm verify:full` before PR |
 | a11y | `pnpm test:e2e` (axe assertions included) | yes — same as E2E |
 | visual | `pnpm test:visual` | yes — visual/scene phases and `pnpm verify:full` before PR |
@@ -222,7 +228,7 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 - Every acceptance criterion has a test or a documented evidence artifact.
 - No new Critical or High review findings remain. Medium findings are fixed or tracked as GitHub issues (see Review policy); Low findings are grouped at most five per review.
 - For UI/scene phases: E2E, axe and visual layers pass, console is clean, and refreshed screenshots are attached for review.
-- **Known docs debt:** automatic Markdown link and spelling checks are **not** wired into `pnpm verify`; changed docs require a manual link check recorded in phase evidence.
+- **Docs check:** automatic internal Markdown link and heading-anchor checks are wired into `pnpm verify` via `pnpm check:docs` for in-scope Markdown; spelling and external URL checking remain out of scope/manual.
 
 ### Evidence
 
@@ -262,6 +268,7 @@ Before a phase is accepted:
 - [ ] Format check, lint and typecheck pass
 - [ ] `pnpm validate:assets` passes
 - [ ] `pnpm validate:content` passes
+- [ ] `pnpm check:docs` passes
 - [ ] Build passes
 - [ ] E2E + axe (Chromium + WebKit) and visual frames pass for UI/scene/audio/asset phases
 - [ ] Code follows the applicable `conductor/code_styleguides/`
