@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-pond",
+  "title": "The Fixture Pond",
+  "subtitle": "A Tiny Test Story",
+  "credit": "A synthetic fixture story for Little Library tests.",
+  "language": "en-US",
+  "source": {
+    "fable": "Original test fixture",
+    "attribution": "Created for Little Library schema tests.",
+    "publicDomain": true
+  },
+  "narration": {
+    "manifest": "narration.json"
+  },
+  "pages": [
+    {
+      "kind": "cover",
+      "id": "cover",
+      "sceneKey": "fixture-pond-cover",
+      "readAloud": "The Fixture Pond. A Tiny Test Story. A synthetic fixture story for Little Library tests.",
+      "title": "The Fixture Pond",
+      "tagline": "A Tiny Test Story",
+      "credit": "A synthetic fixture story for Little Library tests."
+    },
+    {
+      "kind": "story",
+      "id": "page-1",
+      "sceneKey": "fixture-pond-page-1",
+      "readAloud": "Pip the duck waddled down to the quiet, sparkling pond early one morning.",
+      "tapMoment": {
+        "id": "page-1-tap",
+        "cue": "A small lily pad floats beside the tall green reeds.",
+        "response": "The lily pad bobs gently on the water.",
+        "caption": "The lily pad bobs!",
+        "accessibleLabel": "Lily pad by the pond"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-2",
+      "sceneKey": "fixture-pond-page-1",
+      "readAloud": "Pip splashed both orange feet and sent bright ripples dancing across the cool water.",
+      "tapMoment": {
+        "id": "page-2-tap",
+        "cue": "A bright dragonfly hovers above the sparkling water.",
+        "response": "It zips in a quick circle and returns.",
+        "caption": "A dragonfly zips by!",
+        "accessibleLabel": "Dragonfly above the pond"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-3",
+      "sceneKey": "fixture-pond-page-3",
+      "readAloud": "A little frog named Fred hopped onto a lily pad and waved hello.",
+      "tapMoment": {
+        "id": "page-3-tap",
+        "cue": "A round green frog sits on a wide lily pad.",
+        "response": "The frog lifts one foot and waves hello.",
+        "caption": "Fred the frog waves hello!",
+        "accessibleLabel": "Fred the frog on the lily pad"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-4",
+      "sceneKey": "fixture-pond-page-4",
+      "readAloud": "Fred showed Pip how to leap high over the tall green reeds.",
+      "tapMoment": {
+        "id": "page-4-tap",
+        "cue": "A clump of tall green reeds sways beside the bank.",
+        "response": "The reeds bend and rustle in a soft breeze.",
+        "caption": "The tall reeds sway!",
+        "accessibleLabel": "Tall green reeds by the bank"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-5",
+      "sceneKey": "fixture-pond-page-5",
+      "readAloud": "Pip tried one small hop, wobbled, and sat down with a soft plop.",
+      "tapMoment": {
+        "id": "page-5-tap",
+        "cue": "A smooth gray stone rests at the edge of the pond.",
+        "response": "A tiny splash rings out around the stone.",
+        "caption": "Plop goes the stone!",
+        "accessibleLabel": "Smooth stone at the pond edge"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-6",
+      "sceneKey": "fixture-pond-page-6",
+      "readAloud": "Fred laughed kindly and said that trying something new takes brave, steady practice.",
+      "tapMoment": {
+        "id": "page-6-tap",
+        "cue": "A white water lily opens its petals near the bank.",
+        "response": "The water lily blooms a little wider.",
+        "caption": "The water lily opens!",
+        "accessibleLabel": "White water lily near the bank"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-7",
+      "sceneKey": "fixture-pond-page-7",
+      "readAloud": "So Pip practiced every hop until the two friends crossed the whole pond together.",
+      "tapMoment": {
+        "id": "page-7-tap",
+        "cue": "Two small minnows swim in a sunny patch of water.",
+        "response": "The minnows loop around each other and dart away.",
+        "caption": "The minnows swim together!",
+        "accessibleLabel": "Two minnows in the pond"
+      }
+    },
+    {
+      "kind": "story",
+      "id": "page-8",
+      "sceneKey": "fixture-pond-page-8",
+      "readAloud": "Under the warm evening sky they promised to keep practicing and cheering for each other.",
+      "tapMoment": {
+        "id": "page-8-tap",
+        "cue": "A warm orange sun sets slowly behind the willow tree.",
+        "response": "The last sunbeam fades and a soft glow fills the sky.",
+        "caption": "The sun sets over the pond!",
+        "accessibleLabel": "Warm sunset behind the willow tree"
+      }
+    },
+    {
+      "kind": "end",
+      "id": "end",
+      "sceneKey": "fixture-pond-end",
+      "readAloud": "The pond grew quiet as the first stars appeared above the water. Small steps and kind friends make every practice brighter.",
+      "moral": "Small steps and kind friends make every practice brighter."
+    }
+  ]
+}
