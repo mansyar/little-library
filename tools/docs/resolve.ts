@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { isAbsolute, posix, relative, resolve } from 'node:path';
+import { isAbsolute, posix, relative, resolve, sep } from 'node:path';
 
 export type ParsedLinkTarget =
   | { readonly kind: 'external' }
@@ -111,7 +111,11 @@ export function validateLink(
 
   const absoluteTarget = resolve(root, parsed.path);
   const relativeTarget = relative(root, absoluteTarget);
-  if (relativeTarget.startsWith('..') || isAbsolute(relativeTarget)) {
+  if (
+    relativeTarget === '..' ||
+    relativeTarget.startsWith(`..${sep}`) ||
+    isAbsolute(relativeTarget)
+  ) {
     return {
       checked: true,
       message: `link target "${rawTarget}" resolves outside the repository root`,

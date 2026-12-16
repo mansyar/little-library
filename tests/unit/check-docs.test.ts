@@ -417,6 +417,17 @@ describe('docs checker failures', () => {
     ]);
   });
 
+  it('allows in-root filenames whose first segment starts with two dots', () => {
+    const root = createRoot();
+    writeFile(root, 'index.md', '# Links\n\n[odd name](..notes.md)\n');
+    writeFile(root, '..notes.md', '# Notes\n');
+
+    const result = runDocsCheck(root);
+    expect(result.ok).toBe(true);
+    expect(result.linksChecked).toBe(1);
+    expect(result.issues).toEqual([]);
+  });
+
   it('reports malformed links, empty targets, bad encodings, escapes, and malformed references', () => {
     const root = createRoot();
     writeFile(
