@@ -97,3 +97,16 @@
 - [x] **P4.T2: Synchronize docs for the production slice and reusable scene pattern** - covers: FR-9, NFR-7
   - [x] **P4.T2.1:** Update `docs/reader-shell.md`, `docs/art/art-kit.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `README.md` and `conductor/tech-stack.md` to describe the production Page 3 slice, any added kit parts, inline delivery, rig/motion hooks and placeholder status of other pages.
   - [x] **P4.T2.2:** Update docs cross-references and generated docs/gallery references affected by the production scene architecture.
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3.
+- **Depends on:** Phase 4
+- **Covers:** F1, F2, F3
+- **Touches:** `src/lib/art/**`, `src/lib/reader/production-rig.ts`, `src/components/reader/**`, `src/styles/reader.css`, `tools/assets/**`, `package.json`, `index.html`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `docs/art/art-kit.md`, `docs/art/fidelity-checklist.md`, `docs/reader-shell.md`, `conductor/tech-stack.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 - restore `drifting-petals-high` rig groups and add scene-aware rig selector coverage** - covers: F1
+- [ ] **R1.T2: Resolve F2 - define the animated-group budget metric accurately and restrict `will-change` to active rig groups** - covers: F2
+- [ ] **R1.T3: Resolve F3 - commit a deterministic inline-scene generator, wire its script/check and document regeneration** - covers: F3
