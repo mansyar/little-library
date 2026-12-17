@@ -5,7 +5,7 @@
 - Date: `2026-12-17`
 - Branch: `t3/conductor-hygiene-cleanup`
 - Base: `c0b64db16d99708315be37b5b46f2c769b07a856`
-- Head: `1b39a474421fefb497f45cf880634474f8546c94` (task commits; this evidence file is committed separately)
+- Head: `6d9c33476c536d935ea874a17a67f9e05e3bbf3f` (squashed phase commit)
 - Result: `verified`
 
 ## Commands
@@ -47,3 +47,13 @@
 - No plan/spec/metadata/tracks/index/product docs/root review/root pr files were edited; the archived scaffold `pr.md` is explicitly in Touches.
 - `conductor-status --doctor` still reports two `host_opencode` errors: `.opencode/agents/conductor-phase.md` contains the `PROJECT COMMANDS` marker block and `.opencode/agents/conductor-reviewer.md` contains the `PROJECT CHECKS` marker block (`fix: Re-run conductor-setup to fill shell allowlist`). These were left intact because the brief explicitly requires copying the canonical templates verbatim with no project-specific edits; filling the allowlists would make the files diverge from the canonical assets. The remaining archived-track drift is the documented scaffold pre-remote/no-PR exception.
 - The first `pnpm verify` failure was a real formatting gate conflict resolved via the `.oxfmtrc.json` deviation; the second failure was an unrelated transient Vite SSR dep-cache rename race and passed on immediate rerun with no further changes.
+
+## Primary verification
+
+- Date: `2026-12-17`
+- Checkpoint: `6d9c33476c536d935ea874a17a67f9e05e3bbf3f`
+- Command: `pnpm verify`
+- Exit code: `0`
+- Result: pass — `oxfmt --check .` (184 files), `oxlint .` (pre-existing warnings only), `svelte-check` (0 errors, 0 warnings), `vitest run --coverage` (28 files / 462 tests passed; 95.51% statements, 90.01% branches, 98.22% functions, 95.57% lines), `validate-assets` (8/8), `validate-books` (1 story), `check-docs` (29 files / 192 links / 0 issues), and `vite build` + PWA precache (14 entries) all passed.
+- Independent checks: SHA-256 of `.opencode/agents/conductor-phase.md` and `.opencode/agents/conductor-reviewer.md` each match the canonical `conductor-setup` assets; `conductor-status --doctor` reports no missing host agent files and no reader-shell verdict warning (`review_verdict: PASS`), with remaining errors being the documented scaffold legacy drift and the two verbatim-template marker-block notices; diff from phase base touches only the scoped files plus the accepted `.oxfmtrc.json` ignore deviation.
+- Accepted deviation: `.oxfmtrc.json` adds `.opencode/**` to `ignorePatterns` so the verbatim canonical templates pass `pnpm format:check` without editing them.

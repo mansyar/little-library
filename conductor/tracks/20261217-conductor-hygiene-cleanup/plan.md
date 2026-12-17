@@ -14,11 +14,14 @@
 - **Covers:** FR-1, FR-2, FR-3, NFR-1, NFR-2, AC-1, AC-2, AC-3, AC-4
 - **Touches:** `.opencode/agents/**`, `conductor/archive/20261216-reader-shell/review.md`, `conductor/archive/20261215-scaffold-pwa-foundation/pr.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 6d9c334
+- **Evidence:** conductor/tracks/20261217-conductor-hygiene-cleanup/verification/phase-1.md
 
-- [ ] **P1.T1: Restore the OpenCode Conductor agent definitions** - covers: FR-1
-  - [ ] **P1.T1.1:** Create `.opencode/agents/` and copy the canonical `conductor-phase.md` and `conductor-reviewer.md` templates from the `conductor-setup` skill assets.
-  - [ ] **P1.T1.2:** Ensure the copied files preserve the canonical Conductor v2 OpenCode frontmatter/permission content and contain no local secret or machine-specific path leakage.
-- [ ] **P1.T2: Reconcile archived review formatting and scaffold legacy no-PR documentation** - covers: FR-2, FR-3
-  - [ ] **P1.T2.1:** Edit the reader-shell review's verdict line to exact `- **Verdict:** PASS` and move the round-1 history to a separate bullet while preserving the historical wording.
-  - [ ] **P1.T2.2:** Add the pre-remote/no-PR exception note to the scaffold archive `pr.md` without changing metadata or fabricating `pr_url`.
+- [x] **P1.T1: Restore the OpenCode Conductor agent definitions** - covers: FR-1
+  - [x] **P1.T1.1:** Create `.opencode/agents/` and copy the canonical `conductor-phase.md` and `conductor-reviewer.md` templates from the `conductor-setup` skill assets.
+  - [x] **P1.T1.2:** Ensure the copied files preserve the canonical Conductor v2 OpenCode frontmatter/permission content and contain no local secret or machine-specific path leakage.
+- [x] **P1.T2: Reconcile archived review formatting and scaffold legacy no-PR documentation** - covers: FR-2, FR-3
+  - [x] **P1.T2.1:** Edit the reader-shell review's verdict line to exact `- **Verdict:** PASS` and move the round-1 history to a separate bullet while preserving the historical wording.
+  - [x] **P1.T2.2:** Add the pre-remote/no-PR exception note to the scaffold archive `pr.md` without changing metadata or fabricating `pr_url`.
