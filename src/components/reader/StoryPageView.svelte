@@ -51,12 +51,15 @@
     UNAVAILABLE_NARRATION_CONTROLS,
     buildReadAlongTokens,
     formatPageIndicator,
+    getProductionHotspotAnchor,
+    getProductionStageScene,
     getStoryPageNavigation,
     resolveHotspot,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
+  import ProductionStoryStage from './ProductionStoryStage.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import TapHotspot from './TapHotspot.svelte';
@@ -104,6 +107,8 @@
   );
   const hotspot = $derived(resolveHotspot(page));
   const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
+  const productionScene = $derived(getProductionStageScene(story.id, page.id));
+  const productionHotspotAnchor = $derived(getProductionHotspotAnchor(story.id, page.id));
 
   $effect(() => {
     // Invalidate pending microtask announcements when the page changes.
@@ -124,10 +129,20 @@
 
 <section
   class="reader-view story-view"
+  class:story-view--production={productionScene !== null}
   aria-label={UI_STRINGS.storyPage.regionLabel(story.title, indicator)}
 >
-  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
-    <ReaderStage variant={pageNumber} />
+  <div
+    class="reader-stage"
+    data-reader-stage
+    data-production-stage={productionScene !== null ? 'true' : 'false'}
+    use:stageParallax={{ calm }}
+  >
+    {#if productionScene !== null}
+      <ProductionStoryStage storyId={story.id} pageId={page.id} {calm} />
+    {:else}
+      <ReaderStage variant={pageNumber} />
+    {/if}
   </div>
   <div class="reader-overlay reader-overlay--story">
     <header class="reader-topbar">
@@ -176,7 +191,14 @@
   </div>
   {#if hotspot !== null && captionId !== null}
     {#key hotspot.pageId}
-      <TapHotspot {hotspot} {captionId} {calm} {soundEnabled} onAnnounce={announceCaption} />
+      <TapHotspot
+        {hotspot}
+        {captionId}
+        {calm}
+        {soundEnabled}
+        productionAnchor={productionHotspotAnchor}
+        onAnnounce={announceCaption}
+      />
     {/key}
   {/if}
 </section>

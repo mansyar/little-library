@@ -1,0 +1,299 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import type { Component } from 'svelte';
+import { createServer, type ViteDevServer } from 'vite';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PARALLAX_LAYERS } from '../../src/lib/motion/index.ts';
+import { getProductionScene } from '../../src/lib/art/index.ts';
+import {
+  IDLE_AUDIO_SNAPSHOT,
+  LIBRARY_STORIES,
+  adaptProductionSceneForReader,
+  findStoryNarration,
+  getPageSentences,
+  getProductionHotspotAnchor,
+  getProductionHotspotPreset,
+  getProductionStageScene,
+  getStoryPage,
+  getStoryPageNavigation,
+  type NarrationControlsView,
+} from '../../src/lib/reader/index.ts';
+import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
+
+const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8');
+
+function textContent(markup: string): string {
+  return markup.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '');
+}
+
+describe('reader production scene adapter and hotspot anchor', () => {
+  it('resolves only the Page 3 production scene and keeps every other page on the placeholder', () => {
+    const scene = getProductionStageScene('tortoise-and-hare', 'page-3');
+    expect(scene).not.toBeNull();
+    expect(scene).toBe(getProductionStageScene('tortoise-and-hare', 'page-3'));
+    expect(scene?.sceneKey).toBe('tortoise-and-hare-page-3');
+    expect(scene?.storyId).toBe('tortoise-and-hare');
+    expect(scene?.pageId).toBe('page-3');
+    expect(scene?.kitId).toBe('tortoise-and-hare');
+    expect(scene?.lighting).toBe('midday');
+    expect(scene?.viewBox).toBe('0 0 1600 1000');
+
+    for (const [storyId, pageId] of [
+      ['tortoise-and-hare', 'page-1'],
+      ['tortoise-and-hare', 'page-2'],
+      ['tortoise-and-hare', 'page-4'],
+      ['tortoise-and-hare', 'page-8'],
+      ['tortoise-and-hare', 'cover'],
+      ['unknown-story', 'page-3'],
+      ['', 'page-3'],
+    ] as const) {
+      expect(getProductionStageScene(storyId, pageId)).toBeNull();
+    }
+  });
+
+  it('adapts layer parallax names, ambient drift, decorative semantics and pivots without rasters', () => {
+    const scene = getProductionStageScene('tortoise-and-hare', 'page-3');
+    expect(scene).not.toBeNull();
+    if (scene === null) return;
+
+    expect(scene.svg.startsWith('<svg class="production-scene-art"')).toBe(true);
+    expect(scene.svg).toContain('preserveAspectRatio="xMidYMid slice"');
+    expect(scene.svg).toContain('aria-hidden="true"');
+    expect(scene.svg).toContain('focusable="false"');
+    expect(scene.svg).toContain('data-production-scene="tortoise-and-hare-page-3"');
+    expect(scene.svg).toContain('role="presentation"');
+    const rootTag = scene.svg.slice(0, scene.svg.indexOf('>') + 1);
+    expect(rootTag).not.toContain('role="img"');
+    expect(scene.svg).toContain('viewBox="0 0 1600 1000"');
+
+    expect(scene.layers.map((layer) => layer.layer)).toEqual([...PARALLAX_LAYERS]);
+    for (const layer of scene.layers) {
+      expect(scene.svg).toContain(
+        `data-scene-layer="${layer.layer}" data-layer="${layer.layer}" data-parallax="${layer.layer}"`,
+      );
+      expect(scene.svg).not.toContain(`data-parallax="${layer.parallax}"`);
+    }
+    expect(scene.svg).toContain('<g data-ambient-drift data-scene-placement="light-midday"');
+    expect(scene.svg.match(/data-ambient-drift/g)).toHaveLength(1);
+
+    expect(scene.svg).toContain('data-rig-group="daisy-patch:bloom-center"');
+    expect(scene.svg).toMatch(
+      /<g[^>]*data-rig-group="daisy-patch:bloom-center"[^>]*style="transform-box: view-box; transform-origin: 150px 82px"/,
+    );
+    expect(scene.svg).toMatch(
+      /<g[^>]*data-rig-group="hare:head"[^>]*style="transform-box: view-box; transform-origin: 170px 160px"/,
+    );
+
+    expect(scene.svg).not.toMatch(/<text[\s>]/i);
+    expect(scene.svg).not.toMatch(/<image[\s>]/i);
+    expect(scene.svg).not.toMatch(/<script[\s>]/i);
+    expect(scene.svg).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(scene.svg.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')).not.toMatch(
+      /https?:\/\//i,
+    );
+    expect(scene.svg).not.toContain('data:image');
+    expect(scene.metrics.animatedGroupCount).toBe(6);
+    expect(scene.metrics.elementCount).toBeLessThanOrEqual(1500);
+  });
+
+  it('throws when adapting malformed production scene markup', () => {
+    const raw = getProductionScene('tortoise-and-hare-page-3');
+    expect(raw).toBeDefined();
+    if (raw === undefined) return;
+    expect(() => adaptProductionSceneForReader({ ...raw, svg: '<div></div>' })).toThrow(/svg root/);
+    expect(() =>
+      adaptProductionSceneForReader({
+        ...raw,
+        svg: raw.svg.replace('data-scene-layer="sky"', 'data-scene-layer="missing"'),
+      }),
+    ).toThrow(/reader parallax hook/);
+  });
+
+  it('re-anchors the Page 3 daisy hotspot to the composed production placement within the safe zone', () => {
+    const anchor = getProductionHotspotAnchor('tortoise-and-hare', 'page-3');
+    expect(anchor).not.toBeNull();
+    if (anchor === null) return;
+    expect(anchor).toBe(getProductionHotspotAnchor('tortoise-and-hare', 'page-3'));
+    expect(anchor.pageId).toBe('page-3');
+    expect(anchor.placementId).toBe('daisy-patch');
+    expect(anchor.selector).toBe('[data-scene-placement="daisy-patch"]');
+    expect(anchor.label).toBe('Three-daisy patch');
+    expect(anchor.position).toEqual({ x: 1000, y: 760 });
+    expect(anchor.safeZone).toEqual({ height: 1000, width: 1600, x: 120, y: 0 });
+    expect(anchor.preset).toBe(getProductionHotspotPreset('tortoise-and-hare', 'page-3'));
+    expect(anchor.preset.position).toEqual({ x: 1000, y: 760 });
+    expect(anchor.preset.visualKey).toBe('daisy-sway-petals');
+    expect(anchor.preset.cueClassName).toBe('hotspot-cue hotspot-cue--page-3');
+    expect(anchor.preset.calm.kind).toBe('static');
+
+    expect(getProductionHotspotAnchor('tortoise-and-hare', 'page-1')).toBeNull();
+    expect(getProductionHotspotPreset('tortoise-and-hare', 'page-4')).toBeNull();
+    expect(getProductionHotspotAnchor('unknown-story', 'page-3')).toBeNull();
+  });
+});
+
+describe('production Story Page 3 reader rendering', () => {
+  let vite: ViteDevServer;
+  let renderView: (typeof import('svelte/server'))['render'];
+  let StoryPageView: Component<Record<string, unknown>>;
+
+  beforeAll(async () => {
+    vite = await createServer({
+      configFile: false,
+      appType: 'custom',
+      logLevel: 'silent',
+      plugins: [svelte()],
+      server: { middlewareMode: true },
+    });
+    StoryPageView = (
+      (await vite.ssrLoadModule('/src/components/reader/StoryPageView.svelte')) as {
+        default: Component<Record<string, unknown>>;
+      }
+    ).default;
+    const serverModule = (await vite.ssrLoadModule('svelte/server')) as {
+      render: (typeof import('svelte/server'))['render'];
+    };
+    renderView = serverModule.render;
+  }, 30_000);
+
+  afterAll(async () => {
+    await vite?.close();
+  });
+
+  it('renders the production stage only on Page 3 while preserving overlay copy and hotspot contracts', () => {
+    const [story] = LIBRARY_STORIES;
+    expect(story).toBeDefined();
+    if (story === undefined) return;
+    const page3 = getStoryPage(story.manifest, 3);
+    expect(page3).toBeDefined();
+    if (page3 === undefined) return;
+
+    const body = renderView(StoryPageView, {
+      props: { page: page3, pageNumber: 3, story },
+    }).body;
+
+    expect(body).toContain('class="reader-view story-view story-view--production"');
+    expect(body).toContain('data-production-stage="true"');
+    expect(body).toContain('class="production-scene"');
+    expect(body).toContain('data-production-scene="tortoise-and-hare-page-3"');
+    expect(body).toContain('class="production-scene-art"');
+    expect(body).not.toContain('class="reader-stage-art"');
+    for (const layer of PARALLAX_LAYERS) {
+      expect(body).toContain(`data-layer="${layer}" data-parallax="${layer}"`);
+    }
+    expect(body).toContain('data-ambient-drift');
+    expect(body).toContain('data-rig-group="daisy-patch:bloom-center"');
+
+    expect(body).toContain('class="reader-body story-read-aloud"');
+    expect(textContent(body)).toContain(page3.readAloud);
+    expect(body).toContain('data-story-tap-caption');
+    expect(body).toContain(page3.tapMoment.caption);
+    expect(body).toContain('data-story-tap-status');
+    expect(body).toContain('aria-live="polite"');
+    expect(body).toContain('aria-atomic="true"');
+    expect(body).toContain(`aria-label="${page3.tapMoment.accessibleLabel}"`);
+    expect(body).toContain('aria-describedby="story-tap-caption-page-3"');
+    expect(body).toContain('data-hotspot-production="true"');
+    expect(body).toContain('data-hotspot-anchor="daisy-patch"');
+    expect(body).toContain('data-hotspot-visual="daisy-sway-petals"');
+    expect(body).toContain('data-hotspot-cue');
+    expect(body.match(/data-hotspot-button/g)).toHaveLength(1);
+    expect(body).not.toContain('data-hotspot-response');
+    expect(body).not.toMatch(/<text[\s>]/i);
+    expect(body.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')).not.toMatch(/https?:\/\//i);
+  });
+
+  it('keeps read-along highlights, narration controls and Back/Next navigation readable alongside the Page 3 hotspot', () => {
+    const [story] = LIBRARY_STORIES;
+    expect(story).toBeDefined();
+    if (story === undefined) return;
+    const page3 = getStoryPage(story.manifest, 3);
+    expect(page3).toBeDefined();
+    if (page3 === undefined) return;
+
+    const narration: NarrationControlsView = {
+      available: true,
+      onListen() {},
+      onReplay() {},
+      onToggleSound() {},
+      snapshot: { ...IDLE_AUDIO_SNAPSHOT, activePageId: 'page-3', state: 'playing' },
+    };
+    const narrationManifest = findStoryNarration(story.id);
+    expect(narrationManifest).not.toBeUndefined();
+    if (narrationManifest === undefined) return;
+    const sentences = getPageSentences(narrationManifest, page3.id);
+    const firstSentence = sentences[0];
+    const firstWord = firstSentence?.words[0]?.text ?? '';
+    expect(firstWord.length).toBeGreaterThan(0);
+    const navigation = getStoryPageNavigation(story.id, 3);
+    const body = renderView(StoryPageView, {
+      props: {
+        currentSentenceId: firstSentence?.id ?? null,
+        currentWordIndex: 0,
+        narration,
+        narrationSentences: sentences,
+        page: page3,
+        pageNumber: 3,
+        soundEnabled: true,
+        story,
+      },
+    }).body;
+
+    expect(body).toContain('story-read-aloud__word--active');
+    expect(body).toMatch(
+      new RegExp(
+        `story-read-aloud__word--active[^>]*>${firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`,
+      ),
+    );
+    expect(body).toContain(UI_STRINGS.narration.controlsLabel);
+    expect(body).toContain(UI_STRINGS.narration.pauseLabel);
+    expect(body).toContain(UI_STRINGS.narration.replayLabel);
+    expect(body).toContain(UI_STRINGS.narration.sound);
+    expect(body).toContain('reader-actions story-controls');
+    expect(body).toContain(`href="${navigation.back.href}"`);
+    expect(body).toContain(`href="${navigation.next.href}"`);
+    expect(body).toContain('data-story-tap-caption');
+    expect(body).toContain('data-story-tap-status');
+    expect(body).toContain('data-hotspot-button');
+    expect(body).toContain('data-hotspot-production="true"');
+    expect(body).not.toContain('disabled');
+  });
+
+  it('keeps placeholder stages and no production hotspot flag on the other story pages', () => {
+    const [story] = LIBRARY_STORIES;
+    if (story === undefined) return;
+    for (const pageNumber of [1, 2, 4] as const) {
+      const page = getStoryPage(story.manifest, pageNumber);
+      expect(page).toBeDefined();
+      if (page === undefined) continue;
+      const body = renderView(StoryPageView, {
+        props: { page, pageNumber, story },
+      }).body;
+      expect(body).toContain('data-production-stage="false"');
+      expect(body).toContain('reader-stage-art');
+      expect(body).toContain('data-layer="sky" data-parallax="sky"');
+      expect(body).toContain('data-ambient-drift');
+      expect(body).not.toContain('class="production-scene"');
+      expect(body).not.toContain('data-production-scene=');
+      expect(body).toContain('data-hotspot-production="false"');
+      expect(body).not.toContain('data-hotspot-anchor="daisy-patch"');
+      expect(body).toContain('class="reader-body story-read-aloud"');
+    }
+  });
+
+  it('keeps production overlay scrims and calm hot-spot overrides token-driven in reader CSS', () => {
+    expect(readerCss).toContain('.production-scene');
+    expect(readerCss).toContain('.production-scene > svg');
+    expect(readerCss).toContain('.story-view--production .reader-overlay--story');
+    expect(readerCss).toContain('.story-view--production .reader-topbar__cluster');
+    expect(readerCss).toContain('color-mix(in srgb, var(--art-ui-surface)');
+    expect(readerCss).toContain(".tap-hotspot-layer[data-hotspot-production='true']");
+    expect(readerCss).toContain('.hotspot-visual--production-daisies .hotspot-daisy__head');
+    expect(readerCss).toContain(
+      ".tap-hotspot-layer[data-hotspot-production='true'][data-hotspot-calm='true'] .hotspot-daisy__head",
+    );
+    expect(readerCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(readerCss).not.toMatch(/@import\s+url\(/i);
+  });
+});
