@@ -33,7 +33,7 @@ accessibility and production-scene specs; visual suite at 1280×800 (Chromium).
 | NFR-1 | Chromium + WebKit at tablet/phone viewports | E2E projects chromium+webkit; 1280×800 / 1024×768 / 390×844 loops in accessibility + production specs; final gate E2E 361 passed + 3 skipped across both browsers | pass |
 | NFR-2 | Zero serious/critical axe violations; focus, contrast, ≥64px targets | Accessibility spec: axe on every view (normal/calm), hotspot idle/responding/Sound-off states, focus order/style, titles, calm toggle, reduced motion; alignment test replicating production anchors | pass |
 | NFR-3 | Responsive crop/hotspot alignment, calm and reduced-motion behavior | Alignment test (cue/response over safe zone at 3 viewports), motion spec (hidden-tab suspend/resume, OS/runtime calm), reduced-motion test rewritten for production library art | pass |
-| NFR-4 | Visual baselines reviewed, not rubber-stamped | All 36 baselines read as images; 28 changed placeholder→production, Page-3 set byte-unchanged (id scoping alters no visuals); subsequent check run deterministic | pass |
+| NFR-4 | Visual baselines reviewed, not rubber-stamped | All 40 baselines read as images; 34 changed placeholder→production, Page-3 set byte-unchanged (id scoping alters no visuals); subsequent check run deterministic | pass |
 | NFR-5 | Per-scene/bundle/precache budgets enforced and measured | `deploy-artifacts.spec.ts` all-11-scenes budget test + aggregate guard; precache 14 entries unchanged; JS/CSS gzip tests | pass |
 
 ## Measured budgets
@@ -74,7 +74,7 @@ and by inspecting the library screenshot (sun/cover gradients render correctly).
 ## Evidence paths
 
 - `tests/e2e/reader-production-scene.spec.ts`, `tests/e2e/reader-accessibility.spec.ts`, `tests/e2e/deploy-artifacts.spec.ts`, `tests/e2e/art-kit.spec.ts`, `tests/e2e/reader-motion.spec.ts`
-- `tests/visual/reader-shell.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/*.png` (36 baselines)
+- `tests/visual/reader-shell.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/*.png` (40 baselines)
 - `src/lib/reader/production-scene.ts` (`scopeSceneSvgIds`, `getProductionStageScene`)
 
 ## Deviations

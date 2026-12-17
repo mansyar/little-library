@@ -385,30 +385,43 @@ async function readLayers(page: Page): Promise<Record<string, LayerMetric>> {
 }
 
 async function readAmbient(page: Page): Promise<AmbientSnapshot> {
-  return page.evaluate(() => {
-    const ignoredKeys = new Set(['offset', 'computedOffset', 'easing', 'composite']);
-    const nodes = [...document.querySelectorAll<Element>('.reader-stage [data-ambient-drift]')];
-    const allAnimations = nodes.flatMap((node) => Array.from(node.getAnimations()));
-    const running = allAnimations.filter((animation) => animation.playState === 'running');
-    const properties = new Set<string>();
-    for (const animation of running) {
-      const effect = animation.effect instanceof KeyframeEffect ? animation.effect : null;
-      for (const frame of effect?.getKeyframes() ?? []) {
-        for (const key of Object.keys(frame)) {
-          if (!ignoredKeys.has(key)) {
-            properties.add(key);
+  return page.evaluate(async () => {
+    const sample = () => {
+      const ignoredKeys = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+      const nodes = [...document.querySelectorAll<Element>('.reader-stage [data-ambient-drift]')];
+      const allAnimations = nodes.flatMap((node) => Array.from(node.getAnimations()));
+      const running = allAnimations.filter((animation) => animation.playState === 'running');
+      const properties = new Set<string>();
+      for (const animation of running) {
+        const effect = animation.effect instanceof KeyframeEffect ? animation.effect : null;
+        for (const frame of effect?.getKeyframes() ?? []) {
+          for (const key of Object.keys(frame)) {
+            if (!ignoredKeys.has(key)) {
+              properties.add(key);
+            }
           }
         }
       }
-    }
-    const first = nodes[0];
-    return {
-      nodeCount: nodes.length,
-      properties: [...properties],
-      runningCount: running.length,
-      totalAnimations: allAnimations.length,
-      transform: first === undefined ? 'none' : getComputedStyle(first).transform,
+      const first = nodes[0];
+      return {
+        nodeCount: nodes.length,
+        properties: [...properties],
+        runningCount: running.length,
+        totalAnimations: allAnimations.length,
+        transform: first === undefined ? 'none' : getComputedStyle(first).transform,
+      };
     };
+    let result = sample();
+    if (result.runningCount === 0) {
+      // A single zero sample can land in a gap before intermittent ambient
+      // animations start; confirm the zero ~300ms later before reporting it.
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 300));
+      const resampled = sample();
+      if (resampled.runningCount > 0) {
+        result = resampled;
+      }
+    }
+    return result;
   });
 }
 

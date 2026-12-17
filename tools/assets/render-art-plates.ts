@@ -207,7 +207,13 @@ function serveDist(root: string): Promise<{ server: Server; baseURL: string }> {
     );
   }
   const server = createServer((request: IncomingMessage, response: ServerResponse) => {
-    const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://127.0.0.1').pathname);
+    const rawPathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
+    let pathname = rawPathname;
+    try {
+      pathname = decodeURIComponent(rawPathname);
+    } catch {
+      // Malformed percent-encoding: fall back to the raw path (serves index).
+    }
     const relative = pathname.replace(/^\/+/, '');
     const candidate = relative.length === 0 ? indexPath : resolve(distDir, relative);
     const insideDist = candidate === distDir || candidate.startsWith(`${distDir}${sep}`);
@@ -436,7 +442,9 @@ export async function renderReviewRenders(root: string): Promise<string[]> {
     }
   } finally {
     await browser.close();
-    server.close();
+    await new Promise<void>((resolvePromise) => {
+      server.close(() => resolvePromise());
+    });
   }
 
   return written;
