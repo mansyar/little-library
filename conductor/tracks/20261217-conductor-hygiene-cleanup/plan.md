@@ -1,6 +1,6 @@
 # Restore Conductor host agent files and reconcile archived review/status documentation - Implementation Plan
 
-> **Branch:** `chore/20261217-conductor-hygiene-cleanup`
+> **Branch:** `t3/conductor-hygiene-cleanup`
 > **Base:** `main` @ `47fa5fb964844fe8de8a0df47d9bb86555098548`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.

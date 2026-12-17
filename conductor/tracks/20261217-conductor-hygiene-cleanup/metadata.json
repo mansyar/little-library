@@ -6,10 +6,10 @@
   "priority": "medium",
   "depends_on": [],
   "created_at": "2026-12-17T06:06:01.433Z",
-  "updated_at": "2026-12-17T06:15:48.442Z",
+  "updated_at": "2026-12-17T06:27:21.871Z",
   "spec": "spec.md",
   "plan": "plan.md",
-  "branch": "chore/20261217-conductor-hygiene-cleanup",
+  "branch": "t3/conductor-hygiene-cleanup",
   "base_branch": "main",
   "base_sha": "47fa5fb964844fe8de8a0df47d9bb86555098548",
   "progress": {
