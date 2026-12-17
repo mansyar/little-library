@@ -26,7 +26,17 @@ const readerCss: SourceFile = {
   path: 'src/styles/reader.css',
   content: readFileSync(join(projectRoot, 'src/styles/reader.css'), 'utf8'),
 };
+const approvedProductionSources: SourceFile[] = [
+  'src/lib/reader/production-scene.ts',
+  'src/lib/reader/production-hotspot.ts',
+  'src/lib/reader/production-rig.ts',
+  'src/lib/motion/rig.ts',
+].map((path) => ({
+  path,
+  content: readFileSync(join(projectRoot, path), 'utf8'),
+}));
 const allSources = [appSource, ...componentSources, readerCss];
+const styledSources = [...allSources, ...approvedProductionSources];
 
 function expectNoMatch(source: SourceFile, pattern: RegExp): void {
   const match = source.content.match(pattern);
@@ -52,7 +62,7 @@ describe('reader art and token discipline', () => {
     );
 
     let usageCount = 0;
-    for (const source of allSources) {
+    for (const source of styledSources) {
       for (const match of source.content.matchAll(/var\((--[a-z0-9-]+)(?:\s*,[^)]*)?\)/g)) {
         const token = match[1];
         if (token === undefined || !definedTokens.has(token)) {
@@ -65,11 +75,48 @@ describe('reader art and token discipline', () => {
   });
 
   it('uses no raw palette hex or rgb() colors in the shell, components or reader CSS', () => {
-    expect(allSources.length).toBeGreaterThan(0);
-    for (const source of allSources) {
+    expect(styledSources.length).toBeGreaterThan(0);
+    for (const source of styledSources) {
       expectNoMatch(source, /#[0-9a-f]{3,8}\b/i);
       expectNoMatch(source, /\brgba?\(/i);
     }
+  });
+
+  it('allows only approved production scene modules onto the reader stage path', () => {
+    const productionScene = approvedProductionSources.find((source) =>
+      source.path.endsWith('/production-scene.ts'),
+    );
+    expect(productionScene?.content ?? '').toContain('import type {');
+    expect(productionScene?.content ?? '').toContain("from '../art/index.ts'");
+    expect(productionScene?.content ?? '').not.toMatch(
+      /^import\s+\{[\s\S]*?\}\s+from\s+'\.\.\/art\/index\.ts'/m,
+    );
+    expect(productionScene?.content ?? '').toContain('data-production-scene-template');
+    expect(productionScene?.content ?? '').toContain('data-layer=');
+    expect(productionScene?.content ?? '').toContain('data-parallax=');
+    expect(productionScene?.content ?? '').toContain('data-ambient-drift');
+    expect(productionScene?.content ?? '').toContain('aria-hidden="true"');
+
+    for (const source of approvedProductionSources) {
+      expectNoMatch(source, /<text[\s>]/i);
+      expectNoMatch(source, /<img[\s>]/i);
+      expectNoMatch(source, /data:image/i);
+      expectNoMatch(source, /\.(?:png|jpe?g|webp)['")]/i);
+      expectNoMatch(source, /START_SCREEN_COPY|lib\/content/);
+      expectNoMatch(source, /\bfetch\s*\(|XMLHttpRequest|new\s+Image\s*\(/);
+      expectNoMatch(source, /https?:\/\//);
+    }
+
+    for (const source of [...allSources, ...approvedProductionSources]) {
+      expectNoMatch(source, /\bfetch\s*\(|XMLHttpRequest|new\s+Image\s*\(/);
+    }
+
+    const storyPage = componentSources.find((source) =>
+      source.path.endsWith('/StoryPageView.svelte'),
+    );
+    expect(storyPage?.content ?? '').toContain('getProductionStageScene');
+    expect(storyPage?.content ?? '').toContain('<ProductionStoryStage');
+    expect(storyPage?.content ?? '').toContain('<ReaderStage variant={pageNumber} />');
   });
 
   it('keeps decorative SVG free of text, rasters and production art-kit imports', () => {
@@ -254,7 +301,7 @@ describe('reader parallax layers, calm toggle and motion token discipline', () =
   });
 
   it('keeps motion timing, easing and implementation token-driven with narrow Motion imports', () => {
-    const motionUiSources = [...allSources, runtimeSource];
+    const motionUiSources = [...allSources, ...approvedProductionSources, runtimeSource];
     for (const source of motionUiSources) {
       expectNoMatch(source, /cubic-bezier\(/);
       expectNoMatch(source, /(?<![\w-])\d+(?:\.\d+)?(?:ms|s)\b/);

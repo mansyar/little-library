@@ -904,6 +904,7 @@ describe('reader views SSR with calm toggle and stage layers', () => {
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/motion-ui-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },

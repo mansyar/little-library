@@ -65,6 +65,65 @@
   width: 100%;
 }
 
+/* Produced Story Page 3 stage art and production-overlay scrims. */
+.production-scene {
+  display: block;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+.production-scene > svg {
+  display: block;
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}
+
+.production-scene [data-rig-group][data-rig-active='true'] {
+  will-change: transform;
+}
+
+.story-view--production .reader-overlay--story {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--art-ui-surface) 46%, transparent) 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--art-ui-ink) 14%, transparent) 100%
+  );
+}
+
+.story-view--production .reader-topbar__cluster {
+  background-color: color-mix(in srgb, var(--art-ui-surface) 92%, transparent);
+  border: 0.125rem solid var(--art-meadow-paper-deep);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-reader-2xs) var(--space-reader-xs);
+}
+
+.tap-hotspot-layer[data-hotspot-production='true'] .hotspot-cue--production-active {
+  opacity: 0.96;
+}
+
+.tap-hotspot-layer[data-hotspot-production='true']
+  .hotspot-cue--production-active
+  .hotspot-cue__glow {
+  fill: var(--art-meadow-sunflower);
+}
+
+.tap-hotspot-layer[data-hotspot-production='true']
+  .hotspot-cue--production-active
+  .hotspot-cue__ring {
+  stroke: var(--art-meadow-leaf-deep);
+}
+
+.hotspot-visual--production-daisies .hotspot-daisy__head,
+.hotspot-visual--production-daisies .hotspot-daisy__petal {
+  will-change: transform;
+}
+
 .reader-overlay {
   display: flex;
   flex-direction: column;
@@ -1278,6 +1337,12 @@
   animation: none;
 }
 
+.tap-hotspot-layer[data-hotspot-production='true'][data-hotspot-calm='true'] .hotspot-daisy__head,
+.tap-hotspot-layer[data-hotspot-production='true'][data-hotspot-calm='true'] .hotspot-daisy__petal {
+  animation: none;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reader-action,
   .library-card,
@@ -1307,6 +1372,12 @@
 
   .tap-hotspot-layer .hotspot-response * {
     animation: none;
+  }
+
+  .tap-hotspot-layer[data-hotspot-production='true'] .hotspot-daisy__head,
+  .tap-hotspot-layer[data-hotspot-production='true'] .hotspot-daisy__petal {
+    animation: none;
+    transform: none;
   }
 }
 
@@ -1359,6 +1430,18 @@
 
   .reader-panel {
     padding: var(--space-reader-md) var(--space-reader-sm);
+  }
+
+  .story-view--production .reader-topbar__cluster {
+    max-width: 100%;
+  }
+
+  .story-view--production .reader-overlay--story {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--art-ui-surface) 58%, transparent) 0%,
+      transparent 24%
+    );
   }
 
   .reader-topbar {

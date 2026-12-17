@@ -34,6 +34,8 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 | Page/size legibility check | State the page, viewport size and cue target size (CSS px); confirm body text ≥ 4.5:1, large text/UI cues ≥ 3:1, hit target ≥ 64×64 px.                                             | Review record                                                                                                                                                                        |
 | Automated output           | Exit code and summary from `pnpm verify` (and `pnpm verify:full`), plus plate render/console/external-request result.                                                               | Phase evidence file                                                                                                                                                                  |
 
+**Production slice review records:** the delivered Story Page 3 slice review record lives in `conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-4.md` (with review captures under gitignored `.conductor/evidence/phase-4/` and committed Chromium baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/`). That record supports human art-direction approval at merge; whole-book final art sign-off remains RM-13 and is out of scope for the slice.
+
 ### Review record template
 
 ```markdown
@@ -166,8 +168,8 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 **Observable checks**
 
 - [ ] Reference plates: each SVG is self-contained, valid XML and deterministic; combined SVG master size ≤ **1 MB** (target ~500 KB or less). Previews are committed derivatives; masters remain the source.
-- [ ] Production spread source budget: **≤ 600 KB raw SVG per page** and **≤ 1,500 SVG elements/DOM nodes** in the scene (or documented override with measured render cost).
-- [ ] Animated groups: **≤ 6 concurrently animated groups/pages**, and **no live `feGaussianBlur`, `feTurbulence`, `feDropShadow` or heavy CSS `filter`/`backdrop-filter` on any animated group**.
+- [ ] Production spread source budget: **≤ 600 KB raw SVG per page**, **≤ 1,500 SVG elements/DOM nodes** in the scene and **≤ 6 animated placements** (or documented override with measured render cost). The inline Page 3 slice measures 174,644 raw SVG bytes, 1,338 elements, 27 placements (6 animated placements composing 30 animated rig groups out of 36 total rig groups), enforced by `tests/e2e/deploy-artifacts.spec.ts` alongside the shell JS/CSS gzip budgets and unchanged 14-entry precache.
+- [ ] Animated groups: **≤ 6 animated placements/pages and ≤ 1 concurrently animated rig group at a time** (Page 3: 6 animated placements, 30 animated rig groups, `maxConcurrentGestures: 1` so only one group receives `data-rig-active="true"` and `will-change: transform` while its gesture runs; inactive groups keep `will-change: auto`), and **no live `feGaussianBlur`, `feTurbulence`, `feDropShadow` or heavy CSS `filter`/`backdrop-filter` on any animated group**.
 - [ ] Filters are allowed only on static layers: **≤ 2 lightweight filters per scene**, with tight filter regions; prefer pre-baked vector texture, patterns or layered shapes for grain/glow.
 - [ ] Paper grain, gouache brush patches and static shadows are baked into static vector/markup once rather than recomputed per frame.
 - [ ] No raster `<image>`, no data-URI bitmaps, no external fonts/resources or network requests in SVG; no `<script>` or inline event handlers.

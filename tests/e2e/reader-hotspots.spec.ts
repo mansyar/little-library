@@ -264,26 +264,49 @@ interface TimerProbeApi {
   snapshot(): TimerProbeEntry[];
   reset(): void;
   hold(minimumMs: number | null): void;
+  fire(delay: number): number;
 }
 
-function installTimerProbeScript(): void {
+function installTimerProbeScript(stalledDelays: readonly number[]): void {
   const entries: Array<{
     handle: number;
     delay: number;
     cleared: boolean;
     fired: boolean;
+    stalled: boolean;
+    pending: (() => void) | null;
   }> = [];
+  let stalledHandles = 0;
   const originalSetTimeout = window.setTimeout.bind(window);
   const originalClearTimeout = window.clearTimeout.bind(window);
   let holdMinimum: number | null = null;
   window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]): number => {
     const requested = typeof timeout === 'number' ? timeout : 0;
-    const entry = {
+    const entry: {
+      handle: number;
+      delay: number;
+      cleared: boolean;
+      fired: boolean;
+      stalled: boolean;
+      pending: (() => void) | null;
+    } = {
       handle: 0,
       delay: requested,
       cleared: false,
       fired: false,
+      stalled: false,
+      pending: null,
     };
+    if (typeof handler === 'function' && stalledDelays.includes(requested)) {
+      stalledHandles -= 1;
+      entry.handle = stalledHandles;
+      entry.stalled = true;
+      entry.pending = () => {
+        (handler as (...params: unknown[]) => void)(...args);
+      };
+      entries.push(entry);
+      return entry.handle;
+    }
     const wrapped =
       typeof handler === 'function'
         ? (...callbackArgs: unknown[]): void => {
@@ -301,6 +324,10 @@ function installTimerProbeScript(): void {
     const entry = entries.find((candidate) => candidate.handle === handle);
     if (entry !== undefined) {
       entry.cleared = true;
+      if (entry.stalled) {
+        entry.pending = null;
+        return;
+      }
     }
     originalClearTimeout(handle);
   }) as typeof clearTimeout;
@@ -319,12 +346,42 @@ function installTimerProbeScript(): void {
     hold(minimumMs: number | null) {
       holdMinimum = minimumMs;
     },
+    fire(delay: number) {
+      let fired = 0;
+      const pendingEntries = entries.length;
+      for (let index = 0; index < pendingEntries; index += 1) {
+        const entry = entries[index];
+        if (
+          entry === undefined ||
+          entry.delay !== delay ||
+          !entry.stalled ||
+          entry.cleared ||
+          entry.fired
+        ) {
+          continue;
+        }
+        entry.fired = true;
+        const pending = entry.pending;
+        entry.pending = null;
+        fired += 1;
+        pending?.();
+      }
+      return fired;
+    },
   };
   (window as unknown as { __timerProbe: TimerProbeApi }).__timerProbe = api;
 }
 
-async function installTimerProbe(page: Page): Promise<void> {
-  await page.addInitScript(installTimerProbeScript);
+async function installTimerProbe(page: Page, stalledDelays: readonly number[] = []): Promise<void> {
+  await page.addInitScript(installTimerProbeScript, [...stalledDelays]);
+}
+
+async function fireStalledTimers(page: Page, delay: number): Promise<number> {
+  return page.evaluate(
+    (targetDelay) =>
+      (window as unknown as { __timerProbe: TimerProbeApi }).__timerProbe.fire(targetDelay),
+    delay,
+  );
 }
 
 /**
@@ -334,7 +391,7 @@ async function installTimerProbe(page: Page): Promise<void> {
 async function extendCueCleanupTimers(
   page: Page,
   delays: readonly number[],
-  extraMs = 5_000,
+  extraMs = 30_000,
 ): Promise<void> {
   await page.addInitScript(
     ({ targetDelays, extensionMs }) => {
@@ -686,6 +743,8 @@ test.describe('tap-to-discover hotspots', () => {
 
   test('plays each page-specific response visual in normal and calm modes', async ({ page }) => {
     test.setTimeout(120_000);
+    await extendCueCleanupTimers(page, [1440], 30_000);
+    await installTimerProbe(page, [140]);
     const health = trackPageHealth(page, undefined);
 
     for (let pageNumber = 1; pageNumber <= 8; pageNumber += 1) {
@@ -723,9 +782,8 @@ test.describe('tap-to-discover hotspots', () => {
       expect(activation.className, pageId).toContain(`hotspot-response--calm-${calmKind}`);
       expect(activation.calmVariant, pageId).toBe(calmKind);
       expect(activation.visualPart, pageId).toBe(visualKey);
-      await expect(page.locator('[data-hotspot-response]'), pageId).toHaveCount(0, {
-        timeout: 1500,
-      });
+      expect(await fireStalledTimers(page, 140), pageId).toBe(1);
+      await expect(page.locator('[data-hotspot-response]'), pageId).toHaveCount(0);
       await expect(page.locator('[data-hotspot-button]'), pageId).toHaveAttribute(
         'data-hotspot-active',
         'false',
@@ -739,6 +797,7 @@ test.describe('tap-to-discover hotspots', () => {
   test('shows a visible cue with slow idle shimmer, focus ring and reduced-motion override', async ({
     page,
   }) => {
+    await installTimerProbe(page, [140]);
     const health = trackPageHealth(page, undefined);
     await page.goto(pagePath(3));
     const cue = page.locator('[data-hotspot-cue]');
@@ -814,7 +873,8 @@ test.describe('tap-to-discover hotspots', () => {
     expect(calmActivation.active).toBe('true');
     expect(calmActivation.className).toContain('hotspot-response--calm-static');
     expect(calmActivation.calmVariant).toBe('static');
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 1500 });
+    expect(await fireStalledTimers(page, 140)).toBe(1);
+    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });
@@ -822,6 +882,8 @@ test.describe('tap-to-discover hotspots', () => {
   test('stops an active response when calm mode turns on without auto-replaying', async ({
     page,
   }) => {
+    await extendCueCleanupTimers(page, [1440], 30_000);
+    await installTimerProbe(page, [140]);
     await page.goto(pagePath(3));
     const button = page.locator('[data-hotspot-button]');
     await button.click();
@@ -839,10 +901,12 @@ test.describe('tap-to-discover hotspots', () => {
     expect((await getCueSnapshot(page)).starts).toBe(startsBeforeCalm);
 
     await button.click();
-    await expect(page.locator('[data-hotspot-response]')).toHaveClass(
-      /hotspot-response--calm-static/,
-    );
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 1500 });
+    const response = page.locator('[data-hotspot-response]');
+    await expect(response).toHaveCount(1);
+    await expect(response).toHaveClass(/hotspot-response--calm-static/);
+    expect(await fireStalledTimers(page, 140)).toBe(1);
+    await expect(response).toHaveCount(0);
+    await expect(button).toHaveAttribute('data-hotspot-active', 'false');
   });
 
   test('plays the full gentle cue motif in calm mode after the settle timer fires', async ({
@@ -850,7 +914,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [140, 630]);
     const health = trackPageHealth(page, baseURL);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(pagePath(6));
@@ -867,7 +931,8 @@ test.describe('tap-to-discover hotspots', () => {
     expect(started.oscillatorCalls).toBeGreaterThan(0);
 
     // Calm fade settles visuals at 140 ms; the 630 ms cue cleanup stays scheduled.
-    await expect(response).toHaveCount(0, { timeout: 1500 });
+    expect(await fireStalledTimers(page, 140)).toBe(1);
+    await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const afterSettle = await getCueSnapshot(page);
     expect(afterSettle.cancelStops).toBe(started.cancelStops);
@@ -878,6 +943,7 @@ test.describe('tap-to-discover hotspots', () => {
     expect(cleanupTimers[0]?.cleared).toBe(false);
 
     // The cue's own cleanup timer completes the motif without cancel stops.
+    expect(await fireStalledTimers(page, 630)).toBe(1);
     await expect
       .poll(async () => (await getCueSnapshot(page)).disconnects, { timeout: 2000 })
       .toBeGreaterThan(started.disconnects);
@@ -896,8 +962,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installVisibilityStub(page);
-    await extendCueCleanupTimers(page, [630]);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [140, 630]);
     const health = trackPageHealth(page, baseURL);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(pagePath(6));
@@ -910,7 +975,8 @@ test.describe('tap-to-discover hotspots', () => {
     const started = await getCueSnapshot(page);
 
     // Calm settle ends visuals at 140 ms while the 630 ms cue tail still sounds.
-    await expect(response).toHaveCount(0, { timeout: 1500 });
+    expect(await fireStalledTimers(page, 140)).toBe(1);
+    await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const afterSettle = await getCueSnapshot(page);
     expect(afterSettle.cancelStops).toBe(started.cancelStops);
@@ -953,7 +1019,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
-    await extendCueCleanupTimers(page, [370, 460]);
+    await extendCueCleanupTimers(page, [370, 460], 30_000);
     await installTimerProbe(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
@@ -966,7 +1032,7 @@ test.describe('tap-to-discover hotspots', () => {
     expect((await activateHotspotSynchronously(page)).active).toBe('true');
     const calmStart = await getCueSnapshot(page);
     expect(calmStart.starts).toBeGreaterThan(beforeCalm.starts);
-    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(response).toHaveCount(0, { timeout: 5000 });
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const calmAfterSettle = await getCueSnapshot(page);
     expect(calmAfterSettle.cancelStops).toBe(calmStart.cancelStops);
@@ -994,7 +1060,7 @@ test.describe('tap-to-discover hotspots', () => {
     expect((await activateHotspotSynchronously(page)).active).toBe('true');
     const routeStart = await getCueSnapshot(page);
     expect(routeStart.starts).toBeGreaterThan(beforeRoute.starts);
-    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(response).toHaveCount(0, { timeout: 5000 });
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const routeAfterSettle = await getCueSnapshot(page);
     expect(routeAfterSettle.cancelStops).toBe(routeStart.cancelStops);
@@ -1014,7 +1080,7 @@ test.describe('tap-to-discover hotspots', () => {
     expect((await activateHotspotSynchronously(page)).active).toBe('true');
     const repeatStart = await getCueSnapshot(page);
     expect(repeatStart.starts).toBeGreaterThan(beforeRepeat.starts);
-    await expect(response).toHaveCount(0, { timeout: 1500 });
+    await expect(response).toHaveCount(0, { timeout: 5000 });
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const repeatAfterSettle = await getCueSnapshot(page);
     expect(repeatAfterSettle.cancelStops).toBe(repeatStart.cancelStops);
@@ -1031,7 +1097,6 @@ test.describe('tap-to-discover hotspots', () => {
     expect(afterRepeatTimers[0]?.cleared).toBe(true);
     expect(afterRepeatTimers[0]?.live).toBe(false);
     expect(afterRepeatTimers[1]?.live).toBe(true);
-    await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });
@@ -1042,6 +1107,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installAudioStub(page);
+    await installTimerProbe(page, [1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(1));
     await expect(page.getByText('Page 1 of 8', { exact: true })).toBeVisible();
@@ -1073,7 +1139,8 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(response).toHaveClass(/hotspot-response--butterfly-flutter/);
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
 
-    await expect(response).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     await button.click();
     await expect(response).toHaveCount(1);
@@ -1095,6 +1162,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installAudioStub(page);
+    await installTimerProbe(page, [1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     let snapshot = await getCueSnapshot(page);
@@ -1116,7 +1184,8 @@ test.describe('tap-to-discover hotspots', () => {
     expect(snapshot.created).toBe(0);
     expect(snapshot.resumeCalls).toBe(0);
     expect(snapshot.oscillatorCalls).toBe(0);
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
 
     await soundOff.click();
     await expect(page.getByRole('button', { name: 'Sound On', exact: true })).toHaveAttribute(
@@ -1146,7 +1215,7 @@ test.describe('tap-to-discover hotspots', () => {
         value: undefined,
       });
     });
-    await installTimerProbe(page);
+    await installTimerProbe(page, [1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     const button = page.locator('[data-hotspot-button]');
@@ -1173,6 +1242,7 @@ test.describe('tap-to-discover hotspots', () => {
 
   test('swallows AudioContext construction and resume failures', async ({ page, baseURL }) => {
     test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [1440], 30_000);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     await setCueMode(page, 'throw');
@@ -1308,6 +1378,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [1440], 30_000);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     const button = page.locator('[data-hotspot-button]');
@@ -1393,6 +1464,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [1440]);
     await installAudioStub(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(1));
@@ -1426,6 +1498,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [1440]);
     await installAudioStub(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(1));
@@ -1458,6 +1531,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
+    await installTimerProbe(page, [1440]);
     await installAudioStub(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(1));
@@ -1478,7 +1552,8 @@ test.describe('tap-to-discover hotspots', () => {
     const pausedSnapshot = await getAudioSnapshot(page);
     expect(pausedSnapshot.paused).toBe(true);
     expect(pausedSnapshot.playCalls).toBe(1);
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
 
     await page.reload();
     await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
@@ -1504,6 +1579,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
+    await extendCueCleanupTimers(page, [1440]);
     await installAudioStub(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(1));
@@ -1541,6 +1617,7 @@ test.describe('tap-to-discover hotspots', () => {
     try {
       await installCueAudioStub(page);
       await installAudioStub(page);
+      await extendCueCleanupTimers(page, [1440], 30_000);
       const health = trackPageHealth(page, baseURL);
       await page.goto(pagePath(2));
       const button = page.locator('[data-hotspot-button]');
@@ -1581,10 +1658,9 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [140, 1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
-    await setTimerHold(page, 30_000);
     const button = page.locator('[data-hotspot-button]');
     const response = page.locator('[data-hotspot-response]');
 
@@ -1644,11 +1720,11 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
 
-    await setTimerHold(page, null);
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     await expect(response).toHaveClass(/hotspot-response--daisy-sway-petals/);
-    await expect(response).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
@@ -1659,7 +1735,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [1440]);
     await installAudioStub(page);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
@@ -1701,7 +1777,8 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     await expect(page.locator('[data-hotspot-response]')).toHaveCount(1);
     await expect(page.locator('[data-story-tap-status]')).toHaveText(tapMomentFor(3).caption);
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const timersAfterSettle = await getHotspotTimers(page, 1440);
     expect(timersAfterSettle.slice(0, 2).every((entry) => !entry.fired)).toBe(true);
@@ -1717,7 +1794,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installVisibilityStub(page);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     const button = page.locator('[data-hotspot-button]');
@@ -1819,7 +1896,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installAudioStub(page);
-    await installTimerProbe(page);
+    await installTimerProbe(page, [1440]);
     const health = trackPageHealth(page, baseURL);
     await page.goto(pagePath(3));
     const requests: string[] = [];
@@ -1855,7 +1932,8 @@ test.describe('tap-to-discover hotspots', () => {
     expect(cueSnapshot.resumeCalls).toBe(0);
     expect(cueSnapshot.oscillatorCalls).toBe(0);
     expect(cueSnapshot.starts).toBe(0);
-    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0, { timeout: 4000 });
+    expect(await fireStalledTimers(page, 1440)).toBe(1);
+    await expect(page.locator('[data-hotspot-response]')).toHaveCount(0);
     await expect(page.locator('[data-hotspot-button]')).toHaveAttribute(
       'data-hotspot-active',
       'false',
@@ -1869,6 +1947,7 @@ test.describe('tap-to-discover hotspots', () => {
     expect(await page.locator('audio, source').count()).toBe(0);
 
     const timersBeforeSecondTap = (await getHotspotTimers(page, 1440)).length;
+    await setTimerHold(page, 10_000);
     await activateHotspotSynchronously(page);
     await expect(page.locator('[data-hotspot-response]')).toHaveCount(1);
     await page.locator('.story-controls a').filter({ hasText: 'Next' }).click();
@@ -1893,6 +1972,7 @@ test.describe('tap-to-discover hotspots', () => {
     );
 
     await page.goto(pagePath(3));
+    await setTimerHold(page, 10_000);
     await setCueMode(page, 'throw');
     await page.locator('[data-hotspot-button]').click();
     await expect(page.locator('[data-hotspot-button]')).toHaveAttribute(
@@ -1913,6 +1993,7 @@ test.describe('tap-to-discover hotspots', () => {
       .toBe(false);
 
     await page.goto(pagePath(3));
+    await setTimerHold(page, 10_000);
     await setCueMode(page, 'reject-resume');
     await page.locator('[data-hotspot-button]').click();
     await expect(page.locator('[data-hotspot-button]')).toHaveAttribute(

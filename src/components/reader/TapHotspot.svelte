@@ -126,6 +126,8 @@
     HotspotController,
     HotspotControllerSnapshot,
     HotspotModel,
+    HotspotMotionAdapter,
+    ProductionHotspotAnchor,
   } from '../../lib/reader/index.ts';
   import { createCueAudioEngine, createHotspotController } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -135,6 +137,8 @@
     readonly captionId: string;
     readonly calm?: boolean;
     readonly soundEnabled?: boolean;
+    readonly motionAdapter?: HotspotMotionAdapter | null;
+    readonly productionAnchor?: ProductionHotspotAnchor | null;
     readonly onAnnounce?: (caption: string) => void;
   }
 
@@ -143,6 +147,8 @@
     captionId,
     calm = false,
     soundEnabled = true,
+    motionAdapter = null,
+    productionAnchor = null,
     onAnnounce = () => {},
   }: TapHotspotProps = $props();
 
@@ -158,14 +164,16 @@
   });
   let avoidRects = $state.raw<readonly HotspotAvoidRect[]>([]);
 
-  const projection = $derived(projectHotspot(hotspot.preset.position, metrics, avoidRects));
+  const stagePreset = $derived(productionAnchor?.preset ?? hotspot.preset);
+  const productionDaisies = $derived(productionAnchor !== null);
+  const projection = $derived(projectHotspot(stagePreset.position, metrics, avoidRects));
   const cueStageX = $derived(
-    hotspot.preset.position.x + (projection.centerX - projection.rawX) / projection.scale,
+    stagePreset.position.x + (projection.centerX - projection.rawX) / projection.scale,
   );
   const cueStageY = $derived(
-    hotspot.preset.position.y + (projection.centerY - projection.rawY) / projection.scale,
+    stagePreset.position.y + (projection.centerY - projection.rawY) / projection.scale,
   );
-  const visualKey = $derived(hotspot.preset.visualKey);
+  const visualKey = $derived(stagePreset.visualKey);
   const calmForDisplay = $derived(calm || snapshot?.calm === true);
   const activeGeneration = $derived(snapshot?.generation ?? 0);
   const responseClassName = $derived.by(() => {
@@ -176,7 +184,7 @@
     if (snapshot?.calm === true && calmVariant !== null) {
       return `${calmVariant.className} hotspot-response--running`;
     }
-    return `${hotspot.preset.className} hotspot-response--running`;
+    return `${stagePreset.className} hotspot-response--running`;
   });
   const activeCalmVariant = $derived(
     active && snapshot?.calm === true && snapshot.calmVariant !== null
@@ -241,6 +249,7 @@
     const audio = createCueAudioEngine();
     const instance = createHotspotController({
       audio,
+      motion: motionAdapter,
       initialCalm: calm,
       initialSoundEnabled: soundEnabled,
       initialPageId: hotspot.pageId,
@@ -281,6 +290,8 @@
   data-hotspot-page={hotspot.pageId}
   data-hotspot-visual={visualKey}
   data-hotspot-calm={calmForDisplay ? 'true' : 'false'}
+  data-hotspot-production={productionDaisies ? 'true' : 'false'}
+  data-hotspot-anchor={productionAnchor?.placementId}
   bind:this={layerEl}
 >
   <svg
@@ -291,9 +302,11 @@
     focusable="false"
   >
     <g
-      class={hotspot.preset.cueClassName}
+      class="{stagePreset.cueClassName} hotspot-cue--production"
+      class:hotspot-cue--production-active={productionDaisies}
       transform="translate({cueStageX} {cueStageY})"
       data-hotspot-cue
+      data-hotspot-production={productionDaisies ? 'true' : 'false'}
     >
       <circle class="hotspot-cue__glow" r="82" fill="var(--art-meadow-buttercup)" />
       <circle
@@ -336,6 +349,7 @@
           data-hotspot-response
           data-hotspot-visual-part={visualKey}
           data-hotspot-calm-variant={activeCalmVariant ?? 'none'}
+          data-hotspot-production={productionDaisies ? 'true' : 'false'}
         >
           <circle class="hotspot-response__calm-glow" r="92" fill="var(--art-meadow-buttercup)" />
 
@@ -434,7 +448,10 @@
               </g>
             </g>
           {:else if visualKey === 'daisy-sway-petals'}
-            <g class="hotspot-visual hotspot-visual--daisy">
+            <g
+              class="hotspot-visual hotspot-visual--daisy"
+              class:hotspot-visual--production-daisies={productionDaisies}
+            >
               <ellipse
                 cx="0"
                 cy="82"
@@ -1104,6 +1121,7 @@
     data-hotspot-button
     data-hotspot-page={hotspot.pageId}
     data-hotspot-active={active ? 'true' : 'false'}
+    data-hotspot-anchor={productionAnchor?.placementId}
     style="left: {projection.left}px; top: {projection.top}px; width: {projection.size}px; height: {projection.size}px;"
     onclick={handleActivate}
   ></button>

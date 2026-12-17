@@ -329,6 +329,9 @@ test('keeps kit sources and generated gallery out of dist and the service worker
     ),
   ).toEqual([]);
 
+  expect(readFileSync(join(distDir, 'index.html'), 'utf8')).toContain(
+    'data-production-scene-template',
+  );
   const needles = [
     KIT_MANIFEST_PATH,
     KIT_GALLERY_DIR,
@@ -359,8 +362,14 @@ test('keeps kit sources and generated gallery out of dist and the service worker
         leaks.push(`${relativePath}: ${needle}`);
       }
     }
+    const inlineSceneContents =
+      relativePath === 'index.html'
+        ? contents
+            .replace(/<template[^>]*data-production-scene-template[^>]*>[\s\S]*?<\/template>/, '')
+            .replace(/<script[^>]*data-production-scene-meta[^>]*>[\s\S]*?<\/script>/, '')
+        : contents;
     for (const { id, pattern } of partIdPatterns) {
-      if (pattern.test(contents)) {
+      if (pattern.test(inlineSceneContents)) {
         leaks.push(`${relativePath}: ${id}`);
       }
     }

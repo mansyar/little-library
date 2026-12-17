@@ -18,8 +18,50 @@ import {
   trackPageHealth,
 } from './reader-fixtures';
 import { expectNoHorizontalOverflow } from './reader-fixtures';
+import { installAudioStub } from './audio-fixtures';
 
 test.describe.configure({ timeout: 180_000 });
+
+async function installDeferredNarrationPlay(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const pending: Array<() => void> = [];
+    const proto = window.Audio.prototype as Audio & { play(this: Audio): Promise<void> };
+    const originalPlay = proto.play;
+    proto.play = function deferredPlay(this: Audio): Promise<void> {
+      void originalPlay.call(this).catch(() => {});
+      return new Promise<void>((resolve) => {
+        pending.push(resolve);
+      });
+    };
+    (
+      window as unknown as {
+        __deferredNarrationPlay: { release(): void; pending(): number };
+      }
+    ).__deferredNarrationPlay = {
+      release() {
+        for (const resolve of pending.splice(0)) {
+          resolve();
+        }
+      },
+      pending() {
+        return pending.length;
+      },
+    };
+  });
+}
+
+async function releaseDeferredNarrationPlay(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const deferred = (
+      window as unknown as {
+        __deferredNarrationPlay: { release(): void; pending(): number };
+      }
+    ).__deferredNarrationPlay;
+    const count = deferred.pending();
+    deferred.release();
+    return count;
+  });
+}
 
 function storyPagePath(pageNumber: number): string {
   return `${storyPath}/page-${pageNumber}`;
@@ -132,6 +174,37 @@ test.describe('library entry screen', () => {
 });
 
 test.describe('client-side reader journey', () => {
+  test('keeps Back and Next fixed while narration status appears and clears on Page 3', async ({
+    page,
+  }) => {
+    await installAudioStub(page);
+    await page.goto(storyPagePath(3));
+    await expectStoryPage(page, 3);
+    const next = page.getByRole('link', { name: 'Next', exact: true });
+    const before = await next.boundingBox();
+    expect(before).not.toBeNull();
+
+    await installDeferredNarrationPlay(page);
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    const loading = page.locator('.narration-status');
+    await expect(loading).toBeVisible();
+
+    const whileLoading = await next.boundingBox();
+    expect(whileLoading).not.toBeNull();
+    expect(Math.abs((whileLoading?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((whileLoading?.y ?? 0) - (before?.y ?? 0))).toBeLessThanOrEqual(0.5);
+
+    expect(await releaseDeferredNarrationPlay(page)).toBeGreaterThan(0);
+    await expect(loading).toHaveCount(0);
+    const after = await next.boundingBox();
+    expect(after).not.toBeNull();
+    expect(Math.abs((after?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThanOrEqual(0.5);
+
+    await next.click();
+    await expectStoryPage(page, 4);
+  });
+
   test('library → cover → every story page → end with Next, ArrowRight and swipe', async ({
     page,
     baseURL,

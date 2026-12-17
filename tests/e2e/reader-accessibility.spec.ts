@@ -17,6 +17,7 @@ import {
   HOTSPOT_STAGE_WIDTH,
   getHotspotPreset,
 } from '../../src/lib/reader/hotspots';
+import { TORTOISE_AND_HARE_PAGE_3_RECIPE } from '../../src/lib/art/scenes/tortoise-and-hare-page-3';
 
 const HOTSPOT_TARGET_SIZE = 72;
 const HOTSPOT_VIEWPORT_MARGIN = 8;
@@ -27,6 +28,7 @@ import {
   expectNoHorizontalOverflow,
   storyBook,
   storyPath,
+  stretchHotspotResponseTimers,
   trackPageHealth,
 } from './reader-fixtures';
 
@@ -47,6 +49,27 @@ function tapMomentFor(pageNumber: number) {
     throw new Error(`Missing tap moment for page-${pageNumber}`);
   }
   return page.tapMoment;
+}
+
+const productionHotspotPlacement = (() => {
+  const hotspot = TORTOISE_AND_HARE_PAGE_3_RECIPE.hotspot;
+  if (hotspot === undefined) {
+    throw new Error('Production Page 3 recipe is missing its hotspot placement');
+  }
+  for (const layer of TORTOISE_AND_HARE_PAGE_3_RECIPE.layers) {
+    const placement = layer.placements.find((entry) => entry.id === hotspot.placementId);
+    if (placement !== undefined) {
+      return { x: placement.x, y: placement.y };
+    }
+  }
+  throw new Error('Production Page 3 hotspot placement is missing from recipe layers');
+})();
+
+function hotspotPositionFor(
+  pageNumber: number,
+  preset: { readonly position: { readonly x: number; readonly y: number } },
+): { readonly x: number; readonly y: number } {
+  return pageNumber === 3 ? productionHotspotPlacement : preset.position;
 }
 
 const readerViews = [
@@ -137,6 +160,7 @@ test.describe('reader accessibility and responsive layout', () => {
     page,
   }) => {
     test.setTimeout(300_000);
+    await stretchHotspotResponseTimers(page);
     await page.addInitScript((key) => {
       window.localStorage.removeItem(key);
     }, SOUND_KEY);
@@ -577,6 +601,8 @@ test.describe('reader accessibility and responsive layout', () => {
     page,
   }) => {
     test.setTimeout(300_000);
+    await stretchHotspotResponseTimers(page);
+    await stretchHotspotResponseTimers(page, { delayMs: 140, stretchMs: 30_000 });
     await page.addInitScript((key) => {
       window.localStorage.removeItem(key);
     }, SOUND_KEY);
@@ -680,10 +706,11 @@ test.describe('reader accessibility and responsive layout', () => {
     expect(seriousViolations).toEqual([]);
   });
 
-  test('aligns cue and response over the placeholder stage safe zone, wraps captions and keeps focus order across viewports', async ({
+  test('aligns cue and response over the story stage safe zone, wraps captions and keeps focus order across viewports', async ({
     page,
   }) => {
     test.setTimeout(300_000);
+    await stretchHotspotResponseTimers(page);
     const viewports = [
       { height: 800, width: 1280 },
       { height: 768, width: 1024 },
@@ -708,8 +735,23 @@ test.describe('reader accessibility and responsive layout', () => {
         if (preset === undefined) {
           throw new Error(`Missing hotspot preset for page-${pageNumber}`);
         }
+        const stagePosition = hotspotPositionFor(pageNumber, preset);
         await page.goto(`${storyPath}/page-${pageNumber}`);
         await expect(page.getByRole('heading', { level: 1 }), context).toBeVisible();
+        await page.addStyleTag({
+          content:
+            '.hotspot-cue__glow, .hotspot-cue__shimmer { animation: none !important; transform: none !important; }',
+        });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                resolve();
+              });
+            });
+          });
+        });
         await expectNoHorizontalOverflow(page);
         await expectMinimumTargetSizes(page);
 
@@ -811,12 +853,12 @@ test.describe('reader accessibility and responsive layout', () => {
             },
           };
         });
-        expect(preset.position.x, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
-        expect(preset.position.x, context).toBeLessThanOrEqual(
+        expect(stagePosition.x, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
+        expect(stagePosition.x, context).toBeLessThanOrEqual(
           HOTSPOT_STAGE_WIDTH - HOTSPOT_SAFE_INSET,
         );
-        expect(preset.position.y, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
-        expect(preset.position.y, context).toBeLessThanOrEqual(
+        expect(stagePosition.y, context).toBeGreaterThanOrEqual(HOTSPOT_SAFE_INSET);
+        expect(stagePosition.y, context).toBeLessThanOrEqual(
           HOTSPOT_STAGE_HEIGHT - HOTSPOT_SAFE_INSET,
         );
         const scale = Math.max(
@@ -826,11 +868,11 @@ test.describe('reader accessibility and responsive layout', () => {
         const rawX =
           alignment.layerLeft +
           (alignment.layerWidth - HOTSPOT_STAGE_WIDTH * scale) / 2 +
-          preset.position.x * scale;
+          stagePosition.x * scale;
         const rawY =
           alignment.layerTop +
           (alignment.layerHeight - HOTSPOT_STAGE_HEIGHT * scale) / 2 +
-          preset.position.y * scale;
+          stagePosition.y * scale;
         const half = HOTSPOT_TARGET_SIZE / 2;
         const cueMargin = Math.max(
           half + HOTSPOT_VIEWPORT_MARGIN,
@@ -903,8 +945,8 @@ test.describe('reader accessibility and responsive layout', () => {
           context,
         ).toBeLessThanOrEqual(1.5);
         const cueNumbers = (alignment.cueTransform.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-        const expectedStageX = preset.position.x + (expectedCenterX - rawX) / scale;
-        const expectedStageY = preset.position.y + (expectedCenterY - rawY) / scale;
+        const expectedStageX = stagePosition.x + (expectedCenterX - rawX) / scale;
+        const expectedStageY = stagePosition.y + (expectedCenterY - rawY) / scale;
         expect(cueNumbers[0], context).toBeCloseTo(expectedStageX, 1);
         expect(cueNumbers[1], context).toBeCloseTo(expectedStageY, 1);
         const intersects = (

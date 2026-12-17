@@ -100,6 +100,26 @@ export function trackPageHealth(page: Page, baseURL: string | undefined): PageHe
   return { consoleErrors, pageErrors, thirdPartyRequests };
 }
 
+export async function stretchHotspotResponseTimers(
+  page: Page,
+  options: { readonly delayMs?: number; readonly stretchMs?: number } = {},
+): Promise<void> {
+  const delayMs = options.delayMs ?? 1440;
+  const stretchMs = options.stretchMs ?? 30_000;
+  await page.addInitScript(
+    ({ delay, stretch }) => {
+      const originalSetTimeout = window.setTimeout.bind(window);
+      window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]): number =>
+        originalSetTimeout(
+          handler,
+          timeout === delay ? stretch : timeout,
+          ...args,
+        )) as typeof window.setTimeout;
+    },
+    { delay: delayMs, stretch: stretchMs },
+  );
+}
+
 export async function dragFromStage(
   page: Page,
   startFractionX: number,

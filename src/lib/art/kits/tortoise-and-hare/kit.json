@@ -830,6 +830,139 @@
       }
     },
     {
+      "id": "prop-motion-trail",
+      "title": "Motion trail — hare speed arc",
+      "summary": "Soft curved motion lines and tiny sunlit sparkles sweeping in a bouncy arc from lower left to upper right behind a leaping hare.",
+      "file": "props/prop-motion-trail.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["prop", "cast", "motion", "trail", "action"],
+      "pivots": [
+        {
+          "part": "trail-arc",
+          "x": 260,
+          "y": 120
+        },
+        {
+          "part": "trail-spark",
+          "x": 462,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "prop-music-notes",
+      "title": "Humming notes — soft floating melody",
+      "summary": "Three tiny soft music notes with gentle sunshine wisps drifting upward in a peaceful hum.",
+      "file": "props/prop-music-notes.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["prop", "cast", "music", "notes", "hum"],
+      "pivots": [
+        {
+          "part": "note-low",
+          "x": 42,
+          "y": 132
+        },
+        {
+          "part": "note-mid",
+          "x": 88,
+          "y": 88
+        },
+        {
+          "part": "note-high",
+          "x": 126,
+          "y": 46
+        }
+      ]
+    },
+    {
+      "id": "prop-petal-accent",
+      "title": "Drifting petals — blossom accents",
+      "summary": "Five soft blossom petals with gentle sunlit drift wisps floating across the air.",
+      "file": "props/prop-petal-accent.svg",
+      "kind": "prop",
+      "layer": "light-atmosphere",
+      "tags": ["prop", "light-atmosphere", "petals", "blossom", "drift", "accent"],
+      "pivots": [
+        {
+          "part": "petal-one",
+          "x": 44,
+          "y": 38
+        },
+        {
+          "part": "petal-two",
+          "x": 112,
+          "y": 92
+        },
+        {
+          "part": "petal-three",
+          "x": 182,
+          "y": 44
+        },
+        {
+          "part": "petal-four",
+          "x": 224,
+          "y": 126
+        },
+        {
+          "part": "petal-five",
+          "x": 74,
+          "y": 142
+        }
+      ]
+    },
+    {
+      "id": "prop-daisy-patch",
+      "title": "Three-daisy tap patch — glowing daisy trio",
+      "summary": "Three round white daisies with warm yellow centers grouped inside one soft sunlit glow patch beside the path, leaning gently on tall green stems.",
+      "file": "props/prop-daisy-patch.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["prop", "interactive", "daisy", "tap-cue", "patch", "glow"],
+      "pivots": [
+        {
+          "part": "patch-glow",
+          "x": 150,
+          "y": 122
+        },
+        {
+          "part": "stem-left",
+          "x": 108,
+          "y": 228
+        },
+        {
+          "part": "stem-center",
+          "x": 150,
+          "y": 228
+        },
+        {
+          "part": "stem-right",
+          "x": 192,
+          "y": 228
+        },
+        {
+          "part": "bloom-left",
+          "x": 74,
+          "y": 112
+        },
+        {
+          "part": "bloom-center",
+          "x": 150,
+          "y": 82
+        },
+        {
+          "part": "bloom-right",
+          "x": 226,
+          "y": 124
+        }
+      ],
+      "ground": {
+        "x": 150,
+        "y": 228
+      }
+    },
+    {
       "id": "layer-sky-morning",
       "title": "Morning sky layer — fresh open meadow sky",
       "summary": "Full-bleed morning sky with sky-top blue fading to soft low sky, cream cloud lobes and delicate paper grain.",

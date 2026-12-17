@@ -1,0 +1,39 @@
+{
+  "id": "20261217-vertical-slice-production-spread",
+  "title": "Prove the vertical slice: one production-grade spread end-to-end on tablet",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261216-modular-svg-art-kit",
+    "20261216-book-schema-fixture-story",
+    "20261216-reader-shell",
+    "20261216-kokoro-narration-pipeline",
+    "20261216-audio-controller-readaloud",
+    "20261216-motion-parallax-calm-mode",
+    "20261217-tap-to-discover-hotspot-system"
+  ],
+  "created_at": "2026-12-17T06:05:49.227Z",
+  "updated_at": "2026-12-17T14:45:00.000Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261217-vertical-slice-production-spread",
+  "base_branch": "main",
+  "base_sha": "47fa5fb964844fe8de8a0df47d9bb86555098548",
+  "progress": {
+    "phases_total": 4,
+    "phases_verified": 4,
+    "tasks_total": 39,
+    "tasks_done": 39
+  },
+  "last_checkpoint": "0d37e06",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/little-library/pull/13",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-17T14:45:00.000Z",
+  "archive_path": "conductor/archive/20261217-vertical-slice-production-spread"
+}

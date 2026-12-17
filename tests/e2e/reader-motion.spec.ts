@@ -530,10 +530,6 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       throw new Error('Viewport size is unavailable');
     }
     const target = { x: viewport.width * 0.95, y: viewport.height * 0.95 };
-    await page.mouse.move(target.x, target.y, { steps: 4 });
-    await page.waitForTimeout(950);
-
-    const layers = await readLayers(page);
     const depths: Readonly<Record<string, number>> = {
       sky: 0.1,
       far: 0.28,
@@ -546,6 +542,26 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     const maxY = 9;
     const normalizedX = (target.x / viewport.width) * 2 - 1;
     const normalizedY = (target.y / viewport.height) * 2 - 1;
+    await page.mouse.move(target.x, target.y, { steps: 4 });
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await readLayers(page);
+          return Object.entries(depths).every(([layer, depth]) => {
+            const metric = snapshot[layer];
+            if (metric === undefined) {
+              return false;
+            }
+            const expectedX = normalizedX * Math.min(depth * maxX, maxX);
+            const expectedY = normalizedY * Math.min(depth * maxY, maxY);
+            return Math.abs(metric.x - expectedX) < 0.75 && Math.abs(metric.y - expectedY) < 0.75;
+          });
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+
+    const layers = await readLayers(page);
     for (const [layer, depth] of Object.entries(depths)) {
       const metric = layers[layer];
       if (metric === undefined) {
@@ -601,7 +617,17 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await page.evaluate(() => {
       window.dispatchEvent(new PointerEvent('pointerleave'));
     });
-    await page.waitForTimeout(950);
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await readLayers(page);
+          return Object.values(snapshot).every(
+            (metric) => Math.abs(metric.x) < 0.1 && Math.abs(metric.y) < 0.1,
+          );
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
     const reset = await readLayers(page);
     for (const [layer, metric] of Object.entries(reset)) {
       expect(Math.abs(metric.x), `${layer} reset x`).toBeLessThan(0.1);
