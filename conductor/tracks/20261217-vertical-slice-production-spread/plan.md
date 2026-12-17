@@ -105,8 +105,11 @@
 - **Covers:** F1, F2, F3
 - **Touches:** `src/lib/art/**`, `src/lib/reader/production-rig.ts`, `src/components/reader/**`, `src/styles/reader.css`, `tools/assets/**`, `package.json`, `index.html`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `docs/art/art-kit.md`, `docs/art/fidelity-checklist.md`, `docs/reader-shell.md`, `conductor/tech-stack.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** `516cbde`
+- **Evidence:** `conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-R1.md`
 
-- [ ] **R1.T1: Resolve F1 - restore `drifting-petals-high` rig groups and add scene-aware rig selector coverage** - covers: F1
-- [ ] **R1.T2: Resolve F2 - define the animated-group budget metric accurately and restrict `will-change` to active rig groups** - covers: F2
-- [ ] **R1.T3: Resolve F3 - commit a deterministic inline-scene generator, wire its script/check and document regeneration** - covers: F3
+- [x] **R1.T1: Resolve F1 - restore `drifting-petals-high` rig groups and add scene-aware rig selector coverage** - covers: F1
+- [x] **R1.T2: Resolve F2 - define the animated-group budget metric accurately and restrict `will-change` to active rig groups** - covers: F2
+- [x] **R1.T3: Resolve F3 - commit a deterministic inline-scene generator, wire its script/check and document regeneration** - covers: F3
