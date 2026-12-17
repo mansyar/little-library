@@ -96,14 +96,66 @@ permissions:
   - action: shell
     resource: "git commit --amend *"
     effect: deny
-  # --- PROJECT COMMANDS START ---
-  # conductor-setup appends one allow rule per configured project command
-  # here. A pattern ending in " *" also matches the bare command.
-  # Example:
-  # - action: shell
-  #   resource: "npm test *"
-  #   effect: allow
-  # --- PROJECT COMMANDS END ---
+  - action: shell
+    resource: "pnpm install *"
+    effect: allow
+  - action: shell
+    resource: "pnpm test *"
+    effect: allow
+  - action: shell
+    resource: "pnpm test:coverage *"
+    effect: allow
+  - action: shell
+    resource: "pnpm lint *"
+    effect: allow
+  - action: shell
+    resource: "pnpm format *"
+    effect: allow
+  - action: shell
+    resource: "pnpm format:check *"
+    effect: allow
+  - action: shell
+    resource: "pnpm check *"
+    effect: allow
+  - action: shell
+    resource: "pnpm validate:assets *"
+    effect: allow
+  - action: shell
+    resource: "pnpm validate:content *"
+    effect: allow
+  - action: shell
+    resource: "pnpm check:docs *"
+    effect: allow
+  - action: shell
+    resource: "pnpm optimize:assets *"
+    effect: allow
+  - action: shell
+    resource: "pnpm optimize:assets:check *"
+    effect: allow
+  - action: shell
+    resource: "pnpm gallery:assets *"
+    effect: allow
+  - action: shell
+    resource: "pnpm build:production-scene *"
+    effect: allow
+  - action: shell
+    resource: "pnpm check:production-scene *"
+    effect: allow
+  - action: shell
+    resource: "pnpm test:e2e *"
+    effect: allow
+  - action: shell
+    resource: "pnpm test:visual *"
+    effect: allow
+  - action: shell
+    resource: "pnpm build *"
+    effect: allow
+  - action: shell
+    resource: "pnpm verify *"
+    effect: allow
+  - action: shell
+    resource: "pnpm verify:full *"
+    effect: allow
 ---
 
 <!-- Conductor agent template: v2.3 -->
