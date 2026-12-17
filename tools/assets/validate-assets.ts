@@ -340,6 +340,10 @@ export const REQUIRED_KIT_PART_IDS: readonly string[] = [
   'prop-music-notes',
   'prop-petal-accent',
   'prop-daisy-patch',
+  'prop-oak-leaf',
+  'prop-library-shelf',
+  'prop-library-bookend',
+  'prop-library-plant',
   'layer-sky-morning',
   'layer-sky-midday',
   'layer-sky-golden-hour',
@@ -351,6 +355,9 @@ export const REQUIRED_KIT_PART_IDS: readonly string[] = [
   'layer-mid-meadow-ground',
   'layer-foreground-left',
   'layer-foreground-right',
+  'layer-library-wall',
+  'layer-library-panel',
+  'layer-library-foreground',
 ];
 
 export const KIT_SVG_MAX_BYTES = 200 * 1024;
