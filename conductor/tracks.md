@@ -14,4 +14,4 @@
 - [x] **Track: Build the tap-to-discover hotspot system with cues, idle hints, multi-sensory feedback, and accessibility** - [20261217-tap-to-discover-hotspot-system](./archive/20261217-tap-to-discover-hotspot-system/index.md) - feature - high
 - [x] **Track: Restore Conductor host agent files and reconcile archived review/status documentation** - [20261217-conductor-hygiene-cleanup](./archive/20261217-conductor-hygiene-cleanup/index.md) - chore - medium
 - [x] **Track: Prove the vertical slice: one production-grade spread end-to-end on tablet** - [20261217-vertical-slice-production-spread](./archive/20261217-vertical-slice-production-spread/index.md) - feature - high
-- [~] **Track: Clean up Conductor agent allowlists and synchronize product documentation with the delivered reader** - [20261218-conductor-debt-cleanup](./tracks/20261218-conductor-debt-cleanup/index.md) - chore - medium
+- [x] **Track: Clean up Conductor agent allowlists and synchronize product documentation with the delivered reader** - [20261218-conductor-debt-cleanup](./archive/20261218-conductor-debt-cleanup/index.md) - chore - medium
