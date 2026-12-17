@@ -2,7 +2,7 @@
   "id": "20261217-vertical-slice-production-spread",
   "title": "Prove the vertical slice: one production-grade spread end-to-end on tablet",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261216-modular-svg-art-kit",
@@ -14,7 +14,7 @@
     "20261217-tap-to-discover-hotspot-system"
   ],
   "created_at": "2026-12-17T06:05:49.227Z",
-  "updated_at": "2026-12-17T06:05:49.227Z",
+  "updated_at": "2026-12-17T06:20:00.000Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261217-vertical-slice-production-spread",
