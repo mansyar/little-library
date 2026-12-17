@@ -30,7 +30,7 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-12 | Prove the vertical slice: one production-grade spread end-to-end on tablet | feature | high | RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11 | — | user |
+| RM-12 | Prove the vertical slice: one production-grade spread end-to-end on tablet | feature | high | RM-5, RM-6, RM-7, RM-8, RM-9, RM-10, RM-11 | 20261217-vertical-slice-production-spread | user |
 | RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | — | user |
 | RM-14 | Produce and integrate SFX, ambience, and a gentle music bed with ducking and quiet handling | feature | high | RM-8, RM-9, RM-12, RM-13 | — | user |
 | RM-15 | Add the "For grown-ups" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger | feature | high | RM-3, RM-7, RM-8, RM-13 | — | user |
