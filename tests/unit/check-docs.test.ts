@@ -688,7 +688,7 @@ describe('production book art documentation', () => {
       'docs/art/asset-conventions.md',
       'docs/art/art-kit.md',
     ]) {
-      expect(readRepoFile(relativePath), relativePath).toContain(REVIEW_COMMAND);
+      expect(readRepoFile(relativePath)).toContain(REVIEW_COMMAND);
     }
     expect(readRepoFile('README.md')).toContain(REVIEW_DIR);
     expect(readRepoFile('docs/reader-shell.md')).toContain('contact-sheet.html');
@@ -710,8 +710,8 @@ describe('production book art documentation', () => {
       'not-found.png',
     ]) {
       const artifactPath = join(process.cwd(), REVIEW_DIR, file);
-      expect(existsSync(artifactPath), file).toBe(true);
-      expect(statSync(artifactPath).size, file).toBeGreaterThan(0);
+      expect(existsSync(artifactPath)).toBe(true);
+      expect(statSync(artifactPath).size).toBeGreaterThan(0);
     }
   });
 
@@ -758,7 +758,7 @@ describe('production book art documentation', () => {
       'conductor/product-guidelines.md',
       'conductor/tech-stack.md',
     ]) {
-      expect(readRepoFile(relativePath), relativePath).toContain(APPROVAL_PHRASE);
+      expect(readRepoFile(relativePath)).toContain(APPROVAL_PHRASE);
     }
 
     const fidelityReview = readRepoFile(
