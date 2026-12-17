@@ -6,7 +6,7 @@
 
 **Type:** `chore`
 **Priority:** `medium`
-**Branch:** `chore/20261217-conductor-hygiene-cleanup`
+**Branch:** `t3/conductor-hygiene-cleanup`
 **Depends on:** `none`
 
 ## Artifacts

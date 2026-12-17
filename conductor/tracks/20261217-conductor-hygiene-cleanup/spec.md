@@ -14,8 +14,8 @@ A small repository hygiene chore that restores the missing OpenCode Conductor su
 
 ## Goals & Success Metrics
 
-- **Goal:** Restore the OpenCode host agent files and clear resolvable status warnings.
-- **Metric:** `conductor-status --doctor` no longer reports missing host agent files or the reader-shell verdict warning; the only remaining archived-track issue is the documented legacy scaffold no-PR exception.
+- **Goal:** Restore the OpenCode host agent files and clear resolvable status warnings. The two `host_opencode` marker-block doctor notices are accepted residual exceptions because the canonical templates are copied verbatim (filling the blocks with project-specific allowlists would diverge from the canonical assets).
+- **Metric:** `conductor-status --doctor` no longer reports missing host agent files or the reader-shell verdict warning; the only remaining doctor errors are the documented legacy scaffold no-PR exception and the two accepted verbatim-template marker-block notices.
 - **Goal:** Keep the change narrowly scoped and non-functional.
 - **Metric:** `pnpm verify` passes; diff touches only `.opencode/agents/`, the two archive docs, and track state; no runtime dependency, app code, content or storage change.
 
@@ -73,7 +73,7 @@ A small repository hygiene chore that restores the missing OpenCode Conductor su
 
 ## Open Questions & Assumptions
 
-- **Assumption:** The canonical templates are `C:\Users\Ansyar\.config\opencode\skills\conductor-setup\assets\agents\conductor-phase.md` and `...\conductor-reviewer.md` and should be copied into `.opencode/agents/` without project-specific edits.
+- **Assumption:** The canonical templates are `C:\Users\Ansyar\.config\opencode\skills\conductor-setup\assets\agents\conductor-phase.md` and `...\conductor-reviewer.md` and should be copied into `.opencode/agents/` without project-specific edits. Consequently the `PROJECT COMMANDS` / `PROJECT CHECKS` marker blocks remain unfilled and the two corresponding `host_opencode` doctor notices are accepted residual exceptions (documented in `verification/phase-1.md`).
 - **Assumption:** The scaffold archive drift is accepted as a historical pre-remote exception and is documented rather than "fixed" by inventing metadata.
 - **Assumption:** Local stale `t3/*` branches and the untracked root leftover directory are outside this track and handled separately.
 

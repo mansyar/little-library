@@ -31,6 +31,10 @@ Phase 1's primary verification ran `pnpm verify` on the final code tree at check
 
 `git diff --name-only 47fa5fb..HEAD -- . ':!conductor'` contains only `.opencode/agents/conductor-phase.md`, `.opencode/agents/conductor-reviewer.md`, and `.oxfmtrc.json` (accepted deviation: `.opencode/**` added to `ignorePatterns` so verbatim canonical templates pass `oxfmt --check`; recorded in phase-1 evidence). `conductor/` changes are the two authorized archive documentation fixes plus this track's state/evidence. No app/runtime/content/dependency changes.
 
+## Post-review final-code verification (Phase R1)
+
+Review round 1 finding F2 narrowed `.oxfmtrc.json` `ignorePatterns` from `.opencode/**` to `.opencode/agents/**` (no runtime/app/test code change; only the format ignore scope). `pnpm verify` was rerun on this final tree and exited 0 (format, lint, typecheck, 462 unit tests/coverage, assets, content, docs, build); results are recorded in `conductor/tracks/20261217-conductor-hygiene-cleanup/verification/phase-R1.md`. The E2E and visual results above remain valid because the change only narrows a Markdown format ignore in `.opencode/agents/`, which is not exercised by the application build, E2E, or visual suites.
+
 ## Acceptance criteria coverage
 
 All AC-1 through AC-4 and FR-1 through FR-3 are covered by phase-1 evidence with canonical-template SHA-256 equality, exact verdict line verification, doctor output comparison, and `pnpm verify` plus E2E/visual results above.
