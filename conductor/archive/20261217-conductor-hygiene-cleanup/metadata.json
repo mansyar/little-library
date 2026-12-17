@@ -2,11 +2,11 @@
   "id": "20261217-conductor-hygiene-cleanup",
   "title": "Restore Conductor host agent files and reconcile archived review/status documentation",
   "type": "chore",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "medium",
   "depends_on": [],
   "created_at": "2026-12-17T06:06:01.433Z",
-  "updated_at": "2026-12-17T06:32:34.802Z",
+  "updated_at": "2026-12-17T06:34:03.498Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "t3/conductor-hygiene-cleanup",
@@ -22,10 +22,10 @@
   "review_verdict": "PASS WITH FINDINGS",
   "review_rounds": 1,
   "doc_sync": "updated",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/12",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-17T06:34:03.498Z",
+  "archive_path": "conductor/archive/20261217-conductor-hygiene-cleanup"
 }
