@@ -45,14 +45,24 @@ permissions:
   - action: shell
     resource: "git show *"
     effect: allow
-  # --- PROJECT CHECKS START ---
-  # conductor-setup appends one allow rule per configured check command here.
-  # A pattern ending in " *" also matches the bare command.
-  # Example:
-  # - action: shell
-  #   resource: "npm test *"
-  #   effect: allow
-  # --- PROJECT CHECKS END ---
+  - action: shell
+    resource: "pnpm test *"
+    effect: allow
+  - action: shell
+    resource: "pnpm test:coverage *"
+    effect: allow
+  - action: shell
+    resource: "pnpm lint *"
+    effect: allow
+  - action: shell
+    resource: "pnpm format:check *"
+    effect: allow
+  - action: shell
+    resource: "pnpm check *"
+    effect: allow
+  - action: shell
+    resource: "pnpm build *"
+    effect: allow
 ---
 
 <!-- Conductor agent template: v2.3 -->
