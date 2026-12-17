@@ -35,21 +35,24 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-5, FR-6, NFR-4, NFR-5, AC-2, AC-3, AC-4, AC-5, AC-6
 - **Touches:** `src/components/reader/**`, `src/lib/reader/**`, `src/lib/motion/**`, `src/styles/reader.css`, `tests/unit/reader-*.test.ts`, `tests/unit/motion-*.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** e421ae0
+- **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-2.md
 
-- [ ] **P2.T1: Render the production stage only on Story Page 3 while keeping placeholder fallback** - covers: FR-2
-  - [ ] **P2.T1.1:** Wire scene lookup into the reader stage rendering path for `page-3` only; keep library/cover/end/other pages on the existing placeholder `ReaderStage` contract.
-  - [ ] **P2.T1.2:** Preserve `.reader-stage`/overlay separation, route aliases, deep links/reloads, focus/scroll behavior and no runtime asset requests; update discipline tests to permit approved production scene modules while retaining no-raster/`<text>`/token/no-fetch rules.
-- [ ] **P2.T2: Map production layers onto existing parallax/ambient motion and add Page 3 rig choreography with calm equivalents** - covers: FR-3, FR-4
-  - [ ] **P2.T2.1:** Assign `data-layer`/`data-parallax` and ambient-drift hooks on production layers using existing parallax presets/tokens; keep pointer-only fine-pointer behavior, page transitions and lifecycle suspend/cleanup.
-  - [ ] **P2.T2.2:** Add gentle pivot-driven rig motion for Page 3 cast/prop groups using the existing Motion runtime and timing/easing tokens (transform/opacity only, one gesture at a time, repeat-safe, no rapid/flashing motion).
-  - [ ] **P2.T2.3:** Define and wire calm-mode equivalents (held pose/static/gentle fade), calm toggle and hidden-tab settle/cancel behavior; add deterministic unit tests for motion lifecycle, presets and cleanup.
-- [ ] **P2.T3: Re-anchor Page 3 daisy hotspot cue/response visuals to the production composition** - covers: FR-5
-  - [ ] **P2.T3.1:** Replace/re-anchor the Page 3 cue and response visuals on the production daisies within the safe zone; keep the native button ≥64 px, accessible label, caption, live status, keyboard activation, swipe exclusion and focus behavior intact.
-  - [ ] **P2.T3.2:** Preserve the happy bob/sway + two-petal response, repeat-safe restart/cleanup, calm held/static equivalent, shared Sound preference and existing synthesized cue-audio hook; ensure hotspot activation never interferes with narration.
-- [ ] **P2.T4: Preserve narration, read-along and responsive overlay layout over production art** - covers: FR-6
-  - [ ] **P2.T4.1:** Verify/adjust overlay safe zones and contrast/scrims so read-aloud text, word highlights, narration controls and Back/Next controls stay readable and clickable at tablet/phone viewports.
-  - [ ] **P2.T4.2:** Update unit tests for narration/read-along/hotspot coexistence and run `pnpm verify`.
+- [x] **P2.T1: Render the production stage only on Story Page 3 while keeping placeholder fallback** - covers: FR-2
+  - [x] **P2.T1.1:** Wire scene lookup into the reader stage rendering path for `page-3` only; keep library/cover/end/other pages on the existing placeholder `ReaderStage` contract.
+  - [x] **P2.T1.2:** Preserve `.reader-stage`/overlay separation, route aliases, deep links/reloads, focus/scroll behavior and no runtime asset requests; update discipline tests to permit approved production scene modules while retaining no-raster/`<text>`/token/no-fetch rules.
+- [x] **P2.T2: Map production layers onto existing parallax/ambient motion and add Page 3 rig choreography with calm equivalents** - covers: FR-3, FR-4
+  - [x] **P2.T2.1:** Assign `data-layer`/`data-parallax` and ambient-drift hooks on production layers using existing parallax presets/tokens; keep pointer-only fine-pointer behavior, page transitions and lifecycle suspend/cleanup.
+  - [x] **P2.T2.2:** Add gentle pivot-driven rig motion for Page 3 cast/prop groups using the existing Motion runtime and timing/easing tokens (transform/opacity only, one gesture at a time, repeat-safe, no rapid/flashing motion).
+  - [x] **P2.T2.3:** Define and wire calm-mode equivalents (held pose/static/gentle fade), calm toggle and hidden-tab settle/cancel behavior; add deterministic unit tests for motion lifecycle, presets and cleanup.
+- [x] **P2.T3: Re-anchor Page 3 daisy hotspot cue/response visuals to the production composition** - covers: FR-5
+  - [x] **P2.T3.1:** Replace/re-anchor the Page 3 cue and response visuals on the production daisies within the safe zone; keep the native button ≥64 px, accessible label, caption, live status, keyboard activation, swipe exclusion and focus behavior intact.
+  - [x] **P2.T3.2:** Preserve the happy bob/sway + two-petal response, repeat-safe restart/cleanup, calm held/static equivalent, shared Sound preference and existing synthesized cue-audio hook; ensure hotspot activation never interferes with narration.
+- [x] **P2.T4: Preserve narration, read-along and responsive overlay layout over production art** - covers: FR-6
+  - [x] **P2.T4.1:** Verify/adjust overlay safe zones and contrast/scrims so read-aloud text, word highlights, narration controls and Back/Next controls stay readable and clickable at tablet/phone viewports.
+  - [x] **P2.T4.2:** Update unit tests for narration/read-along/hotspot coexistence and run `pnpm verify`.
 
 ## Phase 3: Browser, Accessibility, Visual & Performance Hardening
 
