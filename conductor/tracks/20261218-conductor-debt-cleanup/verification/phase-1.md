@@ -41,3 +41,11 @@
 - `conductor-status --doctor` marker-block validation is run by the primary agent after the phase, per brief P1.T1.3; this sub-agent verified the marker blocks are gone and frontmatter structure is otherwise unchanged.
 - `.oxfmtrc.json` ignores `.opencode/agents/**`; agent frontmatter formatting was kept manually consistent. `pnpm verify` format check passed on the edited product Markdown without needing `pnpm format`.
 - Head cited above is the P1.T2 commit; this evidence file is committed in the immediately following commit.
+
+## Primary verification (orchestrator)
+
+- Date: 2026-12-17 (UTC)
+- Scope guard (`phase_guard.py --track 20261218-conductor-debt-cleanup --phase 1 --phase-base 1c0781e`): working tree clean; changed files exactly `.opencode/agents/conductor-phase.md`, `.opencode/agents/conductor-reviewer.md`, `conductor/product.md`, `conductor/product-guidelines.md`, plus this evidence file; no secret violations; all reported commits accounted for, `can_squash: true`. The guard's generic "forbidden conductor state" flag on `product.md`/`product-guidelines.md` is the briefed exception for this phase: both files are in the plan Phase 1 `Touches` with explicit user approval for the sync edits.
+- Independent `pnpm verify` rerun by the primary agent: exit 0 (format:check 201 files OK; svelte-check 0 errors; 508/508 tests; validate:assets 8/8; check:production-scene fresh; validate:content OK; check:docs 29 files / 203 links / 0 issues; Vite build OK).
+- Marker blocks: diff confirms both `PROJECT COMMANDS` / `PROJECT CHECKS` blocks replaced by explicit rules; default-deny rules and template comments preserved; no blanket shell allow.
+- `conductor-status --doctor`: both agent files reported "installed and configured"; no marker-block errors. The sole doctor error is the pre-existing, unrelated `20261215-scaffold-pwa-foundation` no-PR drift (accepted exception, untouched by this track).

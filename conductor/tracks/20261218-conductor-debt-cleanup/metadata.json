@@ -14,9 +14,9 @@
   "base_sha": "6d709f1b3c1b396bb9dade2e9f6e436f94020d9b",
   "progress": {
     "phases_total": 1,
-    "phases_verified": 0,
+    "phases_verified": 1,
     "tasks_total": 2,
-    "tasks_done": 0
+    "tasks_done": 2
   },
   "last_checkpoint": null,
   "review_verdict": null,
