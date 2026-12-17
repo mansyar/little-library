@@ -94,7 +94,7 @@ All planned tasks P1.T1 through P1.T2.2 are checked complete and implemented; pl
 
 ## Doc sync
 
-`pending` - waiting for post-review documentation sync.
+`updated` - post-review sync records the accepted verbatim-template marker-block doctor exceptions in `spec.md` (F1 resolution) and the post-review final-code verification note in `verification/integrated.md`; no product/guideline/tech-stack contract change.
 
 ## History
 
