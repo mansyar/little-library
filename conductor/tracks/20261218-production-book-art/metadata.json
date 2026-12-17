@@ -12,7 +12,7 @@
   "base_sha": "693b14f86ca7cede7a2737503019948e0abe4708",
   "priority": "high",
   "base_branch": "main",
-  "status": "new",
+  "status": "in_progress",
   "archive_path": null,
   "pr_url": null,
   "created_at": "2026-12-17T21:10:53.383Z",
@@ -24,10 +24,10 @@
     "tasks_total": 16
   },
   "type": "feature",
-  "updated_at": "2026-12-17T21:10:53.383Z",
+  "updated_at": "2026-12-18T08:12:24+11:00",
   "id": "20261218-production-book-art",
   "title": "Produce the remaining spreads, cover, and end page to production fidelity and approve the final art",
-  "branch": "feat/20261218-production-book-art",
+  "branch": "t3/production-book-art",
   "review_rounds": 0,
   "doc_sync": "pending"
 }

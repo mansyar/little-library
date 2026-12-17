@@ -6,7 +6,7 @@
 
 **Type:** `feature`
 **Priority:** `high`
-**Branch:** `feat/20261218-production-book-art`
+**Branch:** `t3/production-book-art`
 **Depends on:** `20261217-vertical-slice-production-spread`
 
 ## Artifacts
