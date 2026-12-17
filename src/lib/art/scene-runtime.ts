@@ -20,7 +20,19 @@ import {
   type SceneKey,
   type ScenePlacement,
 } from './scene-schema.ts';
-import { TORTOISE_AND_HARE_PAGE_3_RECIPE } from './scenes/tortoise-and-hare-page-3.ts';
+import {
+  TORTOISE_AND_HARE_COVER_RECIPE,
+  TORTOISE_AND_HARE_END_RECIPE,
+  TORTOISE_AND_HARE_LIBRARY_RECIPE,
+  TORTOISE_AND_HARE_PAGE_1_RECIPE,
+  TORTOISE_AND_HARE_PAGE_2_RECIPE,
+  TORTOISE_AND_HARE_PAGE_3_RECIPE,
+  TORTOISE_AND_HARE_PAGE_4_RECIPE,
+  TORTOISE_AND_HARE_PAGE_5_RECIPE,
+  TORTOISE_AND_HARE_PAGE_6_RECIPE,
+  TORTOISE_AND_HARE_PAGE_7_RECIPE,
+  TORTOISE_AND_HARE_PAGE_8_RECIPE,
+} from './scenes/index.ts';
 import kitManifestRaw from './kits/tortoise-and-hare/kit.json?raw';
 
 const kitSvgModules = import.meta.glob<string>('./kits/tortoise-and-hare/**/*.svg', {
@@ -648,20 +660,37 @@ export function composeProductionScene(recipeInput: ProductionSceneRecipe): Prod
   ];
   const svg = `<svg ${rootAttributes.join(' ')}><title id="${recipe.sceneKey}-title">${escapeXml(recipe.title)}</title><desc id="${recipe.sceneKey}-desc">${escapeXml(recipe.summary)}</desc>${layerMarkups.join('')}</svg>`;
 
+  const metrics: ProductionSceneMetrics = {
+    animatedPlacementCount: placements.filter((placement) => placement.animated).length,
+    animatedRigGroupCount: rigGroups.filter((group) => group.animated).length,
+    elementCount: countElements(svg),
+    maxConcurrentAnimatedGroups: SCENE_ASSET_BUDGETS.maxConcurrentAnimatedGroups,
+    placementCount: placements.length,
+    rawSvgBytes: new TextEncoder().encode(svg).byteLength,
+    rigGroupCount: rigGroups.length,
+  };
+  if (metrics.animatedPlacementCount > SCENE_ASSET_BUDGETS.maxAnimatedPlacements) {
+    throw new Error(
+      `Scene "${recipe.sceneKey}" exceeds the animated placement budget (${metrics.animatedPlacementCount} > ${SCENE_ASSET_BUDGETS.maxAnimatedPlacements})`,
+    );
+  }
+  if (metrics.elementCount > SCENE_ASSET_BUDGETS.maxElementCount) {
+    throw new Error(
+      `Scene "${recipe.sceneKey}" exceeds the element budget (${metrics.elementCount} > ${SCENE_ASSET_BUDGETS.maxElementCount})`,
+    );
+  }
+  if (metrics.rawSvgBytes > SCENE_ASSET_BUDGETS.maxRawSvgBytes) {
+    throw new Error(
+      `Scene "${recipe.sceneKey}" exceeds the raw SVG budget (${metrics.rawSvgBytes} bytes > ${SCENE_ASSET_BUDGETS.maxRawSvgBytes})`,
+    );
+  }
+
   return {
     hotspot,
     kitId: recipe.kitId,
     layers,
     lighting: recipe.lighting,
-    metrics: {
-      animatedPlacementCount: placements.filter((placement) => placement.animated).length,
-      animatedRigGroupCount: rigGroups.filter((group) => group.animated).length,
-      elementCount: countElements(svg),
-      maxConcurrentAnimatedGroups: SCENE_ASSET_BUDGETS.maxConcurrentAnimatedGroups,
-      placementCount: placements.length,
-      rawSvgBytes: new TextEncoder().encode(svg).byteLength,
-      rigGroupCount: rigGroups.length,
-    },
+    metrics,
     pageId: recipe.pageId,
     placements,
     rigGroups,
@@ -676,7 +705,17 @@ export function composeProductionScene(recipeInput: ProductionSceneRecipe): Prod
 }
 
 const PRODUCTION_SCENE_RECIPES: Readonly<Record<SceneKey, ProductionSceneRecipe>> = {
+  'tortoise-and-hare-library': TORTOISE_AND_HARE_LIBRARY_RECIPE,
+  'tortoise-and-hare-cover': TORTOISE_AND_HARE_COVER_RECIPE,
+  'tortoise-and-hare-page-1': TORTOISE_AND_HARE_PAGE_1_RECIPE,
+  'tortoise-and-hare-page-2': TORTOISE_AND_HARE_PAGE_2_RECIPE,
   'tortoise-and-hare-page-3': TORTOISE_AND_HARE_PAGE_3_RECIPE,
+  'tortoise-and-hare-page-4': TORTOISE_AND_HARE_PAGE_4_RECIPE,
+  'tortoise-and-hare-page-5': TORTOISE_AND_HARE_PAGE_5_RECIPE,
+  'tortoise-and-hare-page-6': TORTOISE_AND_HARE_PAGE_6_RECIPE,
+  'tortoise-and-hare-page-7': TORTOISE_AND_HARE_PAGE_7_RECIPE,
+  'tortoise-and-hare-page-8': TORTOISE_AND_HARE_PAGE_8_RECIPE,
+  'tortoise-and-hare-end': TORTOISE_AND_HARE_END_RECIPE,
 };
 const SCENE_CACHE = new Map<string, ProductionScene>();
 

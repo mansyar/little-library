@@ -59,7 +59,19 @@ function paletteHexLiterals(svg: string): string[] {
 
 describe('Page 3 production scene recipe', () => {
   it('is registered under the scene key with complete stage metadata', () => {
-    expect(listProductionSceneKeys()).toEqual([SCENE_KEY]);
+    expect(listProductionSceneKeys()).toEqual([
+      'tortoise-and-hare-library',
+      'tortoise-and-hare-cover',
+      'tortoise-and-hare-page-1',
+      'tortoise-and-hare-page-2',
+      SCENE_KEY,
+      'tortoise-and-hare-page-4',
+      'tortoise-and-hare-page-5',
+      'tortoise-and-hare-page-6',
+      'tortoise-and-hare-page-7',
+      'tortoise-and-hare-page-8',
+      'tortoise-and-hare-end',
+    ]);
     const recipe = getProductionSceneRecipe(SCENE_KEY);
     expect(recipe).toBe(TORTOISE_AND_HARE_PAGE_3_RECIPE);
     expect(ProductionSceneRecipeSchema.safeParse(recipe).success).toBe(true);
