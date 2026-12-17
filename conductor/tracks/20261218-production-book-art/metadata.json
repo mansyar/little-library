@@ -19,12 +19,12 @@
   "revert_pr_url": null,
   "progress": {
     "phases_total": 4,
-    "phases_verified": 1,
-    "tasks_done": 4,
+    "phases_verified": 2,
+    "tasks_done": 8,
     "tasks_total": 16
   },
   "type": "feature",
-  "updated_at": "2026-12-18T08:21:58+11:00",
+  "updated_at": "2026-12-18T08:30:46+11:00",
   "id": "20261218-production-book-art",
   "title": "Produce the remaining spreads, cover, and end page to production fidelity and approve the final art",
   "branch": "t3/production-book-art",

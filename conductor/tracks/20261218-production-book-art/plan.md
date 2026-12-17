@@ -53,16 +53,16 @@
 
 **Status:** pending
 
-- [ ] **P2.T1: Generalize the inline production scene generator and freshness checks to all production scenes** — covers: FR-4, NFR-3
+- [x] **P2.T1: Generalize the inline production scene generator and freshness checks to all production scenes** — covers: FR-4, NFR-3
   - Emit deterministic `<template>` scene blocks and scene metadata for every production scene into `index.html` using the existing `build:production-scene` / `check:production-scene` commands and shell precache.
   - Add freshness/discipline tests proving runtime reader modules import art types only, `dist/`/precache exclude kit SVGs/`kit.json`/gallery files, and scenes require zero runtime fetches.
-- [ ] **P2.T2: Add production stage rendering for the library, cover, story pages, and end page while preserving existing overlays and fallbacks** — covers: FR-5, FR-9
+- [x] **P2.T2: Add production stage rendering for the library, cover, story pages, and end page while preserving existing overlays and fallbacks** — covers: FR-5, FR-9
   - Replace placeholder `LibraryNook`, `BookCoverArt`, and `ReaderStage` usage on the production story path with production inline scenes and shared adapter/stage rendering; preserve library, cover, end, story overlays, narration/read-along, navigation, focus, progress, calm toggle, and Sound behavior.
   - Keep not-found as a simple HTML/typographic fallback and retain a safe fallback for stories without a production recipe.
-- [ ] **P2.T3: Wire production hotspot cue/response anchoring for Story Pages 1–8 to the existing accessible TapHotspot contract** — covers: FR-6, FR-7
+- [x] **P2.T3: Wire production hotspot cue/response anchoring for Story Pages 1–8 to the existing accessible TapHotspot contract** — covers: FR-6, FR-7
   - Resolve each scene's interactive hotspot placement to the existing hotspot button/caption/live-status/Sound/controller contract and preserve repeatable no-fail behavior.
   - Align production cue/response visuals with stage slice projection and keep controls ≥64 px, keyboard focusable, non-color-cued, and readable in normal/calm/Sound-off states.
-- [ ] **P2.T4: Wire layer parallax, ambient drift, and token-derived rig motion/calm hooks for every production view** — covers: FR-7, FR-9, NFR-3
+- [x] **P2.T4: Wire layer parallax, ambient drift, and token-derived rig motion/calm hooks for every production view** — covers: FR-7, FR-9, NFR-3
   - Expose reader layer hooks and rig-group pivots for all production scenes; animate only transform/opacity with one active gesture, suspend on hidden tabs, and reset cleanly on route changes.
   - Implement calm/OS-reduced-motion held poses/static glow equivalents and add focused unit tests for adapter hooks, motion, and hotspot state transitions.
 
