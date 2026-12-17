@@ -86,8 +86,12 @@ describe('reader art and token discipline', () => {
     const productionScene = approvedProductionSources.find((source) =>
       source.path.endsWith('/production-scene.ts'),
     );
+    expect(productionScene?.content ?? '').toContain('import type {');
     expect(productionScene?.content ?? '').toContain("from '../art/index.ts'");
-    expect(productionScene?.content ?? '').toContain('getProductionScene');
+    expect(productionScene?.content ?? '').not.toMatch(
+      /^import\s+\{[\s\S]*?\}\s+from\s+'\.\.\/art\/index\.ts'/m,
+    );
+    expect(productionScene?.content ?? '').toContain('data-production-scene-template');
     expect(productionScene?.content ?? '').toContain('data-layer=');
     expect(productionScene?.content ?? '').toContain('data-parallax=');
     expect(productionScene?.content ?? '').toContain('data-ambient-drift');

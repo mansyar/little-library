@@ -50,6 +50,7 @@
   import {
     UNAVAILABLE_NARRATION_CONTROLS,
     buildReadAlongTokens,
+    createProductionRigMotion,
     formatPageIndicator,
     getProductionHotspotAnchor,
     getProductionStageScene,
@@ -94,6 +95,7 @@
   }: StoryPageViewProps = $props();
 
   let liveMessage = $state('');
+  let viewEl: HTMLElement | null = $state(null);
   const liveStatus = createStoryLiveStatus({
     setMessage: (message) => {
       liveMessage = message;
@@ -109,6 +111,9 @@
   const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
   const productionScene = $derived(getProductionStageScene(story.id, page.id));
   const productionHotspotAnchor = $derived(getProductionHotspotAnchor(story.id, page.id));
+  const productionRig = $derived.by(() =>
+    productionScene === null ? null : createProductionRigMotion({ root: () => viewEl }),
+  );
 
   $effect(() => {
     // Invalidate pending microtask announcements when the page changes.
@@ -117,8 +122,29 @@
   });
 
   $effect(() => {
+    const rig = productionRig;
+    if (rig === null) {
+      return;
+    }
+    rig.start();
+    return () => {
+      rig.dispose();
+    };
+  });
+
+  $effect(() => {
+    productionRig?.setCalm(calm);
+  });
+
+  $effect(() => {
+    const rig = productionRig;
     return subscribeDocumentVisibility((hidden) => {
       liveStatus.onVisibilityChange(hidden);
+      if (hidden) {
+        rig?.suspend();
+      } else {
+        rig?.resume();
+      }
     });
   });
 
@@ -131,19 +157,22 @@
   class="reader-view story-view"
   class:story-view--production={productionScene !== null}
   aria-label={UI_STRINGS.storyPage.regionLabel(story.title, indicator)}
+  bind:this={viewEl}
 >
-  <div
-    class="reader-stage"
-    data-reader-stage
-    data-production-stage={productionScene !== null ? 'true' : 'false'}
-    use:stageParallax={{ calm }}
-  >
-    {#if productionScene !== null}
-      <ProductionStoryStage storyId={story.id} pageId={page.id} {calm} />
-    {:else}
-      <ReaderStage variant={pageNumber} />
-    {/if}
-  </div>
+  {#key productionScene?.sceneKey ?? page.id}
+    <div
+      class="reader-stage"
+      data-reader-stage
+      data-production-stage={productionScene !== null ? 'true' : 'false'}
+      use:stageParallax={{ calm }}
+    >
+      {#if productionScene !== null}
+        <ProductionStoryStage storyId={story.id} pageId={page.id} />
+      {:else}
+        <ReaderStage variant={pageNumber} />
+      {/if}
+    </div>
+  {/key}
   <div class="reader-overlay reader-overlay--story">
     <header class="reader-topbar">
       <div class="reader-topbar__cluster">
@@ -196,6 +225,7 @@
         {captionId}
         {calm}
         {soundEnabled}
+        motionAdapter={productionRig?.motion ?? null}
         productionAnchor={productionHotspotAnchor}
         onAnnounce={announceCaption}
       />

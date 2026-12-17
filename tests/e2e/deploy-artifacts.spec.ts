@@ -59,11 +59,57 @@ test.describe('deploy artifacts', () => {
     expect(await deepLink.text()).toContain('Little Library');
   });
 
-  test('pins motion exactly, records its MIT license and keeps CSS keyframe loops to transform/opacity', () => {
+  test('keeps the inline Page 3 production scene within raw SVG, element and animated-group budgets', () => {
+    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
+    const templateMatch =
+      /<template[^>]*data-production-scene-template[^>]*>([\s\S]*?)<\/template>/.exec(html);
+    expect(templateMatch).not.toBeNull();
+    const svg = templateMatch?.[1] ?? '';
+    expect(Buffer.byteLength(svg, 'utf8')).toBeGreaterThan(0);
+    expect(Buffer.byteLength(svg, 'utf8'), 'Page 3 raw SVG bytes').toBeLessThanOrEqual(600 * 1024);
+    const openingTags = svg.match(/<(?![!/])[A-Za-z][^>]*>/g) ?? [];
+    expect(openingTags.length, 'Page 3 SVG element count').toBeLessThanOrEqual(1500);
+    const animatedGroups = svg.match(/data-scene-animated="true"/g) ?? [];
+    expect(animatedGroups.length, 'Page 3 animated groups').toBeLessThanOrEqual(6);
+    expect(svg).toContain('data-production-scene="tortoise-and-hare-page-3"');
+    expect(svg).toContain('aria-hidden="true"');
+    expect(svg).toContain('focusable="false"');
+    expect(svg).toContain('role="presentation"');
+    expect(svg).not.toMatch(/<text|<image|<script|data:image|<foreignObject/i);
+    expect(svg).not.toMatch(/\son[a-z]+=/i);
+  });
+
+  test('keeps the shell-only precache entries and glob unchanged', () => {
+    const viteConfig = readFileSync(join(rootDir, 'vite.config.ts'), 'utf8');
+    expect((viteConfig.match(/globPatterns/g) ?? []).length).toBe(1);
+    expect(viteConfig).toMatch(/globPatterns:\s*\['\*\*\/\*\.\{js,css,html,woff2,txt\}'\]/);
+
+    const sw = readFileSync(join(distDir, 'sw.js'), 'utf8');
+    const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1] ?? '');
+    expect(precacheUrls.length).toBe(14);
+    expect(new Set(precacheUrls).size).toBe(14);
+    expect(precacheUrls).toContain('index.html');
+    expect(precacheUrls).toContain('registerSW.js');
+    expect(precacheUrls).toContain('manifest.webmanifest');
+    const allowedPrecache =
+      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png)$/;
+    expect(precacheUrls.filter((url) => !allowedPrecache.test(url))).toEqual([]);
+    expect(
+      precacheUrls.filter((url) =>
+        /\.(svg|mp3|wav|ogg|m4a|aac)$|\/kits\/|kit\.json|gallery/i.test(url),
+      ),
+    ).toEqual([]);
+  });
+
+  test('pins runtime dependencies exactly, records motion MIT license and keeps CSS keyframe loops to transform/opacity', () => {
     const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>;
     };
-    expect(pkg.dependencies?.motion).toBe('15.0.3');
+    expect(pkg.dependencies).toEqual({
+      motion: '15.0.3',
+      svelte: '5.61.1',
+      zod: '4.6.7',
+    });
 
     const motionPkg = JSON.parse(
       readFileSync(join(rootDir, 'node_modules', 'motion', 'package.json'), 'utf8'),

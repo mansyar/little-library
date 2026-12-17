@@ -160,9 +160,12 @@ function defaultAnimate(
   options: RigAnimationOptions,
 ): RigAnimationControls | null {
   try {
+    const motionKeyframes = {
+      transform: keyframes.map((keyframe) => keyframe.transform),
+    };
     const controls = animate(
       target,
-      keyframes as unknown as Parameters<typeof animate>[1],
+      motionKeyframes as unknown as Parameters<typeof animate>[1],
       options as unknown as Parameters<typeof animate>[2],
     );
     return controls as unknown as RigAnimationControls;
@@ -423,7 +426,7 @@ export function createProductionRigMotion(
     }
   }
 
-  function triggerResponse(pageId: string): void {
+  function triggerResponse(pageId: string, scheduleAutoClear = true): void {
     if (pageId !== 'page-3' || !canAnimate()) {
       return;
     }
@@ -446,16 +449,18 @@ export function createProductionRigMotion(
     responseControls = active.controls;
     activePlacementId = placement.placementId;
     activeGroup = PRODUCTION_DAISY_RESPONSE_GESTURE.group;
-    responseTimer = timers.setTimeout(() => {
-      responseTimer = null;
-      clearResponse();
-    }, active.durationMs);
+    if (scheduleAutoClear) {
+      responseTimer = timers.setTimeout(() => {
+        responseTimer = null;
+        clearResponse();
+      }, active.durationMs);
+    }
   }
 
   const motion: HotspotMotionAdapter = {
     start(event: HotspotMotionStartEvent) {
       if (event.preset.visualKey === DAISY_RESPONSE_VISUAL_KEY && !event.calm) {
-        triggerResponse(event.pageId);
+        triggerResponse(event.pageId, false);
       }
     },
     stop(event: HotspotMotionStopEvent) {

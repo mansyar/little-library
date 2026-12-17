@@ -122,19 +122,14 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { subscribeDocumentVisibility } from '../../lib/motion/index.ts';
   import type {
     HotspotController,
     HotspotControllerSnapshot,
     HotspotModel,
+    HotspotMotionAdapter,
     ProductionHotspotAnchor,
-    ProductionRigMotion,
   } from '../../lib/reader/index.ts';
-  import {
-    createCueAudioEngine,
-    createHotspotController,
-    createProductionRigMotion,
-  } from '../../lib/reader/index.ts';
+  import { createCueAudioEngine, createHotspotController } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
 
   interface TapHotspotProps {
@@ -142,6 +137,7 @@
     readonly captionId: string;
     readonly calm?: boolean;
     readonly soundEnabled?: boolean;
+    readonly motionAdapter?: HotspotMotionAdapter | null;
     readonly productionAnchor?: ProductionHotspotAnchor | null;
     readonly onAnnounce?: (caption: string) => void;
   }
@@ -151,13 +147,13 @@
     captionId,
     calm = false,
     soundEnabled = true,
+    motionAdapter = null,
     productionAnchor = null,
     onAnnounce = () => {},
   }: TapHotspotProps = $props();
 
   let layerEl: HTMLDivElement | null = $state(null);
   let controller: HotspotController | null = $state.raw(null);
-  let rig: ProductionRigMotion | null = $state.raw(null);
   let snapshot = $state<HotspotControllerSnapshot | null>(null);
   let active = $state(false);
   let metrics = $state<HotspotViewportMetrics>({
@@ -250,28 +246,10 @@
     }
     window.addEventListener('resize', measure, { passive: true });
 
-    let rigInstance: ProductionRigMotion | null = null;
-    if (productionAnchor !== null) {
-      rigInstance = createProductionRigMotion({
-        calm,
-        root: () => layerEl?.closest('.reader-view') ?? null,
-      });
-      rig = rigInstance;
-      rigInstance.start();
-      rigInstance.setCalm(calm);
-    }
-    const unsubscribeVisibility = subscribeDocumentVisibility((hidden) => {
-      if (hidden) {
-        rigInstance?.suspend();
-      } else {
-        rigInstance?.resume();
-      }
-    });
-
     const audio = createCueAudioEngine();
     const instance = createHotspotController({
       audio,
-      motion: rigInstance?.motion,
+      motion: motionAdapter,
       initialCalm: calm,
       initialSoundEnabled: soundEnabled,
       initialPageId: hotspot.pageId,
@@ -287,18 +265,12 @@
     return () => {
       window.removeEventListener('resize', measure);
       resizeObserver?.disconnect();
-      unsubscribeVisibility();
       controller = null;
       instance.dispose();
-      rigInstance?.dispose();
-      if (rig === rigInstance) {
-        rig = null;
-      }
     };
   });
 
   $effect(() => {
-    rig?.setCalm(calm);
     controller?.setCalm(calm);
   });
 

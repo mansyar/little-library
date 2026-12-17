@@ -87,6 +87,7 @@ describe('hotspot projection helper', () => {
     const vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/hotspot-ui-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },
@@ -175,6 +176,7 @@ describe('hotspot reader UI rendering', () => {
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/hotspot-ui-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },

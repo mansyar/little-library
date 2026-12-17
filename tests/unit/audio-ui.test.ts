@@ -165,6 +165,7 @@ describe('reader narration UI rendering', () => {
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/audio-ui-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },

@@ -1,19 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { subscribeDocumentVisibility } from '../../lib/motion/index.ts';
-  import {
-    createProductionRigMotion,
-    getProductionStageScene,
-    type ProductionRigMotion,
-  } from '../../lib/reader/index.ts';
+  import { getProductionStageScene } from '../../lib/reader/index.ts';
 
   interface ProductionStoryStageProps {
     readonly storyId: string;
     readonly pageId: string;
-    readonly calm?: boolean;
   }
 
-  let { storyId, pageId, calm = false }: ProductionStoryStageProps = $props();
+  let { storyId, pageId }: ProductionStoryStageProps = $props();
 
   const scene = $derived.by(() => {
     const resolved = getProductionStageScene(storyId, pageId);
@@ -22,47 +15,12 @@
     }
     return resolved;
   });
-
-  let rootEl: HTMLDivElement | undefined = $state();
-  let rig: ProductionRigMotion | null = null;
-
-  onMount(() => {
-    const instance = createProductionRigMotion({
-      calm,
-      root: () => rootEl,
-    });
-    rig = instance;
-    instance.start();
-    const unsubscribe = subscribeDocumentVisibility((hidden) => {
-      if (hidden) {
-        instance.suspend();
-      } else {
-        instance.resume();
-      }
-    });
-    return () => {
-      unsubscribe();
-      instance.dispose();
-      if (rig === instance) {
-        rig = null;
-      }
-    };
-  });
-
-  $effect(() => {
-    rig?.setCalm(calm);
-  });
 </script>
 
-<!-- Produced Story Page 3 stage art. The inline scene is bundled at build time;
-     reader-side parallax and rig hooks come from production-scene.ts. -->
+<!-- Produced Story Page 3 stage art. The scene SVG and metadata are inlined into
+     the app shell at build time; reader-side hooks come from production-scene.ts. -->
 {#key scene.sceneKey}
-  <div
-    class="production-scene"
-    data-production-scene={scene.sceneKey}
-    data-production-stage
-    bind:this={rootEl}
-  >
+  <div class="production-scene" data-production-scene={scene.sceneKey} data-production-stage>
     {@html scene.svg}
   </div>
 {/key}

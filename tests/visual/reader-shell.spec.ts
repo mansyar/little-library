@@ -14,6 +14,38 @@ function hotspotPresetFor(pageNumber: number) {
   return preset;
 }
 
+const productionLayers = [
+  'sky',
+  'far',
+  'mid',
+  'cast',
+  'interactive',
+  'foreground',
+  'light-atmosphere',
+];
+
+async function expectProductionPageThree(page: Page): Promise<void> {
+  const scene = page.locator('[data-production-stage="true"] .production-scene-art');
+  await expect(scene).toHaveCount(1);
+  await expect(scene).toHaveAttribute('data-production-scene', 'tortoise-and-hare-page-3');
+  await expect(scene).toHaveAttribute('aria-hidden', 'true');
+  await expect(scene).toHaveAttribute('focusable', 'false');
+  const layers = await scene.evaluate((svg) =>
+    Array.from(svg.querySelectorAll(':scope > [data-scene-layer]')).map((layer) =>
+      layer.getAttribute('data-scene-layer'),
+    ),
+  );
+  expect(layers).toEqual(productionLayers);
+  await expect(scene.locator('[data-scene-animated="true"]')).toHaveCount(6);
+  expect(await scene.locator('[data-rig-group]').count()).toBeGreaterThan(0);
+}
+
+async function expectPlaceholderPage(page: Page): Promise<void> {
+  await expect(page.locator('[data-production-stage="false"]')).toHaveCount(1);
+  await expect(page.locator('.production-scene-art')).toHaveCount(0);
+  await expect(page.locator('.reader-stage-art')).toHaveCount(1);
+}
+
 async function waitForFonts(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -164,6 +196,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expectProductionPageThree(page);
     await captureReaderScreen(page, 'story-page.png');
   });
 
@@ -172,6 +205,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expectProductionPageThree(page);
     await captureActivatedReaderScreen(page, 'story-page-hotspot-activated.png');
   });
 
@@ -185,6 +219,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
       await expect(page.getByText(`Page ${pageNumber} of 8`, { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
       await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
+      await expectPlaceholderPage(page);
       await captureReaderScreen(page, `story-page-${pageNumber}.png`);
       await captureActivatedReaderScreen(
         page,
@@ -198,6 +233,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await page.goto(`${storyPath}/page-3`);
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expectProductionPageThree(page);
     const firstSentence = sentencesForPage('page-3')[0];
     if (firstSentence === undefined) {
       throw new Error('Fixture narration is missing page-3 first sentence');
@@ -209,6 +245,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
       firstSentence.words[2]?.text ?? '',
     );
     await waitForFonts(page);
+    await freezeMotion(page);
     await hideGlyphRasterisation(page);
     await expect(page.locator('.story-read-aloud__word--active')).toHaveText(
       firstSentence.words[2]?.text ?? '',
@@ -223,6 +260,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
   test('story page with sound off and playback controls disabled', async ({ page }) => {
     await page.goto(`${storyPath}/page-3`);
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
+    await expectProductionPageThree(page);
     const sound = page.getByRole('button', { name: 'Sound On', exact: true });
     await sound.click();
     const soundOff = page.getByRole('button', { name: 'Sound Off', exact: true });
@@ -231,6 +269,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
       page.getByRole('button', { name: 'Listen to this page', exact: true }),
     ).toBeDisabled();
     await waitForFonts(page);
+    await freezeMotion(page);
     await hideGlyphRasterisation(page);
     await expect(page).toHaveScreenshot('story-page-sound-off.png', {
       animations: 'disabled',
@@ -280,6 +319,7 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expectProductionPageThree(page);
     await captureReaderScreen(page, 'story-page-calm.png');
   });
 
@@ -288,6 +328,7 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
+    await expectProductionPageThree(page);
     await captureActivatedReaderScreen(page, 'story-page-hotspot-calm-activated.png', 3, true);
   });
 
@@ -301,6 +342,7 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
       await expect(page.getByText(`Page ${pageNumber} of 8`, { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
       await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
+      await expectPlaceholderPage(page);
       await captureReaderScreen(page, `story-page-${pageNumber}-calm.png`);
       await captureActivatedReaderScreen(
         page,

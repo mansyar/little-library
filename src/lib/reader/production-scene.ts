@@ -1,8 +1,3 @@
-import {
-  getProductionScene,
-  getProductionSceneRecipe,
-  listProductionSceneKeys,
-} from '../art/index.ts';
 import type {
   ProductionScene,
   ProductionSceneLayer,
@@ -154,20 +149,40 @@ export function adaptProductionSceneForReader(scene: ProductionScene): Productio
 }
 
 const STAGE_SCENE_CACHE = new Map<string, ProductionStageScene>();
+const INLINE_SCENE_TEMPLATE_SELECTOR = 'template[data-production-scene-template]';
+const PRODUCTION_SCENE_ID_PREFIX = 'production-scene-';
 
-function findSceneKey(storyId: string, pageId: string): string | null {
-  for (const sceneKey of listProductionSceneKeys()) {
-    const recipe = getProductionSceneRecipe(sceneKey);
-    if (recipe !== undefined && recipe.storyId === storyId && recipe.pageId === pageId) {
-      return recipe.sceneKey;
+function findInlineSceneTemplate(storyId: string, pageId: string): HTMLTemplateElement | null {
+  if (typeof document === 'undefined') {
+    return null;
+  }
+  const templates = document.querySelectorAll<HTMLTemplateElement>(INLINE_SCENE_TEMPLATE_SELECTOR);
+  for (const template of templates) {
+    if (template.dataset.storyId === storyId && template.dataset.pageId === pageId) {
+      return template;
     }
   }
   return null;
 }
 
+function readInlineSceneMeta(template: HTMLTemplateElement): Omit<ProductionStageScene, 'svg'> {
+  const metaElement = document.getElementById(`${template.id}-meta`);
+  const raw = metaElement?.textContent ?? '';
+  if (raw.trim().length === 0) {
+    throw new Error(`Production scene template "${template.id}" is missing its inline metadata`);
+  }
+  const meta = JSON.parse(raw) as Omit<ProductionStageScene, 'svg'>;
+  if (template.id !== `${PRODUCTION_SCENE_ID_PREFIX}${meta.sceneKey}`) {
+    throw new Error(`Production scene template "${template.id}" metadata id mismatch`);
+  }
+  return meta;
+}
+
 /**
- * Resolves the reader-adapted production scene for a story page, or null when
- * that page intentionally keeps the placeholder stage art.
+ * Resolves the reader-adapted production scene from the inline app-shell
+ * template for a story page, or null when that page intentionally keeps the
+ * placeholder stage art. The full derived SVG and metadata ship inside
+ * `index.html`, so no runtime fetch or art-kit module graph is pulled into JS.
  */
 export function getProductionStageScene(
   storyId: string,
@@ -176,19 +191,20 @@ export function getProductionStageScene(
   if (storyId.length === 0 || pageId.length === 0) {
     return null;
   }
-  const sceneKey = findSceneKey(storyId, pageId);
-  if (sceneKey === null) {
-    return null;
-  }
-  const cached = STAGE_SCENE_CACHE.get(sceneKey);
+  const cacheKey = `${storyId}\u0000${pageId}`;
+  const cached = STAGE_SCENE_CACHE.get(cacheKey);
   if (cached !== undefined) {
     return cached;
   }
-  const scene = getProductionScene(sceneKey);
-  if (scene === undefined) {
+  const template = findInlineSceneTemplate(storyId, pageId);
+  if (template === null) {
     return null;
   }
-  const adapted = adaptProductionSceneForReader(scene);
-  STAGE_SCENE_CACHE.set(sceneKey, adapted);
-  return adapted;
+  const meta = readInlineSceneMeta(template);
+  const scene: ProductionStageScene = {
+    ...meta,
+    svg: template.innerHTML.trim(),
+  };
+  STAGE_SCENE_CACHE.set(cacheKey, scene);
+  return scene;
 }

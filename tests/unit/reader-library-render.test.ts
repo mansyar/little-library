@@ -15,6 +15,7 @@ describe('LibraryView shelf rendering', () => {
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/reader-library-render-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },

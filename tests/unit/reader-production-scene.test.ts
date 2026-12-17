@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Component } from 'svelte';
 import { createServer, type ViteDevServer } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PARALLAX_LAYERS } from '../../src/lib/motion/index.ts';
 import { getProductionScene } from '../../src/lib/art/index.ts';
 import {
@@ -22,12 +22,64 @@ import {
 import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
 
 const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8');
+const indexHtml = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+const inlineTemplateId = 'production-scene-tortoise-and-hare-page-3';
+const inlineTemplateHtml = indexHtml.match(
+  /<template[^>]*data-production-scene-template[^>]*>([\s\S]*?)<\/template>/,
+)?.[1];
+const inlineMetaJson = indexHtml.match(
+  /<script id="production-scene-[^"]+-meta"[^>]*>([\s\S]*?)<\/script>/,
+)?.[1];
 
 function textContent(markup: string): string {
   return markup.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '');
 }
 
+function expandSelfClosingTags(markup: string): string {
+  return markup.replace(
+    /<([A-Za-z][\w:-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*?)\s*\/>/g,
+    (_match, tagName: string, attributes: string) => `<${tagName}${attributes}></${tagName}>`,
+  );
+}
+
+beforeAll(() => {
+  const inlineTemplate = {
+    id: inlineTemplateId,
+    dataset: {
+      productionSceneTemplate: '',
+      storyId: 'tortoise-and-hare',
+      pageId: 'page-3',
+    },
+    innerHTML: inlineTemplateHtml ?? '',
+  };
+  vi.stubGlobal('document', {
+    querySelectorAll: (selector: string) =>
+      selector === 'template[data-production-scene-template]' ? [inlineTemplate] : [],
+    getElementById: (id: string) =>
+      id === `${inlineTemplateId}-meta` ? { textContent: inlineMetaJson ?? '' } : null,
+  });
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('reader production scene adapter and hotspot anchor', () => {
+  it('keeps the inline app-shell template and metadata in sync with the composed production scene', () => {
+    const composed = getProductionScene('tortoise-and-hare-page-3');
+    expect(composed).toBeDefined();
+    if (composed === undefined) return;
+    const adapted = adaptProductionSceneForReader(composed);
+    const { svg, ...meta } = adapted;
+    const expectedSvg = expandSelfClosingTags(svg).replace(
+      ' data-ambient-drift ',
+      ' data-ambient-drift="" ',
+    );
+    expect(inlineTemplateHtml).toBe(expectedSvg);
+    expect(inlineMetaJson).toBeDefined();
+    expect(JSON.parse(inlineMetaJson ?? '{}')).toEqual(meta);
+  });
+
   it('resolves only the Page 3 production scene and keeps every other page on the placeholder', () => {
     const scene = getProductionStageScene('tortoise-and-hare', 'page-3');
     expect(scene).not.toBeNull();
@@ -74,7 +126,7 @@ describe('reader production scene adapter and hotspot anchor', () => {
       );
       expect(scene.svg).not.toContain(`data-parallax="${layer.parallax}"`);
     }
-    expect(scene.svg).toContain('<g data-ambient-drift data-scene-placement="light-midday"');
+    expect(scene.svg).toMatch(/<g data-ambient-drift(?:="")? data-scene-placement="light-midday"/);
     expect(scene.svg.match(/data-ambient-drift/g)).toHaveLength(1);
 
     expect(scene.svg).toContain('data-rig-group="daisy-patch:bloom-center"');
@@ -142,6 +194,7 @@ describe('production Story Page 3 reader rendering', () => {
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      cacheDir: 'node_modules/.vite/reader-production-scene-test',
       logLevel: 'silent',
       plugins: [svelte()],
       server: { middlewareMode: true },
