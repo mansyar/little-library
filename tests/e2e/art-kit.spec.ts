@@ -362,11 +362,13 @@ test('keeps kit sources and generated gallery out of dist and the service worker
         leaks.push(`${relativePath}: ${needle}`);
       }
     }
+    // Strip every inline production scene (template + meta script) so the
+    // part ids legitimately inside those blocks are not reported as leaks.
     const inlineSceneContents =
       relativePath === 'index.html'
         ? contents
-            .replace(/<template[^>]*data-production-scene-template[^>]*>[\s\S]*?<\/template>/, '')
-            .replace(/<script[^>]*data-production-scene-meta[^>]*>[\s\S]*?<\/script>/, '')
+            .replace(/<template[^>]*data-production-scene-template[^>]*>[\s\S]*?<\/template>/g, '')
+            .replace(/<script[^>]*data-production-scene-meta[^>]*>[\s\S]*?<\/script>/g, '')
         : contents;
     for (const { id, pattern } of partIdPatterns) {
       if (pattern.test(inlineSceneContents)) {

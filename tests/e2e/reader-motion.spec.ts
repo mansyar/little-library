@@ -754,12 +754,12 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle).toContainText('Reduced motion from device settings');
-    const beamAnimation = () =>
-      page.evaluate(() => {
-        const beam = document.querySelector('.library-nook__beam');
-        return beam === null ? '' : getComputedStyle(beam).animationName;
-      });
-    expect(await beamAnimation()).toBe('none');
+    // Production library ambient loop: stage drift on [data-ambient-drift]
+    // (the placeholder .library-nook__beam no longer renders on this view).
+    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBe(0);
 
     await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
@@ -785,7 +785,9 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toHaveAttribute('data-forced-by-system', 'false');
     await expect(toggle).toHaveAttribute('aria-label', 'Calm mode off');
     await expect(toggle).not.toContainText('Reduced motion from device settings');
-    await expect.poll(beamAnimation).toBe('library-nook-breathe');
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
@@ -865,15 +867,15 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toHaveAttribute('aria-label', 'Calm mode on');
     await expect(toggle).not.toContainText('Reduced motion from device settings');
 
-    const beamAnimation = () =>
-      page.evaluate(() => {
-        const beam = document.querySelector('.library-nook__beam');
-        return beam === null ? '' : getComputedStyle(beam).animationName;
-      });
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    expect(await beamAnimation()).toBe('none');
+    // Production library ambient loop: stage drift on [data-ambient-drift]
+    // (the placeholder .library-nook__beam no longer renders on this view).
+    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBe(0);
 
     await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
@@ -884,13 +886,17 @@ test.describe('reader route transitions, parallax and calm motion', () => {
         (await page.evaluate((key) => localStorage.getItem(key), CALM_KEY)) ?? 'null',
       ) as unknown,
     ).toEqual({ calm: false, version: 1 });
-    await expect.poll(beamAnimation).toBe('library-nook-breathe');
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBeGreaterThan(0);
 
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(await beamAnimation()).toBe('library-nook-breathe');
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
@@ -953,16 +959,16 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const beamAnimation = () =>
-      page.evaluate(() => {
-        const beam = document.querySelector('.library-nook__beam');
-        return beam === null ? '' : getComputedStyle(beam).animationName;
-      });
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    await expect.poll(beamAnimation).toBe('none');
+    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBe(0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
-    await expect.poll(beamAnimation).toBe('library-nook-breathe');
+    await expect
+      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
