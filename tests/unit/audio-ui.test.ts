@@ -300,6 +300,30 @@ describe('reader narration UI rendering', () => {
     expect(body).toContain(UI_STRINGS.storyPage.next);
   });
 
+  it('renders transient narration status after story navigation so Back/Next stay anchored', () => {
+    const [story] = LIBRARY_STORIES;
+    expect(story).toBeDefined();
+    if (!story) return;
+    const page = getStoryPage(story.manifest, 1);
+    expect(page).toBeDefined();
+    if (!page) return;
+
+    const { body } = renderView(StoryPageView, {
+      props: {
+        story,
+        pageNumber: 1,
+        page,
+        narration: createNarrationView({ state: 'loading' }),
+      },
+    });
+
+    const navigationIndex = body.indexOf('story-controls');
+    const statusIndex = body.indexOf('narration-status');
+    expect(navigationIndex).toBeGreaterThan(-1);
+    expect(statusIndex).toBeGreaterThan(navigationIndex);
+    expect(body).toContain(UI_STRINGS.narration.loading);
+  });
+
   it('falls back to plain story copy and hides controls without valid narration', () => {
     const [story] = LIBRARY_STORIES;
     expect(story).toBeDefined();

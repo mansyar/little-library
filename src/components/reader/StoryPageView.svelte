@@ -60,6 +60,7 @@
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
+  import NarrationStatus from './NarrationStatus.svelte';
   import ProductionStoryStage from './ProductionStoryStage.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
@@ -207,7 +208,7 @@
           {liveMessage}
         </p>
       {/if}
-      <NarrationControls {narration} />
+      <NarrationControls {narration} showStatus={false} />
       <nav class="reader-actions story-controls" aria-label={UI_STRINGS.storyPage.controlsLabel}>
         <a class="reader-action reader-action--quiet" href={navigation.back.href} tabindex="0">
           {UI_STRINGS.storyPage.back}
@@ -216,6 +217,8 @@
           {UI_STRINGS.storyPage.next}
         </a>
       </nav>
+      <!-- Keep transient narration status below navigation so loading/error messages never shift Back/Next mid-click. -->
+      <NarrationStatus {narration} />
     </article>
   </div>
   {#if hotspot !== null && captionId !== null}

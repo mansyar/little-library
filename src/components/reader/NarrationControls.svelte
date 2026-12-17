@@ -5,12 +5,15 @@
     resolveNarrationPrimaryAction,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
+  import NarrationStatus from './NarrationStatus.svelte';
 
   interface NarrationControlsProps {
     readonly narration?: NarrationControlsView;
+    readonly showStatus?: boolean;
   }
 
-  let { narration = UNAVAILABLE_NARRATION_CONTROLS }: NarrationControlsProps = $props();
+  let { narration = UNAVAILABLE_NARRATION_CONTROLS, showStatus = true }: NarrationControlsProps =
+    $props();
 
   const snapshot = $derived(narration.snapshot);
   const primaryAction = $derived(resolveNarrationPrimaryAction(snapshot.state));
@@ -31,7 +34,6 @@
   const soundEnabled = $derived(!snapshot.muted);
   const playbackDisabled = $derived(snapshot.muted);
   const isLoading = $derived(snapshot.state === 'loading');
-  const hasError = $derived(snapshot.state === 'error');
 </script>
 
 {#if narration.available}
@@ -68,12 +70,8 @@
         </span>
       </button>
     </div>
-    {#if hasError}
-      <p class="reader-caption narration-status narration-status--error" role="status">
-        {UI_STRINGS.narration.error}
-      </p>
-    {:else if isLoading}
-      <p class="reader-caption narration-status">{UI_STRINGS.narration.loading}</p>
+    {#if showStatus}
+      <NarrationStatus {narration} />
     {/if}
   </div>
 {/if}
