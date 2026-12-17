@@ -18,8 +18,64 @@ const productionLayers = [
   'light-atmosphere',
 ];
 
+const productionViews = [
+  { label: 'cover', path: storyPath, sceneKey: 'tortoise-and-hare-cover' },
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((page) => ({
+    label: `page ${page}`,
+    path: `${storyPath}/page-${page}`,
+    sceneKey: `tortoise-and-hare-page-${page}`,
+  })),
+  { label: 'end', path: `${storyPath}/end`, sceneKey: 'tortoise-and-hare-end' },
+];
+
+const productionHotspotAnchors: Record<number, string> = {
+  1: 'butterfly-on-wildflower',
+  2: 'bluebird-on-signpost',
+  3: 'daisy-patch',
+  4: 'oak-leaves-above-hare',
+  5: 'snail-on-leaf',
+  6: 'bell-flower',
+  7: 'daisy-basket',
+  8: 'shared-clover',
+};
+
+async function expectProductionSceneBudgets(
+  page: import('@playwright/test').Page,
+  sceneKey: string,
+  context: string,
+) {
+  const scene = page.locator(`.production-scene-art[data-production-scene="${sceneKey}"]`);
+  await expect(scene, context).toHaveCount(1);
+  await expect(scene, context).toHaveAttribute('role', 'presentation');
+  await expect(scene, context).toHaveAttribute('aria-hidden', 'true');
+  await expect(scene, context).toHaveAttribute('focusable', 'false');
+  await expect(scene, context).toHaveAttribute('viewBox', '0 0 1600 1000');
+  const geometry = await scene.evaluate((svg) => ({
+    layers: Array.from(svg.querySelectorAll(':scope > [data-scene-layer]')).map((layer) => ({
+      layer: layer.getAttribute('data-scene-layer'),
+      parallax: layer.getAttribute('data-parallax'),
+    })),
+    domNodes: svg.querySelectorAll('*').length + 1,
+    animatedPlacements: svg.querySelectorAll('[data-scene-animated="true"]').length,
+    rigGroups: svg.querySelectorAll('[data-rig-group]').length,
+    activeRigGroups: svg.querySelectorAll('[data-rig-group][data-rig-active="true"]').length,
+    textNodes: svg.querySelectorAll('text').length,
+    imageNodes: svg.querySelectorAll('image').length,
+  }));
+  expect(geometry.layers, context).toEqual(
+    productionLayers.map((layer) => ({ layer, parallax: layer })),
+  );
+  expect(geometry.domNodes, context).toBeGreaterThan(0);
+  expect(geometry.domNodes, context).toBeLessThanOrEqual(1500);
+  expect(geometry.animatedPlacements, context).toBeLessThanOrEqual(6);
+  expect(geometry.rigGroups, context).toBeGreaterThan(0);
+  expect(geometry.activeRigGroups, context).toBeLessThanOrEqual(1);
+  expect(geometry.textNodes, context).toBe(0);
+  expect(geometry.imageNodes, context).toBe(0);
+}
+
 test.describe('production story page 3', () => {
-  test('renders the inline scene within DOM budgets, makes no art requests and preserves placeholder pages', async ({
+  test('renders the inline scene within DOM budgets, makes no art requests and renders every later page as production art', async ({
     page,
     baseURL,
   }) => {
@@ -93,12 +149,20 @@ test.describe('production story page 3', () => {
 
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
-    await expect(page.locator('[data-production-stage="false"]')).toHaveCount(1);
-    await expect(page.locator('.production-scene-art')).toHaveCount(0);
-    await expect(page.locator('.reader-stage-art')).toHaveCount(1);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveAttribute(
+      'data-production-scene',
+      'tortoise-and-hare-page-4',
+    );
+    await expect(page.locator('.reader-stage-art')).toHaveCount(0);
     await expect(page.locator('.tap-hotspot-layer')).toHaveAttribute(
       'data-hotspot-production',
-      'false',
+      'true',
+    );
+    await expect(page.locator('.tap-hotspot-layer')).toHaveAttribute(
+      'data-hotspot-anchor',
+      productionHotspotAnchors[4] ?? '',
     );
 
     await page.goto(`${storyPath}/page-3`);
@@ -154,6 +218,15 @@ test.describe('production story page 3', () => {
       'true',
     );
 
+    await expect(page.locator('.tap-hotspot-layer')).toHaveAttribute(
+      'data-hotspot-production',
+      'true',
+    );
+    await expect(page.locator('.tap-hotspot-layer')).toHaveAttribute(
+      'data-hotspot-anchor',
+      productionHotspotAnchors[3] ?? '',
+    );
+
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     const response = page.locator('[data-hotspot-response]');
@@ -191,7 +264,11 @@ test.describe('production story page 3', () => {
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
     await expect(response).toHaveCount(0);
-    await expect(page.locator('[data-production-stage="false"]')).toHaveCount(1);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveAttribute(
+      'data-production-scene',
+      'tortoise-and-hare-page-4',
+    );
 
     await page.goBack();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
@@ -332,12 +409,119 @@ test.describe('production story page 3', () => {
     }
 
     await page.goto(`${storyPath}/page-4`);
-    await expect(page.locator('[data-production-stage="false"]')).toHaveCount(1);
-    await expect(page.locator('.reader-stage-art')).toHaveCount(1);
-    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('.reader-stage-art')).toHaveCount(0);
+    await expect(page.locator('.production-scene-art')).toHaveAttribute(
+      'data-production-scene',
+      'tortoise-and-hare-page-4',
+    );
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-5`);
-    await expect(page.locator('[data-production-stage="false"]')).toHaveCount(1);
-    await expect(page.locator('.reader-stage-art')).toHaveCount(1);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('.reader-stage-art')).toHaveCount(0);
+    await expect(page.locator('.production-scene-art')).toHaveAttribute(
+      'data-production-scene',
+      'tortoise-and-hare-page-5',
+    );
+  });
+
+  test('renders production scenes within budgets on cover, every story page, and end', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(300_000);
+    const health = trackPageHealth(page, baseURL);
+
+    for (const view of productionViews) {
+      await page.goto(view.path);
+      await expect(page, view.label).toHaveURL((url) => url.pathname === view.path);
+      await expectProductionSceneBudgets(page, view.sceneKey, view.label);
+      expect(await page.locator('.reader-stage-art').count(), view.label).toBe(0);
+    }
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('anchors every story page hotspot to its production placement', async ({ page }) => {
+    test.setTimeout(300_000);
+
+    for (const pageNumber of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      await page.goto(`${storyPath}/page-${pageNumber}`);
+      await expect(page.locator('.tap-hotspot-layer'), `page ${pageNumber}`).toHaveAttribute(
+        'data-hotspot-production',
+        'true',
+      );
+      await expect(page.locator('.tap-hotspot-layer'), `page ${pageNumber}`).toHaveAttribute(
+        'data-hotspot-anchor',
+        productionHotspotAnchors[pageNumber] ?? '',
+      );
+      await expect(page.locator('[data-hotspot-button]'), `page ${pageNumber}`).toHaveCount(1);
+    }
+  });
+
+  test('scopes library SVG ids per scene and renders no production art on the not-found fallback', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(300_000);
+    const health = trackPageHealth(page, baseURL);
+
+    await page.goto('/');
+    const libraryScenes = page.locator('.production-scene-art');
+    await expect(libraryScenes).toHaveCount(2);
+    await expect(
+      page.locator('.production-scene-art[data-production-scene="tortoise-and-hare-library"]'),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('.production-scene-art[data-production-scene="tortoise-and-hare-cover"]'),
+    ).toHaveCount(1);
+    const idAudit = await page.evaluate(() => {
+      const scenes = Array.from(document.querySelectorAll('.production-scene-art'));
+      const allIds = scenes.flatMap((svg) =>
+        Array.from(svg.querySelectorAll('[id]')).map((element) => element.getAttribute('id')),
+      );
+      const duplicateIds = allIds.filter(
+        (id, index) => id !== null && allIds.indexOf(id) !== index,
+      );
+      const unresolvedRefs = scenes.flatMap((svg) =>
+        Array.from(
+          svg.querySelectorAll('[href], [fill], [stroke], [filter], [clip-path], [mask]'),
+        ).flatMap((element) =>
+          ['href', 'xlink:href', 'fill', 'stroke', 'filter', 'clip-path', 'mask']
+            .map((attribute) => element.getAttribute(attribute))
+            .filter((value): value is string => value !== null)
+            .flatMap((value) => {
+              const fromUrl = [...value.matchAll(/url\(#([^)]+)\)/g)].map(
+                (match) => match[1] ?? '',
+              );
+              const fromHref = value.startsWith('#') ? [value.slice(1)] : [];
+              return [...fromUrl, ...fromHref];
+            })
+            .filter(
+              (id) => id.length > 0 && svg.querySelector(`[id="${CSS.escape(id)}"]`) === null,
+            ),
+        ),
+      );
+      return {
+        sceneKeys: scenes.map((svg) => svg.getAttribute('data-production-scene')),
+        duplicateIds,
+        unresolvedRefs,
+      };
+    });
+    expect(idAudit.sceneKeys).toEqual(
+      expect.arrayContaining(['tortoise-and-hare-library', 'tortoise-and-hare-cover']),
+    );
+    expect(idAudit.duplicateIds).toEqual([]);
+    expect(idAudit.unresolvedRefs).toEqual([]);
+
+    await page.goto('/definitely-not-a-library-page');
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(0);
+
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
   });
 });
