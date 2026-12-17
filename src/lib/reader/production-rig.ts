@@ -116,11 +116,114 @@ export interface RigTimers {
   clearTimeout(handle: ReturnType<typeof setTimeout>): void;
 }
 
+export interface ProductionRigResponseGesture {
+  readonly placementId: string;
+  readonly group: string;
+  readonly kind: RigGestureKind;
+}
+
 export interface ProductionRigMotionOptions {
   readonly root: () => ParentNode | null | undefined;
   readonly calm?: boolean;
   readonly animate?: RigAnimateFn;
   readonly timers?: RigTimers;
+  /**
+   * Ambient placements to cycle. Defaults to the Page 3 choreography table so
+   * existing callers keep their exact behaviour; production views pass the
+   * scene-derived placements instead.
+   */
+  readonly placements?: readonly ProductionRigPlacement[];
+  /**
+   * Hotspot response gestures keyed by page id. Defaults to the Page 3 daisy
+   * response; production story views pass the scene hotspot gesture.
+   */
+  readonly responses?: Readonly<Record<string, ProductionRigResponseGesture>>;
+}
+
+/** Minimal scene shape needed to derive rig choreography without art imports. */
+export interface ProductionRigSceneLike {
+  readonly rigGroups: readonly {
+    readonly animated?: boolean;
+    readonly group: string;
+    readonly placementId: string;
+  }[];
+  readonly hotspot?: { readonly placementId: string } | null;
+}
+
+function rigKindForGroup(group: string): RigGestureKind {
+  if (group === 'bloom-center') {
+    return 'bob';
+  }
+  if (group.startsWith('ear-') || group.includes('wing') || group.startsWith('petal-')) {
+    return 'flutter';
+  }
+  if (
+    group.startsWith('leg-') ||
+    group.startsWith('foot-') ||
+    group.startsWith('note-') ||
+    group === 'stem'
+  ) {
+    return 'bob';
+  }
+  return 'sway';
+}
+
+/**
+ * Derives the ambient choreography for one production scene from its animated
+ * rig groups, preserving registry placement order. Only groups whose placement
+ * is marked animated participate; at most one gesture runs at a time.
+ */
+export function deriveProductionRigPlacements(
+  scene: ProductionRigSceneLike,
+): readonly ProductionRigPlacement[] {
+  const order: string[] = [];
+  const gesturesByPlacement = new Map<string, ProductionRigGesture[]>();
+  for (const rigGroup of scene.rigGroups) {
+    if (rigGroup.animated !== true) {
+      continue;
+    }
+    let gestures = gesturesByPlacement.get(rigGroup.placementId);
+    if (gestures === undefined) {
+      gestures = [];
+      gesturesByPlacement.set(rigGroup.placementId, gestures);
+      order.push(rigGroup.placementId);
+    }
+    gestures.push({ group: rigGroup.group, kind: rigKindForGroup(rigGroup.group) });
+  }
+  return order.map((placementId) => {
+    const gestures = gesturesByPlacement.get(placementId) ?? [];
+    return { gestures, placementId };
+  });
+}
+
+/**
+ * Derives the hotspot response gesture for a production scene: the hotspot
+ * placement's preferred rig group (animated groups first, `bloom-center`
+ * preferred for the daisy patch), or null when the scene has no hotspot.
+ */
+export function deriveProductionRigResponse(
+  scene: ProductionRigSceneLike,
+): ProductionRigResponseGesture | null {
+  const hotspot = scene.hotspot;
+  if (hotspot === null || hotspot === undefined) {
+    return null;
+  }
+  const own = scene.rigGroups.filter((rigGroup) => rigGroup.placementId === hotspot.placementId);
+  if (own.length === 0) {
+    return null;
+  }
+  const preferred =
+    own.find((rigGroup) => rigGroup.group === 'bloom-center') ??
+    own.find((rigGroup) => rigGroup.animated === true) ??
+    own[0];
+  if (preferred === undefined) {
+    return null;
+  }
+  return {
+    group: preferred.group,
+    kind: rigKindForGroup(preferred.group),
+    placementId: hotspot.placementId,
+  };
 }
 
 export interface ProductionRigState {
@@ -259,9 +362,11 @@ function groupSelector(placementId: string, group: string): string {
  * Selectors for every choreographed pivot group, exposed for discipline tests
  * and diagnostics without re-querying the scene runtime.
  */
-export function listProductionRigSelectors(): readonly string[] {
+export function listProductionRigSelectors(
+  placements: readonly ProductionRigPlacement[] = PRODUCTION_RIG_PLACEMENTS,
+): readonly string[] {
   const selectors: string[] = [];
-  for (const placement of PRODUCTION_RIG_PLACEMENTS) {
+  for (const placement of placements) {
     for (const gesture of placement.gestures) {
       selectors.push(groupSelector(placement.placementId, gesture.group));
     }
@@ -290,8 +395,9 @@ export function createProductionRigMotion(
   let responseElement: Element | null = null;
   let responseControls: RigAnimationControls | null = null;
 
+  const placements = options.placements ?? PRODUCTION_RIG_PLACEMENTS;
   const flatGestures: { placementId: string; gesture: ProductionRigGesture }[] = [];
-  for (const placement of PRODUCTION_RIG_PLACEMENTS) {
+  for (const placement of placements) {
     for (const gesture of placement.gestures) {
       flatGestures.push({ gesture, placementId: placement.placementId });
     }
@@ -454,28 +560,34 @@ export function createProductionRigMotion(
   }
 
   function triggerResponse(pageId: string, scheduleAutoClear = true): void {
-    if (pageId !== 'page-3' || !canAnimate()) {
+    if ((pageId !== 'page-3' && options.responses?.[pageId] === undefined) || !canAnimate()) {
       return;
     }
     const root = options.root() ?? null;
     if (root === null) {
       return;
     }
-    const placement = PRODUCTION_RIG_PLACEMENTS.find((item) => item.placementId === 'daisy-patch');
-    const element = findRigGroup(root, 'daisy-patch', PRODUCTION_DAISY_RESPONSE_GESTURE.group);
-    if (placement === undefined || element === null) {
+    const placement = placements.find((item) => item.placementId === 'daisy-patch');
+    const configured = options.responses?.[pageId];
+    const responsePlacementId = configured?.placementId ?? 'daisy-patch';
+    const responseGesture: ProductionRigGesture = configured ?? PRODUCTION_DAISY_RESPONSE_GESTURE;
+    const element = findRigGroup(root, responsePlacementId, responseGesture.group);
+    if (placement === undefined && configured === undefined) {
+      return;
+    }
+    if (element === null) {
       return;
     }
     stopAmbient();
     stopResponse();
-    const active = runGestureOn(element, PRODUCTION_DAISY_RESPONSE_GESTURE, 'response');
+    const active = runGestureOn(element, responseGesture, 'response');
     if (active === null) {
       return;
     }
     responseElement = element;
     responseControls = active.controls;
-    activePlacementId = placement.placementId;
-    activeGroup = PRODUCTION_DAISY_RESPONSE_GESTURE.group;
+    activePlacementId = responsePlacementId;
+    activeGroup = responseGesture.group;
     setRigActive(element);
     if (scheduleAutoClear) {
       responseTimer = timers.setTimeout(() => {
@@ -487,12 +599,19 @@ export function createProductionRigMotion(
 
   const motion: HotspotMotionAdapter = {
     start(event: HotspotMotionStartEvent) {
-      if (event.preset.visualKey === DAISY_RESPONSE_VISUAL_KEY && !event.calm) {
+      const hasConfiguredResponse = options.responses?.[event.pageId] !== undefined;
+      if (
+        (hasConfiguredResponse || event.preset.visualKey === DAISY_RESPONSE_VISUAL_KEY) &&
+        !event.calm
+      ) {
         triggerResponse(event.pageId, false);
       }
     },
     stop(event: HotspotMotionStopEvent) {
-      if (event.preset.visualKey === DAISY_RESPONSE_VISUAL_KEY) {
+      if (
+        options.responses?.[event.pageId] !== undefined ||
+        event.preset.visualKey === DAISY_RESPONSE_VISUAL_KEY
+      ) {
         clearResponse();
       }
     },

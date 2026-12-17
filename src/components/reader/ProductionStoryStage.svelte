@@ -17,8 +17,9 @@
   });
 </script>
 
-<!-- Produced Story Page 3 stage art. The scene SVG and metadata are inlined into
-     the app shell at build time; reader-side hooks come from production-scene.ts. -->
+<!-- Produced stage art for any production view (library, cover, story pages,
+     end). The scene SVG and metadata are inlined into the app shell at build
+     time; reader-side hooks come from production-scene.ts. -->
 {#key scene.sceneKey}
   <div class="production-scene" data-production-scene={scene.sceneKey} data-production-stage>
     {@html scene.svg}
