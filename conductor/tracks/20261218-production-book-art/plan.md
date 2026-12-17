@@ -23,17 +23,17 @@
 
 **Status:** pending
 
-- [ ] **P1.T1: Extend the scene key registry and recipe schema/runtime for all production views while preserving Page 3** — covers: FR-1, FR-2
+- [x] **P1.T1: Extend the scene key registry and recipe schema/runtime for all production views while preserving Page 3** — covers: FR-1, FR-2
   - Support the `tortoise-and-hare-library`, cover, Story Pages 1–8, and end production scene keys with validated layer/lighting/placement/hotspot rules and safe-zone enforcement.
   - Preserve the existing Page 3 recipe behavior and make multi-scene composition deterministic.
-- [ ] **P1.T2: Add only the reusable kit parts required by the remaining scenes, with full pipeline integration** — covers: FR-3, NFR-6
+- [x] **P1.T2: Add only the reusable kit parts required by the remaining scenes, with full pipeline integration** — covers: FR-3, NFR-6
   - Update `kit.json`, canonical SVG sources, schema/validator, optimizer, generated gallery, scene recipes, and tests for any new part; document its purpose and review-visible use.
   - Re-run canonical asset optimization so gallery and validator freshness checks pass.
-- [ ] **P1.T3: Author production scene recipes for the library, cover, Story Pages 1–2 and 4–8, and end page** — covers: FR-1, FR-2, FR-6, FR-7
+- [x] **P1.T3: Author production scene recipes for the library, cover, Story Pages 1–2 and 4–8, and end page** — covers: FR-1, FR-2, FR-6, FR-7
   - Follow the style bible's beat maps and global house style for layer order, lighting, framing, cast/props, interactive cue layer, and calm visual.
   - Declare a safe-zone `interactive` hotspot placement for each Story Page 1–8 matching its `tapMoment`; keep Page 3 intact.
   - Verify token-only art, no raster/`<text>`/script/external content, and all production scene budgets.
-- [ ] **P1.T4: Add unit/asset coverage for every production scene, budget, hotspot placement, and Page 3 regression** — covers: FR-1, FR-2, FR-3, NFR-1
+- [x] **P1.T4: Add unit/asset coverage for every production scene, budget, hotspot placement, and Page 3 regression** — covers: FR-1, FR-2, FR-3, NFR-1
   - Cover recipe validation, safe-zone/crop bounds, element/animated/placement/concurrency metrics, kit catalog/gallery freshness, and deterministic composition order.
   - Ensure asset validation fails clearly for unknown scene keys, missing parts, invalid hotspot placements, or stale generated catalog/gallery.
 
