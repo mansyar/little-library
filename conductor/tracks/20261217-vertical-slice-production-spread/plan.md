@@ -14,16 +14,19 @@
 - **Covers:** FR-1, NFR-4, NFR-6, AC-1
 - **Touches:** `src/lib/art/**`, `tools/assets/**`, `docs/art/gallery/**`, `tests/unit/art-*.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7e75d6e
+- **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-1.md
 
-- [ ] **P1.T1: Audit Page 3 beat map against the kit catalog and add any required validated kit parts** - covers: FR-1
-  - [ ] **P1.T1.1:** Map sky/far/mid/cast/interactive/foreground/light-atmosphere and the Page 3 beat-map elements to existing kit parts; identify only genuine gaps (for example notes, motion trail or petal accents).
-  - [ ] **P1.T1.2:** Add any needed parts with catalog/schema metadata, token-only SVG, pivots/ground/expressions/lighting hooks, validator inventory updates, optimizer input and gallery/test coverage.
-  - [ ] **P1.T1.3:** Regenerate the kit gallery and optimizer outputs and add/update catalog tests for any added parts.
-- [ ] **P1.T2: Build the reusable production scene recipe and inline SVG runtime module** - covers: FR-1
-  - [ ] **P1.T2.1:** Define a typed scene recipe keyed by `sceneKey` (`tortoise-and-hare-page-3`) describing ordered layers, part placements/pivots, parallax hooks, rig groups, safe-zone placement and lighting.
-  - [ ] **P1.T2.2:** Compose the scene from kit SVG sources as reusable inline-ready output with no runtime fetch, preserving token discipline, no rasters/`<text>`, stage master `1600×1000`, bleed and safe zone.
-  - [ ] **P1.T2.3:** Add unit tests for recipe completeness, layer order, scene-key lookup, new-part coverage and asset budgets (raw SVG size, element count, animated-group count).
+- [x] **P1.T1: Audit Page 3 beat map against the kit catalog and add any required validated kit parts** - covers: FR-1
+  - [x] **P1.T1.1:** Map sky/far/mid/cast/interactive/foreground/light-atmosphere and the Page 3 beat-map elements to existing kit parts; identify only genuine gaps (for example notes, motion trail or petal accents).
+  - [x] **P1.T1.2:** Add any needed parts with catalog/schema metadata, token-only SVG, pivots/ground/expressions/lighting hooks, validator inventory updates, optimizer input and gallery/test coverage.
+  - [x] **P1.T1.3:** Regenerate the kit gallery and optimizer outputs and add/update catalog tests for any added parts.
+- [x] **P1.T2: Build the reusable production scene recipe and inline SVG runtime module** - covers: FR-1
+  - [x] **P1.T2.1:** Define a typed scene recipe keyed by `sceneKey` (`tortoise-and-hare-page-3`) describing ordered layers, part placements/pivots, parallax hooks, rig groups, safe-zone placement and lighting.
+  - [x] **P1.T2.2:** Compose the scene from kit SVG sources as reusable inline-ready output with no runtime fetch, preserving token discipline, no rasters/`<text>`, stage master `1600×1000`, bleed and safe zone.
+  - [x] **P1.T2.3:** Add unit tests for recipe completeness, layer order, scene-key lookup, new-part coverage and asset budgets (raw SVG size, element count, animated-group count).
 
 ## Phase 2: Reader Integration, Rig Motion, Calm Mode & Production Hotspot
 
