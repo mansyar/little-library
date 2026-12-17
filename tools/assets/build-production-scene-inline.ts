@@ -12,8 +12,10 @@ export const CHECK_COMMAND = 'pnpm check:production-scene';
 
 const USAGE = `Usage: node tools/assets/build-production-scene-inline.ts [--check] [root]`;
 
+// Matches the whole generated run of marker-led template/script chunks so a
+// stale multi-scene block is removed in one pass before regeneration.
 const INLINE_BLOCK_PATTERN =
-  /\n    <!-- oxfmt-ignore -->\n    <template id="production-scene-[\s\S]*?<\/template>\n    <!-- oxfmt-ignore -->\n    <script id="production-scene-[^"]+-meta"[^>]*>[\s\S]*?<\/script>/;
+  /(?:\n    <!-- oxfmt-ignore -->\n    <template id="production-scene-[\s\S]*?<\/template>|\n    <!-- oxfmt-ignore -->\n    <script id="production-scene-[^"]+-meta"[^>]*>[\s\S]*?<\/script>)+/;
 
 const APP_START_MARKER = '    <div id="app"></div>\n';
 const APP_END_MARKER = '    <script type="module" src="/src/main.ts"></script>';
@@ -24,16 +26,18 @@ export interface ProductionSceneCliIo {
 }
 
 export interface ProductionSceneBuildResult {
-  readonly adapted: ProductionStageScene;
+  readonly adapted: readonly ProductionStageScene[];
   readonly changed: boolean;
   readonly html: string;
   readonly indexPath: string;
   readonly inlineSvg: string;
   readonly metaJson: string;
+  readonly sceneKeys: readonly string[];
 }
 
 interface ArtModule {
   getProductionScene: (sceneKey: string) => ProductionScene | undefined;
+  listProductionSceneKeys: () => readonly string[];
 }
 
 interface ReaderSceneModule {
@@ -52,7 +56,7 @@ export function expandSelfClosingTags(markup: string): string {
 }
 
 /**
- * Renders the inline `<template>` and JSON metadata block for the adapted Page 3 scene.
+ * Renders the inline `<template>` and JSON metadata block for one adapted scene.
  */
 export function createInlineProductionSceneBlock(adapted: ProductionStageScene): string {
   const { svg, ...meta } = adapted;
@@ -71,6 +75,27 @@ export function createInlineProductionSceneBlock(adapted: ProductionStageScene):
 }
 
 /**
+ * Joins the per-scene inline blocks into one deterministic generated run, in
+ * registry scene-key order. Identical inputs always produce identical bytes.
+ */
+export function createInlineProductionScenesBlock(
+  adaptedScenes: readonly ProductionStageScene[],
+): string {
+  return adaptedScenes.map((adapted) => createInlineProductionSceneBlock(adapted)).join('\n');
+}
+
+/**
+ * One-line deterministic summary of every composed scene for CLI output.
+ */
+export function summarizeProductionScenes(adaptedScenes: readonly ProductionStageScene[]): string {
+  const parts = adaptedScenes.map((adapted) => {
+    const metrics = adapted.metrics;
+    return `${adapted.sceneKey}: ${metrics.rawSvgBytes} raw SVG bytes, ${metrics.elementCount} elements, ${metrics.placementCount} placements, ${metrics.animatedPlacementCount} animated placements, ${metrics.animatedRigGroupCount} animated rig groups, ${metrics.rigGroupCount} total rig groups`;
+  });
+  return parts.join('; ');
+}
+
+/**
  * Replaces the generated inline scene block between the app root and entry script.
  */
 export function replaceProductionSceneBlock(html: string, block: string): string {
@@ -86,8 +111,8 @@ export function replaceProductionSceneBlock(html: string, block: string): string
 }
 
 /**
- * Composes the Page 3 production scene through Vite SSR and writes (or checks)
- * the deterministic inline template/metadata in `index.html`.
+ * Composes every production scene through Vite SSR and writes (or checks) the
+ * deterministic inline template/metadata run in `index.html`.
  */
 export async function buildProductionSceneInline(
   root = process.cwd(),
@@ -107,27 +132,36 @@ export async function buildProductionSceneInline(
     const reader = (await server.ssrLoadModule(
       '/src/lib/reader/production-scene.ts',
     )) as ReaderSceneModule;
-    const scene = art.getProductionScene(PRODUCTION_SCENE_KEY);
-    if (scene === undefined) {
-      throw new Error(`Production scene "${PRODUCTION_SCENE_KEY}" was not composed`);
+    const sceneKeys = art.listProductionSceneKeys();
+    if (sceneKeys.length === 0) {
+      throw new Error('Production scene registry returned no scene keys');
     }
-    const adapted = reader.adaptProductionSceneForReader(scene);
-    const block = createInlineProductionSceneBlock(adapted);
+    const adapted: ProductionStageScene[] = [];
+    for (const sceneKey of sceneKeys) {
+      const scene = art.getProductionScene(sceneKey);
+      if (scene === undefined) {
+        throw new Error(`Production scene "${sceneKey}" was not composed`);
+      }
+      adapted.push(reader.adaptProductionSceneForReader(scene));
+    }
+    const block = createInlineProductionScenesBlock(adapted);
     const current = readFileSync(indexPath, 'utf8');
     const html = replaceProductionSceneBlock(current, block);
     const changed = html !== current;
     if (changed && options.check !== true) {
       writeFileSync(indexPath, html);
     }
-    const { svg } = adapted;
+    const first = adapted[0];
+    if (first === undefined) {
+      throw new Error('Production scene registry returned no scenes');
+    }
+    const { svg, ...meta } = first;
     const inlineSvg = expandSelfClosingTags(svg).replace(
       ' data-ambient-drift ',
       ' data-ambient-drift="" ',
     );
-    const metaJson = JSON.stringify(
-      Object.fromEntries(Object.entries(adapted).filter(([key]) => key !== 'svg')),
-    ).replaceAll('<', '\\u003c');
-    return { adapted, changed, html, indexPath, inlineSvg, metaJson };
+    const metaJson = JSON.stringify(meta).replaceAll('<', '\\u003c');
+    return { adapted, changed, html, indexPath, inlineSvg, metaJson, sceneKeys };
   } finally {
     await server.close();
   }
@@ -152,8 +186,7 @@ export async function main(
   const root = path.resolve(positionals[0] ?? process.cwd());
   try {
     const result = await buildProductionSceneInline(root, { check });
-    const metrics = result.adapted.metrics;
-    const summary = `${metrics.rawSvgBytes} raw SVG bytes, ${metrics.elementCount} elements, ${metrics.placementCount} placements, ${metrics.animatedPlacementCount} animated placements, ${metrics.animatedRigGroupCount} animated rig groups, ${metrics.rigGroupCount} total rig groups`;
+    const summary = summarizeProductionScenes(result.adapted);
     if (check) {
       if (result.changed) {
         io.error(`index.html inline production scene is stale (${summary}).`);

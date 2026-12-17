@@ -58,9 +58,14 @@ function adaptLayerParallaxHooks(svg: string, layers: readonly ProductionSceneLa
 }
 
 function adaptAmbientHook(svg: string, scene: ProductionScene): string {
-  const ambient = scene.placements.find(
-    (placement) => placement.layer === 'light-atmosphere' && placement.partKind === 'layer',
+  // Every production recipe carries a layer-kind light placement; fall back to
+  // the first light-atmosphere placement so a future recipe whose atmosphere is
+  // a prop still gets the drift hook instead of breaking the reader build.
+  const inAtmosphere = scene.placements.filter(
+    (placement) => placement.layer === 'light-atmosphere',
   );
+  const ambient =
+    inAtmosphere.find((placement) => placement.partKind === 'layer') ?? inAtmosphere[0];
   if (ambient === undefined) {
     throw new Error(`Production scene "${scene.sceneKey}" is missing its ambient layer placement`);
   }
