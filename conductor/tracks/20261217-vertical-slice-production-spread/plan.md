@@ -16,7 +16,7 @@
 - **Verification:** `pnpm verify`
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** 7e75d6e
+- **Checkpoint:** e2290ef
 - **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-1.md
 
 - [x] **P1.T1: Audit Page 3 beat map against the kit catalog and add any required validated kit parts** - covers: FR-1
@@ -37,7 +37,7 @@
 - **Verification:** `pnpm verify`
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** e421ae0
+- **Checkpoint:** 0fd1306
 - **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-2.md
 
 - [x] **P2.T1: Render the production stage only on Story Page 3 while keeping placeholder fallback** - covers: FR-2
@@ -63,7 +63,7 @@
 - **Verification:** `pnpm verify:full`
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** 843e87c
+- **Checkpoint:** 4157aac
 - **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-3.md
 
 - [x] **P3.T1: Extend E2E coverage for the production Page 3 journey** - covers: FR-7, NFR-6
@@ -88,7 +88,7 @@
 - **Verification:** `pnpm verify:full`
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** 78b58f1
+- **Checkpoint:** 6d72439
 - **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-4.md
 
 - [x] **P4.T1: Produce the Page 3 fidelity-checklist review record and visual evidence** - covers: FR-9
@@ -107,7 +107,7 @@
 - **Verification:** `pnpm verify:full`
 - **Status:** verified
 - **Result:** verified
-- **Checkpoint:** `516cbde`
+- **Checkpoint:** `0d37e06`
 - **Evidence:** `conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-R1.md`
 
 - [x] **R1.T1: Resolve F1 - restore `drifting-petals-high` rig groups and add scene-aware rig selector coverage** - covers: F1

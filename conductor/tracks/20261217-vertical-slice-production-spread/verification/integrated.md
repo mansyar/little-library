@@ -3,17 +3,17 @@
 - **Track:** `20261217-vertical-slice-production-spread`
 - **Date:** 2026-12-17
 - **Branch:** `feat/20261217-vertical-slice-production-spread`
-- **Final code checkpoint:** `516cbde` (`fix(review): resolve review findings F1, F2, F3`) — includes Phase R1 review fixes after Phase 4 checkpoint `78b58f1`.
-- **Integrated tree:** `54d7671` (`conductor(plan): Mark phase 'Review Fixes' as complete`); the only diff from `516cbde` is under `conductor/`.
+- **Final code checkpoint:** `0d37e06` (`fix(review): resolve review findings F1, F2, F3`) — includes Phase R1 review fixes after Phase 4 checkpoint `6d72439`.
+- **Integrated tree:** `161dba8` (`conductor(plan): Mark phase 'Review Fixes' as complete`); the only diff from `0d37e06` is under `conductor/`.
 - **Verification strategy:** static-spa-pwa (static, unit, asset, content, docs, e2e, a11y, visual)
 - **Result:** pass
 
 ## Freshness Reuse Check
 
-Phase R1's primary verification ran on the final non-`conductor/` code tree (`516cbde`) after review fixes changed source/tests/docs. The integrated tree `54d7671` adds only `conductor/` state/evidence changes:
+Phase R1's primary verification ran on the final non-`conductor/` code tree (`0d37e06`) after review fixes changed source/tests/docs. The integrated tree `161dba8` adds only `conductor/` state/evidence changes:
 
 ```text
-git diff --name-only 516cbde..54d7671 -- . ':!conductor'
+git diff --name-only 0d37e06..161dba8 -- . ':!conductor'
 (empty output; exit 0)
 
 git status --porcelain
@@ -23,7 +23,7 @@ git merge-base --is-ancestor 47fa5fb964844fe8de8a0df47d9bb86555098548 HEAD
 exit 0
 ```
 
-Freshness reuse therefore cites Phase R1's primary verification (`verification/phase-R1.md`, checkpoint `516cbde`) rather than the older Phase 4 checkpoint `78b58f1`; every configured verification layer was rerun on the R1 tree.
+Freshness reuse therefore cites Phase R1's primary verification (`verification/phase-R1.md`, checkpoint `0d37e06`) rather than the older Phase 4 checkpoint `6d72439`; every configured verification layer was rerun on the R1 tree.
 
 ## Verification Layers (Phase R1 Primary Verification, `verification/phase-R1.md`)
 
@@ -43,7 +43,19 @@ Freshness reuse therefore cites Phase R1's primary verification (`verification/p
 
 ### Verification caveat
 
-The Phase R1 subagent recorded that default 10-worker `pnpm verify:full` E2E runs on this Windows host hit different unrelated 30-60s parallel-load timeout tests across three attempts. Each affected test passed in targeted reruns, the complete E2E suite passed at `--workers=4` (247 passed / 3 skipped / 0 failed), and every other configured layer passed. The earlier Phase 4 tree (`78b58f1`) had also passed default `pnpm verify:full` exit 0. No test or budget assertion was relaxed; round-2 review accepted this as a documented, non-blocking host parallel-load artifact.
+The Phase R1 subagent recorded that default 10-worker `pnpm verify:full` E2E runs on this Windows host hit different unrelated 30-60s parallel-load timeout tests across three attempts. Each affected test passed in targeted reruns, the complete E2E suite passed at `--workers=4` (247 passed / 3 skipped / 0 failed), and every other configured layer passed. The earlier Phase 4 tree (`6d72439`) had also passed default `pnpm verify:full` exit 0. No test or budget assertion was relaxed; round-2 review accepted this as a documented, non-blocking host parallel-load artifact.
+
+## Post-Rebase Verification
+
+Before opening the pull request, the track branch was rebased onto `origin/main` (`b844734`, merged PR #12 hygiene changes) per the user's direct instruction. The only conflict was `conductor/tracks.md` (both the merged hygiene-cleanup track and this track); it was resolved by keeping the hygiene row first and this track's row second. The non-`conductor/` tree is byte-identical to the reviewed code tree at `0d37e06`, and all track checkpoint references above were refreshed to the rebased commit IDs.
+
+`pnpm verify:full` was rerun on the rebased tree at `d1cad68` (commit before final conductor-only reference sync) and exited 0:
+
+- `pnpm verify`: format 200 files clean; lint warnings only; svelte-check 0 errors/0 warnings; 33 unit files / 507 tests passed with coverage 94.38% statements / 88.38% branches / 96.77% functions / 94.42% lines; `validate:assets` 8/8; `check:production-scene` fresh (174,644 raw SVG bytes, 1,338 elements, 27 placements, 6 animated placements, 30 animated rig groups, 36 total rig groups); `validate:content` 1 story; `check:docs` 29 files / 202 links / 0 issues; build JS 307.76 kB raw / 86.44 kB gzip, CSS 32.69 kB raw / 6.27 kB gzip, HTML 200.87 kB raw / 28.09 kB gzip, precache 14 entries / 607.21 KiB.
+- `pnpm test:e2e`: default 10 workers, 250 tests: 247 passed, 3 Chromium-only PWA tests skipped, 0 failed across Chromium and WebKit (2.9m).
+- `pnpm test:visual`: 26 tests / 40 baseline comparisons passed in Chromium (16.8s).
+
+No test or budget assertion was relaxed, and no baseline changed.
 
 ## Acceptance Criteria Coverage
 
@@ -61,4 +73,4 @@ The Phase R1 subagent recorded that default 10-worker `pnpm verify:full` E2E run
 
 ## Summary
 
-All four implementation phases plus review-fix Phase R1 are verified; round-2 review verdict is `PASS WITH FINDINGS` with only residual Low deferred debt F4 (product/guideline docs await explicit user approval). The final non-`conductor/` tree (`516cbde`) passed every configured verification layer, and integrated verification is **pass**.
+All four implementation phases plus review-fix Phase R1 are verified; round-2 review verdict is `PASS WITH FINDINGS` with only residual Low deferred debt F4 (product/guideline docs await explicit user approval). The final non-`conductor/` tree (`0d37e06`) passed every configured verification layer, and integrated verification is **pass**.

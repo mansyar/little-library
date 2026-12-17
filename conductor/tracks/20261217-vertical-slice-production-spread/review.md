@@ -3,21 +3,21 @@
 - **Track:** `20261217-vertical-slice-production-spread`
 - **Type:** `feature`
 - **Branch:** `feat/20261217-vertical-slice-production-spread`
-- **Range:** `47fa5fb964844fe8de8a0df47d9bb86555098548..54d7671`
+- **Range:** `b84473494f70578031b21a0208e12e4040235105..d1cad68`
 - **Date:** `2026-12-17`
 - **Verdict:** `PASS WITH FINDINGS`
 
 ## Summary
 
-Round-1 review found one High-severity functional defect (missing composed rig groups for the `drifting-petals-high` placement), two Medium issues (ambiguous animated-group budget metric with static `will-change` on all rig groups, and an uncommitted inline-scene generator), plus one Low doc-sync gap (product/guideline docs awaiting approval). Phase R1 (`516cbde`) resolved F1, F2, and F3 and was independently verified.
+Round-1 review found one High-severity functional defect (missing composed rig groups for the `drifting-petals-high` placement), two Medium issues (ambiguous animated-group budget metric with static `will-change` on all rig groups, and an uncommitted inline-scene generator), plus one Low doc-sync gap (product/guideline docs awaiting approval). Phase R1 (`0d37e06`) resolved F1, F2, and F3 and was independently verified.
 
-Round-2 delta review confirmed all three fixes are complete, substantive, and covered by non-tautological tests: all six configured placements (including petal pivots) map to composed animated rig groups, budgets use explicit units (`animatedPlacementCount` 6, `rigGroupCount` 36, `animatedRigGroupCount` 30, `maxConcurrentAnimatedGroups` 1) with active-only `will-change`, and the committed generator/check is wired into `pnpm verify`. The only remaining finding is deferred Low debt F4: `conductor/product.md` and `conductor/product-guidelines.md` remain stale pending explicit user approval for product/guideline edits. The track is ready for post-review documentation sync and completion.
+Round-2 delta review confirmed all three fixes are complete, substantive, and covered by non-tautological tests: all six configured placements (including petal pivots) map to composed animated rig groups, budgets use explicit units (`animatedPlacementCount` 6, `rigGroupCount` 36, `animatedRigGroupCount` 30, `maxConcurrentAnimatedGroups` 1) with active-only `will-change`, and the committed generator/check is wired into `pnpm verify`. The only remaining finding is deferred Low debt F4: `conductor/product.md` and `conductor/product-guidelines.md` remain stale pending explicit user approval for product/guideline edits. Post-review sync is complete. Before PR creation the branch was rebased onto `origin/main` (`b844734`) per direct user instruction with the non-`conductor/` tree unchanged; checkpoint references in conductor artifacts were refreshed and `pnpm verify:full` passed again on the rebased tree (see `verification/integrated.md`).
 
 ## Verification
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| Freshness diff | `git diff --name-only 54d7671..HEAD -- . ':!conductor'` | pass (empty) | round-2 delta review |
+| Freshness diff | `git diff --name-only 161dba8..HEAD -- . ':!conductor'` | pass (empty) | round-2 delta review |
 | Working tree | `git status --porcelain` | pass (clean) | round-2 delta review |
 | format | `pnpm format:check` (inside `pnpm verify`) | pass | 200 files clean |
 | lint | `pnpm lint` (inside `pnpm verify`) | pass | warnings only; no errors |
@@ -31,7 +31,7 @@ Round-2 delta review confirmed all three fixes are complete, substantive, and co
 | build | `pnpm build` (inside `pnpm verify`) | pass | JS 307.76 kB raw / 86.44 kB gzip <= 100 KB; CSS 32.69 kB raw / 6.27 kB gzip <= 30 KB; HTML 200.87 kB raw / 28.09 kB gzip; precache 14 entries / 607.21 KiB |
 | e2e + axe | `pnpm test:e2e --workers=4` | pass | 247 passed, 3 Chromium-only PWA skipped, 0 failed (Chromium + WebKit) |
 | visual | `pnpm test:visual` | pass | 26 tests / 40 baseline comparisons; no R1 baseline changes; only six Page 3 baselines differ from pre-track |
-| integrated | Phase R1 primary verification at `516cbde` (and Phase 4 `pnpm verify:full` exit 0 at `78b58f1`) | pass | `verification/phase-R1.md`, `verification/integrated.md` |
+| integrated | Phase R1 primary verification at `0d37e06` (and Phase 4 `pnpm verify:full` exit 0 at `6d72439`) | pass | `verification/phase-R1.md`, `verification/integrated.md` |
 
 Default 10-worker `pnpm verify:full` E2E runs on this Windows host exhibited unrelated parallel-load timeout flakes across three subagent attempts; the complete suite passes with `--workers=4` and every layer passes independently. No test or budget assertion was relaxed; round-2 reviewer accepted this as a non-blocking host artifact.
 
@@ -91,9 +91,9 @@ Default 10-worker `pnpm verify:full` E2E runs on this Windows host exhibited unr
 
 ## Resolved in Review Fixes
 
-- **F1 (High) - resolved in `516cbde`:** Added `rigGroups: ['petal-one', 'petal-three', 'petal-four']` to `drifting-petals-high`; regenerated `index.html` to 36 rig groups / 30 animated rig groups including all three petal groups. `ScenePlacementSchema.superRefine` now rejects `animated: true` placements with missing/empty `rigGroups`. Tests assert explicit petal groups, schema rejection, every configured selector exists in the composed scene/SVG/adapted scene/inline template, and motion-rig tests derive from the real composed scene rather than a fabricated root.
-- **F2 (Medium) - resolved in `516cbde`:** Replaced ambiguous `animatedGroupCount`/`maxAnimatedGroups` with explicit `SCENE_ASSET_BUDGETS` and metrics (`animatedPlacementCount` 6, `rigGroupCount` 36, `animatedRigGroupCount` 30, `maxConcurrentAnimatedGroups` 1 tied to rig preset `maxConcurrentGestures`). `will-change: transform` now applies only to `[data-rig-group][data-rig-active='true']`; `production-rig.ts` sets and clears `data-rig-active` on gesture lifecycle/calm/suspend/dispose. Unit, E2E, CSS and docs assert the selected definitions.
-- **F3 (Medium) - resolved in `516cbde`:** Committed deterministic generator `tools/assets/build-production-scene-inline.ts`, exposed `build:production-scene` and `check:production-scene`, wired freshness into `pnpm verify`, added generator/wiring/`--check` tests, made freshness failures name the regeneration command, and documented regeneration in `docs/art/art-kit.md` and `docs/reader-shell.md`.
+- **F1 (High) - resolved in `0d37e06`:** Added `rigGroups: ['petal-one', 'petal-three', 'petal-four']` to `drifting-petals-high`; regenerated `index.html` to 36 rig groups / 30 animated rig groups including all three petal groups. `ScenePlacementSchema.superRefine` now rejects `animated: true` placements with missing/empty `rigGroups`. Tests assert explicit petal groups, schema rejection, every configured selector exists in the composed scene/SVG/adapted scene/inline template, and motion-rig tests derive from the real composed scene rather than a fabricated root.
+- **F2 (Medium) - resolved in `0d37e06`:** Replaced ambiguous `animatedGroupCount`/`maxAnimatedGroups` with explicit `SCENE_ASSET_BUDGETS` and metrics (`animatedPlacementCount` 6, `rigGroupCount` 36, `animatedRigGroupCount` 30, `maxConcurrentAnimatedGroups` 1 tied to rig preset `maxConcurrentGestures`). `will-change: transform` now applies only to `[data-rig-group][data-rig-active='true']`; `production-rig.ts` sets and clears `data-rig-active` on gesture lifecycle/calm/suspend/dispose. Unit, E2E, CSS and docs assert the selected definitions.
+- **F3 (Medium) - resolved in `0d37e06`:** Committed deterministic generator `tools/assets/build-production-scene-inline.ts`, exposed `build:production-scene` and `check:production-scene`, wired freshness into `pnpm verify`, added generator/wiring/`--check` tests, made freshness failures name the regeneration command, and documented regeneration in `docs/art/art-kit.md` and `docs/reader-shell.md`.
 
 ## Overrides
 
@@ -101,7 +101,7 @@ Default 10-worker `pnpm verify:full` E2E runs on this Windows host exhibited unr
 
 ## Plan compliance
 
-All four implementation phases are verified (Phases 1-4, 39/39 tasks). Phase R1 (`516cbde`, evidence `verification/phase-R1.md`) resolved F1/F2/F3 and is marked verified with R1.T1-R1.T3 checked. Checkpoint ranges match the review scope. Documented deviations are acceptable: `index.html` inline template, six unit test cacheDir/architecture updates, and R1 documentation-only updates outside listed Touches (`README.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`). `conductor/tech-stack.md` is listed in Phase R1 Touches; phase_guard's `state_violation` on it is a recognized false positive. Default 10-worker E2E host flake is documented and non-blocking.
+All four implementation phases are verified (Phases 1-4, 39/39 tasks). Phase R1 (`0d37e06`, evidence `verification/phase-R1.md`) resolved F1/F2/F3 and is marked verified with R1.T1-R1.T3 checked. Checkpoint ranges match the review scope. Documented deviations are acceptable: `index.html` inline template, six unit test cacheDir/architecture updates, and R1 documentation-only updates outside listed Touches (`README.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`). `conductor/tech-stack.md` is listed in Phase R1 Touches; phase_guard's `state_violation` on it is a recognized false positive. Default 10-worker E2E host flake is documented and non-blocking.
 
 ## Out of scope
 

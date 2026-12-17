@@ -4,7 +4,7 @@
 - **Phase:** 1 — Production Page 3 Scene Composition & Kit Support
 - **Date:** 2026-12-17
 - **Branch:** feat/20261217-vertical-slice-production-spread
-- **Base commit:** 9d9ffbcfd5d85b01cf389a1ffbfd50e624127abc
+- **Base commit:** 72eceb2fd5d85b01cf389a1ffbfd50e624127abc
 - **Head commit (at verification):** 649ab6db5873f30abb7e7082a39c614b912aea90
 - **Result:** verified
 
@@ -65,4 +65,4 @@ None. All changed tracked paths are within Phase 1 Touches (`src/lib/art/**`, `t
 - **Independent phase guard:** `ok: true`, `can_squash: true`, no blockers; state and secret violations empty; outside Touches empty.
 - **Command:** `pnpm verify` - exit code `0` on the third run (format:check, lint, svelte-check, test:coverage 30 files / 482 tests, validate:assets 8/8, validate:content 1 story, check:docs 27 files / 192 links / 0 issues, vite build JS 83.41 kB gzip / CSS 5.97 kB gzip). The first two primary runs hit unrelated pre-existing 5-second child-process test timeouts under coverage (`tests/unit/validate-assets.test.ts`, then `tests/unit/check-docs.test.ts`); the passing run is recorded here. The subagent's own final `pnpm verify` also exited 0.
 - **Review:** Read the Phase 1 diff, evidence, scene schema/runtime/recipe, kit catalog updates, validator change, and tests. FR-1, NFR-4, NFR-6, AC-1 are backed by schema validation, unit assertions, asset validation and build size output.
-- **Result:** verified. Phase commits squashed to `7e75d6e`.
+- **Result:** verified. Phase commits squashed to `e2290ef`.

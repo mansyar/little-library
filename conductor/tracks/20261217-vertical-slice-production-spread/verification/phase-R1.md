@@ -4,7 +4,7 @@
 - **Phase:** R1 - Review fixes for production rig composition, animated-group metrics/active-only compositing and committed inline scene generator
 - **Date:** 2026-12-17
 - **Branch:** `feat/20261217-vertical-slice-production-spread`
-- **Code checkpoint:** `516cbde` (`fix(review): resolve review findings F1, F2, F3`); phase base `66c32e7`
+- **Code checkpoint:** `0d37e06` (`fix(review): resolve review findings F1, F2, F3`); phase base `b97f683`
 - **Result:** verified (all product, unit, asset, docs, build, E2E and visual checks pass; default concurrency `pnpm verify:full` E2E leg flakes on unrelated timeouts under host load - details below)
 
 ## Commands Run
@@ -89,8 +89,8 @@
 
 - **Verifier:** primary orchestrator (independent of the Phase R1 subagent)
 - **Date:** 2026-12-17
-- **Base / reported commits:** `66c32e7` -> `31fc29c` (code/tests/docs) + `24550e5` (evidence)
-- **Pre-acceptance phase guard:** `phase_guard.py --phase R1 --phase-base 66c32e7 --reported-commits 31fc29c,24550e5` returned `can_squash: true`, clean working tree, no secret violations, no unreported commits, `has_primary_verification: false` before this section. Its only blocker was the known false-positive `state_violations: ["conductor/tech-stack.md"]`, which is explicitly listed in Phase R1 Touches as synchronized documentation. `outside_touches` was limited to documentation-only `README.md`, `docs/art/asset-conventions.md`, and `docs/art/style-bible.md`, recorded as justified deviations in the subagent evidence.
+- **Base / reported commits:** `b97f683` -> `31fc29c` (code/tests/docs) + `24550e5` (evidence)
+- **Pre-acceptance phase guard:** `phase_guard.py --phase R1 --phase-base b97f683 --reported-commits 31fc29c,24550e5` returned `can_squash: true`, clean working tree, no secret violations, no unreported commits, `has_primary_verification: false` before this section. Its only blocker was the known false-positive `state_violations: ["conductor/tech-stack.md"]`, which is explicitly listed in Phase R1 Touches as synchronized documentation. `outside_touches` was limited to documentation-only `README.md`, `docs/art/asset-conventions.md`, and `docs/art/style-bible.md`, recorded as justified deviations in the subagent evidence.
 - **Independent static/unit/build gate:** `pnpm verify` -> exit 0 (format clean on 200 files; lint warnings only; svelte-check 0 errors / 0 warnings; 33 unit files / 507 tests passed; coverage 94.38% statements / 88.38% branches / 96.77% functions / 94.42% lines; validate:assets 8/8; check:production-scene fresh at 174,644 raw SVG bytes, 1,338 elements, 27 placements, 6 animated placements, 30 animated rig groups, 36 total rig groups; validate:content 1 story; check:docs 27 files / 201 links / 0 issues; build JS 307.76 kB raw / 86.44 kB gzip, CSS 32.69 kB raw / 6.27 kB gzip, HTML 200.87 kB raw / 28.09 kB gzip, PWA precache 14 entries / 607.21 KiB).
 - **Independent full E2E gate:** `pnpm test:e2e --workers=4` -> exit 0 (complete Chromium + WebKit suite: 247 passed, 3 Chromium-only PWA tests skipped, 0 failed in 4.3m). The subagent recorded that default 10-worker `pnpm verify:full` E2E runs on this Windows host hit different unrelated 30-60s parallel-load timeout tests across three attempts; each affected test passed in targeted reruns/prior full runs and the complete suite passes with worker headroom. No test or budget assertion was relaxed.
 - **Independent visual gate:** `pnpm test:visual` -> exit 0 (26 tests / 40 baseline comparisons passed in 22.5s; no baseline changed in R1).
