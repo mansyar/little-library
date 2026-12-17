@@ -4,6 +4,7 @@
   "singleQuote": true,
   "ignorePatterns": [
     ".conductor/**",
+    ".opencode/agents/**",
     "AGENTS.md",
     "conductor/**",
     "coverage/**",
