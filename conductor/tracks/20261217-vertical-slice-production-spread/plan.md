@@ -61,20 +61,23 @@
 - **Covers:** FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-5, NFR-6, AC-7, AC-8
 - **Touches:** `tests/e2e/**`, `tests/visual/**`, `src/components/reader/**`, `src/lib/reader/**`, `src/lib/art/**`, `src/styles/reader.css`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 843e87c
+- **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-3.md
 
-- [ ] **P3.T1: Extend E2E coverage for the production Page 3 journey** - covers: FR-7, NFR-6
-  - [ ] **P3.T1.1:** Cover deep link/reload, normal and calm modes, hotspot cue/response (pointer + keyboard + repeat + Sound off/on), narration/read-along states, route teardown, and hidden-tab/visibility behavior in Chromium and WebKit.
-  - [ ] **P3.T1.2:** Cover tablet landscape/portrait and phone viewports for overflow, overlapping controls, focus order, 64 px targets, swipe-ignore on hotspot and unchanged placeholder pages.
-- [ ] **P3.T2: Run accessibility and cross-browser hardening** - covers: FR-7, NFR-2, NFR-5
-  - [ ] **P3.T2.1:** Add/update axe checks for Page 3 in normal, calm, hotspot response and narration states; resolve any serious/critical violations including contrast, focus, names/states and reduced-motion behavior.
-  - [ ] **P3.T2.2:** Fix any Chromium/WebKit, motion cleanup or calm-toggle issues found; verify deterministic behavior and no regressions on other pages.
-- [ ] **P3.T3: Update deterministic visual baselines for the production spread** - covers: FR-9
-  - [ ] **P3.T3.1:** Update/refresh the affected Page 3 baselines and add deterministic production normal/calm/hotspot/read-along states as supported by the visual runner; confirm baselines for all other pages/views remain unchanged.
-  - [ ] **P3.T3.2:** Add/update visual scenario setup/fixtures for the production states and keep screenshot/evidence artifacts deterministic.
-- [ ] **P3.T4: Enforce performance, art-budget and offline invariants** - covers: FR-8, NFR-1, NFR-3
-  - [ ] **P3.T4.1:** Measure and record JS/CSS gzip output, Page 3 raw SVG size, SVG element/DOM node count and animated-group count; optimize composition if near/over limits.
-  - [ ] **P3.T4.2:** Add/update invariant tests for no new runtime dependency, no external/runtime asset requests, unchanged precache entries/glob, offline navigation to Page 3 after first load, and ≥80% new-code coverage.
+- [x] **P3.T1: Extend E2E coverage for the production Page 3 journey** - covers: FR-7, NFR-6
+  - [x] **P3.T1.1:** Cover deep link/reload, normal and calm modes, hotspot cue/response (pointer + keyboard + repeat + Sound off/on), narration/read-along states, route teardown, and hidden-tab/visibility behavior in Chromium and WebKit.
+  - [x] **P3.T1.2:** Cover tablet landscape/portrait and phone viewports for overflow, overlapping controls, focus order, 64 px targets, swipe-ignore on hotspot and unchanged placeholder pages.
+- [x] **P3.T2: Run accessibility and cross-browser hardening** - covers: FR-7, NFR-2, NFR-5
+  - [x] **P3.T2.1:** Add/update axe checks for Page 3 in normal, calm, hotspot response and narration states; resolve any serious/critical violations including contrast, focus, names/states and reduced-motion behavior.
+  - [x] **P3.T2.2:** Fix any Chromium/WebKit, motion cleanup or calm-toggle issues found; verify deterministic behavior and no regressions on other pages.
+- [x] **P3.T3: Update deterministic visual baselines for the production spread** - covers: FR-9
+  - [x] **P3.T3.1:** Update/refresh the affected Page 3 baselines and add deterministic production normal/calm/hotspot/read-along states as supported by the visual runner; confirm baselines for all other pages/views remain unchanged.
+  - [x] **P3.T3.2:** Add/update visual scenario setup/fixtures for the production states and keep screenshot/evidence artifacts deterministic.
+- [x] **P3.T4: Enforce performance, art-budget and offline invariants** - covers: FR-8, NFR-1, NFR-3
+  - [x] **P3.T4.1:** Measure and record JS/CSS gzip output, Page 3 raw SVG size, SVG element/DOM node count and animated-group count; optimize composition if near/over limits.
+  - [x] **P3.T4.2:** Add/update invariant tests for no new runtime dependency, no external/runtime asset requests, unchanged precache entries/glob, offline navigation to Page 3 after first load, and ≥80% new-code coverage.
 
 ## Phase 4: Fidelity Review & Documentation
 
