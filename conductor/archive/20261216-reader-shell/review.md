@@ -5,7 +5,8 @@
 - **Branch:** `feat/20261216-reader-shell`
 - **Range:** `88cd31d2d3dc2eafe20a45900fff609bcc47d9cb..88085b1`
 - **Date:** `2026-12-16`
-- **Verdict:** `PASS` (initial round-1 verdict `PASS WITH FINDINGS`; both Medium/Low findings resolved below; no Critical/High)
+- **Verdict:** PASS
+- **Round-1 history:** initial round-1 verdict `PASS WITH FINDINGS`; both Medium/Low findings resolved below; no Critical/High
 
 ## Summary
 

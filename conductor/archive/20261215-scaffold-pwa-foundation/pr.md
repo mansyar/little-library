@@ -67,7 +67,7 @@ Establishes the project's executable foundation: a Vite 8 + Svelte 5 + TypeScrip
 ## Deviations and risks
 
 - `pnpm-workspace.yaml` was auto-created by pnpm 12.21.0 to record `minimumReleaseAgeExclude` entries for the exact pins. It is kept for reproducible installs and supply-chain policy checks and was accepted during Phase 1 verification.
-- This checkout has **no git remote**, so no pull request could be opened. Per `references/pr-and-watch.md` §8.3, `pr_url` is recorded as `null` and the pushed branch/completion commit is the deliverable. Remote, CI and Cloudflare hosting are explicitly RM-2.
+- **Accepted legacy pre-remote/no-PR exception:** this checkout has **no git remote** and merged before any remote existed, so no pull request was ever opened. Per `references/pr-and-watch.md` §8.3, `pr_url: null` in `metadata.json` is intentional and must not be fabricated; the branch/completion commit was the deliverable. Remote, CI and Cloudflare hosting were explicitly RM-2. The residual `conductor-status` / `--doctor` drift flag for this archived track is therefore expected and accepted as historical legacy state, not a defect to suppress or backfill.
 - The PWA foundation precaches the shipped shell only; full offline replay and install/update UX remain RM-16.
 
 ## Follow-ups
