@@ -5,11 +5,14 @@ import type { Component } from 'svelte';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PARALLAX_LAYERS } from '../../src/lib/motion/index.ts';
-import { getProductionScene } from '../../src/lib/art/index.ts';
+import { getProductionScene, listProductionSceneKeys } from '../../src/lib/art/index.ts';
 import {
   IDLE_AUDIO_SNAPSHOT,
   LIBRARY_STORIES,
   adaptProductionSceneForReader,
+  createProductionRigMotion,
+  deriveProductionRigPlacements,
+  deriveProductionRigResponse,
   findStoryNarration,
   getPageSentences,
   getProductionHotspotAnchor,
@@ -19,18 +22,35 @@ import {
   getStoryPageNavigation,
   type NarrationControlsView,
 } from '../../src/lib/reader/index.ts';
-import { listProductionRigSelectors } from '../../src/lib/reader/production-rig.ts';
+import {
+  listProductionRigSelectors,
+  type RigAnimateFn,
+} from '../../src/lib/reader/production-rig.ts';
 import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
 
 const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8');
 const indexHtml = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
 const inlineTemplateId = 'production-scene-tortoise-and-hare-page-3';
-const inlineTemplateHtml = indexHtml.match(
-  /<template[^>]*data-production-scene-template[^>]*>([\s\S]*?)<\/template>/,
-)?.[1];
-const inlineMetaJson = indexHtml.match(
-  /<script id="production-scene-[^"]+-meta"[^>]*>([\s\S]*?)<\/script>/,
-)?.[1];
+const inlineTemplates = [
+  ...indexHtml.matchAll(
+    /<template id="(production-scene-[^"]+)" data-production-scene-template data-story-id="([^"]+)" data-page-id="([^"]+)">([\s\S]*?)<\/template>/g,
+  ),
+].map((match) => ({
+  id: match[1] ?? '',
+  storyId: match[2] ?? '',
+  pageId: match[3] ?? '',
+  innerHTML: match[4] ?? '',
+}));
+const inlineMetaById = new Map(
+  [
+    ...indexHtml.matchAll(
+      /<script id="(production-scene-[^"]+-meta)" data-production-scene-meta type="application\/json">([\s\S]*?)<\/script>/g,
+    ),
+  ].map((match) => [match[1] ?? '', match[2] ?? '']),
+);
+const inlineTemplateHtml =
+  inlineTemplates.find((template) => template.id === inlineTemplateId)?.innerHTML ?? '';
+const inlineMetaJson = inlineMetaById.get(`${inlineTemplateId}-meta`) ?? '';
 
 function textContent(markup: string): string {
   return markup.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '');
@@ -44,20 +64,22 @@ function expandSelfClosingTags(markup: string): string {
 }
 
 beforeAll(() => {
-  const inlineTemplate = {
-    id: inlineTemplateId,
+  const stubTemplates = inlineTemplates.map((template) => ({
+    id: template.id,
     dataset: {
       productionSceneTemplate: '',
-      storyId: 'tortoise-and-hare',
-      pageId: 'page-3',
+      storyId: template.storyId,
+      pageId: template.pageId,
     },
-    innerHTML: inlineTemplateHtml ?? '',
-  };
+    innerHTML: template.innerHTML,
+  }));
   vi.stubGlobal('document', {
     querySelectorAll: (selector: string) =>
-      selector === 'template[data-production-scene-template]' ? [inlineTemplate] : [],
-    getElementById: (id: string) =>
-      id === `${inlineTemplateId}-meta` ? { textContent: inlineMetaJson ?? '' } : null,
+      selector === 'template[data-production-scene-template]' ? stubTemplates : [],
+    getElementById: (id: string) => {
+      const metaText = inlineMetaById.get(id);
+      return metaText === undefined ? null : { textContent: metaText };
+    },
   });
 });
 
@@ -136,7 +158,7 @@ describe('reader production scene adapter and hotspot anchor', () => {
     expect(inlineRigGroupCount).toBe(scene.metrics.rigGroupCount);
   });
 
-  it('resolves only the Page 3 production scene and keeps every other page on the placeholder', () => {
+  it('resolves every production view (library, cover, story pages, end) and falls back to null for unknown scenes', () => {
     const scene = getProductionStageScene('tortoise-and-hare', 'page-3');
     expect(scene).not.toBeNull();
     expect(scene).toBe(getProductionStageScene('tortoise-and-hare', 'page-3'));
@@ -147,17 +169,100 @@ describe('reader production scene adapter and hotspot anchor', () => {
     expect(scene?.lighting).toBe('midday');
     expect(scene?.viewBox).toBe('0 0 1600 1000');
 
+    expect(listProductionSceneKeys()).toHaveLength(11);
+    for (const sceneKey of listProductionSceneKeys()) {
+      const composed = getProductionScene(sceneKey);
+      expect(composed).toBeDefined();
+      if (composed === undefined) continue;
+      const staged = getProductionStageScene(composed.storyId, composed.pageId);
+      expect(staged).not.toBeNull();
+      expect(staged?.sceneKey).toBe(sceneKey);
+      expect(staged?.storyId).toBe(composed.storyId);
+      expect(staged?.pageId).toBe(composed.pageId);
+      expect(staged?.svg).toContain(`data-production-scene="${sceneKey}"`);
+      expect(staged?.svg).toContain('preserveAspectRatio="xMidYMid slice"');
+      expect(staged?.svg.match(/data-ambient-drift/g)).toHaveLength(1);
+      for (const layer of staged?.layers ?? []) {
+        expect(staged?.svg).toContain(`data-layer="${layer.layer}" data-parallax="${layer.layer}"`);
+      }
+    }
+
     for (const [storyId, pageId] of [
-      ['tortoise-and-hare', 'page-1'],
-      ['tortoise-and-hare', 'page-2'],
-      ['tortoise-and-hare', 'page-4'],
-      ['tortoise-and-hare', 'page-8'],
-      ['tortoise-and-hare', 'cover'],
       ['unknown-story', 'page-3'],
+      ['tortoise-and-hare', 'page-99'],
       ['', 'page-3'],
+      ['tortoise-and-hare', ''],
     ] as const) {
       expect(getProductionStageScene(storyId, pageId)).toBeNull();
     }
+  });
+
+  it('derives ambient rig placements and hotspot responses for every production view', () => {
+    for (const sceneKey of listProductionSceneKeys()) {
+      const composed = getProductionScene(sceneKey);
+      expect(composed).toBeDefined();
+      if (composed === undefined) continue;
+      const staged = getProductionStageScene(composed.storyId, composed.pageId);
+      expect(staged).not.toBeNull();
+      if (staged === null) continue;
+      const placements = deriveProductionRigPlacements(staged);
+      for (const placement of placements) {
+        for (const gesture of placement.gestures) {
+          expect(staged.svg).toContain(
+            `data-rig-group="${placement.placementId}:${gesture.group}"`,
+          );
+        }
+      }
+      const response = deriveProductionRigResponse(staged);
+      const expectedPlacementId = staged.hotspot?.placementId ?? null;
+      expect(response?.placementId ?? null).toBe(expectedPlacementId);
+      expect(
+        response === null ||
+          staged.svg.includes(`data-rig-group="${response.placementId}:${response.group}"`),
+      ).toBe(true);
+    }
+
+    const page1 = getProductionStageScene('tortoise-and-hare', 'page-1');
+    expect(page1).not.toBeNull();
+    if (page1 === null) return;
+    const response = deriveProductionRigResponse(page1);
+    expect(response).not.toBeNull();
+    if (response === null) return;
+
+    const animatedTargets: Element[] = [];
+    const animate: RigAnimateFn = (target) => {
+      animatedTargets.push(target);
+      return { cancel() {}, finished: Promise.resolve() };
+    };
+    const fakeElement = {
+      removeAttribute: () => {},
+      setAttribute: () => {},
+      style: { removeProperty: () => {} },
+    } as unknown as Element;
+    const root = {
+      querySelector: () => fakeElement,
+    } as unknown as ParentNode;
+    const rig = createProductionRigMotion({
+      animate,
+      placements: deriveProductionRigPlacements(page1),
+      responses: { 'page-1': response },
+      root: () => root,
+    });
+    rig.triggerResponse('page-1');
+    expect(animatedTargets).toHaveLength(1);
+    expect(rig.getState().activePlacementId).toBe(response.placementId);
+    expect(rig.getState().activeResponse).toBe(true);
+
+    rig.setCalm(true);
+    rig.triggerResponse('page-1');
+    expect(animatedTargets).toHaveLength(1);
+
+    rig.setCalm(false);
+    rig.suspend();
+    rig.triggerResponse('page-1');
+    expect(animatedTargets).toHaveLength(1);
+    expect(rig.getState().suspended).toBe(true);
+    rig.dispose();
   });
 
   it('adapts layer parallax names, ambient drift, decorative semantics and pivots without rasters', () => {
@@ -238,9 +343,36 @@ describe('reader production scene adapter and hotspot anchor', () => {
     expect(anchor.preset.cueClassName).toBe('hotspot-cue hotspot-cue--page-3');
     expect(anchor.preset.calm.kind).toBe('static');
 
-    expect(getProductionHotspotAnchor('tortoise-and-hare', 'page-1')).toBeNull();
-    expect(getProductionHotspotPreset('tortoise-and-hare', 'page-4')).toBeNull();
     expect(getProductionHotspotAnchor('unknown-story', 'page-3')).toBeNull();
+    expect(getProductionHotspotAnchor('tortoise-and-hare', 'cover')).toBeNull();
+  });
+
+  it('re-anchors every story-page hotspot to its composed production placement inside the safe zone', () => {
+    const expectedVisualKeys: Record<string, string> = {
+      'page-1': 'butterfly-flutter',
+      'page-2': 'bluebird-bob-notes',
+      'page-4': 'oak-leaf-drift',
+      'page-5': 'snail-peek-sparkles',
+      'page-6': 'bell-flower-swing-rings',
+      'page-7': 'daisy-basket-shower',
+      'page-8': 'clover-glow-sparkles',
+    };
+    for (const [pageId, visualKey] of Object.entries(expectedVisualKeys)) {
+      const anchor = getProductionHotspotAnchor('tortoise-and-hare', pageId);
+      expect(anchor).not.toBeNull();
+      if (anchor === null) continue;
+      const composed = getProductionScene(`tortoise-and-hare-${pageId}`);
+      expect(composed?.hotspot).toBeDefined();
+      expect(anchor.placementId).toBe(composed?.hotspot?.placementId);
+      expect(anchor.position).toEqual({ x: composed?.hotspot?.x, y: composed?.hotspot?.y });
+      expect(anchor.position.x).toBeGreaterThanOrEqual(120);
+      expect(anchor.position.x).toBeLessThanOrEqual(1480);
+      expect(anchor.position.y).toBeGreaterThanOrEqual(0);
+      expect(anchor.position.y).toBeLessThanOrEqual(1000);
+      expect(anchor.preset.visualKey).toBe(visualKey);
+      expect(anchor.preset.position).toEqual(anchor.position);
+      expect(getProductionHotspotPreset('tortoise-and-hare', pageId)).toBe(anchor.preset);
+    }
   });
 });
 
@@ -273,7 +405,7 @@ describe('production Story Page 3 reader rendering', () => {
     await vite?.close();
   });
 
-  it('renders the production stage only on Page 3 while preserving overlay copy and hotspot contracts', () => {
+  it('renders the production stage on Page 3 while preserving overlay copy and hotspot contracts', () => {
     const [story] = LIBRARY_STORIES;
     expect(story).toBeDefined();
     if (story === undefined) return;
@@ -372,25 +504,32 @@ describe('production Story Page 3 reader rendering', () => {
     expect(body).not.toContain('disabled');
   });
 
-  it('keeps placeholder stages and no production hotspot flag on the other story pages', () => {
+  it('renders production stages with anchored hotspots on every other story page', () => {
     const [story] = LIBRARY_STORIES;
     if (story === undefined) return;
-    for (const pageNumber of [1, 2, 4] as const) {
+    for (const pageNumber of [1, 2, 4, 5, 6, 7, 8] as const) {
       const page = getStoryPage(story.manifest, pageNumber);
       expect(page).toBeDefined();
       if (page === undefined) continue;
+      const sceneKey = `tortoise-and-hare-page-${pageNumber}`;
+      const composed = getProductionScene(sceneKey);
+      expect(composed?.hotspot).toBeDefined();
       const body = renderView(StoryPageView, {
         props: { page, pageNumber, story },
       }).body;
-      expect(body).toContain('data-production-stage="false"');
-      expect(body).toContain('reader-stage-art');
+      expect(body).toContain('story-view--production');
+      expect(body).toContain('data-production-stage="true"');
+      expect(body).toContain('class="production-scene"');
+      expect(body).toContain(`data-production-scene="${sceneKey}"`);
+      expect(body).toContain('class="production-scene-art"');
+      expect(body).not.toContain('reader-stage-art');
       expect(body).toContain('data-layer="sky" data-parallax="sky"');
       expect(body).toContain('data-ambient-drift');
-      expect(body).not.toContain('class="production-scene"');
-      expect(body).not.toContain('data-production-scene=');
-      expect(body).toContain('data-hotspot-production="false"');
-      expect(body).not.toContain('data-hotspot-anchor="daisy-patch"');
+      expect(body).toContain('data-hotspot-production="true"');
+      expect(body).toContain(`data-hotspot-anchor="${composed?.hotspot?.placementId ?? ''}"`);
+      expect(body).toContain(`aria-label="${page.tapMoment.accessibleLabel}"`);
       expect(body).toContain('class="reader-body story-read-aloud"');
+      expect(textContent(body)).toContain(page.readAloud);
     }
   });
 
