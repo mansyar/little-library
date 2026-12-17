@@ -110,11 +110,9 @@ describe.each(PRODUCTION_SCENE_KEYS)('production scene %s', (sceneKey) => {
       const range = KIT_PARALLAX_RANGES[layer.layer];
       expect(layer.parallax).toBeGreaterThanOrEqual(range.min);
       expect(layer.parallax).toBeLessThanOrEqual(range.max);
-      if (layer.layer === 'sky' || layer.layer === 'light-atmosphere') {
-        expect(layer.lighting).toBe(recipe.lighting);
-      } else {
-        expect(layer.lighting).toBeUndefined();
-      }
+      const expectedLighting =
+        layer.layer === 'sky' || layer.layer === 'light-atmosphere' ? recipe.lighting : undefined;
+      expect(layer.lighting).toBe(expectedLighting);
     }
   });
 
@@ -250,11 +248,8 @@ describe('production scene budget enforcement', () => {
     expect(animatedCount).toBe(SCENE_ASSET_BUDGETS.maxAnimatedPlacements + 1);
     const parsed = ProductionSceneRecipeSchema.safeParse(recipe);
     expect(parsed.success).toBe(false);
-    if (!parsed.success) {
-      expect(parsed.error.issues.map((issue) => issue.message).join(' ')).toMatch(
-        /animated placement budget/,
-      );
-    }
+    const issueMessages = parsed.success ? [] : parsed.error.issues.map((issue) => issue.message);
+    expect(issueMessages.join(' ')).toMatch(/animated placement budget/);
     expect(() => composeProductionScene(recipe)).toThrow(/animated placement budget/);
   });
 
