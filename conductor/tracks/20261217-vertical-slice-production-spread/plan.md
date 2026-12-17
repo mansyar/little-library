@@ -86,11 +86,14 @@
 - **Covers:** FR-9, NFR-6, NFR-7, AC-9
 - **Touches:** `docs/reader-shell.md`, `docs/art/art-kit.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `README.md`, `conductor/tech-stack.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 78b58f1
+- **Evidence:** conductor/tracks/20261217-vertical-slice-production-spread/verification/phase-4.md
 
-- [ ] **P4.T1: Produce the Page 3 fidelity-checklist review record and visual evidence** - covers: FR-9
-  - [ ] **P4.T1.1:** Evaluate the production spread against the fidelity checklist dimensions (style/palette, composition/layers, motion/calm equivalence, hotspot cue/response, accessibility, performance) and record evidence, screenshots and any accepted deviations in the track verification folder.
-  - [ ] **P4.T1.2:** Note that this record supports human art-direction approval at merge and that whole-book final art approval remains RM-13.
-- [ ] **P4.T2: Synchronize docs for the production slice and reusable scene pattern** - covers: FR-9, NFR-7
-  - [ ] **P4.T2.1:** Update `docs/reader-shell.md`, `docs/art/art-kit.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `README.md` and `conductor/tech-stack.md` to describe the production Page 3 slice, any added kit parts, inline delivery, rig/motion hooks and placeholder status of other pages.
-  - [ ] **P4.T2.2:** Update docs cross-references and generated docs/gallery references affected by the production scene architecture.
+- [x] **P4.T1: Produce the Page 3 fidelity-checklist review record and visual evidence** - covers: FR-9
+  - [x] **P4.T1.1:** Evaluate the production spread against the fidelity checklist dimensions (style/palette, composition/layers, motion/calm equivalence, hotspot cue/response, accessibility, performance) and record evidence, screenshots and any accepted deviations in the track verification folder.
+  - [x] **P4.T1.2:** Note that this record supports human art-direction approval at merge and that whole-book final art approval remains RM-13.
+- [x] **P4.T2: Synchronize docs for the production slice and reusable scene pattern** - covers: FR-9, NFR-7
+  - [x] **P4.T2.1:** Update `docs/reader-shell.md`, `docs/art/art-kit.md`, `docs/art/asset-conventions.md`, `docs/art/style-bible.md`, `docs/art/fidelity-checklist.md`, `README.md` and `conductor/tech-stack.md` to describe the production Page 3 slice, any added kit parts, inline delivery, rig/motion hooks and placeholder status of other pages.
+  - [x] **P4.T2.2:** Update docs cross-references and generated docs/gallery references affected by the production scene architecture.
