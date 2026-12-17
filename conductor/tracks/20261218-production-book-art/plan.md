@@ -111,13 +111,13 @@
 
 **Status:** pending
 
-- [ ] **P4.T1: Add deterministic review-render/contact-sheet output for every production view in normal and calm states (plus activated hotspots)** — covers: FR-8, NFR-6
+- [x] **P4.T1: Add deterministic review-render/contact-sheet output for every production view in normal and calm states (plus activated hotspots)** — covers: FR-8, NFR-6
   - Reuse or extend the existing art-plate/render tooling with a documented command and stable ordering; include review image paths and PR preview steps so a human can inspect library, cover, Story Pages 1–8, and end page without hidden placeholder content.
   - Keep review artifacts out of runtime bundles/precache and captured in track verification artifacts.
-- [ ] **P4.T2: Conduct and record the final fidelity review against the style bible and fidelity checklist, resolving or documenting deviations** — covers: FR-8, NFR-4, NFR-6
+- [x] **P4.T2: Conduct and record the final fidelity review against the style bible and fidelity checklist, resolving or documenting deviations** — covers: FR-8, NFR-4, NFR-6
   - Review each production view for framing/lighting/layers/cast/props/cue visibility/calm equivalence/motion quality/accessibility/performance and log results and any accepted deviations in track review artifacts.
   - Confirm the PR preview is ready for human final-art approval; do not merge until explicit human approval is recorded through the tower merge gate.
-- [ ] **P4.T3: Synchronize art, reader, README, and conductor docs with the complete production-art delivery state** — covers: FR-10, FR-8
+- [x] **P4.T3: Synchronize art, reader, README, and conductor docs with the complete production-art delivery state** — covers: FR-10, FR-8
   - Update production status/inventory/regeneration/review commands, inline multi-scene and budget facts, library/cover/pages/end production coverage, not-found/future fallback, human approval status, and residual out-of-scope milestones across art docs, reader shell docs, README, and conductor product/tech notes.
-- [ ] **P4.T4: Update docs assertions and final regression references so documentation checks verify the new production-view descriptions and commands** — covers: FR-9, FR-10
+- [x] **P4.T4: Update docs assertions and final regression references so documentation checks verify the new production-view descriptions and commands** — covers: FR-9, FR-10
   - Keep doc-check tests anchored to the exact commands, artifacts, fallback rules, and approval status without brittle prose; ensure clean-tree generation/check commands remain repeatable for PR review.
