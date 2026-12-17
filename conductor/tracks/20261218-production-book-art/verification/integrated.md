@@ -48,6 +48,10 @@ Commit `0d68b32`: `playwright.config.ts` caps E2E workers at 2 (`process.env.CI 
 - Phase squash skipped: `phase_guard` tool unavailable in this harness; per-phase commits retained (recorded in run file).
 - Gallery regeneration (`docs/art/gallery/index.html`) in Phase 1, outside Touches, required by freshness validation.
 
+## Post-review addendum (fix round 1)
+
+Independent review verdict: **PASS** (`review.md`, round 1; findings F1–F10). Resolvable minors fixed in `9505f86`: sustained-zero ambient probe in `reader-motion.spec.ts` (F7), guarded `decodeURIComponent` + awaited `server.close()` in `render-art-plates.ts` (F10), baseline counts corrected to 40 total / 34 changed in `phase-3.md` (F8). F5/F6 accepted as latent debt; F9 accepted nit (load-bearing inline style); F1–F4 (D1–D4) reserved to the human approver. Orchestrator reran `pnpm verify:full` after the fix round: exit 0 (unit, E2E Chromium+WebKit, visual 26/26). Reviewer-tool deviation: native `conductor-reviewer` substituted for configured `antigravity:gemini-4-hydrogen` (T3 `delegate_task` unavailable — namespace absent); recorded in `review.md`.
+
 ## Human approval gate
 
 Final art approval is pending human approval at the merge gate (tower). PR must include: contact-sheet/renders under `verification/review-renders/`, preview steps (`pnpm build && pnpm exec vite preview --host 127.0.0.1 --port 4173`), and deviations D1–D4.
