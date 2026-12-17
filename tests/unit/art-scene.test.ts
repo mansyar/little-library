@@ -21,6 +21,7 @@ import {
   type ProductionSceneRecipe,
   type SceneKey,
 } from '../../src/lib/art/index.ts';
+import { getRigMotionPreset } from '../../src/lib/motion/rig.ts';
 
 const SCENE_KEY: SceneKey = 'tortoise-and-hare-page-3';
 const KIT_MANIFEST_PATH = join(process.cwd(), 'src/lib/art/kits/tortoise-and-hare/kit.json');
@@ -266,7 +267,7 @@ describe('Page 3 production scene composition', () => {
     expect(scene.svg).toContain('data-scene-expression="peaceful-hum"');
   });
 
-  it('exposes rig pivots, animated-group hooks, safe-zone anchors and hotspot metadata', () => {
+  it('exposes rig pivots, explicit animation metrics, safe-zone anchors and hotspot metadata', () => {
     const scene = getProductionScene(SCENE_KEY);
     expect(scene).toBeDefined();
     if (scene === undefined) {
@@ -286,11 +287,28 @@ describe('Page 3 production scene composition', () => {
     expect(scene.svg).toContain('data-rig-group="hare:head"');
     expect(scene.svg).toContain('data-rig-group="daisy-patch:bloom-center"');
 
-    expect(scene.metrics.animatedGroupCount).toBe(6);
-    expect(scene.metrics.animatedGroupCount).toBeLessThanOrEqual(
-      SCENE_ASSET_BUDGETS.maxAnimatedGroups,
+    expect(scene.rigGroups).toHaveLength(36);
+    expect(scene.metrics.animatedPlacementCount).toBe(6);
+    expect(scene.metrics.animatedPlacementCount).toBeLessThanOrEqual(
+      SCENE_ASSET_BUDGETS.maxAnimatedPlacements,
+    );
+    expect(scene.metrics.animatedRigGroupCount).toBe(30);
+    expect(scene.metrics.rigGroupCount).toBe(36);
+    expect(scene.metrics.maxConcurrentAnimatedGroups).toBe(
+      SCENE_ASSET_BUDGETS.maxConcurrentAnimatedGroups,
+    );
+    expect(getRigMotionPreset(false).maxConcurrentGestures).toBe(
+      scene.metrics.maxConcurrentAnimatedGroups,
     );
     expect(scene.svg.match(/data-scene-animated="true"/g)).toHaveLength(6);
+    for (const group of ['petal-one', 'petal-three', 'petal-four']) {
+      expect(scene.svg).toContain(`data-rig-group="drifting-petals-high:${group}"`);
+      expect(
+        scene.rigGroups.find(
+          (rigGroup) => rigGroup.placementId === 'drifting-petals-high' && rigGroup.group === group,
+        )?.animated,
+      ).toBe(true);
+    }
     const animatedIds = scene.placements
       .filter((placement) => placement.animated)
       .map((placement) => placement.id);
@@ -366,10 +384,34 @@ function prepareInvalidRecipe(mutator: (recipe: ProductionSceneRecipe) => void):
 }
 
 describe('production scene compose validation', () => {
-  it('rejects invalid schema input before composing', () => {
+  it('rejects invalid schema input and animated placements without rig groups before composing', () => {
     expect(() =>
       composeProductionScene({ sceneKey: SCENE_KEY } as unknown as ProductionSceneRecipe),
     ).toThrow(/Invalid production scene recipe/);
+    expect(
+      prepareInvalidRecipe((recipe) => {
+        delete placementOf(recipe, 'hare').rigGroups;
+      }),
+    ).toThrow(/animated placements must declare at least one rig group/);
+    expect(
+      prepareInvalidRecipe((recipe) => {
+        placementOf(recipe, 'hare').rigGroups = [];
+      }),
+    ).toThrow(/animated placements must declare at least one rig group/);
+    expect(
+      prepareInvalidRecipe((recipe) => {
+        placementOf(recipe, 'drifting-petals-high').rigGroups = [];
+      }),
+    ).toThrow(/animated placements must declare at least one rig group/);
+    expect(
+      ProductionSceneRecipeSchema.safeParse(
+        (() => {
+          const recipe = cloneRecipe();
+          delete placementOf(recipe, 'hare').rigGroups;
+          return recipe;
+        })(),
+      ).success,
+    ).toBe(false);
   });
 
   it('rejects unknown or mismatched kit references', () => {

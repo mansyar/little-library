@@ -13,6 +13,7 @@ import {
 import {
   isPointInSafeZone,
   ProductionSceneRecipeSchema,
+  SCENE_ASSET_BUDGETS,
   SCENE_KEYS,
   type ProductionSceneRecipe,
   type SceneAnchor,
@@ -87,8 +88,15 @@ export interface ProductionSceneHotspot {
 export interface ProductionSceneMetrics {
   readonly rawSvgBytes: number;
   readonly elementCount: number;
-  readonly animatedGroupCount: number;
   readonly placementCount: number;
+  /** Placements marked `animated: true` (each declares at least one pivot group). */
+  readonly animatedPlacementCount: number;
+  /** Every composed pivot group across animated and static placements. */
+  readonly rigGroupCount: number;
+  /** Pivot groups belonging to an animated placement (available to the rig). */
+  readonly animatedRigGroupCount: number;
+  /** Contract limit for rig groups animating at once; the rig schedules one gesture at a time. */
+  readonly maxConcurrentAnimatedGroups: number;
 }
 
 export interface ProductionScene {
@@ -646,10 +654,13 @@ export function composeProductionScene(recipeInput: ProductionSceneRecipe): Prod
     layers,
     lighting: recipe.lighting,
     metrics: {
-      animatedGroupCount: placements.filter((placement) => placement.animated).length,
+      animatedPlacementCount: placements.filter((placement) => placement.animated).length,
+      animatedRigGroupCount: rigGroups.filter((group) => group.animated).length,
       elementCount: countElements(svg),
+      maxConcurrentAnimatedGroups: SCENE_ASSET_BUDGETS.maxConcurrentAnimatedGroups,
       placementCount: placements.length,
       rawSvgBytes: new TextEncoder().encode(svg).byteLength,
+      rigGroupCount: rigGroups.length,
     },
     pageId: recipe.pageId,
     placements,

@@ -216,6 +216,30 @@ function clearTransform(target: Element | null): void {
   }
 }
 
+const RIG_ACTIVE_ATTRIBUTE = 'data-rig-active';
+
+function setRigActive(target: Element | null): void {
+  if (target === null) {
+    return;
+  }
+  try {
+    target.setAttribute(RIG_ACTIVE_ATTRIBUTE, 'true');
+  } catch {
+    // Active-state markers are a progressive enhancement only.
+  }
+}
+
+function clearRigActive(target: Element | null): void {
+  if (target === null) {
+    return;
+  }
+  try {
+    target.removeAttribute(RIG_ACTIVE_ATTRIBUTE);
+  } catch {
+    // Active-state cleanup must never break teardown.
+  }
+}
+
 function findRigGroup(root: ParentNode | null, placementId: string, group: string): Element | null {
   if (root === null || typeof root.querySelector !== 'function') {
     return null;
@@ -291,6 +315,7 @@ export function createProductionRigMotion(
     clearAmbientTimer();
     stopControls(activeControls);
     clearTransform(activeElement);
+    clearRigActive(activeElement);
     activeControls = null;
     activeElement = null;
     activePlacementId = null;
@@ -397,6 +422,7 @@ export function createProductionRigMotion(
       activeControls = startedGesture.controls;
       activePlacementId = entry.placementId;
       activeGroup = entry.gesture.group;
+      setRigActive(element);
       scheduleNextAmbient(startedGesture.durationMs + preset.gestureGapMs);
       return;
     }
@@ -410,6 +436,7 @@ export function createProductionRigMotion(
     clearResponseTimer();
     stopControls(responseControls);
     clearTransform(responseElement);
+    clearRigActive(responseElement);
     responseControls = null;
     responseElement = null;
     if (hadResponse && !running) {
@@ -449,6 +476,7 @@ export function createProductionRigMotion(
     responseControls = active.controls;
     activePlacementId = placement.placementId;
     activeGroup = PRODUCTION_DAISY_RESPONSE_GESTURE.group;
+    setRigActive(element);
     if (scheduleAutoClear) {
       responseTimer = timers.setTimeout(() => {
         responseTimer = null;

@@ -333,6 +333,7 @@ export const TORTOISE_AND_HARE_PAGE_3_RECIPE: ProductionSceneRecipe = {
           y: 280,
           scale: 0.92,
           rotation: -8,
+          rigGroups: ['petal-one', 'petal-three', 'petal-four'],
           animated: true,
           role: 'A few drifting petals trailing across Hare’s high bouncy arc',
         },

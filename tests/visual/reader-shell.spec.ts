@@ -37,7 +37,8 @@ async function expectProductionPageThree(page: Page): Promise<void> {
   );
   expect(layers).toEqual(productionLayers);
   await expect(scene.locator('[data-scene-animated="true"]')).toHaveCount(6);
-  expect(await scene.locator('[data-rig-group]').count()).toBeGreaterThan(0);
+  expect(await scene.locator('[data-rig-group]').count()).toBe(36);
+  expect(await scene.locator('[data-scene-animated="true"] [data-rig-group]').count()).toBe(30);
 }
 
 async function expectPlaceholderPage(page: Page): Promise<void> {

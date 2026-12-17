@@ -59,7 +59,7 @@ test.describe('deploy artifacts', () => {
     expect(await deepLink.text()).toContain('Little Library');
   });
 
-  test('keeps the inline Page 3 production scene within raw SVG, element and animated-group budgets', () => {
+  test('keeps the inline Page 3 production scene within raw SVG, element and animation budgets', () => {
     const html = readFileSync(join(distDir, 'index.html'), 'utf8');
     const templateMatch =
       /<template[^>]*data-production-scene-template[^>]*>([\s\S]*?)<\/template>/.exec(html);
@@ -69,14 +69,48 @@ test.describe('deploy artifacts', () => {
     expect(Buffer.byteLength(svg, 'utf8'), 'Page 3 raw SVG bytes').toBeLessThanOrEqual(600 * 1024);
     const openingTags = svg.match(/<(?![!/])[A-Za-z][^>]*>/g) ?? [];
     expect(openingTags.length, 'Page 3 SVG element count').toBeLessThanOrEqual(1500);
-    const animatedGroups = svg.match(/data-scene-animated="true"/g) ?? [];
-    expect(animatedGroups.length, 'Page 3 animated groups').toBeLessThanOrEqual(6);
+    const animatedPlacements = svg.match(/data-scene-animated="true"/g) ?? [];
+    expect(animatedPlacements.length, 'Page 3 animated placements').toBeLessThanOrEqual(6);
+    const rigGroupsInSvg = svg.match(/data-rig-group="/g) ?? [];
+    expect(rigGroupsInSvg.length, 'Page 3 total rig groups').toBeGreaterThan(0);
+    expect(svg).not.toContain('data-rig-active');
+
+    const metaMatch = /<script id="production-scene-[^"]+-meta"[^>]*>([\s\S]*?)<\/script>/.exec(
+      html,
+    );
+    expect(metaMatch).not.toBeNull();
+    const meta = JSON.parse(metaMatch?.[1] ?? '{}') as {
+      metrics?: {
+        animatedPlacementCount?: number;
+        animatedRigGroupCount?: number;
+        maxConcurrentAnimatedGroups?: number;
+        rigGroupCount?: number;
+      };
+      rigGroups?: Array<{ animated?: boolean }>;
+    };
+    expect(meta.metrics?.animatedPlacementCount).toBe(animatedPlacements.length);
+    expect(meta.metrics?.animatedPlacementCount).toBeLessThanOrEqual(6);
+    expect(meta.metrics?.rigGroupCount).toBe(rigGroupsInSvg.length);
+    expect(meta.metrics?.rigGroupCount).toBe(meta.rigGroups?.length ?? -1);
+    expect(meta.metrics?.animatedRigGroupCount).toBe(
+      meta.rigGroups?.filter((group) => group.animated === true).length ?? -1,
+    );
+    expect(meta.metrics?.animatedRigGroupCount).toBe(30);
+    expect(meta.metrics?.animatedRigGroupCount).toBeLessThanOrEqual(
+      meta.metrics?.rigGroupCount ?? 0,
+    );
+    expect(meta.metrics?.maxConcurrentAnimatedGroups).toBe(1);
+    expect(meta.rigGroups).toHaveLength(36);
     expect(svg).toContain('data-production-scene="tortoise-and-hare-page-3"');
     expect(svg).toContain('aria-hidden="true"');
     expect(svg).toContain('focusable="false"');
     expect(svg).toContain('role="presentation"');
     expect(svg).not.toMatch(/<text|<image|<script|data:image|<foreignObject/i);
     expect(svg).not.toMatch(/\son[a-z]+=/i);
+
+    const readerCss = readFileSync(join(rootDir, 'src', 'styles', 'reader.css'), 'utf8');
+    expect(readerCss).toContain(".production-scene [data-rig-group][data-rig-active='true']");
+    expect(readerCss).not.toMatch(/\.production-scene \[data-rig-group\]\s*\{/);
   });
 
   test('keeps the shell-only precache entries and glob unchanged', () => {

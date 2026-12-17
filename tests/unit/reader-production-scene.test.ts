@@ -19,6 +19,7 @@ import {
   getStoryPageNavigation,
   type NarrationControlsView,
 } from '../../src/lib/reader/index.ts';
+import { listProductionRigSelectors } from '../../src/lib/reader/production-rig.ts';
 import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
 
 const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8');
@@ -75,9 +76,64 @@ describe('reader production scene adapter and hotspot anchor', () => {
       ' data-ambient-drift ',
       ' data-ambient-drift="" ',
     );
+    if (inlineTemplateHtml !== expectedSvg) {
+      throw new Error(
+        'Inline Page 3 template is stale. Run `pnpm build:production-scene` to regenerate index.html.',
+      );
+    }
     expect(inlineTemplateHtml).toBe(expectedSvg);
-    expect(inlineMetaJson).toBeDefined();
-    expect(JSON.parse(inlineMetaJson ?? '{}')).toEqual(meta);
+    if (inlineMetaJson === undefined) {
+      throw new Error(
+        'Inline Page 3 metadata is missing. Run `pnpm build:production-scene` to regenerate index.html.',
+      );
+    }
+    if (JSON.stringify(JSON.parse(inlineMetaJson)) !== JSON.stringify(meta)) {
+      throw new Error(
+        'Inline Page 3 metadata is stale. Run `pnpm build:production-scene` to regenerate index.html.',
+      );
+    }
+    expect(JSON.parse(inlineMetaJson)).toEqual(meta);
+  });
+
+  it('composes every configured rig selector into scene metadata and the inline template', () => {
+    const scene = getProductionScene('tortoise-and-hare-page-3');
+    expect(scene).toBeDefined();
+    if (scene === undefined) return;
+    const staged = getProductionStageScene('tortoise-and-hare', 'page-3');
+    expect(staged).not.toBeNull();
+    const composedKeys = new Set(
+      scene.rigGroups.map((group) => `${group.placementId}:${group.group}`),
+    );
+    const selectors = listProductionRigSelectors();
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      const key = /^\[data-rig-group="([^"]+)"\]$/.exec(selector)?.[1];
+      if (key === undefined) throw new Error(`Malformed configured rig selector: ${selector}`);
+      if (!composedKeys.has(key)) {
+        throw new Error(`Missing from composed scene: ${selector}`);
+      }
+      if (!scene.svg.includes(`data-rig-group="${key}"`)) {
+        throw new Error(`Missing from composed SVG: ${selector}`);
+      }
+      if (!inlineTemplateHtml?.includes(`data-rig-group="${key}"`)) {
+        throw new Error(
+          `Inline Page 3 template is stale and missing ${selector}. Run \`pnpm build:production-scene\` to regenerate index.html.`,
+        );
+      }
+      if (
+        !staged?.rigGroups.some(
+          (group) => `[data-rig-group="${group.placementId}:${group.group}"]` === selector,
+        )
+      ) {
+        throw new Error(`Missing from adapted reader scene: ${selector}`);
+      }
+      expect(composedKeys.has(key)).toBe(true);
+      expect(scene.svg).toContain(`data-rig-group="${key}"`);
+      expect(inlineTemplateHtml).toContain(`data-rig-group="${key}"`);
+      expect(staged).not.toBeNull();
+    }
+    const inlineRigGroupCount = inlineTemplateHtml?.match(/data-rig-group="/g)?.length ?? 0;
+    expect(inlineRigGroupCount).toBe(scene.metrics.rigGroupCount);
   });
 
   it('resolves only the Page 3 production scene and keeps every other page on the placeholder', () => {
@@ -145,7 +201,10 @@ describe('reader production scene adapter and hotspot anchor', () => {
       /https?:\/\//i,
     );
     expect(scene.svg).not.toContain('data:image');
-    expect(scene.metrics.animatedGroupCount).toBe(6);
+    expect(scene.metrics.animatedPlacementCount).toBe(6);
+    expect(scene.metrics.animatedRigGroupCount).toBe(30);
+    expect(scene.metrics.rigGroupCount).toBe(36);
+    expect(scene.metrics.maxConcurrentAnimatedGroups).toBe(1);
     expect(scene.metrics.elementCount).toBeLessThanOrEqual(1500);
   });
 
@@ -347,6 +406,9 @@ describe('production Story Page 3 reader rendering', () => {
       ".tap-hotspot-layer[data-hotspot-production='true'][data-hotspot-calm='true'] .hotspot-daisy__head",
     );
     expect(readerCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(readerCss).toContain(".production-scene [data-rig-group][data-rig-active='true']");
+    expect(readerCss).not.toMatch(/\.production-scene \[data-rig-group\]\s*\{/);
+    expect(readerCss).not.toContain(":root[data-calm='true'] .production-scene [data-rig-group]");
     expect(readerCss).not.toMatch(/@import\s+url\(/i);
   });
 });

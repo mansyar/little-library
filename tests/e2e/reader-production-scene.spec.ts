@@ -45,7 +45,9 @@ test.describe('production story page 3', () => {
         parallax: layer.getAttribute('data-parallax'),
       })),
       domNodes: svg.querySelectorAll('*').length + 1,
-      animatedGroups: svg.querySelectorAll('[data-scene-animated="true"]').length,
+      animatedPlacements: svg.querySelectorAll('[data-scene-animated="true"]').length,
+      animatedRigGroups: svg.querySelectorAll('[data-scene-animated="true"] [data-rig-group]')
+        .length,
       rigGroups: svg.querySelectorAll('[data-rig-group]').length,
       textNodes: svg.querySelectorAll('text').length,
       imageNodes: svg.querySelectorAll('image').length,
@@ -53,10 +55,28 @@ test.describe('production story page 3', () => {
     expect(geometry.layers).toEqual(productionLayers.map((layer) => ({ layer, parallax: layer })));
     expect(geometry.domNodes).toBeGreaterThan(0);
     expect(geometry.domNodes).toBeLessThanOrEqual(1500);
-    expect(geometry.animatedGroups).toBe(6);
-    expect(geometry.rigGroups).toBeGreaterThan(0);
+    expect(geometry.animatedPlacements).toBe(6);
+    expect(geometry.animatedRigGroups).toBe(30);
+    expect(geometry.rigGroups).toBe(36);
     expect(geometry.textNodes).toBe(0);
     expect(geometry.imageNodes).toBe(0);
+
+    const initialRigState = await scene.evaluate((svg) => {
+      const groups = Array.from(svg.querySelectorAll('[data-rig-group]'));
+      const active = groups.filter((group) => group.getAttribute('data-rig-active') === 'true');
+      return {
+        activeCount: active.length,
+        activeWillChange: active.map((group) => getComputedStyle(group).willChange),
+        inactiveWillChange: groups
+          .filter((group) => group.getAttribute('data-rig-active') !== 'true')
+          .map((group) => getComputedStyle(group).willChange),
+      };
+    });
+    expect(initialRigState.activeCount).toBeLessThanOrEqual(1);
+    expect(initialRigState.inactiveWillChange.every((value) => value === 'auto')).toBe(true);
+    if (initialRigState.activeCount === 1) {
+      expect(initialRigState.activeWillChange).toEqual(['transform']);
+    }
 
     const origin = new URL(baseURL ?? page.url()).origin;
     const runtimeArtRequests = requests.filter((url) =>
@@ -86,6 +106,15 @@ test.describe('production story page 3', () => {
     await page.locator('[data-calm-toggle]').click();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(page.locator('.production-scene-art')).toHaveCount(1);
+    await expect.poll(async () => page.locator('[data-rig-active="true"]').count()).toBe(0);
+    const calmRigState = await page.locator('.production-scene-art').evaluate((svg) => ({
+      activeCount: svg.querySelectorAll('[data-rig-group][data-rig-active="true"]').length,
+      willChangeValues: Array.from(svg.querySelectorAll('[data-rig-group]')).map(
+        (group) => getComputedStyle(group).willChange,
+      ),
+    }));
+    expect(calmRigState.activeCount).toBe(0);
+    expect(calmRigState.willChangeValues.every((value) => value === 'auto')).toBe(true);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(page.locator('.production-scene-art')).toHaveCount(1);
@@ -132,6 +161,23 @@ test.describe('production story page 3', () => {
     await expect(response).toHaveClass(/hotspot-response--daisy-sway-petals/);
     await expect(response).toHaveClass(/hotspot-response--running/);
     await expect(page.locator('[data-story-tap-status]')).toHaveText('The daisies wave hello!');
+    const responseRigState = await page.locator('.production-scene-art').evaluate((svg) => {
+      const daisy = svg.querySelector('[data-rig-group="daisy-patch:bloom-center"]');
+      const groups = Array.from(svg.querySelectorAll('[data-rig-group]'));
+      return {
+        active: daisy?.getAttribute('data-rig-active'),
+        activeCount: groups.filter((group) => group.getAttribute('data-rig-active') === 'true')
+          .length,
+        daisyWillChange: daisy === null ? null : getComputedStyle(daisy).willChange,
+        inactiveWillChange: groups
+          .filter((group) => group !== daisy && group.getAttribute('data-rig-active') !== 'true')
+          .map((group) => getComputedStyle(group).willChange),
+      };
+    });
+    expect(responseRigState.active).toBe('true');
+    expect(responseRigState.activeCount).toBe(1);
+    expect(responseRigState.daisyWillChange).toBe('transform');
+    expect(responseRigState.inactiveWillChange.every((value) => value === 'auto')).toBe(true);
 
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');

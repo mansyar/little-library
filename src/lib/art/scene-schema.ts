@@ -15,7 +15,10 @@ export const SCENE_ANCHORS = ['ground', 'center', 'origin'] as const;
 export type SceneAnchor = (typeof SCENE_ANCHORS)[number];
 
 export const SCENE_ASSET_BUDGETS = {
-  maxAnimatedGroups: 6,
+  /** Maximum number of placements marked `animated: true` in one scene. */
+  maxAnimatedPlacements: 6,
+  /** Maximum number of rig groups that may animate concurrently (one gesture at a time). */
+  maxConcurrentAnimatedGroups: 1,
   maxElementCount: 1500,
   maxRawSvgBytes: 600 * 1024,
 } as const;
@@ -46,7 +49,16 @@ export const ScenePlacementSchema = z
     animated: z.boolean().optional(),
     role: nonEmptyString.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((placement, context) => {
+    if (placement.animated === true && (placement.rigGroups?.length ?? 0) === 0) {
+      context.addIssue({
+        code: 'custom',
+        message: 'animated placements must declare at least one rig group',
+        path: ['rigGroups'],
+      });
+    }
+  });
 export type ScenePlacement = z.infer<typeof ScenePlacementSchema>;
 
 export const SceneLayerSchema = z

@@ -82,7 +82,7 @@
   width: 100%;
 }
 
-.production-scene [data-rig-group] {
+.production-scene [data-rig-group][data-rig-active='true'] {
   will-change: transform;
 }
 
@@ -1343,19 +1343,11 @@
   transform: none;
 }
 
-:root[data-calm='true'] .production-scene [data-rig-group] {
-  will-change: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reader-action,
   .library-card,
   .tap-hotspot {
     transition: none;
-  }
-
-  .production-scene [data-rig-group] {
-    will-change: auto;
   }
 
   .library-card:hover {

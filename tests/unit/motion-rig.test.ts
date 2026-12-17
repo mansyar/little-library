@@ -16,6 +16,7 @@ import {
   type RigAnimationOptions,
   type RigTimers,
 } from '../../src/lib/reader/production-rig.ts';
+import { getProductionScene } from '../../src/lib/art/index.ts';
 import type { HotspotMotionStartEvent } from '../../src/lib/reader/index.ts';
 
 interface FakeStyle {
@@ -24,11 +25,16 @@ interface FakeStyle {
 }
 
 interface FakeGroup {
+  readonly attributes: Map<string, string>;
   readonly removed: string[];
   readonly style: FakeStyle;
+  getAttribute(name: string): string | null;
+  removeAttribute(name: string): void;
+  setAttribute(name: string, value: string): void;
 }
 
 function createFakeGroup(): FakeGroup {
+  const attributes = new Map<string, string>();
   const removed: string[] = [];
   const style: FakeStyle = {
     transform: 'translate(1px)',
@@ -39,7 +45,20 @@ function createFakeGroup(): FakeGroup {
       }
     },
   };
-  return { removed, style };
+  return {
+    attributes,
+    getAttribute(name: string) {
+      return attributes.get(name) ?? null;
+    },
+    removeAttribute(name: string) {
+      attributes.delete(name);
+    },
+    removed,
+    setAttribute(name: string, value: string) {
+      attributes.set(name, value);
+    },
+    style,
+  };
 }
 
 interface FakeRoot {
@@ -48,12 +67,13 @@ interface FakeRoot {
 }
 
 function createFakeRoot(): FakeRoot {
+  const scene = getProductionScene('tortoise-and-hare-page-3');
+  if (scene === undefined) {
+    throw new Error('Missing composed Page 3 production scene');
+  }
   const groups = new Map<string, FakeGroup>();
-  for (const selector of listProductionRigSelectors()) {
-    const match = /^\[data-rig-group="([^"]+)"\]$/.exec(selector);
-    if (match !== null && match[1] !== undefined) {
-      groups.set(match[1], createFakeGroup());
-    }
+  for (const rigGroup of scene.rigGroups) {
+    groups.set(`${rigGroup.placementId}:${rigGroup.group}`, createFakeGroup());
   }
   const root = {
     querySelector(selector: string) {
@@ -63,6 +83,12 @@ function createFakeRoot(): FakeRoot {
     },
   } as unknown as ParentNode;
   return { groups, root };
+}
+
+function activeGroupKeys(fakeRoot: FakeRoot): string[] {
+  return [...fakeRoot.groups.entries()]
+    .filter(([, group]) => group.getAttribute('data-rig-active') === 'true')
+    .map(([key]) => key);
 }
 
 interface FakeTimers extends RigTimers {
@@ -263,6 +289,7 @@ describe('production rig choreography controller', () => {
     expect(anim.calls).toHaveLength(1);
     expect(rig.getState().activePlacementId).toBe('tortoise');
     expect(rig.getState().activeGroup).toBe('head');
+    expect(activeGroupKeys(fakeRoot)).toEqual(['tortoise:head']);
     expect(anim.calls[0]?.options).toEqual({
       duration: 1.44,
       ease: MOTION_TOKENS.easeCalm.value,
@@ -275,10 +302,13 @@ describe('production rig choreography controller', () => {
     expect(anim.calls).toHaveLength(2);
     expect(rig.getState().activeGroup).toBe('leg-front');
     expect(fakeRoot.groups.get('tortoise:head')?.removed).toContain('transform');
+    expect(fakeRoot.groups.get('tortoise:head')?.getAttribute('data-rig-active')).toBeNull();
+    expect(activeGroupKeys(fakeRoot)).toEqual(['tortoise:leg-front']);
     expect(timers.pendingCount()).toBe(1);
     rig.dispose();
     rig.dispose();
     expect(timers.pendingCount()).toBe(0);
+    expect(activeGroupKeys(fakeRoot)).toEqual([]);
     expect(anim.calls.every((call) => call.stopped >= 1)).toBe(true);
   });
 
@@ -308,13 +338,15 @@ describe('production rig choreography controller', () => {
   });
 
   it('stops cleanly in calm mode and resumes gently when calm is released', () => {
-    const { anim, rig, timers } = createHarness();
+    const { anim, fakeRoot, rig, timers } = createHarness();
     rig.start();
     timers.advance(0);
     expect(anim.calls).toHaveLength(1);
+    expect(activeGroupKeys(fakeRoot)).toEqual(['tortoise:head']);
 
     rig.setCalm(true);
     expect(rig.getState()).toMatchObject({ calm: true, running: false, activeGroup: null });
+    expect(activeGroupKeys(fakeRoot)).toEqual([]);
     expect(anim.calls[0]?.stopped).toBeGreaterThanOrEqual(1);
     expect(timers.pendingCount()).toBe(0);
     timers.advance(10_000);
@@ -328,11 +360,12 @@ describe('production rig choreography controller', () => {
   });
 
   it('cancels ambient and response motion when hidden and resumes after visibility returns', () => {
-    const { anim, rig, timers } = createHarness();
+    const { anim, fakeRoot, rig, timers } = createHarness();
     rig.start();
     timers.advance(0);
     rig.triggerResponse('page-3');
     expect(rig.getState().activeResponse).toBe(true);
+    expect(activeGroupKeys(fakeRoot)).toEqual(['daisy-patch:bloom-center']);
     expect(anim.calls).toHaveLength(2);
 
     rig.suspend();
@@ -341,6 +374,7 @@ describe('production rig choreography controller', () => {
       running: false,
       activeResponse: false,
     });
+    expect(activeGroupKeys(fakeRoot)).toEqual([]);
     expect(timers.pendingCount()).toBe(0);
     timers.advance(10_000);
     expect(anim.calls).toHaveLength(2);
@@ -368,6 +402,7 @@ describe('production rig choreography controller', () => {
       activeResponse: true,
     });
     expect(anim.calls).toHaveLength(2);
+    expect(activeGroupKeys(fakeRoot)).toEqual(['daisy-patch:bloom-center']);
     expect(anim.calls[0]?.stopped).toBeGreaterThan(ambientStopped);
     expect(anim.calls[1]?.options.duration).toBe(1.44);
     expect(anim.calls[1]?.options.ease).toBe(MOTION_TOKENS.easeCalm.value);
@@ -375,11 +410,16 @@ describe('production rig choreography controller', () => {
     rig.triggerResponse('page-3');
     expect(rig.getState().activeResponse).toBe(true);
     expect(anim.calls).toHaveLength(3);
+    expect(activeGroupKeys(fakeRoot)).toEqual(['daisy-patch:bloom-center']);
     expect(anim.calls[1]?.stopped).toBeGreaterThanOrEqual(1);
 
     timers.advance(1_440);
     expect(rig.getState()).toMatchObject({ activeResponse: false, running: true });
     expect(fakeRoot.groups.get('daisy-patch:bloom-center')?.removed).toContain('transform');
+    expect(activeGroupKeys(fakeRoot)).toEqual([]);
+    expect(
+      fakeRoot.groups.get('daisy-patch:bloom-center')?.getAttribute('data-rig-active'),
+    ).toBeNull();
     timers.advance(320);
     expect(anim.calls).toHaveLength(4);
     rig.dispose();
@@ -414,6 +454,30 @@ describe('production rig choreography controller', () => {
     rig.dispose();
   });
 
+  it('maps every configured rig selector onto a composed, animated Page 3 rig group', () => {
+    const scene = getProductionScene('tortoise-and-hare-page-3');
+    expect(scene).toBeDefined();
+    if (scene === undefined) return;
+    const composedGroups = new Map(
+      scene.rigGroups.map((group) => [`${group.placementId}:${group.group}`, group]),
+    );
+    const selectors = listProductionRigSelectors();
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      const match = /^\[data-rig-group="([^"]+)"\]$/.exec(selector);
+      if (match === null) throw new Error(`Malformed configured rig selector: ${selector}`);
+      const composed = composedGroups.get(match[1] ?? '');
+      if (composed === undefined) {
+        throw new Error(`Configured selector has no composed rig group: ${selector}`);
+      }
+      if (composed.animated !== true) {
+        throw new Error(`Configured selector must belong to an animated placement: ${selector}`);
+      }
+      expect(composed.animated).toBe(true);
+      expect(scene.svg).toContain(`data-rig-group="${match[1] ?? ''}"`);
+    }
+  });
+
   it('declares rig placements only on composed Page 3 placements and disposes idempotently', () => {
     expect(PRODUCTION_RIG_PLACEMENTS.map((placement) => placement.placementId)).toEqual([
       'tortoise',
@@ -423,11 +487,13 @@ describe('production rig choreography controller', () => {
       'butterfly-near-patch',
       'drifting-petals-high',
     ]);
-    const { rig, timers } = createHarness();
+    const { fakeRoot, rig, timers } = createHarness();
     rig.start();
     timers.advance(0);
+    expect(activeGroupKeys(fakeRoot)).toHaveLength(1);
     rig.dispose();
     rig.dispose();
+    expect(activeGroupKeys(fakeRoot)).toEqual([]);
     rig.start();
     timers.advance(10_000);
     expect(rig.getState().running).toBe(false);
