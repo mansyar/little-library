@@ -82,16 +82,16 @@
 
 **Status:** pending
 
-- [ ] **P3.T1: Add/update E2E and axe coverage for all production views, hotspot states, narration, and target viewports** — covers: FR-9, FR-5, FR-6, NFR-2
+- [x] **P3.T1: Add/update E2E and axe coverage for all production views, hotspot states, narration, and target viewports** — covers: FR-9, FR-5, FR-6, NFR-2
   - Cover library, cover, Story Pages 1–8, end, and not-found fallback in Chromium and WebKit, including normal/calm states, hotspot activation/repeat, narration interaction, keyboard focus, and 64 px+ target checks.
   - Verify production scenes and hotspot controls at `1280×800`, `1024×768`, and phone portrait `390×844`, and keep axe serious/critical violations at zero.
-- [ ] **P3.T2: Update visual baselines for the production views and all required states, reviewing every diff** — covers: FR-9, NFR-4
+- [x] **P3.T2: Update visual baselines for the production views and all required states, reviewing every diff** — covers: FR-9, NFR-4
   - Add/refresh Chromium visual baselines for library, cover, all story pages, end, normal/calm, and activated hotspot states with deterministic motion/audio stubs.
   - Validate that each baseline diff is an intentional placeholder-to-production change or approved art refinement, not an unreviewed visual regression.
-- [ ] **P3.T3: Harden responsive crop, hotspot alignment, focus/contrast, and reduced-motion behavior across viewports** — covers: FR-7, FR-6, NFR-2, NFR-3, NFR-5
+- [x] **P3.T3: Harden responsive crop, hotspot alignment, focus/contrast, and reduced-motion behavior across viewports** — covers: FR-7, FR-6, NFR-2, NFR-3, NFR-5
   - Resolve any safe-zone crop, panel overlap, hotspot misalignment, keyboard/focus, contrast, or phone-portrait issues discovered by E2E/axe/visual checks while preserving overlay accessibility and calm behavior.
   - Verify hidden-tab suspend/resume and runtime calm/OS-reduced-motion toggles reset motion and leave captions/controls usable.
-- [ ] **P3.T4: Measure and guard per-scene, bundle, and inline/precache budgets** — covers: NFR-1, FR-4, NFR-3, FR-9
+- [x] **P3.T4: Measure and guard per-scene, bundle, and inline/precache budgets** — covers: NFR-1, FR-4, NFR-3, FR-9
   - Enforce per-scene raw SVG/element/animated placement/concurrent rig limits, JS ≤100 KB gzip and CSS ≤30 KB gzip, and existing shell precache entries/globs with zero kit/gallery/narration precache additions.
   - Record aggregate `index.html`/precache growth from all inline scenes and add deterministic build/check guards or documented measured thresholds.
 
