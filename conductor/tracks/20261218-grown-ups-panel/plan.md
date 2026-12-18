@@ -62,7 +62,10 @@
 - **Covers:** FR-7, FR-9, AC-7, AC-9, NFR-4, NFR-6
 - **Touches:** `docs/grown-ups.md`, `docs/dependency-licenses.md`, `docs/reader-shell.md`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `tests/unit/check-docs.test.ts`, `tests/unit/grown-ups-data.test.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+**Result:** verified
+**Checkpoint:** 4600499
+**Evidence:** conductor/tracks/20261218-grown-ups-panel/verification/phase-4.md
 
-- [ ] **P4.T1: Create `docs/grown-ups.md` and synchronize dependency-licence, reader-shell, README, product/guideline and tech-stack docs** — covers: FR-7, AC-7, NFR-4
-- [ ] **P4.T2: Update docs-sync/check-docs tests for new docs, anchors and ledger cross-references and confirm full verification** — covers: FR-7, FR-9, AC-7, AC-9, NFR-4, NFR-6
+- [x] **P4.T1: Create `docs/grown-ups.md` and synchronize dependency-licence, reader-shell, README, product/guideline and tech-stack docs** — covers: FR-7, AC-7, NFR-4
+- [x] **P4.T2: Update docs-sync/check-docs tests for new docs, anchors and ledger cross-references and confirm full verification** — covers: FR-7, FR-9, AC-7, AC-9, NFR-4, NFR-6

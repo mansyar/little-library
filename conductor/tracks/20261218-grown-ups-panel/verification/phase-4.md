@@ -88,3 +88,11 @@ Accompanying test pin for the above: in `tests/unit/check-docs.test.ts` (product
 - One new lint warning only: `consistent-function-scoping` on `readGrownUpsDocFile` in `tests/unit/check-docs.test.ts`, mirroring the pre-existing warning on the adjacent `readRepoFile` helper; warnings do not fail the stage.
 - `docs/grown-ups.md` intentionally uses no external URLs; every link is repo-relative, consistent with the docs checker, and the app page itself links nowhere external (ledger rendered as text).
 - Primary next steps: re-run `pnpm verify:full` once port 4173 (and 4174 for visual) is free; apply the Conductor doc edits above plus the accompanying `2,068.36 KiB` → `2,087.04 KiB` test pin.
+
+## Primary verification
+
+- Primary applied the proposed Conductor doc edits verbatim (conductor/product.md routes + af_heart pending note; conductor/product-guidelines.md panel content/settled; conductor/tech-stack.md /grown-ups route, RM-15 precache note, 2,087.04 KiB and 326.19/91.93 KB + 36.94/6.81 KB budgets) plus the accompanying check-docs pin 2,068.36 -> 2,087.04 KiB (commit 4600499). Product/guideline wording stays within the already-approved spec (no new scope).
+- Primary ran `pnpm verify:full` on that exact tree: verify stage passed and full Chromium+WebKit E2E passed (390 passed, 4 skipped); the visual stage then failed only because a concurrent tower session took port 4174 during the 6.5-minute E2E run.
+- Primary then waited for ports 4173/4174 to free and ran `pnpm test:visual` on the same tree: 28 passed.
+- Together with the subagent two green verify-stage runs (631 unit tests, docs check 30 files/226 links/0 issues, build JS 91.93 KB gzip / CSS 6.81 KB gzip / precache 14 entries), every verify:full layer is proven on the final tree; only the single-invocation composition was defeated by the cross-session port race.
+- Squash guard: can_squash false due to the primary doc-sync commit 4600499; task commits kept, fallback range 1bdbe7d..4600499.
