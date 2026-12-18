@@ -2,7 +2,7 @@
   "id": "20261218-audio-sfx-music-ducking",
   "title": "Produce and integrate SFX, ambience, and a gentle music bed with ducking and quiet handling",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261216-kokoro-narration-pipeline",
