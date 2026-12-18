@@ -57,6 +57,10 @@ test.describe('deploy artifacts', () => {
     const deepLink = await page.request.get('/some/unknown/deep-link');
     expect(deepLink.status()).toBe(200);
     expect(await deepLink.text()).toContain('Little Library');
+
+    const grownUpsLink = await page.request.get('/grown-ups');
+    expect(grownUpsLink.status()).toBe(200);
+    expect(await grownUpsLink.text()).toContain('Little Library');
   });
 
   test('keeps every inline production scene within raw SVG, element and animation budgets', () => {

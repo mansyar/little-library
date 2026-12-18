@@ -1,6 +1,6 @@
 # Dependency licences
 
-Last verified: 2026-12-17 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16). Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages.
+Last verified: 2026-12-18 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16) and the in-app structured licence ledger in `src/lib/grown-ups/data.ts`. Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages. The in-app ledger rendered at `/grown-ups` summarizes this document; this document remains the detailed source.
 
 ## Direct dependencies
 
@@ -25,6 +25,25 @@ Last verified: 2026-12-17 from the installed packages under `node_modules/` and 
 | `wrangler`                     | 4.173.1 | dev / deploy  | MIT OR Apache-2.0 |
 
 `motion` (`motion/mini`) is the exact-pinned MIT-licensed motion runtime from Motion B.V. (installed `node_modules/motion/LICENSE.md`); the app imports only `motion/mini`, tree-shaken into the production bundle and recorded in `conductor/tech-stack.md`. `@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources while preserving IDs, `<title>`/`<desc>`, `data-*` hooks, token fallbacks and `<use>`/`href` semantics; it is not imported by the app and is not included in the production bundle. The kit gallery generator and validator are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the kit or gallery. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
+
+## In-app licence ledger (`/grown-ups`)
+
+The app renders a structured summary of the licences below on its
+`For grown-ups` page (`/grown-ups`, linked only from Library, Cover and End).
+The page's single source of truth is `LICENCE_LEDGER` in
+`src/lib/grown-ups/data.ts`, rendered as plain text with no external links;
+its categories are application code, bundled runtime libraries, bundled
+fonts, story text and artwork, narration and audio, and local-only build
+tools (not redistributed). This document remains the detailed source for the
+same facts — full tables, file lists and provenance — and the page is
+orientation, not a second record: see [For grown-ups](./grown-ups.md#licences-and-credits).
+
+Keep the two in sync: `tests/unit/grown-ups-data.test.ts` compares the ledger
+entries against `package.json`, `LICENSE`, the shipped OFL texts, the
+book/narration manifests and the tables in this document, and
+`tests/unit/check-docs.test.ts` pins this cross-reference. When a version,
+licence, font or tool changes, update `src/lib/grown-ups/data.ts` and this
+document together (see [Updating this page and its docs](./grown-ups.md#updating-this-page-and-its-docs)).
 
 ## Bundled fonts
 

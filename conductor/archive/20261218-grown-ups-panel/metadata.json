@@ -1,0 +1,36 @@
+{
+  "id": "20261218-grown-ups-panel",
+  "title": "Add the \"For grown-ups\" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261216-fable-selection-manuscript",
+    "20261216-reader-shell",
+    "20261216-kokoro-narration-pipeline",
+    "20261218-production-book-art"
+  ],
+  "created_at": "2026-12-18T02:17:52Z",
+  "updated_at": "2026-12-18T03:54:17Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261218-grown-ups-panel",
+  "base_branch": "main",
+  "base_sha": "c820a855d71911ddf14e2572ad54fd3fbad39def",
+  "progress": {
+    "phases_total": 4,
+    "phases_verified": 4,
+    "tasks_total": 11,
+    "tasks_done": 11
+  },
+  "last_checkpoint": "e2f0fe0",
+  "review_verdict": "PASS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/little-library/pull/16",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-18T03:54:17Z",
+  "archive_path": "conductor/archive/20261218-grown-ups-panel"
+}

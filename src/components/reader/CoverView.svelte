@@ -10,6 +10,7 @@
     createStoryRoute,
     getCoverPage,
     getProductionStageScene,
+    hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -67,6 +68,13 @@
       <div class="reader-topbar__controls">
         <a class="reader-action reader-action--quiet" href="/" tabindex="0">
           {UI_STRINGS.cover.backToLibrary}
+        </a>
+        <a
+          class="reader-action reader-action--quiet grown-ups-entry-link"
+          href={hrefForGrownUps()}
+          tabindex="0"
+        >
+          {UI_STRINGS.grownUps.linkLabel}
         </a>
         <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
       </div>

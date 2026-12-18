@@ -1,7 +1,7 @@
 import { END_PAGE_ID, STORY_PAGE_IDS, storyPageId } from '../book/index.ts';
 import type { LibraryStory } from './library.ts';
 
-export type ReaderViewKind = 'library' | 'cover' | 'story' | 'end' | 'not-found';
+export type ReaderViewKind = 'library' | 'cover' | 'story' | 'end' | 'grown-ups' | 'not-found';
 
 export interface LibraryRoute {
   readonly kind: 'library';
@@ -28,12 +28,23 @@ export interface EndRoute {
   readonly path: string;
 }
 
+export interface GrownUpsRoute {
+  readonly kind: 'grown-ups';
+  readonly path: '/grown-ups';
+}
+
 export interface NotFoundRoute {
   readonly kind: 'not-found';
   readonly path: string;
 }
 
-export type ReaderRoute = LibraryRoute | CoverRoute | StoryRoute | EndRoute | NotFoundRoute;
+export type ReaderRoute =
+  | LibraryRoute
+  | CoverRoute
+  | StoryRoute
+  | EndRoute
+  | GrownUpsRoute
+  | NotFoundRoute;
 
 export interface RouteLocationInput {
   readonly pathname: string;
@@ -113,6 +124,10 @@ export function parseRoute(input: RouteInput): ReaderRoute {
     return { kind: 'library', path: '/' };
   }
 
+  if (pathname === '/grown-ups') {
+    return { kind: 'grown-ups', path: '/grown-ups' };
+  }
+
   const segments = pathname.slice(1).split('/');
   if (segments[0] !== 'stories') {
     return { kind: 'not-found', path: pathname };
@@ -158,7 +173,7 @@ export function parseRoute(input: RouteInput): ReaderRoute {
 
 /** Resolves routes whose story id is not present in the given id collection to not-found. */
 export function matchRoute(route: ReaderRoute, storyIds: Iterable<string>): ReaderRoute {
-  if (route.kind === 'library' || route.kind === 'not-found') {
+  if (route.kind === 'library' || route.kind === 'grown-ups' || route.kind === 'not-found') {
     return route;
   }
 
@@ -175,7 +190,7 @@ export function matchRouteInLibrary(
   route: ReaderRoute,
   library: readonly LibraryStory[],
 ): ReaderRoute {
-  if (route.kind === 'library' || route.kind === 'not-found') {
+  if (route.kind === 'library' || route.kind === 'grown-ups' || route.kind === 'not-found') {
     return route;
   }
 
@@ -200,6 +215,10 @@ export function hrefForEnd(storyId: string): string {
   return `/stories/${storyId}/${END_PAGE_ID}`;
 }
 
+export function hrefForGrownUps(): string {
+  return '/grown-ups';
+}
+
 export function createCoverRoute(storyId: string): CoverRoute {
   return { kind: 'cover', storyId, path: hrefForCover(storyId) };
 }
@@ -219,6 +238,10 @@ export function createEndRoute(storyId: string): EndRoute {
   return { kind: 'end', storyId, path: hrefForEnd(storyId) };
 }
 
+export function createGrownUpsRoute(): GrownUpsRoute {
+  return { kind: 'grown-ups', path: '/grown-ups' };
+}
+
 export function hrefForRoute(route: ReaderRoute): string {
   switch (route.kind) {
     case 'library':
@@ -229,6 +252,8 @@ export function hrefForRoute(route: ReaderRoute): string {
       return hrefForStoryPage(route.storyId, route.pageNumber);
     case 'end':
       return hrefForEnd(route.storyId);
+    case 'grown-ups':
+      return hrefForGrownUps();
     case 'not-found':
       return route.path;
   }
@@ -249,6 +274,8 @@ export function historyStateForRoute(route: ReaderRoute): ReaderHistoryState {
       };
     case 'end':
       return { kind: 'end', storyId: route.storyId, pageId: END_PAGE_ID };
+    case 'grown-ups':
+      return { kind: 'grown-ups' };
     case 'not-found':
       return { kind: 'not-found' };
   }

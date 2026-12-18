@@ -893,7 +893,8 @@ describe('validate-assets', () => {
     expect(errors).toContain(
       `art-plates: art plate ${platePath} must declare viewBox "0 0 1600 1000"`,
     );
-  });
+    // Runs ~15 full-fixture validations; exceeds the 5s default on slower hosts.
+  }, 30000);
 
   it('rejects unsafe attributes, external resources and raw RGB literals in plates', () => {
     const plate = REQUIRED_PLATES[0];

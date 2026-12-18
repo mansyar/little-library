@@ -739,7 +739,7 @@ describe('production book art documentation', () => {
     expect(readerShell).toContain('pnpm check:production-scene');
     expect(readRepoFile('docs/art/art-kit.md')).toContain('pnpm build:production-scene');
 
-    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,068.36 KiB');
+    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,087.04 KiB');
 
     expect(readerShell).not.toContain('607.21 KiB');
     expect(readme).not.toContain('Only Story Page 3 renders production');
@@ -774,5 +774,42 @@ describe('production book art documentation', () => {
     expect(readRepoFile('README.md')).toContain('RM-16');
     expect(readRepoFile('README.md')).toContain('pending human listening');
     expect(readRepoFile('conductor/product.md')).toContain('RM-16');
+  });
+});
+
+describe('grown-ups panel documentation', () => {
+  function readGrownUpsDocFile(relativePath: string): string {
+    return readFileSync(join(process.cwd(), relativePath), 'utf8');
+  }
+
+  it('documents the route, title, entry-link rule and section anchors', () => {
+    const doc = readGrownUpsDocFile('docs/grown-ups.md');
+
+    expect(doc).toContain('# For grown-ups');
+    expect(doc).toContain('/grown-ups');
+    expect(doc).toContain('For grown-ups · Little Library');
+    expect(doc).toContain('## Route, history and title');
+    expect(doc).toContain('## Entry links');
+    expect(doc).toContain('Library/Cover/End (never Story Pages or not-found)');
+    expect(doc).toContain('### Privacy');
+    expect(doc).toContain('### Licences and credits');
+    expect(doc).toContain('## Updating this page and its docs');
+  });
+
+  it('cross-links the ledger, reader shell and README to the grown-ups guide', () => {
+    expect(readGrownUpsDocFile('docs/dependency-licenses.md')).toContain(
+      './grown-ups.md#licences-and-credits',
+    );
+    expect(readGrownUpsDocFile('docs/dependency-licenses.md')).toContain(
+      './grown-ups.md#updating-this-page-and-its-docs',
+    );
+
+    const readerShell = readGrownUpsDocFile('docs/reader-shell.md');
+    expect(readerShell).toContain('./grown-ups.md');
+    expect(readerShell).toContain('For grown-ups · Little Library');
+
+    const readme = readGrownUpsDocFile('README.md');
+    expect(readme).toContain('docs/grown-ups.md');
+    expect(readme).toContain('For grown-ups');
   });
 });
