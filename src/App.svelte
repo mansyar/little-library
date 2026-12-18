@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import './styles/reader.css';
+  import './styles/grown-ups.css';
   import CoverView from './components/reader/CoverView.svelte';
   import EndView from './components/reader/EndView.svelte';
+  import GrownUpsView from './components/reader/GrownUpsView.svelte';
   import LibraryView from './components/reader/LibraryView.svelte';
   import NotFoundView from './components/reader/NotFoundView.svelte';
   import StoryPageView from './components/reader/StoryPageView.svelte';
@@ -12,6 +14,7 @@
   } from './components/reader/motion-runtime.ts';
   import { END_PAGE_ID } from './lib/book/index.ts';
   import type { NarrationSentence } from './lib/book/index.ts';
+  import { buildGrownUpsContent } from './lib/grown-ups/index.ts';
   import { createCalmMode, createMotionLifecycle } from './lib/motion/index.ts';
   import type { CalmState } from './lib/motion/index.ts';
   import type {
@@ -112,6 +115,8 @@
         return story === undefined
           ? UI_STRINGS.documentTitles.notFound
           : UI_STRINGS.documentTitles.end(story.title);
+      case 'grown-ups':
+        return UI_STRINGS.documentTitles.grownUps;
       case 'not-found':
         return UI_STRINGS.documentTitles.notFound;
     }
@@ -212,6 +217,8 @@
   let audioController: AudioController | null = null;
   let soundStorage: SoundStorage | null = null;
 
+  const grownUpsContent = buildGrownUpsContent(LIBRARY_STORIES.map((story) => story.manifest));
+
   const soundEnabled = $derived(!audioSnapshot.muted);
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
@@ -299,7 +306,8 @@
         version !== navigationVersion ||
         !hasMountedRoute ||
         routeViewEl === null ||
-        calmController === null
+        calmController === null ||
+        next.kind === 'grown-ups'
       ) {
         return;
       }
@@ -548,6 +556,8 @@
           onToggleCalm={handleToggleCalm}
           narration={narrationView}
         />
+      {:else if activeRoute.kind === 'grown-ups'}
+        <GrownUpsView content={grownUpsContent} />
       {:else}
         <NotFoundView calm={calmState.calm} {calmState} onToggleCalm={handleToggleCalm} />
       {/if}

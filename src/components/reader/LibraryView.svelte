@@ -5,6 +5,7 @@
     createCoverRoute,
     getCoverPage,
     getProductionStageScene,
+    hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -51,6 +52,13 @@
   </div>
   <div class="reader-overlay library-overlay">
     <header class="library-topbar" aria-label={UI_STRINGS.calmMode.regionLabel}>
+      <a
+        class="reader-action reader-action--quiet grown-ups-entry-link"
+        href={hrefForGrownUps()}
+        tabindex="0"
+      >
+        {UI_STRINGS.grownUps.linkLabel}
+      </a>
       <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
     </header>
     <h1 class="library-wordmark">{UI_STRINGS.library.heading}</h1>
