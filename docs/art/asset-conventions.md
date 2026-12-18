@@ -262,7 +262,7 @@ The renderer uses the existing Playwright Chromium install, renders each `docs/a
 pnpm build && node tools/assets/render-art-plates.ts --review-renders
 ```
 
-It writes deterministic normal/calm/activated renders plus `contact-sheet.html`/`contact-sheet.png` in stable order under the producing track's `verification/review-renders/` (production book art: `conductor/tracks/20261218-production-book-art/verification/review-renders/`) and never enters `dist/` or the PWA precache. Do not commit screenshots from the test suite; only the deterministic previews and review renders are committed derivatives.
+It writes deterministic normal/calm/activated renders plus `contact-sheet.html`/`contact-sheet.png` in stable order under the producing track's `verification/review-renders/` (production book art: `conductor/archive/20261218-production-book-art/verification/review-renders/`) and never enters `dist/` or the PWA precache. Do not commit screenshots from the test suite; only the deterministic previews and review renders are committed derivatives.
 
 ---
 

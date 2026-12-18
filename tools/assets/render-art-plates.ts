@@ -79,7 +79,7 @@ export async function renderArtPlates(root: string): Promise<string[]> {
 }
 
 export const REVIEW_RENDER_DIR =
-  'conductor/tracks/20261218-production-book-art/verification/review-renders';
+  'conductor/archive/20261218-production-book-art/verification/review-renders';
 
 export const REVIEW_CONTACT_SHEET_HTML = 'contact-sheet.html';
 export const REVIEW_CONTACT_SHEET_PNG = 'contact-sheet.png';

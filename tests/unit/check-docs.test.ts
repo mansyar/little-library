@@ -672,7 +672,7 @@ describe('docs checker CLI behavior', () => {
 
 describe('production book art documentation', () => {
   const REVIEW_COMMAND = 'node tools/assets/render-art-plates.ts --review-renders';
-  const REVIEW_DIR = 'conductor/tracks/20261218-production-book-art/verification/review-renders/';
+  const REVIEW_DIR = 'conductor/archive/20261218-production-book-art/verification/review-renders/';
   const APPROVAL_PHRASE = 'pending human approval at the merge gate';
 
   function readRepoFile(relativePath: string): string {
@@ -693,7 +693,7 @@ describe('production book art documentation', () => {
     expect(readRepoFile('README.md')).toContain(REVIEW_DIR);
     expect(readRepoFile('docs/reader-shell.md')).toContain('contact-sheet.html');
     expect(readRepoFile('docs/art/fidelity-checklist.md')).toContain(
-      'conductor/tracks/20261218-production-book-art/verification/fidelity-review.md',
+      'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
     );
     expect(readRepoFile('conductor/product.md')).toContain(REVIEW_COMMAND);
 
@@ -762,7 +762,7 @@ describe('production book art documentation', () => {
     }
 
     const fidelityReview = readRepoFile(
-      'conductor/tracks/20261218-production-book-art/verification/fidelity-review.md',
+      'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
     );
     for (const deviation of ['Deviation D1', 'Deviation D2', 'Deviation D3', 'Deviation D4']) {
       expect(fidelityReview).toContain(deviation);

@@ -244,7 +244,7 @@ Each map names framing/camera, lighting, depth-layer usage, key props/friends, t
 - **Key props/friends:** Winding path, leaning wildflowers, three-daisy tap patch, big oak ahead, butterflies, motion lines.
 - **Tap-cue highlight:** Three daisies with round yellow centers and white petals lean gently beside the path, grouped inside one soft glow patch with a slight petal-lift cue. Caption: "The daisies wave hello!"
 - **Calm-mode visual:** Petals sway only a tiny amount once and settle; no drifting confetti loop; the static glow stays; caption visible.
-- **Production status (2026-12-18):** Story Page 3 was the first kit-composed production spread inline in the reader shell (`sceneKey: tortoise-and-hare-page-3`: 7 ordered layers, 27 placements including 6 animated placements (30 animated rig groups out of 36, one concurrently animated group at a time), midday lighting, three-daisy production hotspot with calm static glow), and production book art has since delivered kit-composed scenes for every view (library, cover, Pages 1–8, end) on the same terms. The whole-book fidelity review record (per-view verdicts and documented deviations D1–D4) lives in `conductor/tracks/20261218-production-book-art/verification/fidelity-review.md` with committed review renders beside it; whole-book final art approval is **pending human approval at the merge gate** (RM-13).
+- **Production status (2026-12-18):** Story Page 3 was the first kit-composed production spread inline in the reader shell (`sceneKey: tortoise-and-hare-page-3`: 7 ordered layers, 27 placements including 6 animated placements (30 animated rig groups out of 36, one concurrently animated group at a time), midday lighting, three-daisy production hotspot with calm static glow), and production book art has since delivered kit-composed scenes for every view (library, cover, Pages 1–8, end) on the same terms. The whole-book fidelity review record (per-view verdicts and documented deviations D1–D4) lives in `conductor/archive/20261218-production-book-art/verification/fidelity-review.md` with committed review renders beside it; whole-book final art approval is **pending human approval at the merge gate** (RM-13).
 
 #### Story Page 4 — _Whoosh! Hare spotted a cozy spot beneath the big oak tree. "I'll rest just a minute," he yawned._
 
@@ -358,4 +358,4 @@ Production story views (library, cover, Pages 1–8, end, plus the not-found fal
 pnpm build && node tools/assets/render-art-plates.ts --review-renders
 ```
 
-The captures are committed under the producing track's `verification/review-renders/` (for production book art: `conductor/tracks/20261218-production-book-art/verification/review-renders/`) and never enter `dist/` or the PWA precache.
+The captures are committed under the producing track's `verification/review-renders/` (for production book art: `conductor/archive/20261218-production-book-art/verification/review-renders/`) and never enter `dist/` or the PWA precache.

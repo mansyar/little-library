@@ -59,7 +59,7 @@ No must-pass blocker was found: contrast pairs pass the validator, every cue is 
 
 ## 4. PR preview steps for the human approver
 
-1. On the pull request for this track, open the committed renders under `conductor/tracks/20261218-production-book-art/verification/review-renders/` — start with `contact-sheet.png` (or open `contact-sheet.html` from a checkout for full-size linked thumbnails), then open the per-view PNGs. Normal-rest and activated pages were the primary inspection set for this record.
+1. On the pull request for this track, open the committed renders under `conductor/archive/20261218-production-book-art/verification/review-renders/` — start with `contact-sheet.png` (or open `contact-sheet.html` from a checkout for full-size linked thumbnails), then open the per-view PNGs. Normal-rest and activated pages were the primary inspection set for this record.
 2. For live motion and interaction, run from a clean checkout of the PR branch:
 
    ```bash
