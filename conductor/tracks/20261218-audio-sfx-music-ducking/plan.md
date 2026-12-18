@@ -14,11 +14,11 @@
 - **Covers:** FR-1, FR-2, AC-1, AC-2, NFR-1, NFR-2, NFR-3
 - **Touches:** `tools/audio/**`, `src/lib/book/audio-schema.ts`, `stories/tortoise-and-hare/audio.json`, `public/audio/tortoise-and-hare/ambience/**`, `public/audio/tortoise-and-hare/music/**`, `tests/unit/audio-schema.test.ts`, `tests/unit/audio-manifest.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Build deterministic local synthesis/encoding tool and recipe format** — covers: FR-1, NFR-1
-- [ ] **P1.T2: Author story ambience/music recipes matching the manuscript and generate committed loops + manifest** — covers: FR-1, FR-2, NFR-2, NFR-3
-- [ ] **P1.T3: Add strict Zod audio manifest schema and repo validation tests** — covers: FR-1, AC-1, AC-2, NFR-1
+- [x] **P1.T1: Build deterministic local synthesis/encoding tool and recipe format** — covers: FR-1, NFR-1
+- [x] **P1.T2: Author story ambience/music recipes matching the manuscript and generate committed loops + manifest** — covers: FR-1, FR-2, NFR-2, NFR-3
+- [x] **P1.T3: Add strict Zod audio manifest schema and repo validation tests** — covers: FR-1, AC-1, AC-2, NFR-1
 
 ## Phase 2: Procedural Web Audio SFX & Shared Mix Engine
 
