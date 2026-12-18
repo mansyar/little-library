@@ -41,11 +41,11 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-5, FR-6, FR-8, AC-2, AC-3, AC-4, AC-5, AC-6, AC-8, NFR-2, NFR-4, NFR-5, NFR-6
 - **Touches:** `src/App.svelte`, `src/components/reader/**`, `src/lib/reader/index.ts`, `src/styles/reader.css`, `tests/e2e/**`, `tests/visual/**`, `tests/unit/audio-ui.test.ts`, `tests/unit/sound-preference.test.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Wire audio mix controller into App, routes and existing Sound preference without changing UI semantics** — covers: FR-4, FR-5, FR-6, FR-8, AC-4, AC-5
-- [ ] **P3.T2: Add deterministic audio fixtures and Chromium/WebKit E2E journeys for unlock, Sound, ducking, hidden tab, navigation, repeats and fallback** — covers: FR-2, FR-3, FR-4, FR-5, FR-6, AC-2, AC-3, AC-4, AC-5, AC-6
-- [ ] **P3.T3: Hardening pass for axe, visual regressions, bundle budgets, unchanged precache and no-new-dependency guards** — covers: FR-8, AC-8, NFR-2, NFR-4, NFR-5, NFR-6
+- [x] **P3.T1: Wire audio mix controller into App, routes and existing Sound preference without changing UI semantics** — covers: FR-4, FR-5, FR-6, FR-8, AC-4, AC-5
+- [x] **P3.T2: Add deterministic audio fixtures and Chromium/WebKit E2E journeys for unlock, Sound, ducking, hidden tab, navigation, repeats and fallback** — covers: FR-2, FR-3, FR-4, FR-5, FR-6, AC-2, AC-3, AC-4, AC-5, AC-6
+- [x] **P3.T3: Hardening pass for axe, visual regressions, bundle budgets, unchanged precache and no-new-dependency guards** — covers: FR-8, AC-8, NFR-2, NFR-4, NFR-5, NFR-6
 
 ## Phase 4: Listening Review Pack, Human Approval & Documentation
 
