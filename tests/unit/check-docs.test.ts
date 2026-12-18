@@ -739,7 +739,7 @@ describe('production book art documentation', () => {
     expect(readerShell).toContain('pnpm check:production-scene');
     expect(readRepoFile('docs/art/art-kit.md')).toContain('pnpm build:production-scene');
 
-    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,068.36 KiB');
+    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,087.04 KiB');
 
     expect(readerShell).not.toContain('607.21 KiB');
     expect(readme).not.toContain('Only Story Page 3 renders production');
