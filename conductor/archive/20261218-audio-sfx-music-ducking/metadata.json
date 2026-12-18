@@ -27,7 +27,7 @@
   "review_verdict": "APPROVE_WITH_WARNINGS",
   "review_rounds": 2,
   "doc_sync": "done",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/17",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
