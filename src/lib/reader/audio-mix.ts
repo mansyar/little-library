@@ -54,6 +54,7 @@ export interface AudioMixNodeLike {
 
 export interface AudioMixParamLike {
   value: number;
+  cancelScheduledValues(cancelTime: number): void;
   setValueAtTime(value: number, startTime: number): void;
   linearRampToValueAtTime(value: number, endTime: number): void;
 }
@@ -316,6 +317,7 @@ export class AudioMixController {
       this.reportError('unsupported');
       return;
     }
+    this.resetBusGains();
     void this.resumeContext();
     const fadeInMs = hadCurrentVoices ? CROSSFADE_MS : FADE_IN_MS;
     void this.loadAndStart(view, generation, fadeInMs);
@@ -450,10 +452,35 @@ export class AudioMixController {
     }
   }
 
+  private resetBusGains(): void {
+    const context = this.context;
+    const now = context !== null && Number.isFinite(context.currentTime) ? context.currentTime : 0;
+    const buses: Array<{ param: AudioMixParamLike; baseGain: number }> = [];
+    if (this.ambienceBus !== null) {
+      buses.push({ param: this.ambienceBus.gain, baseGain: AMBIENCE_BASE_GAIN });
+    }
+    if (this.musicBus !== null) {
+      buses.push({ param: this.musicBus.gain, baseGain: MUSIC_BASE_GAIN });
+    }
+    for (const bus of buses) {
+      try {
+        if (typeof bus.param.cancelScheduledValues === 'function') {
+          bus.param.cancelScheduledValues(now);
+        }
+        bus.param.setValueAtTime(this.effectiveBusGain(bus.baseGain), now);
+      } catch {
+        // A throwing parameter must never break playback control.
+      }
+    }
+  }
+
   private rampParam(param: AudioMixParamLike, target: number, durationMs: number): void {
     const context = this.context;
     const now = context !== null && Number.isFinite(context.currentTime) ? context.currentTime : 0;
     try {
+      if (typeof param.cancelScheduledValues === 'function') {
+        param.cancelScheduledValues(now);
+      }
       param.setValueAtTime(param.value, now);
       param.linearRampToValueAtTime(target, now + durationMs / 1000);
     } catch {
@@ -659,8 +686,8 @@ export class AudioMixController {
     if (bus === null) {
       return null;
     }
-    let source: AudioMixBufferSourceLike;
-    let gainNode: AudioMixGainLike;
+    let source: AudioMixBufferSourceLike | null = null;
+    let gainNode: AudioMixGainLike | null = null;
     try {
       source = context.createBufferSource();
       gainNode = context.createGain();
@@ -675,6 +702,23 @@ export class AudioMixController {
       gainNode.gain.linearRampToValueAtTime(1, now + fadeInMs / 1000);
       source.start(now);
     } catch {
+      if (source !== null) {
+        try {
+          source.disconnect?.();
+        } catch {
+          // Already-dead nodes must not break the degrade path.
+        }
+      }
+      if (gainNode !== null) {
+        try {
+          gainNode.disconnect?.();
+        } catch {
+          // Already-dead nodes must not break the degrade path.
+        }
+      }
+      return null;
+    }
+    if (source === null || gainNode === null) {
       return null;
     }
     return { source, gainNode, kind };

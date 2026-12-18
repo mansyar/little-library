@@ -339,6 +339,7 @@ export interface AudioContextGainSnapshot {
   readonly id: number;
   readonly value: number;
   readonly history: readonly AudioContextParamHistoryEntry[];
+  readonly cancelCalls: readonly number[];
 }
 
 export interface AudioContextBufferSourceSnapshot {
@@ -381,8 +382,18 @@ function installAudioContextStubScript(): void {
   class FakeParam {
     value: number;
     readonly history: ParamHistoryEntry[] = [];
+    readonly cancelCalls: number[] = [];
     constructor(initial: number) {
       this.value = initial;
+    }
+    cancelScheduledValues(cancelTime: number): this {
+      this.cancelCalls.push(cancelTime);
+      for (let index = this.history.length - 1; index >= 0; index -= 1) {
+        if (this.history[index]!.at >= cancelTime) {
+          this.history.splice(index, 1);
+        }
+      }
+      return this;
     }
     setValueAtTime(value: number, time: number): this {
       this.value = value;
@@ -627,6 +638,7 @@ function installAudioContextStubScript(): void {
             id: gain.id,
             value: gain.gain.value,
             history: gain.gain.history.map((entry) => ({ ...entry })),
+            cancelCalls: [...gain.gain.cancelCalls],
           })),
         ),
         bufferSources: contexts.flatMap((context) =>

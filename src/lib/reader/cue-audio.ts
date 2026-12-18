@@ -372,7 +372,7 @@ export class CueAudioEngine {
   }
 
   private ensureContext(): CueAudioContextLike | null {
-    if (this.context !== null) {
+    if (this.context !== null && !this.contextOwned) {
       return this.context;
     }
     if (this.getSharedContext !== null) {
@@ -383,10 +383,17 @@ export class CueAudioEngine {
         shared = null;
       }
       if (shared !== null && shared !== undefined) {
+        // A factory-owned cached context may be replaced by the shared
+        // context once it exists: play() has already stopped any voices
+        // on the old context, so switching is safe. The shared context
+        // is never owned (and never closed) by this engine.
         this.context = shared;
         this.contextOwned = false;
         return shared;
       }
+    }
+    if (this.context !== null) {
+      return this.context;
     }
     let context: CueAudioContextLike | null;
     try {

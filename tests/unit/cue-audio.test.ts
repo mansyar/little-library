@@ -606,6 +606,28 @@ describe('synthesized cue audio adapter', () => {
     expect(secondOwned.closeCalls).toBe(1);
   });
 
+  it('switches from a factory context to a shared context once available', () => {
+    const factory = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    const shared = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    let sharedContext: FakeAudioContext | null = null;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => factory,
+      getSharedAudioContext: () => sharedContext,
+    });
+
+    expect(engine.play('page-1')).toBe(true);
+    expect(factory.oscillators).toHaveLength(2);
+    expect(shared.oscillators).toHaveLength(0);
+
+    sharedContext = shared;
+    expect(engine.play('page-1')).toBe(true);
+    expect(shared.oscillators).toHaveLength(2);
+    expect(factory.oscillators).toHaveLength(2);
+
+    engine.dispose();
+    expect(shared.closeCalls).toBe(0);
+  });
+
   it('setMuted(true) stops the cue and setMuted(false) never restarts it', () => {
     const context = new FakeAudioContext({ state: 'running', currentTime: 10 });
     const engine = createCueAudioEngine({ createAudioContext: () => context });

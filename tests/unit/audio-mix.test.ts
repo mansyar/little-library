@@ -112,9 +112,19 @@ interface FakeParamEvent {
 class FakeParam {
   value: number;
   readonly events: FakeParamEvent[] = [];
+  readonly cancelCalls: number[] = [];
 
   constructor(initialValue = 0) {
     this.value = initialValue;
+  }
+
+  cancelScheduledValues(cancelTime: number): void {
+    this.cancelCalls.push(cancelTime);
+    for (let index = this.events.length - 1; index >= 0; index -= 1) {
+      if (this.events[index]!.time >= cancelTime) {
+        this.events.splice(index, 1);
+      }
+    }
   }
 
   setValueAtTime(value: number, startTime: number): void {
@@ -555,6 +565,44 @@ describe('AudioMixController', () => {
     expect(harness.controller.getSnapshot().ducked).toBe(false);
   });
 
+  it('cancels a stale duck ramp when narration restores before it completes', async () => {
+    const harness = makeHarness();
+    harness.controller.playView('page-1');
+    await flushMicrotasks();
+    const ambienceBus = harness.context.gains[0];
+    const musicBus = harness.context.gains[1];
+
+    harness.narration.setState('loading');
+    const ambienceCancelsAfterDuck = ambienceBus?.gain.cancelCalls.length ?? 0;
+    const musicCancelsAfterDuck = musicBus?.gain.cancelCalls.length ?? 0;
+    expect(ambienceCancelsAfterDuck).toBeGreaterThan(0);
+    expect(musicCancelsAfterDuck).toBeGreaterThan(0);
+
+    harness.narration.setState('paused');
+    expect(ambienceBus?.gain.cancelCalls.length).toBeGreaterThan(ambienceCancelsAfterDuck);
+    expect(musicBus?.gain.cancelCalls.length).toBeGreaterThan(musicCancelsAfterDuck);
+    expect(ambienceBus?.gain.cancelCalls).toContain(10);
+
+    const ambienceEvents = ambienceBus?.gain.events ?? [];
+    expect(
+      ambienceEvents.some(
+        (event) =>
+          event.kind === 'ramp' && Math.abs(event.value - AMBIENCE_BASE_GAIN * DUCK_FACTOR) < 1e-9,
+      ),
+    ).toBe(false);
+    expect(ambienceEvents.at(-1)?.kind).toBe('ramp');
+    expect(ambienceEvents.at(-1)?.value).toBe(AMBIENCE_BASE_GAIN);
+
+    const musicEvents = musicBus?.gain.events ?? [];
+    expect(
+      musicEvents.some(
+        (event) =>
+          event.kind === 'ramp' && Math.abs(event.value - MUSIC_BASE_GAIN * DUCK_FACTOR) < 1e-9,
+      ),
+    ).toBe(false);
+    expect(musicEvents.at(-1)?.value).toBe(MUSIC_BASE_GAIN);
+  });
+
   it('starts ducked when narration is already playing at construction', async () => {
     const harness = makeHarness({ narrationState: 'playing' });
     expect(harness.controller.getSnapshot().ducked).toBe(true);
@@ -723,6 +771,75 @@ describe('AudioMixController', () => {
     expect(snapshot.status).toBe('idle');
     expect(snapshot.pageId).toBeNull();
     expect(snapshot.view).toBeNull();
+  });
+
+  it('restores bus gains when playView restarts after a completed end fade', async () => {
+    const harness = makeHarness();
+    harness.controller.playView('end');
+    await flushMicrotasks();
+    expect(harness.controller.getSnapshot().status).toBe('playing');
+
+    harness.timers.runAll();
+    expect(harness.controller.getSnapshot().status).toBe('idle');
+    const ambienceBus = harness.context.gains[0];
+    const musicBus = harness.context.gains[1];
+    expect(ambienceBus?.gain.events.at(-1)?.value).toBe(0);
+    expect(musicBus?.gain.events.at(-1)?.value).toBe(0);
+
+    harness.controller.playView('page-1');
+    await flushMicrotasks();
+
+    expect(harness.controller.getSnapshot().status).toBe('playing');
+    expect(harness.controller.getSnapshot().pageId).toBe('page-1');
+    expect(ambienceBus?.gain.events.at(-1)).toEqual({
+      kind: 'set',
+      value: AMBIENCE_BASE_GAIN,
+      time: 10,
+    });
+    expect(musicBus?.gain.events.at(-1)).toEqual({
+      kind: 'set',
+      value: MUSIC_BASE_GAIN,
+      time: 10,
+    });
+    expect(ambienceBus?.gain.value).toBe(AMBIENCE_BASE_GAIN);
+    expect(musicBus?.gain.value).toBe(MUSIC_BASE_GAIN);
+  });
+
+  it('restores bus gains when visible restart follows a suspend during the end fade', async () => {
+    const harness = makeHarness();
+    harness.controller.playView('end');
+    await flushMicrotasks();
+    expect(harness.controller.getSnapshot().status).toBe('playing');
+
+    expect(harness.timers.runNext()).toBe(true);
+    const ambienceBus = harness.context.gains[0];
+    const musicBus = harness.context.gains[1];
+    expect(ambienceBus?.gain.events.at(-1)).toEqual({
+      kind: 'ramp',
+      value: 0,
+      time: 10 + END_FADE_MS / 1000,
+    });
+
+    harness.controller.setSuspended(true);
+    expect(harness.controller.getSnapshot().status).toBe('suspended');
+
+    harness.controller.setSuspended(false);
+    await flushMicrotasks();
+
+    expect(harness.controller.getSnapshot().status).toBe('playing');
+    expect(harness.controller.getSnapshot().pageId).toBe('end');
+    expect(ambienceBus?.gain.events.at(-1)).toEqual({
+      kind: 'set',
+      value: AMBIENCE_BASE_GAIN,
+      time: 10,
+    });
+    expect(musicBus?.gain.events.at(-1)).toEqual({
+      kind: 'set',
+      value: MUSIC_BASE_GAIN,
+      time: 10,
+    });
+    expect(ambienceBus?.gain.value).toBe(AMBIENCE_BASE_GAIN);
+    expect(musicBus?.gain.value).toBe(MUSIC_BASE_GAIN);
   });
 
   it('generation-guards rapid A-B-A view changes so only the latest starts sources', async () => {
@@ -919,6 +1036,8 @@ describe('AudioMixController', () => {
     expect(harness.controller.getSnapshot().status).toBe('playing');
     expect(harness.context.sources).toHaveLength(2);
     expect(harness.context.sources[1]?.starts).toEqual([10]);
+    expect(harness.context.sources[0]?.disconnectCalls).toBe(1);
+    expect(harness.context.gains[3]?.disconnectCalls).toBe(1);
   });
 
   it('uses the context decodeAudioData by default', async () => {

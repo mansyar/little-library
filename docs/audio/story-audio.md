@@ -50,13 +50,15 @@ startling sound is used anywhere.
   on.
 - **Gesture start.** Nothing plays before the first user gesture.
   **Start story** on the cover or an explicit **Listen** tap unlocks
-  story audio; the cover and end pages never auto-play.
+  story audio; the cover bed and end narration never auto-play. The
+  end bed starts on arrival only after a gesture unlock with Sound on.
 - **Ducking.** While a narration sentence is playing, both beds
   duck down so the voice stays clear. When narration pauses, ends
   or is stopped, the beds restore gently — they do not cut back in
   suddenly. Tap sounds never pause, restart or duck the narration.
 - **Hidden tabs pause.** Switching to a hidden tab pauses the
-  story audio. Returning does not start anything new by itself.
+  story audio. Returning to a visible tab resumes the bed that was
+  playing when hidden; narration stays paused.
 - **Stopping.** Story audio stops and resets when Sound is turned
   off, when going back to the library, when navigating between
   pages or through browser history, and on **Read again**.
