@@ -54,8 +54,8 @@
 - **Covers:** FR-7, FR-8, AC-7, AC-8, NFR-1, NFR-2, NFR-3, NFR-6, NFR-7
 - **Touches:** `tools/audio/**`, `docs/audio/**`, `docs/reader-shell.md`, `docs/dependency-licenses.md`, `README.md`, `conductor/tech-stack.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `tests/unit/audio-review.test.ts`, `tests/unit/check-docs.test.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Build deterministic docs-only listening review pack generator and publish samples + summary** — covers: FR-7, NFR-1, NFR-3
-- [ ] **P4.T2: Document audio generation/playback/regeneration, licence provenance, budgets and human listening approval gate across repo docs** — covers: FR-7, FR-8, NFR-7
-- [ ] **P4.T3: Add review-pack/docs validation tests and confirm review artifacts stay out of dist/ and precache** — covers: AC-7, AC-8, NFR-2, NFR-6, NFR-7
+- [x] **P4.T1: Build deterministic docs-only listening review pack generator and publish samples + summary** — covers: FR-7, NFR-1, NFR-3
+- [x] **P4.T2: Document audio generation/playback/regeneration, licence provenance, budgets and human listening approval gate across repo docs** — covers: FR-7, FR-8, NFR-7
+- [x] **P4.T3: Add review-pack/docs validation tests and confirm review artifacts stay out of dist/ and precache** — covers: AC-7, AC-8, NFR-2, NFR-6, NFR-7
