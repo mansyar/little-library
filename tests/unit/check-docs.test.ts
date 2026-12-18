@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -659,5 +667,112 @@ describe('docs checker CLI behavior', () => {
     expect(invalidUtf8.status).toBe(1);
     expect(invalidUtf8.stderr).toContain('binary.md:1: invalid UTF-8 encoding');
     expect(invalidUtf8.stderr).not.toMatch(/\n\s+at /);
+  });
+});
+
+describe('production book art documentation', () => {
+  const REVIEW_COMMAND = 'node tools/assets/render-art-plates.ts --review-renders';
+  const REVIEW_DIR = 'conductor/archive/20261218-production-book-art/verification/review-renders/';
+  const APPROVAL_PHRASE = 'pending human approval at the merge gate';
+
+  function readRepoFile(relativePath: string): string {
+    return readFileSync(join(process.cwd(), relativePath), 'utf8');
+  }
+
+  it('documents the exact regeneration commands and committed review artifacts', () => {
+    for (const relativePath of [
+      'README.md',
+      'docs/reader-shell.md',
+      'docs/art/style-bible.md',
+      'docs/art/fidelity-checklist.md',
+      'docs/art/asset-conventions.md',
+      'docs/art/art-kit.md',
+    ]) {
+      expect(readRepoFile(relativePath)).toContain(REVIEW_COMMAND);
+    }
+    expect(readRepoFile('README.md')).toContain(REVIEW_DIR);
+    expect(readRepoFile('docs/reader-shell.md')).toContain('contact-sheet.html');
+    expect(readRepoFile('docs/art/fidelity-checklist.md')).toContain(
+      'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
+    );
+    expect(readRepoFile('conductor/product.md')).toContain(REVIEW_COMMAND);
+
+    for (const file of [
+      'contact-sheet.html',
+      'contact-sheet.png',
+      'library.png',
+      'cover-calm.png',
+      'page-3.png',
+      'page-3-hotspot-activated.png',
+      'page-3-hotspot-calm-activated.png',
+      'page-8-calm.png',
+      'end.png',
+      'not-found.png',
+    ]) {
+      const artifactPath = join(process.cwd(), REVIEW_DIR, file);
+      expect(existsSync(artifactPath)).toBe(true);
+      expect(statSync(artifactPath).size).toBeGreaterThan(0);
+    }
+  });
+
+  it('documents production coverage, budgets, and fallback rules without stale claims', () => {
+    const readerShell = readRepoFile('docs/reader-shell.md');
+    for (const sceneKey of [
+      'tortoise-and-hare-library',
+      'tortoise-and-hare-cover',
+      'tortoise-and-hare-page-1',
+      'tortoise-and-hare-page-8',
+      'tortoise-and-hare-end',
+    ]) {
+      expect(readerShell).toContain(sceneKey);
+    }
+    expect(readerShell).toContain('14-entry');
+    expect(readerShell).toContain('1,693,539');
+    expect(readerShell).toContain('87.53 KB gzip');
+    expect(readerShell).toContain('simple HTML/typographic fallback');
+    expect(readerShell).toContain('without a production recipe');
+
+    const readme = readRepoFile('README.md');
+    expect(readme).toContain('1,693,539');
+    expect(readme).toContain('87.53 KB gzip');
+    expect(readerShell).toContain('pnpm build:production-scene');
+    expect(readerShell).toContain('pnpm check:production-scene');
+    expect(readRepoFile('docs/art/art-kit.md')).toContain('pnpm build:production-scene');
+
+    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,068.36 KiB');
+
+    expect(readerShell).not.toContain('607.21 KiB');
+    expect(readme).not.toContain('Only Story Page 3 renders production');
+    expect(readRepoFile('conductor/tech-stack.md')).not.toContain(
+      'remaining spreads and other pages stay placeholder',
+    );
+    expect(readRepoFile('conductor/product.md')).not.toContain('remain placeholder token-SVG');
+  });
+
+  it('documents approval status, fidelity deviations, and residual scope consistently', () => {
+    for (const relativePath of [
+      'README.md',
+      'docs/reader-shell.md',
+      'docs/art/style-bible.md',
+      'conductor/product.md',
+      'conductor/product-guidelines.md',
+      'conductor/tech-stack.md',
+    ]) {
+      expect(readRepoFile(relativePath)).toContain(APPROVAL_PHRASE);
+    }
+
+    const fidelityReview = readRepoFile(
+      'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
+    );
+    for (const deviation of ['Deviation D1', 'Deviation D2', 'Deviation D3', 'Deviation D4']) {
+      expect(fidelityReview).toContain(deviation);
+    }
+    expect(fidelityReview).toContain(APPROVAL_PHRASE);
+    expect(fidelityReview).toContain('contact-sheet.png');
+
+    expect(readRepoFile('docs/reader-shell.md')).toContain('RM-16');
+    expect(readRepoFile('README.md')).toContain('RM-16');
+    expect(readRepoFile('README.md')).toContain('pending human listening');
+    expect(readRepoFile('conductor/product.md')).toContain('RM-16');
   });
 });

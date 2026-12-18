@@ -58,9 +58,14 @@ function adaptLayerParallaxHooks(svg: string, layers: readonly ProductionSceneLa
 }
 
 function adaptAmbientHook(svg: string, scene: ProductionScene): string {
-  const ambient = scene.placements.find(
-    (placement) => placement.layer === 'light-atmosphere' && placement.partKind === 'layer',
+  // Every production recipe carries a layer-kind light placement; fall back to
+  // the first light-atmosphere placement so a future recipe whose atmosphere is
+  // a prop still gets the drift hook instead of breaking the reader build.
+  const inAtmosphere = scene.placements.filter(
+    (placement) => placement.layer === 'light-atmosphere',
   );
+  const ambient =
+    inAtmosphere.find((placement) => placement.partKind === 'layer') ?? inAtmosphere[0];
   if (ambient === undefined) {
     throw new Error(`Production scene "${scene.sceneKey}" is missing its ambient layer placement`);
   }
@@ -178,6 +183,42 @@ function readInlineSceneMeta(template: HTMLTemplateElement): Omit<ProductionStag
   return meta;
 }
 
+function scopeIdList(value: string, prefix: string): string {
+  return value
+    .split(/\s+/)
+    .filter((token) => token.length > 0)
+    .map((token) => `${prefix}${token}`)
+    .join(' ');
+}
+
+/**
+ * Prefixes every inline SVG id (and its `url(#…)`, `href="#…"`,
+ * `aria-labelledby`/`aria-describedby` references) with the scene key.
+ * Production part ids are placement-scoped only, so scenes mounted at the
+ * same time — the library background plus cover thumbnails — would
+ * otherwise share ids such as `light-morning--…`, and `url(#…)` lookups
+ * would resolve to the first mounted scene's definitions. Scoping at
+ * reader-resolution time keeps the inline template bytes unchanged.
+ */
+function scopeSceneSvgIds(markup: string, sceneKey: string): string {
+  const prefix = `${sceneKey}--`;
+  return markup
+    .replace(/\bid="([^"]+)"/g, (_match: string, id: string) => `id="${prefix}${id}"`)
+    .replace(/\burl\(#([^)]+)\)/g, (_match: string, id: string) => `url(#${prefix}${id})`)
+    .replace(
+      /\b(xlink:href|href)="#([^"]+)"/g,
+      (_match: string, attribute: string, id: string) => `${attribute}="#${prefix}${id}"`,
+    )
+    .replace(
+      /\baria-labelledby="([^"]+)"/g,
+      (_match: string, ids: string) => `aria-labelledby="${scopeIdList(ids, prefix)}"`,
+    )
+    .replace(
+      /\baria-describedby="([^"]+)"/g,
+      (_match: string, ids: string) => `aria-describedby="${scopeIdList(ids, prefix)}"`,
+    );
+}
+
 /**
  * Resolves the reader-adapted production scene from the inline app-shell
  * template for a story page, or null when that page intentionally keeps the
@@ -203,7 +244,7 @@ export function getProductionStageScene(
   const meta = readInlineSceneMeta(template);
   const scene: ProductionStageScene = {
     ...meta,
-    svg: template.innerHTML.trim(),
+    svg: scopeSceneSvgIds(template.innerHTML.trim(), meta.sceneKey),
   };
   STAGE_SCENE_CACHE.set(cacheKey, scene);
   return scene;

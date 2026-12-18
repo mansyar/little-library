@@ -15,7 +15,7 @@
     <p class="lede">Modular SVG art kit for the <code>tortoise-and-hare</code> story. Browse every catalog part with its layer, pivots, ground point, tags and expression states. This gallery is a documentation surface generated from <code>src/lib/art/kits/tortoise-and-hare/kit.json</code>.</p>
     <dl class="kit-facts">
       <div><dt>Kit ID</dt><dd><code>tortoise-and-hare</code></dd></div>
-      <div><dt>Parts</dt><dd>36</dd></div>
+      <div><dt>Parts</dt><dd>43</dd></div>
       <div><dt>Stage</dt><dd>1600 × 1000 · safe zone 133.33, 0 1333.33 × 1000</dd></div>
       <div><dt>Bleed</dt><dd>-160, -100 1920 × 1200</dd></div>
     </dl>
@@ -34,12 +34,12 @@
         <label for="gallery-search">Search parts</label>
         <input id="gallery-search" type="search" name="q" placeholder="Name, tag, pivot, expression…" autocomplete="off" spellcheck="false">
         <label for="filter-kind">Kind</label>
-        <select id="filter-kind" name="kind"><option value="">All kinds</option><option value="character">Characters (9)</option><option value="prop">Props and landmarks (16)</option><option value="layer">Layers and lighting (11)</option></select>
+        <select id="filter-kind" name="kind"><option value="">All kinds</option><option value="character">Characters (9)</option><option value="prop">Props and landmarks (20)</option><option value="layer">Layers and lighting (14)</option></select>
         <label for="filter-layer">Layer</label>
-        <select id="filter-layer" name="layer"><option value="">All layers</option><option value="sky">Sky (3)</option><option value="far">Far distance (2)</option><option value="mid">Midground (3)</option><option value="cast">Cast and plants (15)</option><option value="interactive">Interactive props (7)</option><option value="foreground">Foreground framing (2)</option><option value="light-atmosphere">Light and atmosphere (4)</option></select>
+        <select id="filter-layer" name="layer"><option value="">All layers</option><option value="sky">Sky (4)</option><option value="far">Far distance (3)</option><option value="mid">Midground (4)</option><option value="cast">Cast and plants (16)</option><option value="interactive">Interactive props (9)</option><option value="foreground">Foreground framing (3)</option><option value="light-atmosphere">Light and atmosphere (4)</option></select>
         <button id="filter-reset" type="button">Clear filters</button>
       </div>
-      <p id="gallery-status" class="status" role="status" aria-live="polite">Showing 36 of 36 parts.</p>
+      <p id="gallery-status" class="status" role="status" aria-live="polite">Showing 43 of 43 parts.</p>
     </section>
   </header>
   <main id="gallery-main">
@@ -260,12 +260,32 @@
 
     </section>
     <section class="kind-section" data-part-group aria-labelledby="kind-prop">
-      <h2 id="kind-prop">Props and landmarks <span class="kind-count">16 parts</span></h2>
+      <h2 id="kind-prop">Props and landmarks <span class="kind-count">20 parts</span></h2>
 
 
       <section class="layer-group" data-part-group aria-labelledby="kind-prop-layer-mid">
         <h3 id="kind-prop-layer-mid">Midground <span class="layer-slug">mid</span></h3>
         <div class="card-grid">
+      <article class="part-card" data-part-id="prop-library-shelf" data-kind="prop" data-layer="mid" data-search="prop-library-shelf library shelf — honey-oak reading nook shelf wide honey-oak shelf plank with rounded brackets and a small leafy sprig at one end, leaving quiet shelf space above the plank for book cards in the library nook. prop mid props/prop-library-shelf.svg library shelf furniture nook shelf 700 360 bracket-left 190 392 bracket-right 1210 392 sprig 150 250" aria-labelledby="part-prop-library-shelf">
+        <header class="card-header">
+          <h4 id="part-prop-library-shelf">Library shelf — honey-oak reading nook shelf</h4>
+          <p class="part-id"><code>prop-library-shelf</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>library</li><li>shelf</li><li>furniture</li><li>nook</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Wide honey-oak shelf plank with rounded brackets and a small leafy sprig at one end, leaving quiet shelf space above the plank for book cards in the library nook.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="prop-library-shelf" aria-labelledby="prop-library-shelf-title prop-library-shelf-desc" data-ground="700 400" role="img" viewBox="0 0 1400 420"><title id="prop-library-shelf-title">Library shelf — honey-oak reading nook shelf</title><desc id="prop-library-shelf-desc">Wide honey-oak shelf plank with rounded brackets and a small leafy sprig at one end, leaving quiet shelf space above the plank for book cards.</desc><ellipse cx="700" cy="404" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22" rx="650" ry="15"/><g data-part="bracket-left" data-pivot="190 392"><path fill="var(--art-meadow-shell-deep, #8a5a3c)" d="M 140 400 L 140 356 L 252 356 L 252 372 L 192 372 L 192 400 Z" opacity="0.9"/></g><g data-part="bracket-right" data-pivot="1210 392"><path fill="var(--art-meadow-shell-deep, #8a5a3c)" d="M 1148 356 L 1260 356 L 1260 400 L 1208 400 L 1208 372 L 1148 372 Z" opacity="0.9"/></g><g data-part="shelf" data-pivot="700 360"><rect width="1280" height="58" x="60" y="336" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" rx="26"/><rect width="1232" height="16" x="84" y="344" fill="var(--art-light-highlight, #fff1c9)" opacity="0.5" rx="8"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-linecap="round" stroke-width="4" d="M 180 374 C 420 364 640 380 880 370 C 1020 364 1140 372 1240 368" opacity="0.3"/><ellipse cx="320" cy="368" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.35" rx="17" ry="7"/><ellipse cx="1060" cy="366" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.32" rx="15" ry="6"/></g><g data-part="sprig" data-pivot="150 250"><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="6" d="M 150 336 C 146 300 138 268 124 240"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="6" d="M 150 336 C 152 304 162 276 178 252"/><ellipse cx="122" cy="232" fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="20" ry="40" transform="rotate(-24 122 232)"/><ellipse cx="182" cy="244" fill="var(--art-meadow-clover, #4f9a6a)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="19" ry="38" transform="rotate(20 182 244)"/><ellipse cx="150" cy="214" fill="var(--art-meadow-olive, #93a64e)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="18" ry="36" transform="rotate(-4 150 214)"/></g></svg>
+          </div>
+          <figcaption>Wide honey-oak shelf plank with rounded brackets and a small leafy sprig at one end, leaving quiet shelf space above the plank for book cards in the library nook.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>prop</dd></div>
+        <div><dt>Layer</dt><dd>mid</dd></div>
+        <div><dt>File</dt><dd><code>props/prop-library-shelf.svg</code></dd></div>
+        <div><dt>Ground</dt><dd>700, 400</dd></div>
+        <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>shelf</code> (700, 360)</li><li><code>bracket-left</code> (190, 392)</li><li><code>bracket-right</code> (1210, 392)</li><li><code>sprig</code> (150, 250)</li></ul></dd></div>
+        </dl>
+      </article>
       <article class="part-card" data-part-id="prop-oak" data-kind="prop" data-layer="mid" data-search="prop-oak big friendly oak — meadow landmark broad rounded oak with a warm brown trunk, welcoming hollow, layered leaf and olive canopy, dappled light and two little acorns. prop mid props/prop-oak.svg landmark tree oak midground trunk 180 332 bough-left 128 204 bough-right 252 214 canopy 185 150" aria-labelledby="part-prop-oak">
         <header class="card-header">
           <h4 id="part-prop-oak">Big friendly oak — meadow landmark</h4>
@@ -391,6 +411,26 @@
         <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>base</code> (90, 122)</li><li><code>blade-left</code> (58, 120)</li><li><code>blade-center</code> (90, 122)</li><li><code>blade-right</code> (118, 120)</li></ul></dd></div>
         </dl>
       </article>
+      <article class="part-card" data-part-id="prop-library-plant" data-kind="prop" data-layer="cast" data-search="prop-library-plant potted plant — terracotta library plant terracotta potted plant with arching green stems and rounded leaves, a cozy foreground accent for the sunny library nook. prop cast props/prop-library-plant.svg library plant nook greenery pot 190 460 foliage 190 230" aria-labelledby="part-prop-library-plant">
+        <header class="card-header">
+          <h4 id="part-prop-library-plant">Potted plant — terracotta library plant</h4>
+          <p class="part-id"><code>prop-library-plant</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>library</li><li>plant</li><li>nook</li><li>greenery</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Terracotta potted plant with arching green stems and rounded leaves, a cozy foreground accent for the sunny library nook.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="prop-library-plant" aria-labelledby="prop-library-plant-title prop-library-plant-desc" data-ground="190 516" role="img" viewBox="0 0 380 540"><title id="prop-library-plant-title">Potted plant — terracotta library plant</title><desc id="prop-library-plant-desc">Terracotta potted plant with arching green stems and rounded leaves, a cozy foreground accent for the sunny library nook.</desc><ellipse cx="190" cy="518" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.25" rx="150" ry="19"/><g data-part="foliage" data-pivot="190 230"><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="10" d="M 190 470 C 182 370 164 270 132 178"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="10" d="M 192 470 C 198 356 220 250 254 158"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="9" d="M 188 470 C 162 396 120 332 62 288"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="9" d="M 194 470 C 222 402 264 344 318 308"/><ellipse cx="124" cy="166" fill="var(--art-meadow-leaf-deep, #3f7a48)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="38" ry="76" transform="rotate(-24 124 166)"/><ellipse cx="260" cy="148" fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="40" ry="80" transform="rotate(20 260 148)"/><ellipse cx="56" cy="284" fill="var(--art-meadow-clover, #4f9a6a)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="34" ry="68" transform="rotate(-48 56 284)"/><ellipse cx="326" cy="304" fill="var(--art-meadow-leaf-deep, #3f7a48)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="34" ry="68" transform="rotate(44 326 304)"/><ellipse cx="190" cy="118" fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="36" ry="74" transform="rotate(-4 190 118)"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="5" d="M 124 200 L 118 120" opacity="0.5"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="5" d="M 260 184 L 266 96" opacity="0.5"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="5" d="M 190 156 L 188 82" opacity="0.5"/></g><g data-part="pot" data-pivot="190 460"><path fill="var(--art-meadow-terracotta, #c66a45)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-linejoin="round" stroke-width="4" d="M 112 436 C 132 486 152 512 172 516 L 208 516 C 228 512 248 486 268 436 Z"/><rect width="196" height="44" x="92" y="404" fill="var(--art-meadow-terracotta, #c66a45)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="4" rx="20"/><rect width="164" height="11" x="108" y="412" fill="var(--art-light-highlight, #fff1c9)" opacity="0.45" rx="5.5"/></g></svg>
+          </div>
+          <figcaption>Terracotta potted plant with arching green stems and rounded leaves, a cozy foreground accent for the sunny library nook.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>prop</dd></div>
+        <div><dt>Layer</dt><dd>cast</dd></div>
+        <div><dt>File</dt><dd><code>props/prop-library-plant.svg</code></dd></div>
+        <div><dt>Ground</dt><dd>190, 516</dd></div>
+        <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>pot</code> (190, 460)</li><li><code>foliage</code> (190, 230)</li></ul></dd></div>
+        </dl>
+      </article>
       <article class="part-card" data-part-id="prop-motion-trail" data-kind="prop" data-layer="cast" data-search="prop-motion-trail motion trail — hare speed arc soft curved motion lines and tiny sunlit sparkles sweeping in a bouncy arc from lower left to upper right behind a leaping hare. prop cast props/prop-motion-trail.svg prop cast motion trail action trail-arc 260 120 trail-spark 462 54" aria-labelledby="part-prop-motion-trail">
         <header class="card-header">
           <h4 id="part-prop-motion-trail">Motion trail — hare speed arc</h4>
@@ -514,6 +554,26 @@
         <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>post-left</code> (68, 160)</li><li><code>post-right</code> (312, 160)</li><li><code>garland</code> (190, 150)</li><li><code>bow</code> (68, 110)</li></ul></dd></div>
         </dl>
       </article>
+      <article class="part-card" data-part-id="prop-library-bookend" data-kind="prop" data-layer="interactive" data-search="prop-library-bookend library bookend — wooden shelf bookend with sprig warm wooden l-shaped bookend with a rounded upright plate, a soft highlight and a small leafy sprig resting at its foot on the library shelf. prop interactive props/prop-library-bookend.svg library bookend shelf nook bookend 120 190 sprig 185 110" aria-labelledby="part-prop-library-bookend">
+        <header class="card-header">
+          <h4 id="part-prop-library-bookend">Library bookend — wooden shelf bookend with sprig</h4>
+          <p class="part-id"><code>prop-library-bookend</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>library</li><li>bookend</li><li>shelf</li><li>nook</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Warm wooden L-shaped bookend with a rounded upright plate, a soft highlight and a small leafy sprig resting at its foot on the library shelf.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="prop-library-bookend" aria-labelledby="prop-library-bookend-title prop-library-bookend-desc" data-ground="130 364" role="img" viewBox="0 0 260 380"><title id="prop-library-bookend-title">Library bookend — wooden shelf bookend with sprig</title><desc id="prop-library-bookend-desc">Warm wooden L-shaped bookend with a rounded upright plate, a soft highlight and a small leafy sprig resting at its foot on the library shelf.</desc><ellipse cx="130" cy="368" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.22" rx="112" ry="12"/><g data-part="bookend" data-pivot="120 190"><rect width="86" height="302" x="62" y="34" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" rx="28"/><rect width="18" height="262" x="76" y="52" fill="var(--art-light-highlight, #fff1c9)" opacity="0.45" rx="9"/><rect width="184" height="40" x="62" y="318" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" rx="18"/><rect width="150" height="10" x="78" y="326" fill="var(--art-light-highlight, #fff1c9)" opacity="0.4" rx="5"/></g><g data-part="sprig" data-pivot="185 110"><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="6" d="M 168 340 C 178 280 192 220 208 164"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="5" d="M 180 300 C 196 268 214 244 232 226"/><ellipse cx="212" cy="152" fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="19" ry="38" transform="rotate(16 212 152)"/><ellipse cx="238" cy="218" fill="var(--art-meadow-clover, #4f9a6a)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="17" ry="34" transform="rotate(38 238 218)"/><ellipse cx="196" cy="196" fill="var(--art-meadow-olive, #93a64e)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-width="3" rx="16" ry="32" transform="rotate(-18 196 196)"/></g></svg>
+          </div>
+          <figcaption>Warm wooden L-shaped bookend with a rounded upright plate, a soft highlight and a small leafy sprig resting at its foot on the library shelf.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>prop</dd></div>
+        <div><dt>Layer</dt><dd>interactive</dd></div>
+        <div><dt>File</dt><dd><code>props/prop-library-bookend.svg</code></dd></div>
+        <div><dt>Ground</dt><dd>130, 364</dd></div>
+        <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>bookend</code> (120, 190)</li><li><code>sprig</code> (185, 110)</li></ul></dd></div>
+        </dl>
+      </article>
       <article class="part-card" data-part-id="prop-meadow-bell-flower" data-kind="prop" data-layer="interactive" data-search="prop-meadow-bell-flower meadow bell flower — blue bell blossom bell-shaped blue wildflower with a round open golden centre hanging from a curved green stem, with two leaves and soft ringing cue arcs. prop interactive props/prop-meadow-bell-flower.svg flower bell-flower tap-cue stem 74 146 leaf-left 64 174 leaf-right 102 188 bloom 88 44" aria-labelledby="part-prop-meadow-bell-flower">
         <header class="card-header">
           <h4 id="part-prop-meadow-bell-flower">Meadow bell flower — blue bell blossom</h4>
@@ -532,6 +592,26 @@
         <div><dt>File</dt><dd><code>props/prop-meadow-bell-flower.svg</code></dd></div>
         <div><dt>Ground</dt><dd>80, 234</dd></div>
         <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>stem</code> (74, 146)</li><li><code>leaf-left</code> (64, 174)</li><li><code>leaf-right</code> (102, 188)</li><li><code>bloom</code> (88, 44)</li></ul></dd></div>
+        </dl>
+      </article>
+      <article class="part-card" data-part-id="prop-oak-leaf" data-kind="prop" data-layer="interactive" data-search="prop-oak-leaf oak leaf cluster — friendly meadow leaves cluster of three rounded oak leaves in fresh greens on a short curved stem, with soft veins, warm highlights and one tiny acorn; the leafy tap cue above hare and a broad leaf for the snail. prop interactive props/prop-oak-leaf.svg leaf oak tap-cue accent stem 170 250 leaf-left 100 150 leaf-center 170 105 leaf-right 240 150" aria-labelledby="part-prop-oak-leaf">
+        <header class="card-header">
+          <h4 id="part-prop-oak-leaf">Oak leaf cluster — friendly meadow leaves</h4>
+          <p class="part-id"><code>prop-oak-leaf</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>leaf</li><li>oak</li><li>tap-cue</li><li>accent</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Cluster of three rounded oak leaves in fresh greens on a short curved stem, with soft veins, warm highlights and one tiny acorn; the leafy tap cue above Hare and a broad leaf for the snail.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="prop-oak-leaf" aria-labelledby="prop-oak-leaf-title prop-oak-leaf-desc" data-ground="170 292" role="img" viewBox="0 0 340 310"><title id="prop-oak-leaf-title">Oak leaf cluster — friendly meadow leaves</title><desc id="prop-oak-leaf-desc">Cluster of three rounded oak leaves in fresh greens on a short curved stem, with soft veins, warm highlights and one tiny acorn.</desc><ellipse cx="170" cy="294" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.18" rx="118" ry="12"/><g data-part="stem" data-pivot="170 250"><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="9" d="M 170 290 C 168 252 170 220 174 188"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="6" d="M 172 232 C 150 210 126 194 104 184"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="6" d="M 173 226 C 198 206 220 192 238 182"/><circle cx="206" cy="252" r="13" fill="var(--art-meadow-shell, #b9855a)" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="3"/><path fill="var(--art-meadow-shell-deep, #8a5a3c)" d="M 194 244 C 202 236 212 236 218 244 C 212 250 200 250 194 244 Z"/></g><g data-part="leaf-left" data-pivot="100 150"><path fill="var(--art-meadow-leaf, #6fae58)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linejoin="round" stroke-width="4" d="M 102 196 C 44 168 30 88 80 38 C 122 74 136 148 102 196 Z"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="4" d="M 100 182 C 92 140 90 96 88 58" opacity="0.6"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="3" d="M 96 140 C 78 132 64 120 56 104" opacity="0.5"/></g><g data-part="leaf-center" data-pivot="170 105"><path fill="var(--art-meadow-olive, #93a64e)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linejoin="round" stroke-width="4" d="M 172 190 C 112 158 100 66 152 14 C 196 52 212 134 172 190 Z"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="4" d="M 168 172 C 162 124 160 76 160 36" opacity="0.65"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="3" d="M 164 126 C 144 116 128 102 120 86" opacity="0.5"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="3" d="M 166 112 C 186 102 200 90 208 74" opacity="0.5"/></g><g data-part="leaf-right" data-pivot="240 150"><path fill="var(--art-meadow-clover, #4f9a6a)" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linejoin="round" stroke-width="4" d="M 238 196 C 196 148 202 74 252 38 C 294 88 292 168 238 196 Z"/><path fill="none" stroke="var(--art-light-highlight, #fff1c9)" stroke-linecap="round" stroke-width="4" d="M 240 180 C 248 140 252 98 250 60" opacity="0.6"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="3" d="M 244 138 C 262 130 276 118 284 102" opacity="0.5"/></g></svg>
+          </div>
+          <figcaption>Cluster of three rounded oak leaves in fresh greens on a short curved stem, with soft veins, warm highlights and one tiny acorn; the leafy tap cue above Hare and a broad leaf for the snail.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>prop</dd></div>
+        <div><dt>Layer</dt><dd>interactive</dd></div>
+        <div><dt>File</dt><dd><code>props/prop-oak-leaf.svg</code></dd></div>
+        <div><dt>Ground</dt><dd>170, 292</dd></div>
+        <div><dt>Pivots</dt><dd><ul class="pivot-list"><li><code>stem</code> (170, 250)</li><li><code>leaf-left</code> (100, 150)</li><li><code>leaf-center</code> (170, 105)</li><li><code>leaf-right</code> (240, 150)</li></ul></dd></div>
         </dl>
       </article>
       <article class="part-card" data-part-id="prop-signpost" data-kind="prop" data-layer="interactive" data-search="prop-signpost wooden signpost — meadow trail marker warm rounded wooden post with a blank arrow board pointing along the trail, decorated with a small leaf and daisy and grass tufts at its base. prop interactive props/prop-signpost.svg landmark signpost trail tap-cue post 110 190 board 132 92" aria-labelledby="part-prop-signpost">
@@ -603,10 +683,31 @@
       </section>
     </section>
     <section class="kind-section" data-part-group aria-labelledby="kind-layer">
-      <h2 id="kind-layer">Layers and lighting <span class="kind-count">11 parts</span></h2>
+      <h2 id="kind-layer">Layers and lighting <span class="kind-count">14 parts</span></h2>
       <section class="layer-group" data-part-group aria-labelledby="kind-layer-layer-sky">
         <h3 id="kind-layer-layer-sky">Sky <span class="layer-slug">sky</span></h3>
         <div class="card-grid">
+      <article class="part-card" data-part-id="layer-library-wall" data-kind="layer" data-layer="sky" data-search="layer-library-wall library wall layer — warm paper reading nook wall full-bleed warm paper wall for the library nook with a soft morning glow, gentle sunlit patches, quiet panel seams and delicate paper grain. layer sky layers/layer-library-wall.svg layer library wall morning" aria-labelledby="part-layer-library-wall">
+        <header class="card-header">
+          <h4 id="part-layer-library-wall">Library wall layer — warm paper reading nook wall</h4>
+          <p class="part-id"><code>layer-library-wall</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>layer</li><li>library</li><li>wall</li><li>morning</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Full-bleed warm paper wall for the library nook with a soft morning glow, gentle sunlit patches, quiet panel seams and delicate paper grain.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="layer-library-wall" aria-labelledby="layer-library-wall-title layer-library-wall-desc" data-layer="sky" data-lighting="morning" data-parallax="0.06" role="img" viewBox="-160 -100 1920 1200"><title id="layer-library-wall-title">Library wall layer — warm paper reading nook wall</title><desc id="layer-library-wall-desc">Full-bleed warm paper wall for the library nook with a soft morning glow, gentle sunlit patches, quiet panel seams and delicate paper grain.</desc><defs><pattern id="layer-library-wall-grain" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="6" cy="7.2" r="1.5" fill="var(--art-light-highlight, #fff1c9)" opacity="0.16"/><circle cx="21.6" cy="18.6" r="1.1" fill="var(--art-light-highlight, #fff1c9)" opacity="0.12"/><ellipse cx="13.2" cy="25.8" fill="var(--art-light-highlight, #fff1c9)" opacity="0.13" rx="2" ry="1.1"/></pattern></defs><rect width="1920" height="1200" x="-160" y="-100" fill="var(--art-meadow-paper, #fbf3e4)"/><ellipse cx="260" cy="110" fill="var(--art-light-highlight, #fff1c9)" opacity="0.34" rx="540" ry="330"/><ellipse cx="1260" cy="360" fill="var(--art-light-highlight, #fff1c9)" opacity="0.18" rx="660" ry="380"/><rect width="360" height="1200" x="120" y="-100" fill="var(--art-meadow-cream, #fffaf1)" opacity="0.2"/><path fill="none" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="7" d="M 420 -100 L 420 1100" opacity="0.55"/><path fill="none" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="7" d="M 820 -100 L 820 1100" opacity="0.45"/><path fill="none" stroke="var(--art-meadow-paper-deep, #f3e4cc)" stroke-width="7" d="M 1220 -100 L 1220 1100" opacity="0.5"/><circle cx="430" cy="180" r="5" fill="var(--art-light-highlight, #fff1c9)" opacity="0.5"/><circle cx="540" cy="310" r="4" fill="var(--art-light-highlight, #fff1c9)" opacity="0.45"/><circle cx="620" cy="450" r="6" fill="var(--art-light-highlight, #fff1c9)" opacity="0.4"/><circle cx="1020" cy="220" r="4" fill="var(--art-light-highlight, #fff1c9)" opacity="0.4"/><rect width="1920" height="1200" x="-160" y="-100" fill="url(#layer-library-wall-grain)"/></svg>
+          </div>
+          <figcaption>Full-bleed warm paper wall for the library nook with a soft morning glow, gentle sunlit patches, quiet panel seams and delicate paper grain.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>layer</dd></div>
+        <div><dt>Layer</dt><dd>sky</dd></div>
+        <div><dt>File</dt><dd><code>layers/layer-library-wall.svg</code></dd></div>
+        <div><dt>Lighting</dt><dd>morning</dd></div>
+        <div><dt>Parallax</dt><dd>0.06</dd></div>
+        <div><dt>Pivots</dt><dd>None</dd></div>
+        </dl>
+      </article>
       <article class="part-card" data-part-id="layer-sky-golden-hour" data-kind="layer" data-layer="sky" data-search="layer-sky-golden-hour golden-hour sky layer — warm sky wash full-bleed golden-hour sky with sunbeam cream at the top, peach evening wash near the horizon, warm blossom clouds and golden grain. layer sky layers/layer-sky-golden-hour.svg layer sky lighting golden-hour" aria-labelledby="part-layer-sky-golden-hour">
         <header class="card-header">
           <h4 id="part-layer-sky-golden-hour">Golden-hour sky layer — warm sky wash</h4>
@@ -715,6 +816,26 @@
         <div><dt>Pivots</dt><dd>None</dd></div>
         </dl>
       </article>
+      <article class="part-card" data-part-id="layer-library-panel" data-kind="layer" data-layer="far" data-search="layer-library-panel library panel layer — wainscot rail and warm floor band full-bleed library wainscot with a soft shelf shadow backdrop, a warm wooden rail and a honey-toned floor band with gentle plank lines. layer far layers/layer-library-panel.svg layer library panel floor" aria-labelledby="part-layer-library-panel">
+        <header class="card-header">
+          <h4 id="part-layer-library-panel">Library panel layer — wainscot rail and warm floor band</h4>
+          <p class="part-id"><code>layer-library-panel</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>layer</li><li>library</li><li>panel</li><li>floor</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Full-bleed library wainscot with a soft shelf shadow backdrop, a warm wooden rail and a honey-toned floor band with gentle plank lines.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="layer-library-panel" aria-labelledby="layer-library-panel-title layer-library-panel-desc" data-layer="far" data-parallax="0.26" role="img" viewBox="-160 -100 1920 1200"><title id="layer-library-panel-title">Library panel layer — wainscot rail and warm floor band</title><desc id="layer-library-panel-desc">Full-bleed library wainscot with a soft shelf shadow backdrop, a warm wooden rail and a honey-toned floor band with gentle plank lines.</desc><defs><pattern id="layer-library-panel-grain" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="6" cy="7.2" r="1.5" fill="var(--art-light-highlight, #fff1c9)" opacity="0.14"/><circle cx="21.6" cy="18.6" r="1.1" fill="var(--art-light-highlight, #fff1c9)" opacity="0.1"/><ellipse cx="13.2" cy="25.8" fill="var(--art-light-highlight, #fff1c9)" opacity="0.11" rx="2" ry="1.1"/></pattern></defs><rect width="1920" height="470" x="-160" y="640" fill="var(--art-meadow-paper-deep, #f3e4cc)" opacity="0.45"/><rect width="1288" height="448" x="176" y="452" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.13" rx="36"/><rect width="1920" height="24" x="-160" y="624" fill="var(--art-meadow-shell-deep, #8a5a3c)" opacity="0.38"/><rect width="1920" height="8" x="-160" y="624" fill="var(--art-light-highlight, #fff1c9)" opacity="0.4"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M 200 668 L 200 920" opacity="0.18"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M 520 668 L 520 920" opacity="0.18"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M 840 668 L 840 920" opacity="0.18"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M 1160 668 L 1160 920" opacity="0.18"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M 1480 668 L 1480 920" opacity="0.18"/><ellipse cx="800" cy="912" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.12" rx="700" ry="28"/><rect width="1920" height="254" x="-160" y="946" fill="var(--art-meadow-path-deep, #b88b5c)" opacity="0.35"/><rect width="1920" height="14" x="-160" y="946" fill="var(--art-light-highlight, #fff1c9)" opacity="0.35"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M -160 1002 L 1760 1002" opacity="0.22"/><path fill="none" stroke="var(--art-meadow-shell-deep, #8a5a3c)" stroke-width="5" d="M -160 1056 L 1760 1056" opacity="0.18"/><rect width="1920" height="560" x="-160" y="640" fill="url(#layer-library-panel-grain)"/></svg>
+          </div>
+          <figcaption>Full-bleed library wainscot with a soft shelf shadow backdrop, a warm wooden rail and a honey-toned floor band with gentle plank lines.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>layer</dd></div>
+        <div><dt>Layer</dt><dd>far</dd></div>
+        <div><dt>File</dt><dd><code>layers/layer-library-panel.svg</code></dd></div>
+        <div><dt>Parallax</dt><dd>0.26</dd></div>
+        <div><dt>Pivots</dt><dd>None</dd></div>
+        </dl>
+      </article>
         </div>
       </section>
       <section class="layer-group" data-part-group aria-labelledby="kind-layer-layer-mid">
@@ -784,6 +905,26 @@
         <div><dt>Layer</dt><dd>foreground</dd></div>
         <div><dt>File</dt><dd><code>layers/layer-foreground-right.svg</code></dd></div>
         <div><dt>Parallax</dt><dd>1.16</dd></div>
+        <div><dt>Pivots</dt><dd>None</dd></div>
+        </dl>
+      </article>
+      <article class="part-card" data-part-id="layer-library-foreground" data-kind="layer" data-layer="foreground" data-search="layer-library-foreground library foreground layer — soft sill shadow and leafy corner sprigs bleed-reaching library foreground with a soft bottom sill shadow and quiet leafy sprigs in the lower corners, leaving the shelf space above clear. layer foreground layers/layer-library-foreground.svg layer library foreground frame" aria-labelledby="part-layer-library-foreground">
+        <header class="card-header">
+          <h4 id="part-layer-library-foreground">Library foreground layer — soft sill shadow and leafy corner sprigs</h4>
+          <p class="part-id"><code>layer-library-foreground</code></p>
+          <ul class="tag-list" aria-label="Tags"><li>layer</li><li>library</li><li>foreground</li><li>frame</li></ul>
+        </header>
+        <figure class="preview">
+          <div class="preview-frame" role="img" aria-label="Bleed-reaching library foreground with a soft bottom sill shadow and quiet leafy sprigs in the lower corners, leaving the shelf space above clear.">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" id="layer-library-foreground" aria-labelledby="layer-library-foreground-title layer-library-foreground-desc" data-layer="foreground" data-parallax="1.12" role="img" viewBox="-160 -100 1920 1200"><title id="layer-library-foreground-title">Library foreground layer — soft sill shadow and leafy corner sprigs</title><desc id="layer-library-foreground-desc">Bleed-reaching library foreground with a soft bottom sill shadow and quiet leafy sprigs in the lower corners, leaving the shelf space above clear.</desc><rect width="1920" height="160" x="-160" y="1040" fill="var(--art-light-shadow-soft, #7d6b9e)" opacity="0.16"/><rect width="1920" height="10" x="-160" y="1040" fill="var(--art-light-highlight, #fff1c9)" opacity="0.25"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="8" d="M -120 1100 C -60 1010 20 940 110 884"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="7" d="M -40 1100 C 10 1030 70 980 150 946"/><ellipse cx="96" cy="884" fill="var(--art-meadow-leaf-deep, #3f7a48)" opacity="0.92" rx="34" ry="70" transform="rotate(-32 96 884)"/><ellipse cx="150" cy="946" fill="var(--art-meadow-leaf, #6fae58)" opacity="0.92" rx="36" ry="74" transform="rotate(-14 150 946)"/><ellipse cx="30" cy="990" fill="var(--art-meadow-clover, #4f9a6a)" opacity="0.9" rx="30" ry="62" transform="rotate(-52 30 990)"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="8" d="M 1880 1100 C 1820 1010 1740 940 1650 884"/><path fill="none" stroke="var(--art-meadow-leaf-deep, #3f7a48)" stroke-linecap="round" stroke-width="7" d="M 1800 1100 C 1750 1030 1690 980 1610 946"/><ellipse cx="1664" cy="884" fill="var(--art-meadow-leaf-deep, #3f7a48)" opacity="0.92" rx="34" ry="70" transform="rotate(32 1664 884)"/><ellipse cx="1610" cy="946" fill="var(--art-meadow-leaf, #6fae58)" opacity="0.92" rx="36" ry="74" transform="rotate(14 1610 946)"/><ellipse cx="1730" cy="990" fill="var(--art-meadow-clover, #4f9a6a)" opacity="0.9" rx="30" ry="62" transform="rotate(52 1730 990)"/></svg>
+          </div>
+          <figcaption>Bleed-reaching library foreground with a soft bottom sill shadow and quiet leafy sprigs in the lower corners, leaving the shelf space above clear.</figcaption>
+        </figure>
+        <dl class="part-meta">
+        <div><dt>Kind</dt><dd>layer</dd></div>
+        <div><dt>Layer</dt><dd>foreground</dd></div>
+        <div><dt>File</dt><dd><code>layers/layer-library-foreground.svg</code></dd></div>
+        <div><dt>Parallax</dt><dd>1.12</dd></div>
         <div><dt>Pivots</dt><dd>None</dd></div>
         </dl>
       </article>

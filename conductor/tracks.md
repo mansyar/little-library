@@ -15,3 +15,4 @@
 - [x] **Track: Restore Conductor host agent files and reconcile archived review/status documentation** - [20261217-conductor-hygiene-cleanup](./archive/20261217-conductor-hygiene-cleanup/index.md) - chore - medium
 - [x] **Track: Prove the vertical slice: one production-grade spread end-to-end on tablet** - [20261217-vertical-slice-production-spread](./archive/20261217-vertical-slice-production-spread/index.md) - feature - high
 - [x] **Track: Clean up Conductor agent allowlists and synchronize product documentation with the delivered reader** - [20261218-conductor-debt-cleanup](./archive/20261218-conductor-debt-cleanup/index.md) - chore - medium
+- [x] **Track: Produce the remaining spreads, cover, and end page to production fidelity and approve the final art** - [20261218-production-book-art](./archive/20261218-production-book-art/index.md) - feature - high

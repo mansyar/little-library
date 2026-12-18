@@ -51,6 +51,8 @@
     UNAVAILABLE_NARRATION_CONTROLS,
     buildReadAlongTokens,
     createProductionRigMotion,
+    deriveProductionRigPlacements,
+    deriveProductionRigResponse,
     formatPageIndicator,
     getProductionHotspotAnchor,
     getProductionStageScene,
@@ -112,9 +114,17 @@
   const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
   const productionScene = $derived(getProductionStageScene(story.id, page.id));
   const productionHotspotAnchor = $derived(getProductionHotspotAnchor(story.id, page.id));
-  const productionRig = $derived.by(() =>
-    productionScene === null ? null : createProductionRigMotion({ root: () => viewEl }),
-  );
+  const productionRig = $derived.by(() => {
+    if (productionScene === null) {
+      return null;
+    }
+    const response = deriveProductionRigResponse(productionScene);
+    return createProductionRigMotion({
+      placements: deriveProductionRigPlacements(productionScene),
+      responses: response === null ? undefined : { [page.id]: response },
+      root: () => viewEl,
+    });
+  });
 
   $effect(() => {
     // Invalidate pending microtask announcements when the page changes.

@@ -963,6 +963,126 @@
       }
     },
     {
+      "id": "prop-oak-leaf",
+      "title": "Oak leaf cluster — friendly meadow leaves",
+      "summary": "Cluster of three rounded oak leaves in fresh greens on a short curved stem, with soft veins, warm highlights and one tiny acorn; the leafy tap cue above Hare and a broad leaf for the snail.",
+      "file": "props/prop-oak-leaf.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["leaf", "oak", "tap-cue", "accent"],
+      "pivots": [
+        {
+          "part": "stem",
+          "x": 170,
+          "y": 250
+        },
+        {
+          "part": "leaf-left",
+          "x": 100,
+          "y": 150
+        },
+        {
+          "part": "leaf-center",
+          "x": 170,
+          "y": 105
+        },
+        {
+          "part": "leaf-right",
+          "x": 240,
+          "y": 150
+        }
+      ],
+      "ground": {
+        "x": 170,
+        "y": 292
+      }
+    },
+    {
+      "id": "prop-library-shelf",
+      "title": "Library shelf — honey-oak reading nook shelf",
+      "summary": "Wide honey-oak shelf plank with rounded brackets and a small leafy sprig at one end, leaving quiet shelf space above the plank for book cards in the library nook.",
+      "file": "props/prop-library-shelf.svg",
+      "kind": "prop",
+      "layer": "mid",
+      "tags": ["library", "shelf", "furniture", "nook"],
+      "pivots": [
+        {
+          "part": "shelf",
+          "x": 700,
+          "y": 360
+        },
+        {
+          "part": "bracket-left",
+          "x": 190,
+          "y": 392
+        },
+        {
+          "part": "bracket-right",
+          "x": 1210,
+          "y": 392
+        },
+        {
+          "part": "sprig",
+          "x": 150,
+          "y": 250
+        }
+      ],
+      "ground": {
+        "x": 700,
+        "y": 400
+      }
+    },
+    {
+      "id": "prop-library-bookend",
+      "title": "Library bookend — wooden shelf bookend with sprig",
+      "summary": "Warm wooden L-shaped bookend with a rounded upright plate, a soft highlight and a small leafy sprig resting at its foot on the library shelf.",
+      "file": "props/prop-library-bookend.svg",
+      "kind": "prop",
+      "layer": "interactive",
+      "tags": ["library", "bookend", "shelf", "nook"],
+      "pivots": [
+        {
+          "part": "bookend",
+          "x": 120,
+          "y": 190
+        },
+        {
+          "part": "sprig",
+          "x": 185,
+          "y": 110
+        }
+      ],
+      "ground": {
+        "x": 130,
+        "y": 364
+      }
+    },
+    {
+      "id": "prop-library-plant",
+      "title": "Potted plant — terracotta library plant",
+      "summary": "Terracotta potted plant with arching green stems and rounded leaves, a cozy foreground accent for the sunny library nook.",
+      "file": "props/prop-library-plant.svg",
+      "kind": "prop",
+      "layer": "cast",
+      "tags": ["library", "plant", "nook", "greenery"],
+      "pivots": [
+        {
+          "part": "pot",
+          "x": 190,
+          "y": 460
+        },
+        {
+          "part": "foliage",
+          "x": 190,
+          "y": 230
+        }
+      ],
+      "ground": {
+        "x": 190,
+        "y": 516
+      }
+    },
+    {
       "id": "layer-sky-morning",
       "title": "Morning sky layer — fresh open meadow sky",
       "summary": "Full-bleed morning sky with sky-top blue fading to soft low sky, cream cloud lobes and delicate paper grain.",
@@ -1088,6 +1208,40 @@
       "tags": ["layer", "foreground", "frame", "right"],
       "pivots": [],
       "parallax": 1.16
+    },
+    {
+      "id": "layer-library-wall",
+      "title": "Library wall layer — warm paper reading nook wall",
+      "summary": "Full-bleed warm paper wall for the library nook with a soft morning glow, gentle sunlit patches, quiet panel seams and delicate paper grain.",
+      "file": "layers/layer-library-wall.svg",
+      "kind": "layer",
+      "layer": "sky",
+      "tags": ["layer", "library", "wall", "morning"],
+      "pivots": [],
+      "lighting": "morning",
+      "parallax": 0.06
+    },
+    {
+      "id": "layer-library-panel",
+      "title": "Library panel layer — wainscot rail and warm floor band",
+      "summary": "Full-bleed library wainscot with a soft shelf shadow backdrop, a warm wooden rail and a honey-toned floor band with gentle plank lines.",
+      "file": "layers/layer-library-panel.svg",
+      "kind": "layer",
+      "layer": "far",
+      "tags": ["layer", "library", "panel", "floor"],
+      "pivots": [],
+      "parallax": 0.26
+    },
+    {
+      "id": "layer-library-foreground",
+      "title": "Library foreground layer — soft sill shadow and leafy corner sprigs",
+      "summary": "Bleed-reaching library foreground with a soft bottom sill shadow and quiet leafy sprigs in the lower corners, leaving the shelf space above clear.",
+      "file": "layers/layer-library-foreground.svg",
+      "kind": "layer",
+      "layer": "foreground",
+      "tags": ["layer", "library", "foreground", "frame"],
+      "pivots": [],
+      "parallax": 1.12
     }
   ]
 }

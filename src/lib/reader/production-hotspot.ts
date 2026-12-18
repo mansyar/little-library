@@ -11,9 +11,9 @@ import { getProductionStageScene } from './production-scene.ts';
 
 /**
  * Derived, reader-side hotspot anchor metadata read from the composed production
- * scene. The source of truth for Page 3 daisy placement stays in the art recipe;
- * this module only adapts its validated coordinates onto the existing hotspot
- * preset contract for safe-zone clamping and projection.
+ * scene. The source of truth for each story page's interactive placement stays
+ * in the art recipe; this module only adapts its validated coordinates onto the
+ * existing hotspot preset contract for safe-zone clamping and projection.
  */
 export interface ProductionHotspotAnchor {
   readonly pageId: HotspotPageId;
@@ -46,7 +46,7 @@ function buildAnchor(storyId: string, pageId: string): ProductionHotspotAnchor |
   if (scene === null || scene.hotspot === null) {
     return null;
   }
-  if (scene.hotspot.placementId !== 'daisy-patch' || scene.pageId !== pageId) {
+  if (scene.pageId !== pageId) {
     return null;
   }
   const position: HotspotPoint = { x: scene.hotspot.x, y: scene.hotspot.y };
@@ -54,7 +54,7 @@ function buildAnchor(storyId: string, pageId: string): ProductionHotspotAnchor |
     return null;
   }
   const base = getHotspotPreset(pageId as HotspotPageId);
-  if (base === null || base.visualKey !== 'daisy-sway-petals') {
+  if (base === null) {
     return null;
   }
   const preset: HotspotPagePreset =
@@ -76,8 +76,8 @@ function buildAnchor(storyId: string, pageId: string): ProductionHotspotAnchor |
 }
 
 /**
- * Resolves the production daisy hotspot anchor for a story page, or null when
- * the page has no production scene or no approved interactive placement.
+ * Resolves the production hotspot anchor for a story page, or null when the
+ * page has no production scene or no approved interactive placement.
  */
 export function getProductionHotspotAnchor(
   storyId: string,

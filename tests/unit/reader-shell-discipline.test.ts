@@ -30,6 +30,7 @@ const approvedProductionSources: SourceFile[] = [
   'src/lib/reader/production-scene.ts',
   'src/lib/reader/production-hotspot.ts',
   'src/lib/reader/production-rig.ts',
+  'src/components/reader/production-stage-motion.ts',
   'src/lib/motion/rig.ts',
 ].map((path) => ({
   path,
@@ -117,6 +118,55 @@ describe('reader art and token discipline', () => {
     expect(storyPage?.content ?? '').toContain('getProductionStageScene');
     expect(storyPage?.content ?? '').toContain('<ProductionStoryStage');
     expect(storyPage?.content ?? '').toContain('<ReaderStage variant={pageNumber} />');
+
+    // Every production view resolves its inline scene and keeps the placeholder
+    // component only as the safe fallback for stories without a recipe.
+    for (const source of approvedProductionSources) {
+      expectNoMatch(source, /^import\s*\{[^}]*\}\s+from\s+'[^']*lib\/art/m);
+      expectNoMatch(source, /kit\.json|lib\/art\/kits|docs\/art\/gallery/);
+    }
+    const library = componentSources.find((source) => source.path.endsWith('/LibraryView.svelte'));
+    expect(library?.content ?? '').toContain('getProductionStageScene');
+    expect(library?.content ?? '').toContain('<ProductionStoryStage');
+    expect(library?.content ?? '').toContain('<LibraryNook />');
+    expect(library?.content ?? '').toContain('<BookCoverArt />');
+
+    const cover = componentSources.find((source) => source.path.endsWith('/CoverView.svelte'));
+    expect(cover?.content ?? '').toContain('getProductionStageScene');
+    expect(cover?.content ?? '').toContain('<ProductionStoryStage');
+    expect(cover?.content ?? '').toContain('<ReaderStage variant="cover" />');
+
+    const end = componentSources.find((source) => source.path.endsWith('/EndView.svelte'));
+    expect(end?.content ?? '').toContain('getProductionStageScene');
+    expect(end?.content ?? '').toContain('<ProductionStoryStage');
+    expect(end?.content ?? '').toContain('<ReaderStage variant="end" />');
+
+    for (const name of ['LibraryView.svelte', 'CoverView.svelte', 'EndView.svelte']) {
+      const view = componentSources.find((source) => source.path.endsWith(`/${name}`));
+      expect(view?.content ?? '').toContain('use:productionStageMotion');
+      expect(view?.content ?? '').toContain("from './production-stage-motion.ts'");
+    }
+  });
+
+  it('keeps kit SVGs, kit.json and the gallery out of dist and precache with the shell glob unchanged', () => {
+    const viteConfig = readFileSync(join(projectRoot, 'vite.config.ts'), 'utf8');
+    expect(viteConfig).toContain("globPatterns: ['**/*.{js,css,html,woff2,txt}']");
+    expect(viteConfig).not.toContain('kit.json');
+    expect(viteConfig).not.toContain('lib/art/kits');
+
+    const indexHtml = readFileSync(join(projectRoot, 'index.html'), 'utf8');
+    const templateCount = indexHtml.match(/data-production-scene-template/g)?.length ?? 0;
+    const metaCount = indexHtml.match(/data-production-scene-meta/g)?.length ?? 0;
+    expect(templateCount).toBe(11);
+    expect(metaCount).toBe(11);
+    expect(indexHtml).not.toContain('kit.json');
+    expect(indexHtml).not.toContain('/src/lib/art/kits/');
+    expect(indexHtml).not.toContain('docs/art/gallery');
+
+    for (const source of [...componentSources, appSource, ...approvedProductionSources]) {
+      expectNoMatch(source, /kit\.json|docs\/art\/gallery|lib\/art\/kits/);
+      expectNoMatch(source, /\bfetch\s*\(\s*['"`][^'"`]*\.svg/i);
+    }
   });
 
   it('keeps decorative SVG free of text, rasters and production art-kit imports', () => {

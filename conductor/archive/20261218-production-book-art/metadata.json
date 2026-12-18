@@ -1,0 +1,33 @@
+{
+  "depends_on": [
+    "20261217-vertical-slice-production-spread"
+  ],
+  "archived_at": "2026-12-18T10:29:49+11:00",
+  "plan": "plan.md",
+  "reverted_at": null,
+  "review_verdict": "PASS",
+  "spec": "spec.md",
+  "last_checkpoint": null,
+  "revert_commit": null,
+  "base_sha": "693b14f86ca7cede7a2737503019948e0abe4708",
+  "priority": "high",
+  "base_branch": "main",
+  "status": "complete",
+  "archive_path": "conductor/archive/20261218-production-book-art",
+  "pr_url": "https://github.com/mansyar/little-library/pull/15",
+  "created_at": "2026-12-17T21:10:53.383Z",
+  "revert_pr_url": null,
+  "progress": {
+    "phases_total": 4,
+    "phases_verified": 4,
+    "tasks_done": 16,
+    "tasks_total": 16
+  },
+  "type": "feature",
+  "updated_at": "2026-12-18T10:29:49+11:00",
+  "id": "20261218-production-book-art",
+  "title": "Produce the remaining spreads, cover, and end page to production fidelity and approve the final art",
+  "branch": "t3/production-book-art",
+  "review_rounds": 1,
+  "doc_sync": "updated"
+}

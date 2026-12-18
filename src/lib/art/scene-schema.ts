@@ -8,7 +8,19 @@ import {
   SLUG_PATTERN,
 } from './kit-schema.ts';
 
-export const SCENE_KEYS = ['tortoise-and-hare-page-3'] as const;
+export const SCENE_KEYS = [
+  'tortoise-and-hare-library',
+  'tortoise-and-hare-cover',
+  'tortoise-and-hare-page-1',
+  'tortoise-and-hare-page-2',
+  'tortoise-and-hare-page-3',
+  'tortoise-and-hare-page-4',
+  'tortoise-and-hare-page-5',
+  'tortoise-and-hare-page-6',
+  'tortoise-and-hare-page-7',
+  'tortoise-and-hare-page-8',
+  'tortoise-and-hare-end',
+] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 
 export const SCENE_ANCHORS = ['ground', 'center', 'origin'] as const;
@@ -106,6 +118,7 @@ export const ProductionSceneRecipeSchema = z
   .superRefine((recipe, ctx) => {
     const placementIds = new Set<string>();
     const placementLayers = new Map<string, string>();
+    let animatedPlacementCount = 0;
 
     recipe.layers.forEach((sceneLayer, layerIndex) => {
       const expectedLayer = KIT_LAYERS[layerIndex];
@@ -159,8 +172,29 @@ export const ProductionSceneRecipeSchema = z
         }
         placementIds.add(placement.id);
         placementLayers.set(placement.id, sceneLayer.layer);
+        if (placement.animated === true) {
+          animatedPlacementCount += 1;
+        }
+        if (
+          (sceneLayer.layer === 'cast' || sceneLayer.layer === 'interactive') &&
+          !isPointInSafeZone(placement.x, placement.y)
+        ) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['layers', layerIndex, 'placements', placementIndex, 'x'],
+            message: `Scene placement "${placement.id}" anchor (${placement.x}, ${placement.y}) must stay inside the 4:3 safe zone for layer "${sceneLayer.layer}"`,
+          });
+        }
       });
     });
+
+    if (animatedPlacementCount > SCENE_ASSET_BUDGETS.maxAnimatedPlacements) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['layers'],
+        message: `Scene exceeds the animated placement budget: ${animatedPlacementCount} animated placements (max ${SCENE_ASSET_BUDGETS.maxAnimatedPlacements})`,
+      });
+    }
 
     if (recipe.hotspot !== undefined) {
       if (!placementIds.has(recipe.hotspot.placementId)) {

@@ -30,7 +30,7 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | — | user |
+| RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | 20261218-production-book-art | user |
 | RM-14 | Produce and integrate SFX, ambience, and a gentle music bed with ducking and quiet handling | feature | high | RM-8, RM-9, RM-12, RM-13 | — | user |
 | RM-15 | Add the "For grown-ups" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger | feature | high | RM-3, RM-7, RM-8, RM-13 | — | user |
 | RM-16 | Complete the PWA: manifest, icons, precache budget, offline replay, install hint, quiet updates, and CSP headers | feature | high | RM-2, RM-7, RM-13, RM-14 | — | user |

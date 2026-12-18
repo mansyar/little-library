@@ -1,11 +1,19 @@
 <script lang="ts">
   import type { CalmState } from '../../lib/motion/index.ts';
   import type { LibraryStory } from '../../lib/reader/index.ts';
-  import { createCoverRoute, getCoverPage, hrefForRoute } from '../../lib/reader/index.ts';
+  import {
+    createCoverRoute,
+    getCoverPage,
+    getProductionStageScene,
+    hrefForRoute,
+  } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import BookCoverArt from './BookCoverArt.svelte';
   import LibraryNook from './LibraryNook.svelte';
+  import ProductionCoverArt from './ProductionCoverArt.svelte';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
+  import ProductionStoryStage from './ProductionStoryStage.svelte';
+  import { productionStageMotion } from './production-stage-motion.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import { stageParallax } from './stage-parallax.ts';
 
@@ -22,11 +30,24 @@
     calmState = DEFAULT_CALM_STATE,
     onToggleCalm = () => {},
   }: LibraryViewProps = $props();
+
+  const libraryScene = $derived(
+    getProductionStageScene(stories[0]?.id ?? 'tortoise-and-hare', 'library'),
+  );
 </script>
 
 <section class="reader-view library-view">
-  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
-    <LibraryNook />
+  <div
+    class="reader-stage"
+    data-reader-stage
+    use:stageParallax={{ calm }}
+    use:productionStageMotion={{ scene: libraryScene, calm }}
+  >
+    {#if libraryScene !== null}
+      <ProductionStoryStage storyId={libraryScene.storyId} pageId="library" />
+    {:else}
+      <LibraryNook />
+    {/if}
   </div>
   <div class="reader-overlay library-overlay">
     <header class="library-topbar" aria-label={UI_STRINGS.calmMode.regionLabel}>
@@ -38,10 +59,15 @@
         {#each stories as story (story.id)}
           {@const cover = getCoverPage(story.manifest)}
           {@const subtitle = story.manifest.subtitle ?? cover?.tagline ?? ''}
+          {@const coverScene = getProductionStageScene(story.id, cover?.id ?? 'cover')}
           <a class="library-card" href={hrefForRoute(createCoverRoute(story.id))} tabindex="0">
             <div class="library-card__cover">
-              <BookCoverArt />
-              <div class="library-card__label">
+              {#if coverScene !== null}
+                <ProductionCoverArt scene={coverScene} />
+              {:else}
+                <BookCoverArt />
+              {/if}
+              <div class="library-card__label" style="position: relative; z-index: 1;">
                 <h2 class="library-card__title">{story.title}</h2>
                 {#if subtitle.length > 0}
                   <p class="library-card__subtitle">{subtitle}</p>
