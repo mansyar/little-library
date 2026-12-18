@@ -304,6 +304,16 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expectProductionScene(page, 'tortoise-and-hare-end');
     await captureReaderScreen(page, 'end-page.png');
   });
+
+  test('for grown-ups panel with credits, narration disclosure, privacy and licences', async ({
+    page,
+  }) => {
+    await page.goto('/grown-ups');
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+    await expect(page.getByRole('heading', { level: 1, name: 'For grown-ups' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to library' })).toBeVisible();
+    await captureReaderScreen(page, 'grown-ups.png');
+  });
 });
 
 test.describe('Little Library reader-shell visual baselines - calm mode', () => {
@@ -382,5 +392,13 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.getByRole('link', { name: 'Read again' })).toBeVisible();
     await expectProductionScene(page, 'tortoise-and-hare-end');
     await captureReaderScreen(page, 'end-page-calm.png');
+  });
+
+  test('for grown-ups panel in calm mode', async ({ page }) => {
+    await page.goto('/grown-ups');
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    await expect(page.getByRole('heading', { level: 1, name: 'For grown-ups' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to library' })).toBeVisible();
+    await captureReaderScreen(page, 'grown-ups-calm.png');
   });
 });

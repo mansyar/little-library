@@ -3,10 +3,12 @@ import {
   LIBRARY_STORIES,
   createCoverRoute,
   createEndRoute,
+  createGrownUpsRoute,
   createStoryRoute,
   historyStateForRoute,
   hrefForCover,
   hrefForEnd,
+  hrefForGrownUps,
   hrefForLibrary,
   hrefForRoute,
   hrefForStoryPage,
@@ -45,6 +47,23 @@ describe('canonical route parsing', () => {
   it('parses the library root', () => {
     expect(parseRoute('/')).toEqual({ kind: 'library', path: '/' });
     expect(parseRoute('//')).toEqual({ kind: 'library', path: '/' });
+  });
+
+  it('parses the grown-ups route and its non-canonical forms', () => {
+    expect(parseRoute('/grown-ups')).toEqual({ kind: 'grown-ups', path: '/grown-ups' });
+    expect(parseRoute('/grown-ups/')).toEqual({ kind: 'grown-ups', path: '/grown-ups' });
+    expect(parseRoute('/grown-ups?ref=library#top')).toEqual({
+      kind: 'grown-ups',
+      path: '/grown-ups',
+    });
+    expect(parseRoute({ pathname: '/grown-ups', search: '?x=1', hash: '#y' })).toEqual({
+      kind: 'grown-ups',
+      path: '/grown-ups',
+    });
+    expect(needsCanonicalReplace(parseRoute('/grown-ups'), '/grown-ups')).toBe(false);
+    expect(needsCanonicalReplace(parseRoute('/grown-ups'), '/grown-ups?x=1')).toBe(false);
+    expect(needsCanonicalReplace(parseRoute('/grown-ups'), '/grown-ups/')).toBe(true);
+    expect(normalizePathname('/grown-ups/')).toBe('/grown-ups');
   });
 
   it('parses the cover route and every story page route', () => {
@@ -136,6 +155,8 @@ describe('canonical route parsing', () => {
     ['/stories'],
     ['/stories/'],
     ['/unknown'],
+    ['/grown-ups/extra'],
+    ['/grown-ups/page-1'],
     ['stories/tortoise-and-hare'],
     ['/stories/BAD_ID'],
     ['/stories/tortoise_and_hare'],
@@ -212,6 +233,11 @@ describe('story existence matching', () => {
     const library = parseRoute('/');
     expect(matchRouteInLibrary(library, LIBRARY_STORIES)).toBe(library);
 
+    const grownUps = parseRoute('/grown-ups');
+    expect(matchRoute(grownUps, [])).toBe(grownUps);
+    expect(matchRouteInLibrary(grownUps, LIBRARY_STORIES)).toBe(grownUps);
+    expect(matchRouteInLibrary(grownUps, [])).toBe(grownUps);
+
     const missing = parseRoute('/not-here');
     expect(matchRouteInLibrary(missing, LIBRARY_STORIES)).toBe(missing);
 
@@ -229,7 +255,10 @@ describe('route builders and history helpers', () => {
     expect(hrefForStoryPage('sunny-meadow', 1)).toBe('/stories/sunny-meadow/page-1');
     expect(hrefForStoryPage('sunny-meadow', 8)).toBe('/stories/sunny-meadow/page-8');
     expect(hrefForEnd('sunny-meadow')).toBe('/stories/sunny-meadow/end');
+    expect(hrefForGrownUps()).toBe('/grown-ups');
     expect(() => hrefForStoryPage('sunny-meadow', 9)).toThrow(RangeError);
+
+    expect(createGrownUpsRoute()).toEqual({ kind: 'grown-ups', path: '/grown-ups' });
 
     expect(createCoverRoute('sunny-meadow')).toEqual({
       kind: 'cover',
@@ -260,6 +289,7 @@ describe('route builders and history helpers', () => {
         href: '/stories/sunny-meadow/page-5',
       },
       { route: parseRoute('/stories/sunny-meadow/end'), href: '/stories/sunny-meadow/end' },
+      { route: parseRoute('/grown-ups'), href: '/grown-ups' },
       { route: parseRoute('/missing-route'), href: '/missing-route' },
     ];
 
@@ -283,6 +313,7 @@ describe('route builders and history helpers', () => {
       storyId: 'sunny-meadow',
       pageId: 'end',
     });
+    expect(historyStateForRoute(parseRoute('/grown-ups'))).toEqual({ kind: 'grown-ups' });
     expect(historyStateForRoute(parseRoute('/missing-route'))).toEqual({
       kind: 'not-found',
     });
@@ -315,5 +346,16 @@ describe('route builders and history helpers', () => {
         url: '/stories/sunny-meadow',
       },
     ]);
+  });
+
+  it('pushes and replaces the grown-ups route through an injected history object', () => {
+    const { history, pushed, replaced } = createFakeHistory();
+    const grownUpsRoute = createGrownUpsRoute();
+
+    expect(pushRoute(history, grownUpsRoute)).toBe('/grown-ups');
+    expect(replaceRoute(history, grownUpsRoute)).toBe('/grown-ups');
+
+    expect(pushed).toEqual([{ data: { kind: 'grown-ups' }, title: '', url: '/grown-ups' }]);
+    expect(replaced).toEqual([{ data: { kind: 'grown-ups' }, title: '', url: '/grown-ups' }]);
   });
 });

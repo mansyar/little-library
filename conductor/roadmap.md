@@ -31,7 +31,6 @@ roadmap.
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | 20261218-production-book-art | user |
-| RM-15 | Add the "For grown-ups" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger | feature | high | RM-3, RM-7, RM-8, RM-13 | — | user |
 | RM-16 | Complete the PWA: manifest, icons, precache budget, offline replay, install hint, quiet updates, and CSP headers | feature | high | RM-2, RM-7, RM-13, RM-14 | — | user |
 | RM-17 | Audit and remediate accessibility to WCAG 2.2 AA across reader, calm mode, narration, and overlays | feature | high | RM-9, RM-10, RM-11, RM-13, RM-15 | — | user |
 | RM-18 | Build E2E journeys, deterministic visual baselines, and axe coverage across pages and states | chore | high | RM-13, RM-15, RM-16, RM-17 | — | user |

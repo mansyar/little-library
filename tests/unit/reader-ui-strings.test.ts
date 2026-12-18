@@ -42,6 +42,30 @@ describe('reader UI strings', () => {
     expect(serialised).not.toContain('Sweet clover and a new friend.');
   });
 
+  it('centralises the grown-ups link, headings and field labels', () => {
+    expect(UI_STRINGS.grownUps.linkLabel).toBe('For grown-ups');
+    expect(UI_STRINGS.grownUps.heading).toBe('For grown-ups');
+    expect(UI_STRINGS.grownUps.regionLabel).toBe('For grown-ups');
+    expect(UI_STRINGS.grownUps.backToLibrary).toBe('Back to library');
+    expect(UI_STRINGS.grownUps.introduction.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.grownUps.creditLabel).toBe('Credit');
+    expect(UI_STRINGS.grownUps.sourceFableLabel).toBe('Source fable');
+    expect(UI_STRINGS.grownUps.sourceAttributionLabel).toBe('Attribution');
+    expect(UI_STRINGS.grownUps.sourceNotesLabel).toBe('Source notes');
+    expect(UI_STRINGS.grownUps.publicDomainLabel).toBe('Public-domain status');
+    expect(UI_STRINGS.grownUps.publicDomainTrue.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.grownUps.publicDomainFalse.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.grownUps.publicDomainUnknown.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.grownUps.versionLabel).toBe('Version');
+    expect(UI_STRINGS.grownUps.scopeLabel).toBe('Use');
+    expect(UI_STRINGS.grownUps.licenceLabel).toBe('Licence');
+    expect(UI_STRINGS.grownUps.provenanceLabel).toBe('Provenance');
+    expect(UI_STRINGS.grownUps.distributionLabel).toBe('Distribution');
+    expect(UI_STRINGS.grownUps.notesLabel).toBe('Notes');
+    expect(UI_STRINGS.grownUps.licenceLedgerHeading).toBe('Licences and credits');
+    expect(UI_STRINGS.documentTitles.grownUps).toBe('For grown-ups · Little Library');
+  });
+
   it('still contains the Little Library wordmark for artifact/PWA checks', () => {
     expect(UI_STRINGS.documentTitles.library).toBe('Little Library');
     expect(UI_STRINGS.library.heading).toBe('Little Library');

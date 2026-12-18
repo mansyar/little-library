@@ -77,7 +77,7 @@ Nothing in this document should reject an idea just because it isn't listed here
 ## Legal, Privacy & Compliance
 
 - No accounts, analytics, ads, tracking scripts, third-party runtime requests, personal data collection or cookies; preferences are local-only.
-- Source text is public-domain; assets are agent-generated and refined; licenses are documented (OFL fonts, Apache-2.0 Kokoro weights, permissive dependencies). A simple credits and privacy note appears in a "For grown-ups" panel.
+- Source text is public-domain; assets are agent-generated and refined; licenses are documented (OFL fonts, Apache-2.0 Kokoro weights, permissive dependencies). Credits, the synthetic-narration disclosure, a plain-language privacy note and the structured licence ledger appear in the "For grown-ups" panel at `/grown-ups` (linked only from library, cover and end).
 - Child-facing content follows children's digital-book guidance: enhancements serve the narrative, narration is optional and controllable, hotspots have clear cues, and quiet space is preserved. No external links in the child-facing flow.
 
 ## Open Questions & Assumptions
@@ -85,5 +85,5 @@ Nothing in this document should reject an idea just because it isn't listed here
 - The house visual system and *The Sunny Meadow Race* palette, light, typography (Fredoka display + Andika body), character designs and motion cues are defined in [the visual style bible](../docs/art/style-bible.md); tone, sound palette and story-specific interaction ideas remain intentionally decided per story and art direction, not fixed here.
 - English only in v1; spelling variant follows the chosen narration voice.
 - WCAG 2.2 AA is the target; AAA is a nice-to-have where it does not compromise the art.
-- The grown-up panel's final content and placement are settled during implementation.
+- The grown-up panel (`/grown-ups`) final content and placement are settled (RM-15 delivered): story credits, narration disclosure, privacy note and licence ledger, with entry links only on library, cover and end.
 - Calm-mode visual equivalents and motion rules are defined in [the visual style bible](../docs/art/style-bible.md) and [fidelity checklist](../docs/art/fidelity-checklist.md); concrete timings are calibrated alongside the first scene prototype.

@@ -361,4 +361,41 @@ describe('reader parallax layers, calm toggle and motion token discipline', () =
     expect(runtimeSource.content).toContain("from '../../lib/motion/index.ts'");
     expect(appSource.content).toContain("from './components/reader/motion-runtime.ts'");
   });
+
+  it('keeps the grown-ups stylesheet token-only with no external references', () => {
+    const grownUpsCss: SourceFile = {
+      path: 'src/styles/grown-ups.css',
+      content: readFileSync(join(projectRoot, 'src/styles/grown-ups.css'), 'utf8'),
+    };
+    expectNoMatch(grownUpsCss, /#[0-9a-f]{3,8}\b/i);
+    expectNoMatch(grownUpsCss, /\brgba?\(/i);
+    expectNoMatch(grownUpsCss, /https?:\/\//);
+    expectNoMatch(grownUpsCss, /url\(/i);
+    expectNoMatch(grownUpsCss, /@import/i);
+
+    const tokenSources = [
+      readFileSync(join(projectRoot, 'src/styles/tokens.css'), 'utf8'),
+      readFileSync(join(projectRoot, 'src/styles/art-tokens.css'), 'utf8'),
+    ].join('\n');
+    const definedTokens = new Set(
+      [...tokenSources.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
+    );
+    let usageCount = 0;
+    for (const match of grownUpsCss.content.matchAll(/var\((--[a-z0-9-]+)(?:\s*,[^)]*)?\)/g)) {
+      const token = match[1];
+      if (token === undefined || !definedTokens.has(token)) {
+        throw new Error(`${grownUpsCss.path} uses undefined token ${token ?? ''}`);
+      }
+      usageCount += 1;
+    }
+    expect(usageCount).toBeGreaterThan(0);
+  });
+
+  it('keeps the zero-story empty credits branch on the grown-ups view', () => {
+    const grownUpsView = componentSources.find((source) =>
+      source.path.endsWith('/GrownUpsView.svelte'),
+    );
+    expect(grownUpsView?.content ?? '').toContain('content.storyCredits.credits.length === 0');
+    expect(grownUpsView?.content ?? '').toContain('content.storyCredits.emptyMessage');
+  });
 });

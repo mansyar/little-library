@@ -7,6 +7,7 @@
     createCoverRoute,
     deriveEndPageCopy,
     getProductionStageScene,
+    hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -62,6 +63,13 @@
       </div>
       <div class="reader-topbar__controls">
         <p class="reader-indicator">{UI_STRINGS.endPage.indicator}</p>
+        <a
+          class="reader-action reader-action--quiet grown-ups-entry-link"
+          href={hrefForGrownUps()}
+          tabindex="0"
+        >
+          {UI_STRINGS.grownUps.linkLabel}
+        </a>
         <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
       </div>
     </header>
