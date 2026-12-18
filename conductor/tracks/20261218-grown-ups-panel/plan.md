@@ -69,3 +69,17 @@
 
 - [x] **P4.T1: Create `docs/grown-ups.md` and synchronize dependency-licence, reader-shell, README, product/guideline and tech-stack docs** — covers: FR-7, AC-7, NFR-4
 - [x] **P4.T2: Update docs-sync/check-docs tests for new docs, anchors and ledger cross-references and confirm full verification** — covers: FR-7, FR-9, AC-7, AC-9, NFR-4, NFR-6
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4.
+- **Depends on:** Phase 4
+- **Covers:** F1, F2, F3, F4
+- **Touches:** `src/styles/grown-ups.css`, `tests/e2e/grown-ups.spec.ts`, `src/components/reader/LibraryView.svelte`, `src/lib/ui-strings.ts`, `tests/unit/reader-ui-strings.test.ts`, `README.md`, `tests/unit/check-docs.test.ts`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 (Library topbar flex-wrap + narrow-viewport Library overflow check)** — covers: F1
+- [ ] **R1.T2: Resolve F2 (remove Motion-preferences aria-label from Library topbar header)** — covers: F2
+- [ ] **R1.T3: Resolve F3 (remove unused storageKeyLabel and its assertion)** — covers: F3
+- [ ] **R1.T4: Resolve F4 (README duplicate "and" + baseline-count wording)** — covers: F4
