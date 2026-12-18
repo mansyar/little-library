@@ -12,14 +12,15 @@
     DEFAULT_CALM_STATE,
     createMotionTransitionRunner,
   } from './components/reader/motion-runtime.ts';
-  import { END_PAGE_ID } from './lib/book/index.ts';
-  import type { NarrationSentence } from './lib/book/index.ts';
+  import { END_PAGE_ID, StoryAudioManifestSchema } from './lib/book/index.ts';
+  import type { NarrationSentence, StoryAudioManifest } from './lib/book/index.ts';
   import { buildGrownUpsContent } from './lib/grown-ups/index.ts';
   import { createCalmMode, createMotionLifecycle } from './lib/motion/index.ts';
   import type { CalmState } from './lib/motion/index.ts';
   import type {
     AudioController,
     AudioControllerSnapshot,
+    AudioMixController,
     LibraryStory,
     NarrationControlsView,
     ProgressStorage,
@@ -31,6 +32,7 @@
     LIBRARY_STORIES,
     clearReaderProgress,
     createAudioController,
+    createAudioMixController,
     findLibraryStory,
     findStoryNarration,
     formatPageIndicator,
@@ -132,7 +134,57 @@
     return { pageId, sentences: getPageSentences(narration, pageId) };
   }
 
+  // The story audio manifest is loaded with the same eager raw-glob pattern
+  // as narration manifests; a parse failure leaves the mix disabled silently.
+  const storyAudioModules: Readonly<Record<string, unknown>> = import.meta.glob(
+    '../stories/tortoise-and-hare/audio.json',
+    { eager: true, query: '?raw', import: 'default' },
+  );
+
+  function loadStoryAudioManifest(): StoryAudioManifest | null {
+    const moduleValue: unknown = Object.values(storyAudioModules)[0];
+    let parsed: unknown = moduleValue;
+    if (typeof moduleValue === 'string') {
+      try {
+        parsed = JSON.parse(moduleValue) as unknown;
+      } catch {
+        return null;
+      }
+    }
+    const result = StoryAudioManifestSchema.safeParse(parsed);
+    return result.success ? result.data : null;
+  }
+
+  function startBedForTarget(pageId: string): void {
+    const mix = audioMix;
+    if (mix === null) {
+      return;
+    }
+    const snapshot = mix.getSnapshot();
+    if (
+      snapshot.pageId === pageId &&
+      (snapshot.status === 'playing' || snapshot.status === 'loading')
+    ) {
+      return;
+    }
+    mix.playView(pageId);
+  }
+
   function syncNarrationForRoute(next: ReaderRoute): void {
+    // Bed policy mirrors narration auto-play: story and end routes start
+    // their bed only after a gesture unlock; cover and every other route
+    // stay silent. `playView` crossfades from any previous bed.
+    const mix = audioMix;
+    if (next.kind === 'story' || next.kind === 'end') {
+      const controller = audioController;
+      if (controller !== null && controller.unlocked && !controller.muted) {
+        mix?.playView(next.kind === 'end' ? END_PAGE_ID : next.pageId);
+      } else {
+        mix?.stopAll();
+      }
+    } else {
+      mix?.stopAll();
+    }
     const controller = audioController;
     if (controller === null) {
       return;
@@ -153,6 +205,7 @@
 
   function handleStartStory(): void {
     audioController?.unlock();
+    void audioMix?.unlock();
   }
 
   function handleListen(): void {
@@ -161,6 +214,7 @@
       return;
     }
     controller.unlock();
+    void audioMix?.unlock();
     const snapshot = controller.getSnapshot();
     if (snapshot.state === 'playing' || snapshot.state === 'loading') {
       controller.pause();
@@ -174,6 +228,7 @@
     if (target === null || target.sentences.length === 0) {
       return;
     }
+    startBedForTarget(target.pageId);
     void controller.playPage(target.pageId, target.sentences);
   }
 
@@ -183,10 +238,12 @@
       return;
     }
     controller.unlock();
+    void audioMix?.unlock();
     const target = narrationTargetForRoute(activeRoute);
     if (target === null || target.sentences.length === 0) {
       return;
     }
+    startBedForTarget(target.pageId);
     if (controller.activePageId === target.pageId) {
       void controller.replayPage();
       return;
@@ -200,6 +257,7 @@
       return;
     }
     const nextMuted = controller.toggleMuted();
+    audioMix?.setMuted(nextMuted);
     writeSoundPreference(soundStorage, !nextMuted);
   }
 
@@ -215,6 +273,7 @@
   const routeRunner = createMotionTransitionRunner();
   let audioSnapshot = $state<AudioControllerSnapshot>(IDLE_AUDIO_SNAPSHOT);
   let audioController: AudioController | null = null;
+  let audioMix: AudioMixController | null = null;
   let soundStorage: SoundStorage | null = null;
 
   const grownUpsContent = buildGrownUpsContent(LIBRARY_STORIES.map((story) => story.manifest));
@@ -453,9 +512,19 @@
     const unsubscribe = controller.subscribe((next) => {
       audioSnapshot = next;
     });
+    const manifest = loadStoryAudioManifest();
+    const mix =
+      manifest === null ? null : createAudioMixController({ manifest, narration: controller });
+    audioMix = mix;
+    if (mix !== null) {
+      mix.setMuted(!preference.enabled);
+    }
     const handleVisibilityChange = (): void => {
       if (document.visibilityState === 'hidden') {
         controller.pause();
+        audioMix?.setSuspended(true);
+      } else {
+        audioMix?.setSuspended(false);
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -473,6 +542,8 @@
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       unsubscribe();
+      audioMix?.dispose();
+      audioMix = null;
       audioController = null;
       soundStorage = null;
       controller.destroy();
@@ -546,6 +617,7 @@
           currentSentenceId={activeCurrentSentenceId}
           currentWordIndex={activeCurrentWordIndex}
           {soundEnabled}
+          getSharedAudioContext={() => audioMix?.getSharedAudioContext() ?? null}
         />
       {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
         <EndView

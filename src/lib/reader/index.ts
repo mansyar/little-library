@@ -1,4 +1,5 @@
 export * from './audio.ts';
+export * from './audio-mix.ts';
 export * from './cue-audio.ts';
 export * from './hotspot-controller.ts';
 export * from './hotspots.ts';

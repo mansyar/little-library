@@ -99,7 +99,7 @@ The narration pipeline is an isolated, local build-time Python tool under [`tool
 - **Voice approval is pending human listening.** The committed story narration uses the provisional default `af_heart`; a chosen voice can be applied with `generate --story tortoise-and-hare --voice <voice> --speed 0.9` and `validate`.
 - Reader playback/read-along is delivered (RM-9): one native `HTMLAudioElement` in `AudioController`, manifest-driven sentence clips, gesture unlock, Pause/Resume/Replay, read-along word highlighting, persistent Sound preference (`little-library.reader.sound`, `{ "version": 1, "enabled": boolean }`, default on, safe fallback), calm retryable error status for missing/blocked clips, and no third-party runtime dependency. The precache glob is unchanged; narration MP3s are not precached (RM-16 deferral).
 
-Details: [Narration audio](docs/audio/narration.md) (provenance, artifact contract, loudness, auditions, pending approval), [tools/narrate/README.md](tools/narrate/README.md) (setup, commands, troubleshooting), [Dependency licences](docs/dependency-licenses.md) and [For grown-ups](docs/grown-ups.md).
+Details: [Narration audio](docs/audio/narration.md) (provenance, artifact contract, loudness, auditions, pending approval), [Story audio](docs/audio/story-audio.md) (ambience/music beds, ducking, tap sounds and the pending listening-approval gate), [tools/narrate/README.md](tools/narrate/README.md) (setup, commands, troubleshooting), [Dependency licences](docs/dependency-licenses.md) and [For grown-ups](docs/grown-ups.md).
 
 ## Art direction
 

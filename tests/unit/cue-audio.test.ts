@@ -8,10 +8,13 @@ import {
   getCueMotif,
 } from '../../src/lib/reader/index.ts';
 import type {
+  CueAudioBufferLike,
   CueAudioContextLike,
   CueAudioNodeLike,
   CueAudioParamLike,
   CueAudioTimers,
+  CueBiquadFilterLike,
+  CueBufferSourceLike,
   CueGainLike,
   CueOscillatorLike,
 } from '../../src/lib/reader/index.ts';
@@ -23,7 +26,7 @@ afterEach(() => {
 
 class FakeParam implements CueAudioParamLike {
   value: number;
-  readonly events: Array<{ kind: 'set' | 'ramp'; value: number; time: number }> = [];
+  readonly events: Array<{ kind: 'set' | 'ramp' | 'expRamp'; value: number; time: number }> = [];
 
   constructor(value = 0) {
     this.value = value;
@@ -37,6 +40,67 @@ class FakeParam implements CueAudioParamLike {
   linearRampToValueAtTime(value: number, endTime: number): void {
     this.events.push({ kind: 'ramp', value, time: endTime });
     this.value = value;
+  }
+
+  exponentialRampToValueAtTime(value: number, endTime: number): void {
+    this.events.push({ kind: 'expRamp', value, time: endTime });
+    this.value = value;
+  }
+}
+
+class FakeBuffer implements CueAudioBufferLike {
+  readonly channelData: Float32Array;
+  readonly length: number;
+
+  constructor(length: number) {
+    this.length = length;
+    this.channelData = new Float32Array(length);
+  }
+
+  getChannelData(): Float32Array {
+    return this.channelData;
+  }
+}
+
+class FakeBufferSource implements CueBufferSourceLike {
+  buffer: CueAudioBufferLike | null = null;
+  loop = false;
+  readonly connected: unknown[] = [];
+  readonly startCalls: Array<number | undefined> = [];
+  readonly stopCalls: Array<number | undefined> = [];
+  disconnectCalls = 0;
+
+  connect(destination: unknown): unknown {
+    this.connected.push(destination);
+    return destination;
+  }
+
+  disconnect(): void {
+    this.disconnectCalls += 1;
+  }
+
+  start(when?: number): void {
+    this.startCalls.push(when);
+  }
+
+  stop(when?: number): void {
+    this.stopCalls.push(when);
+  }
+}
+
+class FakeFilter implements CueBiquadFilterLike {
+  type = '';
+  readonly frequency = new FakeParam();
+  readonly connected: unknown[] = [];
+  disconnectCalls = 0;
+
+  connect(destination: unknown): unknown {
+    this.connected.push(destination);
+    return destination;
+  }
+
+  disconnect(): void {
+    this.disconnectCalls += 1;
   }
 }
 
@@ -107,6 +171,7 @@ interface FakeContextOptions {
   closeBehavior?: CloseBehavior;
   failOscillatorAt?: number | null;
   failGainAt?: number | null;
+  failBufferSourceAt?: number | null;
   oscillatorSetup?: (index: number, oscillator: FakeOscillator) => void;
   gainSetup?: (index: number, gain: FakeGain) => void;
 }
@@ -117,6 +182,11 @@ class FakeAudioContext implements CueAudioContextLike {
   readonly destination: CueAudioNodeLike = { disconnect() {} };
   readonly oscillators: FakeOscillator[] = [];
   readonly gains: FakeGain[] = [];
+  readonly bufferSources: FakeBufferSource[] = [];
+  readonly filters: FakeFilter[] = [];
+  readonly buffers: FakeBuffer[] = [];
+  readonly bufferCreations: Array<{ length: number; sampleRate: number; channels: number }> = [];
+  readonly sampleRate = 44100;
   readonly resumeDeferred: Array<{ resolve: () => void; reject: (reason: Error) => void }> = [];
   readonly closeDeferred: Array<{ resolve: () => void; reject: (reason: Error) => void }> = [];
   resumeCalls = 0;
@@ -125,6 +195,7 @@ class FakeAudioContext implements CueAudioContextLike {
   private readonly closeBehavior: CloseBehavior;
   private readonly failOscillatorAt: number | null;
   private readonly failGainAt: number | null;
+  private readonly failBufferSourceAt: number | null;
   private readonly oscillatorSetup: ((index: number, oscillator: FakeOscillator) => void) | null;
   private readonly gainSetup: ((index: number, gain: FakeGain) => void) | null;
 
@@ -135,6 +206,7 @@ class FakeAudioContext implements CueAudioContextLike {
     this.closeBehavior = options.closeBehavior ?? 'resolve';
     this.failOscillatorAt = options.failOscillatorAt ?? null;
     this.failGainAt = options.failGainAt ?? null;
+    this.failBufferSourceAt = options.failBufferSourceAt ?? null;
     this.oscillatorSetup = options.oscillatorSetup ?? null;
     this.gainSetup = options.gainSetup ?? null;
     if (this.resumeBehavior === 'absent') {
@@ -186,6 +258,29 @@ class FakeAudioContext implements CueAudioContextLike {
     this.gains.push(gain);
     this.gainSetup?.(index, gain);
     return gain;
+  }
+
+  createBuffer(length: number, sampleRate: number, channels: number): CueAudioBufferLike {
+    this.bufferCreations.push({ length, sampleRate, channels });
+    const buffer = new FakeBuffer(length);
+    this.buffers.push(buffer);
+    return buffer;
+  }
+
+  createBufferSource(): CueBufferSourceLike {
+    const index = this.bufferSources.length;
+    if (this.failBufferSourceAt === index) {
+      throw new Error('createBufferSource failed');
+    }
+    const source = new FakeBufferSource();
+    this.bufferSources.push(source);
+    return source;
+  }
+
+  createBiquadFilter(): CueBiquadFilterLike {
+    const filter = new FakeFilter();
+    this.filters.push(filter);
+    return filter;
   }
 
   close(): Promise<void> | void {
@@ -315,22 +410,59 @@ describe('synthesized cue motifs', () => {
       let maxEndMs = 0;
       for (const note of motif.notes) {
         expect(note.frequencyHz).toBeGreaterThanOrEqual(200);
-        expect(note.frequencyHz).toBeLessThanOrEqual(1200);
+        expect(note.frequencyHz).toBeLessThanOrEqual(2100);
+        const endFrequencyHz = note.endFrequencyHz ?? note.frequencyHz;
+        expect(endFrequencyHz).toBeGreaterThanOrEqual(200);
+        expect(endFrequencyHz).toBeLessThanOrEqual(2100);
         expect(note.startOffsetMs).toBeGreaterThanOrEqual(0);
         expect(note.durationMs).toBeGreaterThan(motif.envelope.attackMs + motif.envelope.releaseMs);
         expect(note.gain).toBeGreaterThan(0);
         expect(note.gain).toBeLessThanOrEqual(0.05);
         maxEndMs = Math.max(maxEndMs, note.startOffsetMs + note.durationMs);
       }
+      const noiseGain = motif.noise?.gain ?? 0;
+      expect(noiseGain).toBeGreaterThanOrEqual(0);
+      expect(noiseGain).toBeLessThanOrEqual(0.03);
+      expect(motif.noise?.durationMs ?? 0).toBeGreaterThanOrEqual(0);
+      expect(motif.noise?.filterFrequencyHz ?? 0).toBeGreaterThanOrEqual(0);
+      if (motif.noise !== undefined) {
+        maxEndMs = Math.max(maxEndMs, motif.noise.startOffsetMs + motif.noise.durationMs);
+      }
       expect(maxEndMs).toBeLessThanOrEqual(800);
       expect(maxEndMs).toBeGreaterThan(0);
       const signature = `${motif.waveform}:${motif.notes
-        .map((note) => `${note.frequencyHz}@${note.startOffsetMs}+${note.durationMs}`)
-        .join(',')}`;
+        .map(
+          (note) =>
+            `${note.frequencyHz}->${note.endFrequencyHz ?? ''}@${note.startOffsetMs}+${note.durationMs}`,
+        )
+        .join(
+          ',',
+        )}:${motif.noise === undefined ? '' : `${motif.noise.filterFrequencyHz}Hz/${motif.noise.durationMs}ms/${motif.noise.gain}`}`;
       signatures.add(signature);
     }
 
     expect(signatures.size).toBe(8);
+
+    // Enrichment gestures: page-1 flicks glide, page-2 tweets rise, and only
+    // the two rustle motifs carry a noise swish.
+    const pageOne = getCueMotif('page-1');
+    const pageTwo = getCueMotif('page-2');
+    if (pageOne === null || pageTwo === null) {
+      throw new Error('Missing enriched motifs');
+    }
+    expect(pageOne.notes.every((note) => note.endFrequencyHz !== undefined)).toBe(true);
+    expect(pageTwo.notes).toHaveLength(3);
+    expect(
+      pageTwo.notes.every(
+        (note) => note.endFrequencyHz !== undefined && note.endFrequencyHz > note.frequencyHz,
+      ),
+    ).toBe(true);
+    for (const pageId of HOTSPOT_PAGE_IDS) {
+      const motif = getCueMotif(pageId);
+      const hasNoise = pageId === 'page-3' || pageId === 'page-4';
+      expect(motif?.noise !== undefined).toBe(hasNoise);
+    }
+
     expect(getCueMotif('cover')).toBeNull();
     expect(getCueMotif('end')).toBeNull();
     expect(getCueMotif('page-9')).toBeNull();
@@ -340,6 +472,178 @@ describe('synthesized cue motifs', () => {
 });
 
 describe('synthesized cue audio adapter', () => {
+  it('schedules a filtered noise swish under the page-3 rustle notes', () => {
+    const fakeTimers = createFakeTimers();
+    const context = new FakeAudioContext({ state: 'running', currentTime: 10 });
+    const engine = createCueAudioEngine({
+      createAudioContext: () => context,
+      timers: fakeTimers.timers,
+    });
+
+    expect(engine.play('page-3')).toBe(true);
+    expect(context.oscillators).toHaveLength(2);
+    expect(context.bufferSources).toHaveLength(1);
+    expect(context.bufferCreations).toEqual([{ length: 14995, sampleRate: 44100, channels: 1 }]);
+    const buffer = context.buffers[0];
+    const source = context.bufferSources[0];
+    const filter = context.filters[0];
+    const noiseGain = context.gains[2];
+    if (
+      buffer === undefined ||
+      source === undefined ||
+      filter === undefined ||
+      noiseGain === undefined
+    ) {
+      throw new Error('Missing noise voice');
+    }
+    expect(source.buffer).toBe(buffer);
+    expect([...buffer.channelData].some((sample) => sample !== 0)).toBe(true);
+    expect(filter.type).toBe('bandpass');
+    expect(filter.frequency.events).toEqual([{ kind: 'set', value: 3500, time: 10.01 }]);
+    expect(source.connected).toEqual([filter]);
+    expect(filter.connected).toEqual([noiseGain]);
+    expect(noiseGain.connected).toEqual([context.destination]);
+    expect(noiseGain.gain.events).toContainEqual(
+      expect.objectContaining({ kind: 'ramp', value: 0.018 }),
+    );
+    expect(source.startCalls).toEqual([10.01]);
+    expect(source.stopCalls).toEqual([10.35]);
+    expect(fakeTimers.pending()[0]?.delayMs).toBe(370);
+
+    engine.stop();
+    expect(source.stopCalls).toHaveLength(2);
+    expect(source.disconnectCalls).toBe(1);
+    expect(noiseGain.disconnectCalls).toBe(1);
+    expect(filter.disconnectCalls).toBe(1);
+  });
+
+  it('plays rustle notes alone when the context has no buffer support', () => {
+    const oscillators: FakeOscillator[] = [];
+    const gains: FakeGain[] = [];
+    const minimalContext: CueAudioContextLike = {
+      state: 'running',
+      currentTime: 3,
+      destination: { disconnect() {} },
+      createOscillator() {
+        const oscillator = new FakeOscillator();
+        oscillators.push(oscillator);
+        return oscillator;
+      },
+      createGain() {
+        const gain = new FakeGain();
+        gains.push(gain);
+        return gain;
+      },
+    };
+    const engine = createCueAudioEngine({ createAudioContext: () => minimalContext });
+
+    expect(engine.play('page-4')).toBe(true);
+    expect(oscillators).toHaveLength(2);
+    expect(gains).toHaveLength(2);
+  });
+
+  it('fails silently and releases voices when noise scheduling throws', () => {
+    const context = new FakeAudioContext({
+      state: 'running',
+      currentTime: 10,
+      failBufferSourceAt: 0,
+    });
+    const engine = createCueAudioEngine({ createAudioContext: () => context });
+
+    expect(engine.play('page-3')).toBe(false);
+    expect(context.oscillators).toHaveLength(2);
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    for (const gain of context.gains) {
+      expect(gain.disconnectCalls).toBe(1);
+    }
+  });
+
+  it('prefers a shared context and never closes it on dispose', () => {
+    const shared = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    const owned = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    let factoryCalls = 0;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => {
+        factoryCalls += 1;
+        return owned;
+      },
+      getSharedAudioContext: () => shared,
+    });
+
+    expect(engine.play('page-1')).toBe(true);
+    expect(factoryCalls).toBe(0);
+    expect(shared.oscillators).toHaveLength(2);
+    expect(owned.oscillators).toHaveLength(0);
+
+    engine.dispose();
+    expect(shared.closeCalls).toBe(0);
+    expect(engine.play('page-1')).toBe(false);
+  });
+
+  it('falls back to the factory when the shared getter returns null or throws', () => {
+    const firstOwned = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    const first = createCueAudioEngine({
+      createAudioContext: () => firstOwned,
+      getSharedAudioContext: () => null,
+    });
+    expect(first.play('page-1')).toBe(true);
+    expect(firstOwned.oscillators).toHaveLength(2);
+    first.dispose();
+    expect(firstOwned.closeCalls).toBe(1);
+
+    const secondOwned = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    const second = createCueAudioEngine({
+      createAudioContext: () => secondOwned,
+      getSharedAudioContext: () => {
+        throw new Error('no shared context yet');
+      },
+    });
+    expect(second.play('page-1')).toBe(true);
+    expect(secondOwned.oscillators).toHaveLength(2);
+    second.dispose();
+    expect(secondOwned.closeCalls).toBe(1);
+  });
+
+  it('switches from a factory context to a shared context once available', () => {
+    const factory = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    const shared = new FakeAudioContext({ state: 'running', currentTime: 5 });
+    let sharedContext: FakeAudioContext | null = null;
+    const engine = createCueAudioEngine({
+      createAudioContext: () => factory,
+      getSharedAudioContext: () => sharedContext,
+    });
+
+    expect(engine.play('page-1')).toBe(true);
+    expect(factory.oscillators).toHaveLength(2);
+    expect(shared.oscillators).toHaveLength(0);
+
+    sharedContext = shared;
+    expect(engine.play('page-1')).toBe(true);
+    expect(shared.oscillators).toHaveLength(2);
+    expect(factory.oscillators).toHaveLength(2);
+
+    engine.dispose();
+    expect(shared.closeCalls).toBe(0);
+  });
+
+  it('setMuted(true) stops the cue and setMuted(false) never restarts it', () => {
+    const context = new FakeAudioContext({ state: 'running', currentTime: 10 });
+    const engine = createCueAudioEngine({ createAudioContext: () => context });
+
+    expect(engine.play('page-1')).toBe(true);
+    engine.setMuted(true);
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.disconnectCalls).toBe(1);
+    }
+    engine.setMuted(false);
+    expect(context.oscillators).toHaveLength(2);
+
+    expect(engine.play('page-1')).toBe(true);
+    expect(context.oscillators).toHaveLength(4);
+  });
+
   it('is lazy until play, schedules a page motif and reuses the context', () => {
     const fakeTimers = createFakeTimers();
     const context = new FakeAudioContext({ state: 'running', currentTime: 10 });
@@ -383,6 +687,7 @@ describe('synthesized cue audio adapter', () => {
       expect(gain.connected).toEqual([context.destination]);
       expect(oscillator.frequency.events).toEqual([
         { kind: 'set', value: note.frequencyHz, time: startTime },
+        { kind: 'expRamp', value: note.endFrequencyHz, time: endTime },
       ]);
       expect(oscillator.startCalls).toEqual([startTime]);
       expect(oscillator.stopCalls).toEqual([endTime]);

@@ -1,0 +1,9 @@
+# Final Integrated Verification — 20261218-audio-sfx-music-ducking
+
+- Final HEAD: `7dc03f4` (`fix(audio): address review findings on bus gains, ramp cancellation and shared context`) on `feat/20261218-audio-sfx-music-ducking`, base `main@c820a85`.
+- Integrated verification mode: canonical `pnpm verify:full` run by the primary orchestrator on final HEAD **7dc03f4** → **exit 0** (2026-12-18). This includes format:check, lint (warnings only, pre-existing classes), svelte-check 0/0, unit coverage suite (655 passed at fix commit), validate:assets, production-scene, content, docs (32 files / 325 links / 0 issues), build (JS gzip 92.38 kB ≤100 kB, CSS gzip 6.30 kB ≤30 kB, PWA precache 14 entries), E2E Chromium+WebKit (385 passed + 3 skipped at Phase 4; fix round re-ran `reader-audio-mix` 24/24 alt-port), visual 26/26.
+- Phase evidence: `verification/phase-1.md` … `phase-4.md` (per-phase primary verification, deviations, accepted environment issues: pre-existing validate-assets coverage-timeout flake proven at base; sibling-session port-4173 contention with accepted alt-port evidence where canonical was blocked).
+- Determinism: `python tools/audio/generate.py --story tortoise-and-hare --check` and `python tools/audio/listening_pack.py --check` both exit 0; Python suites 32 passed (no ffmpeg required).
+- Budgets/contracts: beds 1,631,026 B (1.56 MiB) ≤2.5 MiB; JS gzip ≤100 kB; CSS gzip ≤30 kB; precache 14 entries unchanged; no new runtime deps; no new storage keys (only pre-existing `little-library.*` keys); no network beyond same-origin MP3 beds.
+- Review: PASS WITH FINDINGS round 1 → fixes `7dc03f4` → re-review APPROVE_WITH_WARNINGS, F1–F5 closed, N1 recorded as accepted Low debt (see `review.md`).
+- Human gate: explicit listening approval is **pending** — recorded on the merge PR checklist by a human reviewer using `docs/audio/listening-review.md`. No agent claims approval.

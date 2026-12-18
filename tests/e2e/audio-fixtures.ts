@@ -322,3 +322,405 @@ export async function setDocumentVisibility(
     visibility,
   );
 }
+
+// ---------------------------------------------------------------------------
+// Deterministic Web Audio stub for story beds + cue SFX (Phase 3 mix E2E).
+// Installed before app code; bed fetches are intercepted so decodeAudioData
+// resolves fake buffers tagged with the bed file name (offline-safe).
+// ---------------------------------------------------------------------------
+
+export interface AudioContextParamHistoryEntry {
+  readonly op: string;
+  readonly value: number;
+  readonly at: number;
+}
+
+export interface AudioContextGainSnapshot {
+  readonly id: number;
+  readonly value: number;
+  readonly history: readonly AudioContextParamHistoryEntry[];
+  readonly cancelCalls: readonly number[];
+}
+
+export interface AudioContextBufferSourceSnapshot {
+  readonly id: number;
+  readonly loop: boolean;
+  readonly started: boolean;
+  readonly stopped: boolean;
+  readonly startCalls: number;
+  readonly stopCalls: number;
+  readonly bufferLabel: string | null;
+}
+
+export interface AudioContextOscillatorSnapshot {
+  readonly id: number;
+  readonly type: string;
+  readonly started: boolean;
+  readonly stopped: boolean;
+  readonly startCalls: number;
+  readonly stopCalls: number;
+}
+
+export interface AudioContextStubSnapshot {
+  readonly contextsCreated: number;
+  readonly closedContexts: number;
+  readonly resumeCalls: number;
+  readonly suspendCalls: number;
+  readonly decodeCalls: readonly string[];
+  readonly gains: readonly AudioContextGainSnapshot[];
+  readonly bufferSources: readonly AudioContextBufferSourceSnapshot[];
+  readonly oscillators: readonly AudioContextOscillatorSnapshot[];
+}
+
+interface AudioContextStubApi {
+  snapshot(): AudioContextStubSnapshot;
+}
+
+function installAudioContextStubScript(): void {
+  type ParamHistoryEntry = { op: string; value: number; at: number };
+
+  class FakeParam {
+    value: number;
+    readonly history: ParamHistoryEntry[] = [];
+    readonly cancelCalls: number[] = [];
+    constructor(initial: number) {
+      this.value = initial;
+    }
+    cancelScheduledValues(cancelTime: number): this {
+      this.cancelCalls.push(cancelTime);
+      for (let index = this.history.length - 1; index >= 0; index -= 1) {
+        if (this.history[index]!.at >= cancelTime) {
+          this.history.splice(index, 1);
+        }
+      }
+      return this;
+    }
+    setValueAtTime(value: number, time: number): this {
+      this.value = value;
+      this.history.push({ op: 'set', value, at: time });
+      return this;
+    }
+    linearRampToValueAtTime(value: number, time: number): this {
+      this.value = value;
+      this.history.push({ op: 'linearRamp', value, at: time });
+      return this;
+    }
+    exponentialRampToValueAtTime(value: number, time: number): this {
+      this.value = value;
+      this.history.push({ op: 'exponentialRamp', value, at: time });
+      return this;
+    }
+  }
+
+  class FakeDestination {
+    connect(): this {
+      return this;
+    }
+    disconnect(): void {
+      // No-op: destination has no snapshot surface.
+    }
+  }
+
+  class FakeGain {
+    readonly gain = new FakeParam(1);
+    readonly connections: unknown[] = [];
+    constructor(readonly id: number) {}
+    connect(destination: unknown): unknown {
+      this.connections.push(destination);
+      return destination;
+    }
+    disconnect(): void {
+      this.connections.length = 0;
+    }
+  }
+
+  class FakeBuffer {
+    constructor(
+      readonly label: string,
+      readonly duration: number,
+      readonly sampleRate: number,
+      readonly numberOfChannels: number,
+      private readonly length: number,
+    ) {}
+    getChannelData(): Float32Array {
+      const data = new Float32Array(this.length);
+      for (let index = 0; index < data.length; index += 1) {
+        data[index] = Math.sin(index * 0.1) * 0.5;
+      }
+      return data;
+    }
+  }
+
+  class FakeBufferSource {
+    buffer: FakeBuffer | null = null;
+    loop = false;
+    readonly playbackRate = new FakeParam(1);
+    readonly connections: unknown[] = [];
+    started = false;
+    stopped = false;
+    startCalls = 0;
+    stopCalls = 0;
+    constructor(readonly id: number) {}
+    connect(destination: unknown): unknown {
+      this.connections.push(destination);
+      return destination;
+    }
+    disconnect(): void {
+      this.connections.length = 0;
+    }
+    start(): void {
+      this.started = true;
+      this.startCalls += 1;
+    }
+    stop(): void {
+      this.stopped = true;
+      this.stopCalls += 1;
+    }
+  }
+
+  class FakeOscillator {
+    type = 'sine';
+    readonly frequency = new FakeParam(440);
+    readonly detune = new FakeParam(0);
+    readonly connections: unknown[] = [];
+    started = false;
+    stopped = false;
+    startCalls = 0;
+    stopCalls = 0;
+    constructor(readonly id: number) {}
+    connect(destination: unknown): unknown {
+      this.connections.push(destination);
+      return destination;
+    }
+    disconnect(): void {
+      this.connections.length = 0;
+    }
+    start(): void {
+      this.started = true;
+      this.startCalls += 1;
+    }
+    stop(): void {
+      this.stopped = true;
+      this.stopCalls += 1;
+    }
+  }
+
+  class FakeBiquadFilter {
+    type = 'lowpass';
+    readonly frequency = new FakeParam(350);
+    readonly detune = new FakeParam(0);
+    readonly q = new FakeParam(1);
+    readonly connections: unknown[] = [];
+    connect(destination: unknown): unknown {
+      this.connections.push(destination);
+      return destination;
+    }
+    disconnect(): void {
+      this.connections.length = 0;
+    }
+  }
+
+  const contexts: FakeAudioContext[] = [];
+  let nextGainId = 1;
+  let nextSourceId = 1;
+  let nextOscillatorId = 1;
+
+  class FakeAudioContext {
+    state: AudioContextState = 'running';
+    readonly destination = new FakeDestination();
+    readonly sampleRate = 48000;
+    readonly gains: FakeGain[] = [];
+    readonly bufferSources: FakeBufferSource[] = [];
+    readonly oscillators: FakeOscillator[] = [];
+    readonly decodeCalls: string[] = [];
+    resumeCalls = 0;
+    suspendCalls = 0;
+    closeCalls = 0;
+    private readonly startedAtMs = performance.now();
+
+    constructor() {
+      contexts.push(this);
+    }
+
+    get currentTime(): number {
+      return (performance.now() - this.startedAtMs) / 1000;
+    }
+
+    createGain(): FakeGain {
+      const node = new FakeGain(nextGainId);
+      nextGainId += 1;
+      this.gains.push(node);
+      return node;
+    }
+
+    createBufferSource(): FakeBufferSource {
+      const node = new FakeBufferSource(nextSourceId);
+      nextSourceId += 1;
+      this.bufferSources.push(node);
+      return node;
+    }
+
+    createOscillator(): FakeOscillator {
+      const node = new FakeOscillator(nextOscillatorId);
+      nextOscillatorId += 1;
+      this.oscillators.push(node);
+      return node;
+    }
+
+    createBiquadFilter(): FakeBiquadFilter {
+      return new FakeBiquadFilter();
+    }
+
+    createBuffer(length: number, sampleRate: number, numberOfChannels: number): FakeBuffer {
+      return new FakeBuffer(
+        'cue-noise',
+        length / Math.max(1, sampleRate),
+        sampleRate,
+        numberOfChannels,
+        length,
+      );
+    }
+
+    decodeAudioData(
+      data: ArrayBuffer,
+      successCallback?: (buffer: FakeBuffer) => void,
+    ): Promise<FakeBuffer> {
+      let label = 'unknown';
+      try {
+        label = new TextDecoder().decode(data);
+      } catch {
+        label = 'unknown';
+      }
+      this.decodeCalls.push(label);
+      const buffer = new FakeBuffer(label, 16, this.sampleRate, 1, 4800);
+      if (successCallback !== undefined) {
+        successCallback(buffer);
+      }
+      return Promise.resolve(buffer);
+    }
+
+    resume(): Promise<void> {
+      this.resumeCalls += 1;
+      this.state = 'running';
+      return Promise.resolve();
+    }
+
+    suspend(): Promise<void> {
+      this.suspendCalls += 1;
+      this.state = 'suspended';
+      return Promise.resolve();
+    }
+
+    close(): Promise<void> {
+      this.closeCalls += 1;
+      this.state = 'closed';
+      return Promise.resolve();
+    }
+  }
+
+  const host = window as unknown as {
+    AudioContext?: unknown;
+    webkitAudioContext?: unknown;
+    __audioContextStub?: AudioContextStubApi;
+  };
+  host.AudioContext = FakeAudioContext;
+  host.webkitAudioContext = FakeAudioContext;
+  host.__audioContextStub = {
+    snapshot(): AudioContextStubSnapshot {
+      return {
+        contextsCreated: contexts.length,
+        closedContexts: contexts.filter((context) => context.closeCalls > 0).length,
+        resumeCalls: contexts.reduce((sum, context) => sum + context.resumeCalls, 0),
+        suspendCalls: contexts.reduce((sum, context) => sum + context.suspendCalls, 0),
+        decodeCalls: contexts.flatMap((context) => context.decodeCalls),
+        gains: contexts.flatMap((context) =>
+          context.gains.map((gain) => ({
+            id: gain.id,
+            value: gain.gain.value,
+            history: gain.gain.history.map((entry) => ({ ...entry })),
+            cancelCalls: [...gain.gain.cancelCalls],
+          })),
+        ),
+        bufferSources: contexts.flatMap((context) =>
+          context.bufferSources.map((source) => ({
+            id: source.id,
+            loop: source.loop,
+            started: source.started,
+            stopped: source.stopped,
+            startCalls: source.startCalls,
+            stopCalls: source.stopCalls,
+            bufferLabel: source.buffer?.label ?? null,
+          })),
+        ),
+        oscillators: contexts.flatMap((context) =>
+          context.oscillators.map((oscillator) => ({
+            id: oscillator.id,
+            type: oscillator.type,
+            started: oscillator.started,
+            stopped: oscillator.stopped,
+            startCalls: oscillator.startCalls,
+            stopCalls: oscillator.stopCalls,
+          })),
+        ),
+      };
+    },
+  };
+}
+
+function removeAudioContextScript(): void {
+  const host = window as unknown as Record<string, unknown>;
+  delete host['AudioContext'];
+  delete host['webkitAudioContext'];
+  try {
+    Object.defineProperty(window, 'AudioContext', { configurable: true, value: undefined });
+  } catch {
+    // Non-configurable host property: deletion above is the best effort.
+  }
+  try {
+    Object.defineProperty(window, 'webkitAudioContext', { configurable: true, value: undefined });
+  } catch {
+    // Non-configurable host property: deletion above is the best effort.
+  }
+}
+
+export async function installAudioContextStub(page: Page): Promise<void> {
+  await page.addInitScript(installAudioContextStubScript);
+}
+
+export async function installMissingAudioContext(page: Page): Promise<void> {
+  await page.addInitScript(removeAudioContextScript);
+}
+
+export async function getAudioContextSnapshot(page: Page): Promise<AudioContextStubSnapshot> {
+  return page.evaluate(() =>
+    (
+      window as unknown as { __audioContextStub: AudioContextStubApi }
+    ).__audioContextStub.snapshot(),
+  );
+}
+
+export interface BedRouteStub {
+  readonly urls: string[];
+}
+
+export async function installBedRouteStub(
+  page: Page,
+  options?: { readonly abort?: boolean },
+): Promise<BedRouteStub> {
+  const urls: string[] = [];
+  await page.route('**/audio/tortoise-and-hare/**', async (route) => {
+    urls.push(route.request().url());
+    if (options?.abort === true) {
+      await route.abort('failed');
+      return;
+    }
+    const pathname = new URL(route.request().url()).pathname;
+    const name = pathname.split('/').pop() ?? 'bed.mp3';
+    await route.fulfill({
+      status: 200,
+      contentType: 'audio/mpeg',
+      body: `fake-bed:${name}`,
+    });
+  });
+  return { urls };
+}

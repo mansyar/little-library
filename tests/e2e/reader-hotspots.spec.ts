@@ -914,7 +914,7 @@ test.describe('tap-to-discover hotspots', () => {
     baseURL,
   }) => {
     test.setTimeout(60_000);
-    await installTimerProbe(page, [140, 630]);
+    await installTimerProbe(page, [140, 600]);
     const health = trackPageHealth(page, baseURL);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(pagePath(6));
@@ -930,26 +930,26 @@ test.describe('tap-to-discover hotspots', () => {
     expect(started.starts).toBeGreaterThan(before.starts);
     expect(started.oscillatorCalls).toBeGreaterThan(0);
 
-    // Calm fade settles visuals at 140 ms; the 630 ms cue cleanup stays scheduled.
+    // Calm fade settles visuals at 140 ms; the 600 ms cue cleanup stays scheduled.
     expect(await fireStalledTimers(page, 140)).toBe(1);
     await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const afterSettle = await getCueSnapshot(page);
     expect(afterSettle.cancelStops).toBe(started.cancelStops);
     expect(afterSettle.starts).toBe(started.starts);
-    const cleanupTimers = await getHotspotTimers(page, 630);
+    const cleanupTimers = await getHotspotTimers(page, 600);
     expect(cleanupTimers.length).toBe(1);
     expect(cleanupTimers[0]?.live).toBe(true);
     expect(cleanupTimers[0]?.cleared).toBe(false);
 
     // The cue's own cleanup timer completes the motif without cancel stops.
-    expect(await fireStalledTimers(page, 630)).toBe(1);
+    expect(await fireStalledTimers(page, 600)).toBe(1);
     await expect
       .poll(async () => (await getCueSnapshot(page)).disconnects, { timeout: 2000 })
       .toBeGreaterThan(started.disconnects);
     const completed = await getCueSnapshot(page);
     expect(completed.cancelStops).toBe(started.cancelStops);
-    const finishedTimers = await getHotspotTimers(page, 630);
+    const finishedTimers = await getHotspotTimers(page, 600);
     expect(finishedTimers[0]?.fired).toBe(true);
     expect(finishedTimers[0]?.live).toBe(false);
     expect(health.consoleErrors).toEqual([]);
@@ -962,7 +962,7 @@ test.describe('tap-to-discover hotspots', () => {
   }) => {
     test.setTimeout(60_000);
     await installVisibilityStub(page);
-    await installTimerProbe(page, [140, 630]);
+    await installTimerProbe(page, [140, 600]);
     const health = trackPageHealth(page, baseURL);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(pagePath(6));
@@ -974,13 +974,13 @@ test.describe('tap-to-discover hotspots', () => {
     expect(activation.active).toBe('true');
     const started = await getCueSnapshot(page);
 
-    // Calm settle ends visuals at 140 ms while the 630 ms cue tail still sounds.
+    // Calm settle ends visuals at 140 ms while the 600 ms cue tail still sounds.
     expect(await fireStalledTimers(page, 140)).toBe(1);
     await expect(response).toHaveCount(0);
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     const afterSettle = await getCueSnapshot(page);
     expect(afterSettle.cancelStops).toBe(started.cancelStops);
-    const cleanupTimers = await getHotspotTimers(page, 630);
+    const cleanupTimers = await getHotspotTimers(page, 600);
     expect(cleanupTimers).toHaveLength(1);
     expect(cleanupTimers[0]?.live).toBe(true);
     expect(cleanupTimers[0]?.cleared).toBe(false);
@@ -995,12 +995,12 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(button).toHaveAttribute('data-hotspot-active', 'false');
     await expect(response).toHaveCount(0);
     await expect(page.locator('[data-story-tap-status]')).toHaveText('');
-    const clearedTimers = await getHotspotTimers(page, 630);
+    const clearedTimers = await getHotspotTimers(page, 600);
     expect(clearedTimers[0]?.cleared).toBe(true);
     expect(clearedTimers[0]?.live).toBe(false);
 
     await page.waitForTimeout(700);
-    expect((await getHotspotTimers(page, 630))[0]?.fired).toBe(false);
+    expect((await getHotspotTimers(page, 600))[0]?.fired).toBe(false);
 
     await setDocumentVisibility(page, 'visible');
     await page.waitForTimeout(200);

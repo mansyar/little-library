@@ -16,4 +16,5 @@
 - [x] **Track: Prove the vertical slice: one production-grade spread end-to-end on tablet** - [20261217-vertical-slice-production-spread](./archive/20261217-vertical-slice-production-spread/index.md) - feature - high
 - [x] **Track: Clean up Conductor agent allowlists and synchronize product documentation with the delivered reader** - [20261218-conductor-debt-cleanup](./archive/20261218-conductor-debt-cleanup/index.md) - chore - medium
 - [x] **Track: Produce the remaining spreads, cover, and end page to production fidelity and approve the final art** - [20261218-production-book-art](./archive/20261218-production-book-art/index.md) - feature - high
+- [x] **Track: Produce and integrate SFX, ambience, and a gentle music bed with ducking and quiet handling** — [20261218-audio-sfx-music-ducking](./archive/20261218-audio-sfx-music-ducking/index.md) — feature — high
 - [x] **Track: Add the "For grown-ups" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger** - [20261218-grown-ups-panel](./archive/20261218-grown-ups-panel/index.md) - feature - high
