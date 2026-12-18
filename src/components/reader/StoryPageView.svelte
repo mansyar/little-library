@@ -46,7 +46,11 @@
   import type { CalmState } from '../../lib/motion/index.ts';
   import { subscribeDocumentVisibility } from '../../lib/motion/index.ts';
   import type { NarrationSentence, StoryPage } from '../../lib/book/index.ts';
-  import type { LibraryStory, NarrationControlsView } from '../../lib/reader/index.ts';
+  import type {
+    CueAudioContextLike,
+    LibraryStory,
+    NarrationControlsView,
+  } from '../../lib/reader/index.ts';
   import {
     UNAVAILABLE_NARRATION_CONTROLS,
     buildReadAlongTokens,
@@ -81,6 +85,7 @@
     readonly currentSentenceId?: string | null;
     readonly currentWordIndex?: number;
     readonly soundEnabled?: boolean;
+    readonly getSharedAudioContext?: (() => CueAudioContextLike | null) | null;
   }
 
   let {
@@ -95,6 +100,7 @@
     currentSentenceId = null,
     currentWordIndex = -1,
     soundEnabled = true,
+    getSharedAudioContext = null,
   }: StoryPageViewProps = $props();
 
   let liveMessage = $state('');
@@ -240,6 +246,7 @@
         {soundEnabled}
         motionAdapter={productionRig?.motion ?? null}
         productionAnchor={productionHotspotAnchor}
+        {getSharedAudioContext}
         onAnnounce={announceCaption}
       />
     {/key}

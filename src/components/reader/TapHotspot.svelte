@@ -123,6 +123,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type {
+    CueAudioContextLike,
     HotspotController,
     HotspotControllerSnapshot,
     HotspotModel,
@@ -139,6 +140,7 @@
     readonly soundEnabled?: boolean;
     readonly motionAdapter?: HotspotMotionAdapter | null;
     readonly productionAnchor?: ProductionHotspotAnchor | null;
+    readonly getSharedAudioContext?: (() => CueAudioContextLike | null) | null;
     readonly onAnnounce?: (caption: string) => void;
   }
 
@@ -149,6 +151,7 @@
     soundEnabled = true,
     motionAdapter = null,
     productionAnchor = null,
+    getSharedAudioContext = null,
     onAnnounce = () => {},
   }: TapHotspotProps = $props();
 
@@ -246,7 +249,9 @@
     }
     window.addEventListener('resize', measure, { passive: true });
 
-    const audio = createCueAudioEngine();
+    const audio = createCueAudioEngine({
+      getSharedAudioContext: () => getSharedAudioContext?.() ?? null,
+    });
     const instance = createHotspotController({
       audio,
       motion: motionAdapter,
