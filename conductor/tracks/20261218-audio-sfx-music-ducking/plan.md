@@ -27,12 +27,12 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-6, AC-3, AC-4, AC-5, AC-6, NFR-3, NFR-4, NFR-6
 - **Touches:** `src/lib/reader/audio.ts`, `src/lib/reader/cue-audio.ts`, `src/lib/reader/hotspot-controller.ts`, `src/lib/reader/audio-mix.ts`, `tests/unit/audio.test.ts`, `tests/unit/cue-audio.test.ts`, `tests/unit/audio-mix.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Enrich procedural CueAudioEngine SFX for all eight hotspot responses** — covers: FR-3, NFR-3, NFR-4
-- [ ] **P2.T2: Implement lazy Web Audio mix controller for manifest-driven ambience/music loops** — covers: FR-1, FR-2, FR-4, NFR-4
-- [ ] **P2.T3: Implement narration-priority ducking, fades, transitions and full Sound/lifecycle cleanup** — covers: FR-4, FR-5, FR-6, NFR-3, NFR-4
-- [ ] **P2.T4: Add unit tests for SFX, loop/ducking policy, rapid repeats, hidden tab and failure fallbacks** — covers: AC-3, AC-4, AC-5, AC-6, NFR-6
+- [x] **P2.T1: Enrich procedural CueAudioEngine SFX for all eight hotspot responses** — covers: FR-3, NFR-3, NFR-4
+- [x] **P2.T2: Implement lazy Web Audio mix controller for manifest-driven ambience/music loops** — covers: FR-1, FR-2, FR-4, NFR-4
+- [x] **P2.T3: Implement narration-priority ducking, fades, transitions and full Sound/lifecycle cleanup** — covers: FR-4, FR-5, FR-6, NFR-3, NFR-4
+- [x] **P2.T4: Add unit tests for SFX, loop/ducking policy, rapid repeats, hidden tab and failure fallbacks** — covers: AC-3, AC-4, AC-5, AC-6, NFR-6
 
 ## Phase 3: Reader Integration, Browser Accessibility & Regression Hardening
 

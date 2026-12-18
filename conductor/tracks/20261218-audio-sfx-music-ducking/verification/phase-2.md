@@ -103,3 +103,9 @@ the flake was not chased.
   directly assignable as the cue engine's shared context.
 - End fade-to-quiet fades both buses to silence after the single music play.
 - No new dependencies, storage keys, network endpoints, or precache changes.
+
+## Primary independent verification (conductor-implement §5.4)
+
+- `git status` clean at `44b7e5f`; changed files exactly the six phase files above.
+- Primary re-ran `pnpm verify` at `44b7e5f`: fully green (647/647 tests; build JS gzip 88.96 kB ≤ 100 kB, CSS gzip 6.30 kB ≤ 30 kB; PWA precache still 14 entries).
+- Phase 2 accepted. Phase 3 wiring notes carried into the Phase 3 brief: gesture `unlock()` before `playView()`, mix `setMuted` driven by the single Sound toggle (narration mute not auto-mirrored), `setSuspended` from `visibilitychange`, cue engine constructed with `getSharedAudioContext: () => mix.getSharedAudioContext()` before first cue use, `src/lib/reader/index.ts` barrel export for `audio-mix`.
