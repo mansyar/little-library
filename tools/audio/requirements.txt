@@ -1,0 +1,4 @@
+# Local-only synthesis dependency for tools/audio/generate.py.
+# Encoding additionally needs a locally installed ffmpeg/ffprobe
+# (GPLv3 build tools, never redistributed with the app).
+numpy==2.4.2

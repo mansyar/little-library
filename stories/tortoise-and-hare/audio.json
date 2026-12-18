@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "storyId": "tortoise-and-hare",
+  "generator": {
+    "name": "little-library-audio",
+    "version": "1.0.0",
+    "license": "MIT",
+    "sampleRate": 44100,
+    "format": "mp3",
+    "bitrateKbps": 64
+  },
+  "beds": [
+    {
+      "id": "morning-meadow",
+      "pageId": "cover",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/morning-meadow.mp3",
+      "durationMs": 20000,
+      "loop": true,
+      "mood": "morning meadow breeze with soft bird chirps"
+    },
+    {
+      "id": "playful-woodland",
+      "pageId": "page-2",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/playful-woodland.mp3",
+      "durationMs": 20000,
+      "loop": true,
+      "mood": "grass and woodland breeze, playful and settling"
+    },
+    {
+      "id": "hushed-oak",
+      "pageId": "page-4",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/hushed-oak.mp3",
+      "durationMs": 16000,
+      "loop": true,
+      "mood": "hushed oak breeze, sleepy and still"
+    },
+    {
+      "id": "quiet-distant-bird",
+      "pageId": "page-5",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/quiet-distant-bird.mp3",
+      "durationMs": 16000,
+      "loop": true,
+      "mood": "very quiet breeze with a distant bird on long notes"
+    },
+    {
+      "id": "breezy-cheerful",
+      "pageId": "page-6",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/breezy-cheerful.mp3",
+      "durationMs": 20000,
+      "loop": true,
+      "mood": "breezy leaves with cheerful birdsong"
+    },
+    {
+      "id": "soft-evening-breeze",
+      "pageId": "page-8",
+      "kind": "ambience",
+      "clip": "audio/tortoise-and-hare/ambience/soft-evening-breeze.mp3",
+      "durationMs": 20000,
+      "loop": true,
+      "mood": "soft evening breeze with a single distant bird"
+    },
+    {
+      "id": "morning-melody",
+      "pageId": "cover",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/morning-melody.mp3",
+      "durationMs": 12632,
+      "loop": true,
+      "mood": "warm morning melody, gentle and unhurried"
+    },
+    {
+      "id": "playful-pluck",
+      "pageId": "page-2",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/playful-pluck.mp3",
+      "durationMs": 10435,
+      "loop": true,
+      "mood": "light playful plucked figure settling to calm"
+    },
+    {
+      "id": "sleepy-long-notes",
+      "pageId": "page-4",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/sleepy-long-notes.mp3",
+      "durationMs": 16000,
+      "loop": true,
+      "mood": "thin slow sleepy notes over long calm chords"
+    },
+    {
+      "id": "bouncy-light",
+      "pageId": "page-6",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/bouncy-light.mp3",
+      "durationMs": 10000,
+      "loop": true,
+      "mood": "light bouncing rhythm, airy and unhurried"
+    },
+    {
+      "id": "cheerful-full",
+      "pageId": "page-7",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/cheerful-full.mp3",
+      "durationMs": 10909,
+      "loop": true,
+      "mood": "fuller happy version of the morning theme"
+    },
+    {
+      "id": "morning-melody-slowed",
+      "pageId": "page-8",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/morning-melody-slowed.mp3",
+      "durationMs": 15000,
+      "loop": true,
+      "mood": "calm morning melody slowed to a relaxed close"
+    },
+    {
+      "id": "evening-resolve",
+      "pageId": "end",
+      "kind": "music",
+      "clip": "audio/tortoise-and-hare/music/evening-resolve.mp3",
+      "durationMs": 16000,
+      "loop": false,
+      "mood": "evening resolution fading to quiet"
+    }
+  ],
+  "views": [
+    {
+      "pageId": "cover",
+      "ambienceId": "morning-meadow",
+      "musicId": "morning-melody",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-1",
+      "ambienceId": "morning-meadow",
+      "musicId": "morning-melody",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-2",
+      "ambienceId": "playful-woodland",
+      "musicId": "playful-pluck",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-3",
+      "ambienceId": "playful-woodland",
+      "musicId": "playful-pluck",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-4",
+      "ambienceId": "hushed-oak",
+      "musicId": "sleepy-long-notes",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-5",
+      "ambienceId": "quiet-distant-bird",
+      "musicId": "sleepy-long-notes",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-6",
+      "ambienceId": "breezy-cheerful",
+      "musicId": "bouncy-light",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-7",
+      "ambienceId": "breezy-cheerful",
+      "musicId": "cheerful-full",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "page-8",
+      "ambienceId": "soft-evening-breeze",
+      "musicId": "morning-melody-slowed",
+      "endPolicy": "loop"
+    },
+    {
+      "pageId": "end",
+      "ambienceId": "soft-evening-breeze",
+      "musicId": "evening-resolve",
+      "endPolicy": "fade-to-quiet"
+    }
+  ]
+}
