@@ -46,11 +46,14 @@
 - **Covers:** FR-1, FR-2, FR-8, FR-9, AC-1, AC-2, AC-8, AC-9, NFR-1, NFR-2, NFR-3, NFR-5, NFR-6
 - **Touches:** `tests/e2e/grown-ups.spec.ts`, `tests/e2e/deploy-artifacts.spec.ts`, `tests/visual/reader-shell.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/**`, `tests/unit/reader-shell-discipline.test.ts`, `src/styles/grown-ups.css`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+**Result:** verified
+**Checkpoint:** 54e0085
+**Evidence:** conductor/tracks/20261218-grown-ups-panel/verification/phase-3.md
 
-- [ ] **P3.T1: Add E2E journeys for entry links, route/history, narration stop, offline deep link, zero-story state and child-flow regression** — covers: FR-1, FR-2, FR-3, AC-1, AC-2, AC-9, NFR-2, NFR-6
-- [ ] **P3.T2: Add Chromium/WebKit axe, keyboard, focus, contrast, 64 px target and zoom/reflow checks normal and reduced motion** — covers: FR-8, AC-8, NFR-1, NFR-3, NFR-6
-- [ ] **P3.T3: Add deterministic visual baseline(s) and update budget/precache/runtime-dependency/no-external-link guards** — covers: FR-9, AC-9, NFR-2, NFR-3, NFR-5, NFR-6
+- [x] **P3.T1: Add E2E journeys for entry links, route/history, narration stop, offline deep link, zero-story state and child-flow regression** — covers: FR-1, FR-2, FR-3, AC-1, AC-2, AC-9, NFR-2, NFR-6
+- [x] **P3.T2: Add Chromium/WebKit axe, keyboard, focus, contrast, 64 px target and zoom/reflow checks normal and reduced motion** — covers: FR-8, AC-8, NFR-1, NFR-3, NFR-6
+- [x] **P3.T3: Add deterministic visual baseline(s) and update budget/precache/runtime-dependency/no-external-link guards** — covers: FR-9, AC-9, NFR-2, NFR-3, NFR-5, NFR-6
 
 ## Phase 4: Documentation Sync & Final Verification
 
