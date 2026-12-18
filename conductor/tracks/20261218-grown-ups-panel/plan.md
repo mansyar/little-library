@@ -30,11 +30,14 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-8, AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, NFR-1, NFR-5
 - **Touches:** `src/lib/reader/routes.ts`, `src/lib/reader/index.ts`, `src/lib/ui-strings.ts`, `src/components/reader/GrownUpsView.svelte`, `src/components/reader/LibraryView.svelte`, `src/components/reader/CoverView.svelte`, `src/components/reader/EndView.svelte`, `src/App.svelte`, `src/styles/grown-ups.css`, `tests/unit/reader-routes.test.ts`, `tests/unit/reader-ui-strings.test.ts`, `tests/unit/grown-ups-view.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+**Result:** verified
+**Checkpoint:** 26b9349
+**Evidence:** conductor/tracks/20261218-grown-ups-panel/verification/phase-2.md
 
-- [ ] **P2.T1: Add `/grown-ups` route parsing, history state, helper and document title with unit coverage** — covers: FR-1, AC-1
-- [ ] **P2.T2: Build accessible semantic `GrownUpsView` and token-only responsive styles from structured data** — covers: FR-3, FR-4, FR-5, FR-6, FR-8, NFR-1, NFR-5
-- [ ] **P2.T3: Wire route/App narration stop, Back to library and quiet Library/Cover/End entry links via `UI_STRINGS`** — covers: FR-1, FR-2, AC-1, AC-2
+- [x] **P2.T1: Add `/grown-ups` route parsing, history state, helper and document title with unit coverage** — covers: FR-1, AC-1
+- [x] **P2.T2: Build accessible semantic `GrownUpsView` and token-only responsive styles from structured data** — covers: FR-3, FR-4, FR-5, FR-6, FR-8, NFR-1, NFR-5
+- [x] **P2.T3: Wire route/App narration stop, Back to library and quiet Library/Cover/End entry links via `UI_STRINGS`** — covers: FR-1, FR-2, AC-1, AC-2
 
 ## Phase 3: Browser Accessibility, Offline, Visual & Budget Hardening
 
