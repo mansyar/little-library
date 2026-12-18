@@ -310,6 +310,22 @@ test.describe('For grown-ups panel', () => {
       await expectNoHorizontalOverflow(page);
       await expectMinimumTargetSizes(page);
     }
+
+    // The library topbar must stay usable at the narrowest viewport too:
+    // the grown-ups link and calm toggle wrap instead of clipping off-screen.
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    await expectNoHorizontalOverflow(page);
+    const topbarControls = [grownUpsLink(page), page.getByRole('button', { name: /Calm mode/ })];
+    for (const control of topbarControls) {
+      await expect(control).toBeVisible();
+      const box = await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box?.width ?? 0).toBeGreaterThanOrEqual(64);
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(321);
+    }
   });
 
   test('text on the panel meets 4.5:1 contrast against its rendered background', async ({

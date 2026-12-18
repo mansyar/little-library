@@ -56,7 +56,6 @@ describe('reader UI strings', () => {
     expect(UI_STRINGS.grownUps.publicDomainTrue.length).toBeGreaterThan(0);
     expect(UI_STRINGS.grownUps.publicDomainFalse.length).toBeGreaterThan(0);
     expect(UI_STRINGS.grownUps.publicDomainUnknown.length).toBeGreaterThan(0);
-    expect(UI_STRINGS.grownUps.storageKeyLabel).toBe('Setting');
     expect(UI_STRINGS.grownUps.versionLabel).toBe('Version');
     expect(UI_STRINGS.grownUps.scopeLabel).toBe('Use');
     expect(UI_STRINGS.grownUps.licenceLabel).toBe('Licence');

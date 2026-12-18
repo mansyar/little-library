@@ -72,7 +72,6 @@ export const UI_STRINGS = {
     publicDomainTrue: 'Public-domain source',
     publicDomainFalse: 'Not a public-domain source',
     publicDomainUnknown: 'Public-domain status not recorded',
-    storageKeyLabel: 'Setting',
     versionLabel: 'Version',
     scopeLabel: 'Use',
     licenceLabel: 'Licence',

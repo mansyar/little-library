@@ -200,6 +200,7 @@
 
 /* Entry link sits beside the calm toggle in the library topbar. */
 .library-topbar {
+  flex-wrap: wrap;
   gap: var(--space-reader-sm);
 }
 

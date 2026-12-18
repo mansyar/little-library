@@ -51,7 +51,7 @@
     {/if}
   </div>
   <div class="reader-overlay library-overlay">
-    <header class="library-topbar" aria-label={UI_STRINGS.calmMode.regionLabel}>
+    <header class="library-topbar">
       <a
         class="reader-action reader-action--quiet grown-ups-entry-link"
         href={hrefForGrownUps()}
