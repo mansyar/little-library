@@ -420,3 +420,33 @@ describe('grown-ups content validation', () => {
     expect(issues.join('\n')).toContain('missing category: narration');
   });
 });
+
+describe('grown-ups documentation sync', () => {
+  it('pins the narration voice, pending-approval status and model in docs/grown-ups.md', () => {
+    const doc = readRepoFile('docs', 'grown-ups.md');
+
+    expect(doc).toContain(NARRATION_DISCLOSURE.voice);
+    expect(doc).toContain(NARRATION_DISCLOSURE.modelId);
+    expect(doc).toContain('human listening approval is still');
+    expect(doc).toContain('pending');
+  });
+
+  it('pins the three storage keys in docs/grown-ups.md', () => {
+    const doc = readRepoFile('docs', 'grown-ups.md');
+
+    expect(PRIVACY_NOTE.storageEntries).toHaveLength(3);
+    for (const entry of PRIVACY_NOTE.storageEntries) {
+      expect(doc).toContain(entry.storageKey);
+    }
+  });
+
+  it('points readers at the ledger source, budgets and update path in docs/grown-ups.md', () => {
+    const doc = readRepoFile('docs', 'grown-ups.md');
+
+    expect(doc).toContain('LICENCE_LEDGER');
+    expect(doc).toContain('src/lib/grown-ups/data.ts');
+    expect(doc).toContain('Updating this page and its docs');
+    expect(doc).toContain('91.93 KB gzip');
+    expect(doc).toContain('6.81 KB gzip');
+  });
+});
