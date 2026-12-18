@@ -14,11 +14,14 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-6, FR-7, AC-3, AC-4, AC-5, AC-6, AC-7, NFR-3, NFR-4
 - **Touches:** `src/lib/grown-ups/**`, `tests/unit/grown-ups-data.test.ts`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+**Result:** verified
+**Checkpoint:** 657b1e0
+**Evidence:** conductor/tracks/20261218-grown-ups-panel/verification/phase-1.md
 
-- [ ] **P1.T1: Define typed grown-ups content model, ledger categories and validation helpers** — covers: FR-6, NFR-3, NFR-4
-- [ ] **P1.T2: Populate structured ledger, narration disclosure, privacy note and story-credit derivation** — covers: FR-3, FR-4, FR-5, FR-6
-- [ ] **P1.T3: Add sync/drift unit tests against manifests, docs, licences, narration status and storage keys** — covers: FR-7, AC-3, AC-4, AC-5, AC-6, AC-7
+- [x] **P1.T1: Define typed grown-ups content model, ledger categories and validation helpers** — covers: FR-6, NFR-3, NFR-4
+- [x] **P1.T2: Populate structured ledger, narration disclosure, privacy note and story-credit derivation** — covers: FR-3, FR-4, FR-5, FR-6
+- [x] **P1.T3: Add sync/drift unit tests against manifests, docs, licences, narration status and storage keys** — covers: FR-7, AC-3, AC-4, AC-5, AC-6, AC-7
 
 ## Phase 2: `/grown-ups` Route, Page & Quiet Reader Entry Links
 
