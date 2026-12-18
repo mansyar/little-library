@@ -77,9 +77,12 @@
 - **Covers:** F1, F2, F3, F4
 - **Touches:** `src/styles/grown-ups.css`, `tests/e2e/grown-ups.spec.ts`, `src/components/reader/LibraryView.svelte`, `src/lib/ui-strings.ts`, `tests/unit/reader-ui-strings.test.ts`, `README.md`, `tests/unit/check-docs.test.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+**Result:** verified
+**Checkpoint:** e2f0fe0
+**Evidence:** conductor/tracks/20261218-grown-ups-panel/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve F1 (Library topbar flex-wrap + narrow-viewport Library overflow check)** — covers: F1
-- [ ] **R1.T2: Resolve F2 (remove Motion-preferences aria-label from Library topbar header)** — covers: F2
-- [ ] **R1.T3: Resolve F3 (remove unused storageKeyLabel and its assertion)** — covers: F3
-- [ ] **R1.T4: Resolve F4 (README duplicate "and" + baseline-count wording)** — covers: F4
+- [x] **R1.T1: Resolve F1 (Library topbar flex-wrap + narrow-viewport Library overflow check)** — covers: F1
+- [x] **R1.T2: Resolve F2 (remove Motion-preferences aria-label from Library topbar header)** — covers: F2
+- [x] **R1.T3: Resolve F3 (remove unused storageKeyLabel and its assertion)** — covers: F3
+- [x] **R1.T4: Resolve F4 (README duplicate "and" + baseline-count wording)** — covers: F4
