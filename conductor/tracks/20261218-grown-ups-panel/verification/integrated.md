@@ -22,3 +22,7 @@ Note: a single-invocation `pnpm verify:full` composed the verify and E2E stages 
 ## Summary
 
 All configured verification layers pass for the complete track: FR-1..FR-9 / NFR-1..NFR-6 covered by Phases 1-4; budgets JS 91.93 KB gzip (≤100 KB), CSS 6.81 KB gzip (≤30 KB); precache glob unchanged, 14 entries; no new runtime dependency, storage key, external link or network request (proven by Phase 1-3 guards and E2E request assertions).
+
+## Post-review update (Phase R1)
+
+Review round 1 returned PASS WITH FINDINGS (F1 Medium, F2-F4 Low). Phase R1 fixed all four (checkpoint e2f0fe0); delta re-review round 2 returned PASS with no findings. Affected layers were re-run on the final tree (verification/phase-R1.md): `pnpm verify` green, Chromium+WebKit E2E 390 passed/4 skipped (including the new F1 Library 320x568 assertion), visual 28 passed. Budgets unchanged (JS 91.93 KB gzip, CSS 6.81 KB gzip, precache 14 entries). Integrated result remains pass on the final tree.
