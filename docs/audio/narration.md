@@ -49,6 +49,10 @@ now. Tap Listen to try again.` in a status element with no uncaught errors.
 Playback consumes one native `HTMLAudioElement` per reader lifetime (no Web
 Audio scheduler or third-party runtime dependency).
 
+Story ambience/music beds and richer tap sounds complement this narration
+under the same single Sound control; see [Story audio](story-audio.md) for the
+beds, ducking behaviour and the pending human listening-approval gate.
+
 ## Model, runtime and local tool provenance
 
 ### Kokoro model

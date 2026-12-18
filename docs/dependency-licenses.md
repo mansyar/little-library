@@ -71,6 +71,13 @@ required at app runtime):
 The Kokoro-82M model weights themselves are Apache-2.0, and the generated MP3
 clips/manifest are committed story assets.
 
+The story-audio synthesis under `tools/audio/` (`generate.py`,
+`listening_pack.py`) is likewise a local build-time-only tool: it uses
+`numpy` (pinned in `tools/audio/requirements.txt`) and the local
+`ffmpeg`/`ffprobe` above, neither is redistributed nor required at app
+runtime, and the committed bed MP3s are original locally synthesized
+story assets. See [Story audio](./audio/story-audio.md).
+
 `phonemizer` (GPLv3+) and eSpeak NG (GPLv3) are local-only build dependencies
 in the isolated venv; they are not redistributed, not part of `dist/`, and not
 required by the app runtime. `kokoro-onnx`, `onnxruntime`, `numpy` and the

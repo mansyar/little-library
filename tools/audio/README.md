@@ -74,6 +74,34 @@ every bed on each run, and the Python tests assert the targets and the
 peak ceiling. MP3 encoding can shift levels slightly; decoded-output
 measurement belongs to the playback/verification phases.
 
+## Listening review pack
+
+[`listening_pack.py`](listening_pack.py) (standard library only)
+generates the human listening-review pack at
+[`docs/audio/listening-review.md`](../../docs/audio/listening-review.md):
+the per-view journey, a hashed asset inventory, the live mix
+constants extracted from `src/lib/reader/audio-mix.ts`, and the
+unchecked human approval checklist. It prepares the approval gate
+only; approval is recorded by a human on the merge pull request.
+
+```bash
+# Regenerate the pack, or fail if the committed pack is stale.
+python tools/audio/listening_pack.py
+python tools/audio/listening_pack.py --check
+```
+
+When a local `ffmpeg` is available the pack measures each bed's
+mean volume with `volumedetect` (local-only measurement; nothing is
+redistributed). Measure one bed manually with:
+
+```bash
+ffmpeg -i public/audio/tortoise-and-hare/ambience/morning-meadow.mp3 -af volumedetect -f null -
+```
+
+Read the `mean_volume` value from the stderr summary. Without
+ffmpeg the pack records that loudness was not measured instead of
+inventing numbers.
+
 ## Committed inventory
 
 Total: **1,631,026 bytes (1.56 MiB)** across 13 beds; budget 2.5 MiB.
