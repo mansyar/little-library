@@ -37,16 +37,19 @@
 - **Covers:** FR-2, FR-4, FR-5, FR-6, FR-7, FR-8, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7
 - **Touches:** `src/components/reader/**`, `src/lib/reader/**`, `src/App.svelte`, `src/lib/ui-strings.ts`, `src/styles/**`, `tests/e2e/**`, `tests/unit/**`, `tests/visual/**`, `docs/accessibility.md`, `conductor/tracks/20261221-wcag-22-aa-audit/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 1fad85a
+- **Evidence:** conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-2.md
 
-- [ ] **P2.T1: Semantics, AT, Focus, and Keyboard Remediation** - covers: FR-2, FR-4, FR-6
-  - [ ] **P2.T1.1: Fix all semantics/AT/focus/keyboard findings (landmarks, headings, names/roles/states, live regions/status announcements, titles/lang, focus order/visibility/not-obscured, keyboard shortcuts/traps)**
-- [ ] **P2.T2: Perceptual, Pointer, and Consistency Remediation** - covers: FR-2, FR-5, FR-7, FR-8
-  - [ ] **P2.T2.1: Fix all contrast/non-text contrast, target size/spacing, zoom/text-spacing/reflow, colour-only cue, motion/reduced-motion, audio-control, pointer-alternative, and consistent nav/help/error findings; document N/A criteria rationales**
-- [ ] **P2.T3: Regression Coverage for All Fixes** - covers: FR-3, FR-4, FR-5, FR-6, FR-7
-  - [ ] **P2.T3.1: Add/update automated tests: WCAG 2.2 AA axe zero violations across routes/states in Chromium+WebKit; keyboard/focus; contrast/target sizes; zoom 200%/400%/text spacing/reflow; semantics/AT/live regions; reduced motion/audio controls; refresh visual baselines only for intentional UI changes**
-- [ ] **P2.T4: Phase 2 Verification** - covers: AC-2, AC-3, AC-4, AC-5, AC-6, AC-7
-  - [ ] **P2.T4.1: Run `pnpm verify`, update findings/results in `docs/accessibility.md`, record evidence in `verification/phase-2.md`, and mark phase verified**
+- [x] **P2.T1: Semantics, AT, Focus, and Keyboard Remediation** - covers: FR-2, FR-4, FR-6
+  - [x] **P2.T1.1: Fix all semantics/AT/focus/keyboard findings (landmarks, headings, names/roles/states, live regions/status announcements, titles/lang, focus order/visibility/not-obscured, keyboard shortcuts/traps)**
+- [x] **P2.T2: Perceptual, Pointer, and Consistency Remediation** - covers: FR-2, FR-5, FR-7, FR-8
+  - [x] **P2.T2.1: Fix all contrast/non-text contrast, target size/spacing, zoom/text-spacing/reflow, colour-only cue, motion/reduced-motion, audio-control, pointer-alternative, and consistent nav/help/error findings; document N/A criteria rationales**
+- [x] **P2.T3: Regression Coverage for All Fixes** - covers: FR-3, FR-4, FR-5, FR-6, FR-7
+  - [x] **P2.T3.1: Add/update automated tests: WCAG 2.2 AA axe zero violations across routes/states in Chromium+WebKit; keyboard/focus; contrast/target sizes; zoom 200%/400%/text spacing/reflow; semantics/AT/live regions; reduced motion/audio controls; refresh visual baselines only for intentional UI changes**
+- [x] **P2.T4: Phase 2 Verification** - covers: AC-2, AC-3, AC-4, AC-5, AC-6, AC-7
+  - [x] **P2.T4.1: Run `pnpm verify`, update findings/results in `docs/accessibility.md`, record evidence in `verification/phase-2.md`, and mark phase verified**
 
 ## Phase 3: Conformance Record, Docs Sync, and Full Verification
 
