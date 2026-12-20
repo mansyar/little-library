@@ -14,18 +14,21 @@
 - **Covers:** FR-1, FR-3, FR-8, AC-1
 - **Touches:** `docs/accessibility.md`, `tests/e2e/reader-accessibility.spec.ts`, `tests/e2e/grown-ups.spec.ts`, `tests/e2e/reader-*.spec.ts`, `tests/unit/**`, `docs/reader-shell.md`, `conductor/tracks/20261221-wcag-22-aa-audit/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 1ed54ac
+- **Evidence:** conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-1.md
 
-- [ ] **P1.T1: Audit Inventory, Method, and Criterion Table Skeleton** - covers: FR-1
-  - [ ] **P1.T1.1: Document route/state inventory (library, cover, pages 1–8, end, grown-ups, not-found; normal/calm, narration, hotspot, keyboard, viewports, offline/fallback) and audit methodology**
-  - [ ] **P1.T1.2: Create the WCAG 2.2 A/AA criterion table in `docs/accessibility.md` including the WCAG 2.2 additions and planned/not-applicable rationales**
-- [ ] **P1.T2: Expand Axe Coverage to WCAG 2.2 AA Tags** - covers: FR-3
-  - [ ] **P1.T2.1: Update axe runs across all routes/states in Chromium and WebKit to include WCAG 2.0/2.1/2.2 A/AA tags and record baseline findings**
-- [ ] **P1.T3: Manual/Browser Criterion Checks** - covers: FR-1, FR-4, FR-5, FR-6, FR-7
-  - [ ] **P1.T3.1: Perform and record browser checks for keyboard/focus order/visibility/not-obscured/traps, zoom 200%/400%, text spacing, reflow, contrast/non-text contrast/target sizes, semantics/landmarks/names/roles/live regions, audio controls/reduced motion, consistent nav/help/errors/pointer alternatives**
-  - [ ] **P1.T3.2: Consolidate prioritized findings (with file/state evidence) into `docs/accessibility.md` and update the criterion table results baseline**
-- [ ] **P1.T4: Phase 1 Verification** - covers: AC-1 (partial)
-  - [ ] **P1.T4.1: Run `pnpm verify`, record evidence in `verification/phase-1.md`, and mark phase verified**
+- [x] **P1.T1: Audit Inventory, Method, and Criterion Table Skeleton** - covers: FR-1
+  - [x] **P1.T1.1: Document route/state inventory (library, cover, pages 1–8, end, grown-ups, not-found; normal/calm, narration, hotspot, keyboard, viewports, offline/fallback) and audit methodology**
+  - [x] **P1.T1.2: Create the WCAG 2.2 A/AA criterion table in `docs/accessibility.md` including the WCAG 2.2 additions and planned/not-applicable rationales**
+- [x] **P1.T2: Expand Axe Coverage to WCAG 2.2 AA Tags** - covers: FR-3
+  - [x] **P1.T2.1: Update axe runs across all routes/states in Chromium and WebKit to include WCAG 2.0/2.1/2.2 A/AA tags and record baseline findings**
+- [x] **P1.T3: Manual/Browser Criterion Checks** - covers: FR-1, FR-4, FR-5, FR-6, FR-7
+  - [x] **P1.T3.1: Perform and record browser checks for keyboard/focus order/visibility/not-obscured/traps, zoom 200%/400%, text spacing, reflow, contrast/non-text contrast/target sizes, semantics/landmarks/names/roles/live regions, audio controls/reduced motion, consistent nav/help/errors/pointer alternatives**
+  - [x] **P1.T3.2: Consolidate prioritized findings (with file/state evidence) into `docs/accessibility.md` and update the criterion table results baseline**
+- [x] **P1.T4: Phase 1 Verification** - covers: AC-1 (partial)
+  - [x] **P1.T4.1: Run `pnpm verify`, record evidence in `verification/phase-1.md`, and mark phase verified**
 
 ## Phase 2: Remediation and Regression Tests
 

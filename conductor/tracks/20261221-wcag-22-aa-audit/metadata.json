@@ -14,7 +14,7 @@
     "20261220-painted-book-art-rework"
   ],
   "created_at": "2026-12-21T00:30:00Z",
-  "updated_at": "2026-12-20T15:02:39Z",
+  "updated_at": "2026-12-20T15:08:00Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-wcag-22-aa-audit",
@@ -22,11 +22,11 @@
   "base_sha": "d81420fea6ffbc9fa0f616f1d0c5125ee581cbd5",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 0,
+    "phases_verified": 1,
     "tasks_total": 24,
-    "tasks_done": 0
+    "tasks_done": 10
   },
-  "last_checkpoint": null,
+  "last_checkpoint": "1ed54ac",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
