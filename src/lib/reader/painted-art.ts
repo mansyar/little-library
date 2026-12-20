@@ -1,5 +1,5 @@
 import {
-  PaintedArtManifestSchema,
+  validatePaintedArtManifestInput,
   type PaintedArtManifest,
   type PaintedArtScene,
 } from '../art/painted-art-schema.ts';
@@ -45,11 +45,11 @@ export function buildPaintedArtManifestMap(
         continue;
       }
     }
-    const result = PaintedArtManifestSchema.safeParse(parsed);
-    if (!result.success) {
+    const errors = validatePaintedArtManifestInput(parsed, { requireComplete: true });
+    if (errors.length > 0) {
       continue;
     }
-    const manifest = result.data;
+    const manifest = parsed as PaintedArtManifest;
     if (manifests.has(manifest.storyId)) {
       continue;
     }

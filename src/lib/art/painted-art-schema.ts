@@ -4,10 +4,11 @@ import { z } from 'zod';
  * Painted/hybrid book-art manifest schema. Every painted scene entry is
  * validated fail-closed: a declared scene must reference a WebP derivative and
  * a 1600x1000 PNG master with structured provenance, valid dimensions and (for
- * Story Pages 1-8) a hotspot anchor inside the interactive safe inset. The
- * completeness helper is kept separate so the committed Phase 1 manifest can
- * declare only the painted Story Page 3 slice while Phase 2 populates all 11
- * views without a schema rewrite.
+ * Story Pages 1-8) a hotspot anchor inside the interactive safe inset. Every
+ * scene records its own provenance alongside the manifest-level pipeline
+ * provenance. The completeness helper is kept separate so callers can validate
+ * partial fixtures while committed manifests enable `requireComplete` for all
+ * 11 views without a schema rewrite.
  */
 export const PAINTED_ART_SCHEMA_VERSION = 1 as const;
 export const PAINTED_ART_WIDTH = 1600;
@@ -199,6 +200,7 @@ export const PaintedArtSceneSchema = z
     master: paintedMasterPathSchema,
     hotspot: PaintedArtHotspotSchema.optional(),
     overlay: z.enum(PAINTED_ART_OVERLAY_PRESETS).optional(),
+    provenance: PaintedArtProvenanceSchema,
   })
   .strict();
 export type PaintedArtScene = z.infer<typeof PaintedArtSceneSchema>;
@@ -297,8 +299,8 @@ export function expectedPaintedSceneKeys(storyId: string): readonly string[] {
 
 /**
  * Checks that a schema-valid manifest covers all 11 views and supplies a
- * hotspot anchor for each Story Page 1-8 scene. Phase 2 enables this check for
- * the committed manifest; Phase 1 uses it to prove AC-2 with fixtures.
+ * hotspot anchor for each Story Page 1-8 scene. Committed manifests and the
+ * fail-closed loader enable this check in Phase 2.
  */
 export function validatePaintedArtCompleteness(manifest: PaintedArtManifest): string[] {
   const errors: string[] = [];

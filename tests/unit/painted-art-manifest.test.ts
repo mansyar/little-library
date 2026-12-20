@@ -21,6 +21,12 @@ import {
   HOTSPOT_STAGE_WIDTH,
 } from '../../src/lib/reader/index.ts';
 
+const GENERIC_PROVENANCE = {
+  generator: 'Qwen-Image 2.1 (GGUF, local ComfyUI build-time)',
+  generatedAt: '2026-12-20',
+  source: 'AI-generated for Little Library; no external links',
+};
+
 function makeValidManifest(): {
   schemaVersion: number;
   storyId: string;
@@ -33,13 +39,14 @@ function makeValidManifest(): {
     master: string;
     hotspot?: { placementId: string; label: string; x: number; y: number };
     overlay?: string;
+    provenance: { generator: string; generatedAt: string; source: string };
   }>;
 } {
   return {
     schemaVersion: 1,
     storyId: 'tortoise-and-hare',
     provenance: {
-      generator: 'Antigravity image-generator (Nano Banana Gemini image model)',
+      generator: 'AI build-time pipeline: Antigravity image-generator and Qwen-Image 2.1',
       generatedAt: '2026-12-20',
       source: 'AI-generated for Little Library; no external links',
     },
@@ -57,6 +64,7 @@ function makeValidManifest(): {
           y: 655,
         },
         overlay: 'petals',
+        provenance: { ...GENERIC_PROVENANCE },
       },
     ],
   };
@@ -68,10 +76,11 @@ function makeCompleteManifest() {
     const suffix = sceneKey.replace('tortoise-and-hare-', '');
     const scene: (typeof manifest.scenes)[number] = {
       sceneKey,
-      image: `/art/tortoise-and-hare/${suffix === 'library' ? 'library' : suffix}.webp`,
+      image: `/art/tortoise-and-hare/${suffix}.webp`,
       width: PAINTED_ART_WIDTH,
       height: PAINTED_ART_HEIGHT,
       master: `docs/art/masters/tortoise-and-hare-${suffix}.png`,
+      provenance: { ...GENERIC_PROVENANCE },
     };
     if (suffix.startsWith('page-')) {
       scene.hotspot = {
@@ -87,14 +96,78 @@ function makeCompleteManifest() {
 }
 
 describe('painted art manifest schema', () => {
-  it('accepts the committed manifest and exposes only the painted Story Page 3 scene', () => {
+  it('accepts the committed manifest with all 11 scenes, per-scene provenance and anchors', () => {
     const manifest = getPaintedArtManifest('tortoise-and-hare');
     expect(manifest).not.toBeNull();
     expect(manifest?.schemaVersion).toBe(1);
     expect(manifest?.provenance.generator).toContain('Antigravity image-generator');
+    expect(manifest?.provenance.generator).toContain('Qwen-Image 2.1');
     expect(manifest?.provenance.generatedAt).toBe('2026-12-20');
     expect(manifest?.provenance.source).toContain('AI-generated');
-    expect(manifest?.scenes).toHaveLength(1);
+    expect(manifest?.scenes.map((scene) => scene.sceneKey)).toEqual([
+      'tortoise-and-hare-library',
+      'tortoise-and-hare-cover',
+      'tortoise-and-hare-page-1',
+      'tortoise-and-hare-page-2',
+      'tortoise-and-hare-page-3',
+      'tortoise-and-hare-page-4',
+      'tortoise-and-hare-page-5',
+      'tortoise-and-hare-page-6',
+      'tortoise-and-hare-page-7',
+      'tortoise-and-hare-page-8',
+      'tortoise-and-hare-end',
+    ]);
+    expect(manifest?.scenes).toHaveLength(11);
+
+    const expectedOverlays: Record<string, string> = {
+      library: 'sunbeams',
+      cover: 'butterflies',
+      'page-1': 'butterflies',
+      'page-2': 'sunbeams',
+      'page-3': 'petals',
+      'page-4': 'sunbeams',
+      'page-5': 'butterflies',
+      'page-6': 'sunbeams',
+      'page-7': 'petals',
+      'page-8': 'butterflies',
+      end: 'sunbeams',
+    };
+    const expectedAnchors: Record<string, { placementId: string; x: number; y: number }> = {
+      'page-1': { placementId: 'butterfly-on-wildflower', x: 1320, y: 615 },
+      'page-2': { placementId: 'bluebird-on-signpost', x: 1450, y: 265 },
+      'page-3': { placementId: 'daisy-patch', x: 1240, y: 655 },
+      'page-4': { placementId: 'oak-leaves-above-hare', x: 780, y: 160 },
+      'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
+      'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
+      'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
+      'page-8': { placementId: 'shared-clover', x: 950, y: 745 },
+    };
+    for (const scene of manifest?.scenes ?? []) {
+      const suffix = scene.sceneKey.replace('tortoise-and-hare-', '');
+      expect(scene.image).toBe(`/art/tortoise-and-hare/${suffix}.webp`);
+      expect(scene.master).toBe(`docs/art/masters/tortoise-and-hare-${suffix}.png`);
+      expect(scene.overlay).toBe(expectedOverlays[suffix]);
+      expect(scene.provenance.generatedAt).toBe('2026-12-20');
+      expect(scene.provenance.source).not.toMatch(/https?:\/\//);
+      expect(scene.provenance.generator).toBe(
+        suffix === 'page-3' || suffix === 'page-7'
+          ? 'Antigravity image-generator (Nano Banana Gemini image model)'
+          : 'Qwen-Image 2.1 (GGUF, local ComfyUI build-time)',
+      );
+      const anchor = expectedAnchors[suffix];
+      const actualHotspot =
+        scene.hotspot === undefined
+          ? null
+          : {
+              placementId: scene.hotspot.placementId,
+              x: scene.hotspot.x,
+              y: scene.hotspot.y,
+            };
+      expect(actualHotspot).toEqual(
+        anchor === undefined ? null : { placementId: anchor.placementId, x: anchor.x, y: anchor.y },
+      );
+    }
+    expect(validatePaintedArtManifestInput(manifest, { requireComplete: true })).toEqual([]);
 
     const page3 = getPaintedArtScene('tortoise-and-hare', 'tortoise-and-hare-page-3');
     expect(page3).not.toBeNull();
@@ -113,8 +186,10 @@ describe('painted art manifest schema', () => {
       },
     });
     expect(getPaintedArtSceneForPage('tortoise-and-hare', 'page-3')).toEqual(page3);
-    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'page-1')).toBeNull();
-    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'cover')).toBeNull();
+    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'page-1')).not.toBeNull();
+    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'cover')).not.toBeNull();
+    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'library')).not.toBeNull();
+    expect(getPaintedArtSceneForPage('tortoise-and-hare', 'end')).not.toBeNull();
     expect(getPaintedArtScene('unknown-story', 'tortoise-and-hare-page-3')).toBeNull();
     expect(getPaintedArtScene('', 'tortoise-and-hare-page-3')).toBeNull();
     expect(PAINTED_ART_MANIFESTS.size).toBeGreaterThanOrEqual(1);
@@ -162,6 +237,17 @@ describe('painted art manifest schema', () => {
     const blankSource = makeValidManifest();
     blankSource.provenance.source = '   ';
     expect(validatePaintedArtManifestInput(blankSource).join('\n')).toContain('must not be blank');
+
+    const noSceneProvenance = makeValidManifest();
+    delete (noSceneProvenance.scenes[0] as Partial<(typeof noSceneProvenance.scenes)[number]>)
+      .provenance;
+    expect(validatePaintedArtManifestInput(noSceneProvenance).join('\n')).toContain('provenance');
+
+    const badSceneDate = makeValidManifest();
+    badSceneDate.scenes[0]!.provenance.generatedAt = '2026-02-31';
+    expect(validatePaintedArtManifestInput(badSceneDate).join('\n')).toContain(
+      'must be a valid calendar date',
+    );
   });
 
   it('rejects wrong scene dimensions and unsupported overlay presets', () => {
@@ -281,22 +367,24 @@ describe('painted art manifest schema', () => {
 });
 
 describe('painted art fail-closed loader', () => {
-  it('excludes malformed JSON and schema-invalid modules without throwing', () => {
-    const invalid = makeValidManifest();
+  it('excludes malformed JSON, schema-invalid and incomplete modules without throwing', () => {
+    const invalid = makeCompleteManifest();
     invalid.scenes[0]!.width = 1024;
+    const incomplete = makeValidManifest();
     const manifests = buildPaintedArtManifestMap({
       '../../../stories/broken/art.json': '{ not-json',
       '../../../stories/invalid/art.json': JSON.stringify(invalid),
-      '../../../stories/tortoise-and-hare/art.json': JSON.stringify(makeValidManifest()),
+      '../../../stories/incomplete/art.json': JSON.stringify(incomplete),
+      '../../../stories/tortoise-and-hare/art.json': JSON.stringify(makeCompleteManifest()),
     });
     expect([...manifests.keys()]).toEqual(['tortoise-and-hare']);
-    expect(manifests.get('tortoise-and-hare')?.scenes).toHaveLength(1);
+    expect(manifests.get('tortoise-and-hare')?.scenes).toHaveLength(11);
   });
 
   it('keeps the first valid manifest in sorted source-path order for duplicate story ids', () => {
-    const first = makeValidManifest();
+    const first = makeCompleteManifest();
     first.scenes[0]!.overlay = 'sunbeams';
-    const second = makeValidManifest();
+    const second = makeCompleteManifest();
     second.scenes[0]!.overlay = 'butterflies';
     const manifests = buildPaintedArtManifestMap({
       '../../../stories/z-copy/art.json': JSON.stringify(second),
@@ -307,7 +395,7 @@ describe('painted art fail-closed loader', () => {
     expect(manifests.get('tortoise-and-hare')?.scenes[0]?.overlay).toBe('sunbeams');
   });
 
-  it('derives the painted Page 3 hotspot anchor from manifest stage coordinates', () => {
+  it('derives painted hotspot anchors for every Story Page from manifest stage coordinates', () => {
     const anchor = getPaintedHotspotAnchor('tortoise-and-hare', 'page-3');
     expect(anchor).not.toBeNull();
     if (anchor === null) return;
@@ -327,8 +415,27 @@ describe('painted art fail-closed loader', () => {
     expect(anchor.preset.calm.kind).toBe('static');
     expect(anchor.preset.cueClassName).toBe(getHotspotPreset('page-3')?.cueClassName);
 
-    expect(getPaintedHotspotAnchor('tortoise-and-hare', 'page-1')).toBeNull();
+    const expectedAnchors: Record<string, { placementId: string; x: number; y: number }> = {
+      'page-1': { placementId: 'butterfly-on-wildflower', x: 1320, y: 615 },
+      'page-2': { placementId: 'bluebird-on-signpost', x: 1450, y: 265 },
+      'page-4': { placementId: 'oak-leaves-above-hare', x: 780, y: 160 },
+      'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
+      'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
+      'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
+      'page-8': { placementId: 'shared-clover', x: 950, y: 745 },
+    };
+    for (const [pageId, expected] of Object.entries(expectedAnchors)) {
+      const pageAnchor = getPaintedHotspotAnchor('tortoise-and-hare', pageId);
+      expect(pageAnchor).not.toBeNull();
+      expect(pageAnchor?.placementId).toBe(expected.placementId);
+      expect(pageAnchor?.position).toEqual({ x: expected.x, y: expected.y });
+      expect(pageAnchor?.selector).toBe(`[data-painted-stage="tortoise-and-hare-${pageId}"]`);
+      expect(pageAnchor?.preset.position).toEqual({ x: expected.x, y: expected.y });
+    }
+
     expect(getPaintedHotspotAnchor('tortoise-and-hare', 'cover')).toBeNull();
+    expect(getPaintedHotspotAnchor('tortoise-and-hare', 'library')).toBeNull();
+    expect(getPaintedHotspotAnchor('tortoise-and-hare', 'end')).toBeNull();
     expect(getPaintedHotspotAnchor('unknown-story', 'page-3')).toBeNull();
   });
 });

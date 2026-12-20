@@ -6,6 +6,7 @@
     UNAVAILABLE_NARRATION_CONTROLS,
     createCoverRoute,
     deriveEndPageCopy,
+    getPaintedArtSceneForPage,
     getProductionStageScene,
     hrefForGrownUps,
     hrefForRoute,
@@ -13,6 +14,7 @@
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
+  import PaintedStage from './PaintedStage.svelte';
   import ProductionStoryStage from './ProductionStoryStage.svelte';
   import { productionStageMotion } from './production-stage-motion.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
@@ -37,7 +39,10 @@
     narration = UNAVAILABLE_NARRATION_CONTROLS,
   }: EndViewProps = $props();
 
-  const productionScene = $derived(getProductionStageScene(story.id, endPage.id));
+  const paintedScene = $derived(getPaintedArtSceneForPage(story.id, endPage.id));
+  const productionScene = $derived(
+    paintedScene === null ? getProductionStageScene(story.id, endPage.id) : null,
+  );
   const copy = $derived(deriveEndPageCopy(endPage));
   const readAgainHref = $derived(hrefForRoute(createCoverRoute(story.id)));
 </script>
@@ -49,7 +54,9 @@
     use:stageParallax={{ calm }}
     use:productionStageMotion={{ scene: productionScene, calm }}
   >
-    {#if productionScene !== null}
+    {#if paintedScene !== null}
+      <PaintedStage scene={paintedScene} {calm} />
+    {:else if productionScene !== null}
       <ProductionStoryStage storyId={story.id} pageId={endPage.id} />
     {:else}
       <ReaderStage variant="end" />

@@ -89,7 +89,7 @@ describe('LibraryView shelf rendering', () => {
     expect(body).not.toContain('library-card');
   });
 
-  it('renders one card per story with production cover art on the produced story', () => {
+  it('renders painted library art and the painted cover card with a fallback for stories without painted art', () => {
     const [first] = LIBRARY_STORIES;
     expect(first).toBeDefined();
     if (!first) return;
@@ -106,11 +106,13 @@ describe('LibraryView shelf rendering', () => {
     expect(body.match(/class="library-card[\s"]/g) ?? []).toHaveLength(2);
     expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
     expect(body).not.toContain('id="cover-daisy"');
-    // Production path: library backdrop stage and the first story's cover use
-    // inline production scenes; the unknown second story keeps placeholder art.
-    expect(body).toContain('data-production-scene="tortoise-and-hare-library"');
-    expect(body).toContain('data-production-cover="tortoise-and-hare-cover"');
-    expect(body).toContain('library-card__production-cover');
+    expect(body).toContain('data-painted-stage="tortoise-and-hare-library"');
+    expect(body).toContain('data-painted-stage="tortoise-and-hare-cover"');
+    expect(body).toContain('src="/art/tortoise-and-hare/library.webp"');
+    expect(body).toContain('src="/art/tortoise-and-hare/cover.webp"');
+    expect(body).not.toContain('production-scene-art');
     expect(body).not.toContain('library-nook__');
+    // The second story has no painted manifest, so its card keeps the token fallback cover.
+    expect(body).toContain('book-cover-art');
   });
 });

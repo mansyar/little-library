@@ -69,6 +69,7 @@ interface FixtureScene {
   readonly height: number;
   readonly master: string;
   readonly hotspot?: { placementId: string; label: string; x: number; y: number };
+  readonly provenance?: { generator: string; generatedAt: string; source: string };
 }
 
 interface FixtureManifestScene {
@@ -79,6 +80,7 @@ interface FixtureManifestScene {
   master: string;
   hotspot?: { placementId: string; label: string; x: number; y: number };
   overlay?: string;
+  provenance: { generator: string; generatedAt: string; source: string };
 }
 
 interface FixtureManifest {
@@ -88,6 +90,12 @@ interface FixtureManifest {
   scenes: FixtureManifestScene[];
 }
 
+const SCENE_PROVENANCE = {
+  generator: 'Qwen-Image 2.1 (GGUF, local ComfyUI build-time)',
+  generatedAt: '2026-12-20',
+  source: 'AI-generated for Little Library; no external links',
+};
+
 function sceneForSuffix(suffix: string): FixtureScene {
   return {
     sceneKey: `tortoise-and-hare-${suffix}`,
@@ -95,6 +103,7 @@ function sceneForSuffix(suffix: string): FixtureScene {
     width: PAINTED_ART_WIDTH,
     height: PAINTED_ART_HEIGHT,
     master: `docs/art/masters/tortoise-and-hare-${suffix}.png`,
+    provenance: { ...SCENE_PROVENANCE },
     ...(suffix.startsWith('page-')
       ? {
           hotspot: {
@@ -113,7 +122,7 @@ function makeManifest(scenes: readonly FixtureScene[]): FixtureManifest {
     schemaVersion: 1,
     storyId: 'tortoise-and-hare',
     provenance: {
-      generator: 'Antigravity image-generator (Nano Banana Gemini image model)',
+      generator: 'AI build-time pipeline: Antigravity image-generator and Qwen-Image 2.1',
       generatedAt: '2026-12-20',
       source: 'AI-generated for Little Library; no external links',
     },
@@ -124,6 +133,7 @@ function makeManifest(scenes: readonly FixtureScene[]): FixtureManifest {
         width: scene.width,
         height: scene.height,
         master: scene.master,
+        provenance: { ...(scene.provenance ?? SCENE_PROVENANCE) },
       };
       if (scene.hotspot !== undefined) {
         entry.hotspot = { ...scene.hotspot };
@@ -347,13 +357,22 @@ describe('painted art optimizer', () => {
 });
 
 describe('painted art asset validator', () => {
-  it('passes a valid fixture and accepts the Phase 1 partial manifest', () => {
-    const root = createSyntheticFixture();
-    expect(paintedArtCheck.run(root)).toEqual([]);
-    expect(validatePaintedArtManifestAssets(root)).toEqual([]);
-    expect(validatePaintedArtManifestAssets(root, { requireComplete: true }).join('\n')).toContain(
+  it('passes a complete 11-scene fixture and keeps base validation permissive for partial fixtures', () => {
+    const suffixes = expectedPaintedSceneKeys('tortoise-and-hare').map((key) =>
+      key.replace('tortoise-and-hare-', ''),
+    );
+    const completeRoot = createSyntheticFixture(suffixes.map((suffix) => sceneForSuffix(suffix)));
+    expect(paintedArtCheck.run(completeRoot)).toEqual([]);
+    expect(validatePaintedArtManifestAssets(completeRoot, { requireComplete: true })).toEqual([]);
+
+    const partialRoot = createSyntheticFixture();
+    expect(validatePaintedArtManifestAssets(partialRoot)).toEqual([]);
+    expect(paintedArtCheck.run(partialRoot).join('\n')).toContain(
       'missing required scene "tortoise-and-hare-library"',
     );
+    expect(
+      validatePaintedArtManifestAssets(partialRoot, { requireComplete: true }).join('\n'),
+    ).toContain('missing required scene "tortoise-and-hare-library"');
   });
 
   it('reports missing manifests, invalid JSON and schema-invalid manifests', () => {
@@ -482,6 +501,16 @@ describe('painted art asset validator', () => {
     expect(validatePaintedArtManifestAssets(badDateRoot).join('\n')).toContain(
       'must be a valid calendar date',
     );
+
+    const sceneLinkRoot = createSyntheticFixture();
+    const sceneLink = makeManifest([sceneForSuffix('page-3')]);
+    const sceneLinkScene = sceneLink.scenes[0];
+    if (sceneLinkScene === undefined) throw new Error('Fixture scene missing');
+    sceneLinkScene.provenance.generator = 'See https://example.com/art';
+    writeRootFile(sceneLinkRoot, MANIFEST_PATH, JSON.stringify(sceneLink));
+    expect(validatePaintedArtManifestAssets(sceneLinkRoot)).toContain(
+      'painted art scene "tortoise-and-hare-page-3" (stories/tortoise-and-hare/art.json): provenance must not contain external links',
+    );
   });
 
   it('reports missing required scenes and missing Story Page 1-8 anchors when complete validation is on', () => {
@@ -502,6 +531,7 @@ describe('painted art asset validator', () => {
           height: scene.height,
           image: scene.image,
           master: scene.master,
+          provenance: scene.provenance,
           sceneKey: scene.sceneKey,
           width: scene.width,
         };

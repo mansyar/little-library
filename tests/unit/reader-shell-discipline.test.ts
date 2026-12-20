@@ -132,17 +132,23 @@ describe('reader art and token discipline', () => {
     }
     const library = componentSources.find((source) => source.path.endsWith('/LibraryView.svelte'));
     expect(library?.content ?? '').toContain('getProductionStageScene');
+    expect(library?.content ?? '').toContain('getPaintedArtSceneForPage');
+    expect(library?.content ?? '').toContain('<PaintedStage');
     expect(library?.content ?? '').toContain('<ProductionStoryStage');
     expect(library?.content ?? '').toContain('<LibraryNook />');
     expect(library?.content ?? '').toContain('<BookCoverArt />');
 
     const cover = componentSources.find((source) => source.path.endsWith('/CoverView.svelte'));
     expect(cover?.content ?? '').toContain('getProductionStageScene');
+    expect(cover?.content ?? '').toContain('getPaintedArtSceneForPage');
+    expect(cover?.content ?? '').toContain('<PaintedStage');
     expect(cover?.content ?? '').toContain('<ProductionStoryStage');
     expect(cover?.content ?? '').toContain('<ReaderStage variant="cover" />');
 
     const end = componentSources.find((source) => source.path.endsWith('/EndView.svelte'));
     expect(end?.content ?? '').toContain('getProductionStageScene');
+    expect(end?.content ?? '').toContain('getPaintedArtSceneForPage');
+    expect(end?.content ?? '').toContain('<PaintedStage');
     expect(end?.content ?? '').toContain('<ProductionStoryStage');
     expect(end?.content ?? '').toContain('<ReaderStage variant="end" />');
 

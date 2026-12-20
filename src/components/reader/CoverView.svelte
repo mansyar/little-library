@@ -9,6 +9,7 @@
     UNAVAILABLE_NARRATION_CONTROLS,
     createStoryRoute,
     getCoverPage,
+    getPaintedArtSceneForPage,
     getProductionStageScene,
     hrefForGrownUps,
     hrefForRoute,
@@ -16,6 +17,7 @@
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
+  import PaintedStage from './PaintedStage.svelte';
   import ProductionStoryStage from './ProductionStoryStage.svelte';
   import { productionStageMotion } from './production-stage-motion.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
@@ -43,7 +45,11 @@
   }: CoverViewProps = $props();
 
   const cover = $derived(getCoverPage(story.manifest));
-  const productionScene = $derived(getProductionStageScene(story.id, cover?.id ?? 'cover'));
+  const coverPageId = $derived(cover?.id ?? 'cover');
+  const paintedScene = $derived(getPaintedArtSceneForPage(story.id, coverPageId));
+  const productionScene = $derived(
+    paintedScene === null ? getProductionStageScene(story.id, coverPageId) : null,
+  );
   const title = $derived(cover?.title ?? story.title);
   const tagline = $derived(cover?.tagline ?? story.manifest.subtitle ?? '');
   const credit = $derived(cover?.credit ?? story.manifest.credit);
@@ -56,8 +62,10 @@
     use:stageParallax={{ calm }}
     use:productionStageMotion={{ scene: productionScene, calm }}
   >
-    {#if productionScene !== null}
-      <ProductionStoryStage storyId={story.id} pageId={cover?.id ?? 'cover'} />
+    {#if paintedScene !== null}
+      <PaintedStage scene={paintedScene} {calm} />
+    {:else if productionScene !== null}
+      <ProductionStoryStage storyId={story.id} pageId={coverPageId} />
     {:else}
       <ReaderStage variant="cover" />
     {/if}

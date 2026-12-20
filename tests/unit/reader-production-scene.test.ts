@@ -15,6 +15,7 @@ import {
   deriveProductionRigResponse,
   findStoryNarration,
   getPageSentences,
+  getPaintedArtScene,
   getProductionHotspotAnchor,
   getProductionHotspotPreset,
   getProductionStageScene,
@@ -508,7 +509,7 @@ describe('production Story Page 3 reader rendering', () => {
     expect(body).not.toContain('disabled');
   });
 
-  it('renders production stages with anchored hotspots on every other story page', () => {
+  it('renders painted stages with anchored hotspots on every Story Page', () => {
     const [story] = LIBRARY_STORIES;
     if (story === undefined) return;
     for (const pageNumber of [1, 2, 4, 5, 6, 7, 8] as const) {
@@ -516,21 +517,22 @@ describe('production Story Page 3 reader rendering', () => {
       expect(page).toBeDefined();
       if (page === undefined) continue;
       const sceneKey = `tortoise-and-hare-page-${pageNumber}`;
-      const composed = getProductionScene(sceneKey);
-      expect(composed?.hotspot).toBeDefined();
+      const paintedScene = getPaintedArtScene('tortoise-and-hare', sceneKey);
+      expect(paintedScene?.hotspot).toBeDefined();
       const body = renderView(StoryPageView, {
         props: { page, pageNumber, story },
       }).body;
       expect(body).toContain('story-view--production');
-      expect(body).toContain('data-production-stage="true"');
-      expect(body).toContain('class="production-scene"');
-      expect(body).toContain(`data-production-scene="${sceneKey}"`);
-      expect(body).toContain('class="production-scene-art"');
+      expect(body).toContain('data-painted-stage="true"');
+      expect(body).toContain('data-production-stage="false"');
+      expect(body).toContain(`data-painted-stage="${sceneKey}"`);
+      expect(body).toContain(`src="/art/tortoise-and-hare/page-${pageNumber}.webp"`);
+      expect(body).not.toContain('class="production-scene-art"');
       expect(body).not.toContain('reader-stage-art');
-      expect(body).toContain('data-layer="sky" data-parallax="sky"');
-      expect(body).toContain('data-ambient-drift');
       expect(body).toContain('data-hotspot-production="true"');
-      expect(body).toContain(`data-hotspot-anchor="${composed?.hotspot?.placementId ?? ''}"`);
+      expect(body).toContain(
+        `data-hotspot-anchor="${paintedScene?.hotspot?.placementId ?? 'missing'}"`,
+      );
       expect(body).toContain(`aria-label="${page.tapMoment.accessibleLabel}"`);
       expect(body).toContain('class="reader-body story-read-aloud"');
       expect(textContent(body)).toContain(page.readAloud);

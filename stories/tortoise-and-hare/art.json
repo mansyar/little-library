@@ -2,24 +2,201 @@
   "schemaVersion": 1,
   "storyId": "tortoise-and-hare",
   "provenance": {
-    "generator": "Antigravity image-generator (Nano Banana Gemini image model)",
+    "generator": "AI build-time pipeline: Antigravity image-generator (Nano Banana Gemini image model) for the approved Story Page 3 and Story Page 7 spike anchors; Qwen-Image 2.1 (GGUF, local ComfyUI build-time) for the recomposed cover and remaining views",
     "generatedAt": "2026-12-20",
-    "source": "AI-generated for Little Library; no external links"
+    "source": "AI-generated for Little Library; no runtime AI calls and no external links"
   },
   "scenes": [
+    {
+      "sceneKey": "tortoise-and-hare-library",
+      "image": "/art/tortoise-and-hare/library.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-library.png",
+      "overlay": "sunbeams",
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-cover",
+      "image": "/art/tortoise-and-hare/cover.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-cover.png",
+      "overlay": "butterflies",
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library without a style reference to preserve a clean left safe zone; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-1",
+      "image": "/art/tortoise-and-hare/page-1.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-1.png",
+      "overlay": "butterflies",
+      "hotspot": {
+        "placementId": "butterfly-on-wildflower",
+        "label": "Butterfly on the wildflower",
+        "x": 1320,
+        "y": 615
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-2",
+      "image": "/art/tortoise-and-hare/page-2.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-2.png",
+      "overlay": "sunbeams",
+      "hotspot": {
+        "placementId": "bluebird-on-signpost",
+        "label": "Bluebird on the signpost",
+        "x": 1450,
+        "y": 265
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
     {
       "sceneKey": "tortoise-and-hare-page-3",
       "image": "/art/tortoise-and-hare/page-3.webp",
       "width": 1600,
       "height": 1000,
       "master": "docs/art/masters/tortoise-and-hare-page-3.png",
+      "overlay": "petals",
       "hotspot": {
         "placementId": "daisy-patch",
         "label": "Three-daisy patch",
         "x": 1240,
         "y": 655
       },
-      "overlay": "petals"
+      "provenance": {
+        "generator": "Antigravity image-generator (Nano Banana Gemini image model)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library as an approved spike anchor; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-4",
+      "image": "/art/tortoise-and-hare/page-4.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-4.png",
+      "overlay": "sunbeams",
+      "hotspot": {
+        "placementId": "oak-leaves-above-hare",
+        "label": "Oak leaves above Hare",
+        "x": 780,
+        "y": 160
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-5",
+      "image": "/art/tortoise-and-hare/page-5.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-5.png",
+      "overlay": "butterflies",
+      "hotspot": {
+        "placementId": "snail-on-leaf",
+        "label": "Little snail on the leaf",
+        "x": 1300,
+        "y": 850
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-6",
+      "image": "/art/tortoise-and-hare/page-6.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-6.png",
+      "overlay": "sunbeams",
+      "hotspot": {
+        "placementId": "bell-flower",
+        "label": "Bell flower by the finish line",
+        "x": 1400,
+        "y": 765
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-7",
+      "image": "/art/tortoise-and-hare/page-7.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-7.png",
+      "overlay": "petals",
+      "hotspot": {
+        "placementId": "daisy-basket",
+        "label": "Daisy basket at the finish line",
+        "x": 375,
+        "y": 840
+      },
+      "provenance": {
+        "generator": "Antigravity image-generator (Nano Banana Gemini image model)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library as an approved spike anchor; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-page-8",
+      "image": "/art/tortoise-and-hare/page-8.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-page-8.png",
+      "overlay": "butterflies",
+      "hotspot": {
+        "placementId": "shared-clover",
+        "label": "Four-leaf clover in the grass",
+        "x": 950,
+        "y": 745
+      },
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
+    },
+    {
+      "sceneKey": "tortoise-and-hare-end",
+      "image": "/art/tortoise-and-hare/end.webp",
+      "width": 1600,
+      "height": 1000,
+      "master": "docs/art/masters/tortoise-and-hare-end.png",
+      "overlay": "sunbeams",
+      "provenance": {
+        "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",
+        "generatedAt": "2026-12-20",
+        "source": "AI-generated for Little Library using the approved Story Page 3 painting as visual style reference; no external links"
+      }
     }
   ]
 }

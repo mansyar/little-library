@@ -46,6 +46,12 @@ async function expectProductionScene(page: Page, sceneKey: string): Promise<void
   }
 }
 
+async function expectPaintedCover(page: Page): Promise<void> {
+  await expect(page.locator('[data-painted-stage="tortoise-and-hare-cover"]')).toHaveCount(1);
+  await expect(page.locator('.production-scene-art')).toHaveCount(0);
+  await expect(page.locator('.reader-stage-art')).toHaveCount(0);
+}
+
 async function expectProductionPageThree(page: Page): Promise<void> {
   await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
   await expectProductionScene(page, 'tortoise-and-hare-page-3');
@@ -205,7 +211,7 @@ test.describe('Little Library reader-shell visual baselines - normal motion', ()
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect(page.getByRole('heading', { level: 1, name: coverTitle })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Start story' })).toBeVisible();
-    await expectProductionScene(page, 'tortoise-and-hare-cover');
+    await expectPaintedCover(page);
     await captureReaderScreen(page, 'cover.png');
   });
 
@@ -342,7 +348,7 @@ test.describe('Little Library reader-shell visual baselines - calm mode', () => 
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(page.getByRole('heading', { level: 1, name: coverTitle })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Start story' })).toBeVisible();
-    await expectProductionScene(page, 'tortoise-and-hare-cover');
+    await expectPaintedCover(page);
     await captureReaderScreen(page, 'cover-calm.png');
   });
 

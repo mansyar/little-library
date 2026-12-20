@@ -68,35 +68,54 @@ function makeWebp(width: number, height: number): Buffer {
   return buffer;
 }
 
+const FIXTURE_SCENE_SUFFIXES = [
+  'library',
+  'cover',
+  'page-1',
+  'page-2',
+  'page-3',
+  'page-4',
+  'page-5',
+  'page-6',
+  'page-7',
+  'page-8',
+  'end',
+] as const;
+const FIXTURE_SCENE_PROVENANCE = {
+  generator: 'Qwen-Image 2.1 (GGUF, local ComfyUI build-time)',
+  generatedAt: '2026-12-20',
+  source: 'AI-generated for Little Library; no external links',
+};
 const FIXTURE_PAINTED_MANIFEST = {
   schemaVersion: 1,
   storyId: 'tortoise-and-hare',
   provenance: {
-    generator: 'Antigravity image-generator (Nano Banana Gemini image model)',
+    generator: 'AI build-time pipeline: Antigravity image-generator and Qwen-Image 2.1',
     generatedAt: '2026-12-20',
     source: 'AI-generated for Little Library; no external links',
   },
-  scenes: [
-    {
-      sceneKey: 'tortoise-and-hare-page-3',
-      image: '/art/tortoise-and-hare/page-3.webp',
-      width: 1600,
-      height: 1000,
-      master: 'docs/art/masters/tortoise-and-hare-page-3.png',
-      hotspot: {
-        placementId: 'daisy-patch',
-        label: 'Three-daisy patch',
-        x: 1240,
-        y: 655,
-      },
-      overlay: 'petals',
-    },
-  ],
+  scenes: FIXTURE_SCENE_SUFFIXES.map((suffix, index) => ({
+    sceneKey: `tortoise-and-hare-${suffix}`,
+    image: `/art/tortoise-and-hare/${suffix}.webp`,
+    width: 1600,
+    height: 1000,
+    master: `docs/art/masters/tortoise-and-hare-${suffix}.png`,
+    ...(suffix.startsWith('page-')
+      ? {
+          hotspot: {
+            placementId: `hotspot-${suffix}`,
+            label: `Hotspot for ${suffix}`,
+            x: 400 + index * 40,
+            y: 300 + index * 20,
+          },
+        }
+      : {}),
+    overlay: 'sunbeams',
+    provenance: { ...FIXTURE_SCENE_PROVENANCE },
+  })),
 };
 
 const FIXTURE_PAINTED_MANIFEST_PATH = 'stories/tortoise-and-hare/art.json';
-const FIXTURE_PAINTED_MASTER_PATH = 'docs/art/masters/tortoise-and-hare-page-3.png';
-const FIXTURE_PAINTED_WEBP_PATH = 'public/art/tortoise-and-hare/page-3.webp';
 
 const REPO_ART_TOKENS_CSS = readFileSync(join(process.cwd(), ART_TOKENS_PATH), 'utf8');
 
@@ -211,8 +230,10 @@ function createValidFixture(): string {
     FIXTURE_PAINTED_MANIFEST_PATH,
     `${JSON.stringify(FIXTURE_PAINTED_MANIFEST, null, 2)}\n`,
   );
-  writeFixtureFile(root, FIXTURE_PAINTED_MASTER_PATH, makePng(1600, 1000));
-  writeFixtureFile(root, FIXTURE_PAINTED_WEBP_PATH, makeWebp(1600, 1000));
+  for (const scene of FIXTURE_PAINTED_MANIFEST.scenes) {
+    writeFixtureFile(root, scene.master, makePng(1600, 1000));
+    writeFixtureFile(root, `public${scene.image}`, makeWebp(1600, 1000));
+  }
 
   for (const plate of REQUIRED_PLATES) {
     writeFixtureFile(root, `${ART_REFERENCE_DIR}/${plate.file}`, FIXTURE_PLATE_SVG);

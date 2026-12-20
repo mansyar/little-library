@@ -597,7 +597,7 @@ describe('painted stage component and CSS contracts', () => {
     expect(calmBody).toContain('data-painted-calm="true"');
   });
 
-  it('renders the painted Page 3 stage and painted hotspot anchor while other pages keep legacy art', () => {
+  it('renders the painted stage on every story page and keeps fallback art for unknown stories', () => {
     const [story] = LIBRARY_STORIES;
     expect(story).toBeDefined();
     if (story === undefined) return;
@@ -632,12 +632,24 @@ describe('painted stage component and CSS contracts', () => {
     const page4Body = renderView(StoryPageView, {
       props: { page: page4, pageNumber: 4, story },
     }).body;
-    expect(page4Body).toContain('data-painted-stage="false"');
+    expect(page4Body).toContain('data-painted-stage="true"');
+    expect(page4Body).toContain('data-painted-stage="tortoise-and-hare-page-4"');
+    expect(page4Body).toContain('src="/art/tortoise-and-hare/page-4.webp"');
+    expect(page4Body).toContain('data-painted-overlay="sunbeams"');
     expect(page4Body).toContain('data-production-stage="false"');
-    expect(page4Body).toContain('reader-stage-art');
-    expect(page4Body).not.toContain('class="painted-stage"');
-    expect(page4Body).not.toContain('data-painted-overlay');
-    expect(page4Body).not.toContain('data-painted-fallback');
+    expect(page4Body).not.toContain('class="production-scene-art"');
+    expect(page4Body).not.toContain('reader-stage-art');
+    expect(page4Body).toContain('data-hotspot-anchor="oak-leaves-above-hare"');
+
+    const fallbackBody = renderView(StoryPageView, {
+      props: { page: page4, pageNumber: 4, story: { ...story, id: 'unknown-story' } },
+    }).body;
+    expect(fallbackBody).toContain('data-painted-stage="false"');
+    expect(fallbackBody).toContain('data-production-stage="false"');
+    expect(fallbackBody).toContain('reader-stage-art');
+    expect(fallbackBody).not.toContain('class="painted-stage"');
+    expect(fallbackBody).not.toContain('data-painted-overlay');
+    expect(fallbackBody).not.toContain('data-painted-fallback');
   });
 
   it('keeps full-bleed cover mapping, fallback and calm/reduced-motion CSS contracts token-driven', () => {

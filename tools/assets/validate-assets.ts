@@ -523,6 +523,10 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function hasExternalLink(value: string): boolean {
+  return /\b(?:https?:\/\/|www\.)/i.test(value);
+}
+
 function normalizeTokenValue(value: string): string {
   return value.trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -1925,7 +1929,7 @@ export function validatePaintedArtManifestAssets(
     const manifest = parsed as PaintedArtManifest;
     if (
       [manifest.provenance.generator, manifest.provenance.source].some((value) =>
-        /\b(?:https?:\/\/|www\.)/i.test(value),
+        hasExternalLink(value),
       )
     ) {
       errors.push(
@@ -1936,6 +1940,13 @@ export function validatePaintedArtManifestAssets(
     let totalBytes = 0;
     for (const scene of manifest.scenes) {
       const prefix = `painted art scene "${scene.sceneKey}" (${relativePath})`;
+      if (
+        [scene.provenance.generator, scene.provenance.source].some((value) =>
+          hasExternalLink(value),
+        )
+      ) {
+        errors.push(`${prefix}: provenance must not contain external links`);
+      }
 
       const master = readBinary(join(root, ...scene.master.split('/')));
       if (master === undefined) {
@@ -1989,7 +2000,7 @@ export function validatePaintedArtManifestAssets(
 export const paintedArtCheck: AssetCheck = {
   name: 'painted-art',
   run(root) {
-    return validatePaintedArtManifestAssets(root);
+    return validatePaintedArtManifestAssets(root, { requireComplete: true });
   },
 };
 
