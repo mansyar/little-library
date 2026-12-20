@@ -278,7 +278,7 @@ Prefer an auditable Git revert for the long-term fix:
 2. Workers Builds builds with `pnpm build` and deploys `main` with `pnpm exec wrangler deploy`.
 3. Re-run the production verification checklist.
 
-Rolling back a Worker version does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a Worker rollback or a fixed deploy with an updated precache manifest delivers the recovery on the next launch/page turn.
+Rolling back a Worker version does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a Worker rollback or a fixed deploy with an updated precache manifest delivers the recovery via the waiting-worker Refresh notice (or on next launch after existing tabs close).
 
 ## Post-merge production verification checklist
 

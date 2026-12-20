@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -20,15 +20,43 @@ const refreshButton = (page: Page) =>
 const dismissButton = (page: Page) =>
   page.getByRole('button', { name: UI_STRINGS.updateNotice.dismiss, exact: true });
 
+const DIST_DIR = join(process.cwd(), 'dist');
+const STALE_WORKER_AGE_MS = 10 * 60 * 1000;
+
+function sweepStaleWorkers(): void {
+  if (!existsSync(DIST_DIR)) {
+    return;
+  }
+  const cutoff = Date.now() - STALE_WORKER_AGE_MS;
+  for (const entry of readdirSync(DIST_DIR)) {
+    if (!entry.startsWith('__e2e-sw-update-') || !entry.endsWith('.js')) {
+      continue;
+    }
+    const file = join(DIST_DIR, entry);
+    try {
+      if (statSync(file).mtimeMs < cutoff) {
+        unlinkSync(file);
+      }
+    } catch {
+      // Another test or browser may still hold the file.
+    }
+  }
+}
+
 function stageNextWorker(): { scriptName: string; cleanup: () => void } {
+  sweepStaleWorkers();
   const scriptName = `__e2e-sw-update-${randomUUID().slice(0, 8)}.js`;
-  const file = join(process.cwd(), 'dist', scriptName);
+  const file = join(DIST_DIR, scriptName);
   writeFileSync(file, NEXT_WORKER_SOURCE);
   return {
     scriptName,
     cleanup: () => {
-      if (existsSync(file)) {
-        unlinkSync(file);
+      try {
+        if (existsSync(file)) {
+          unlinkSync(file);
+        }
+      } catch {
+        // Stale files are swept on a later run if the handle is still held.
       }
     },
   };

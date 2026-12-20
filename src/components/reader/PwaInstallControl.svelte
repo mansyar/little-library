@@ -1,37 +1,26 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
-    createInstallManager,
-    isStandaloneDisplayMode,
-    type InstallManager,
+    getPwaInstallState,
+    promptPwaInstall,
+    startPwaInstallRuntime,
+    subscribePwaInstall,
     type InstallManagerState,
   } from '../../lib/pwa/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
 
   let state = $state<InstallManagerState>({ available: false, dismissed: false });
-  let manager: InstallManager | null = null;
 
   onMount(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-    manager = createInstallManager({
-      target: window,
-      isStandalone: () =>
-        isStandaloneDisplayMode(window, navigator as Navigator & { standalone?: boolean }),
+    startPwaInstallRuntime();
+    state = getPwaInstallState();
+    return subscribePwaInstall(() => {
+      state = getPwaInstallState();
     });
-    const unsubscribe = manager.subscribe((next) => {
-      state = next;
-    });
-    return () => {
-      unsubscribe();
-      manager?.destroy();
-      manager = null;
-    };
   });
 
   function handleInstall(): void {
-    void manager?.promptInstall();
+    void promptPwaInstall();
   }
 </script>
 

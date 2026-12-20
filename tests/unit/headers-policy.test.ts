@@ -82,6 +82,34 @@ describe('security headers policy', () => {
     expect(() => parseHeadersFile('/*\n  X-Test: one\n  x-test: two')).toThrow(/duplicate header/);
   });
 
+  it('rejects path-scoped rules that weaken security headers', () => {
+    const rootCsp = headersFor(headersSource, '/').get('content-security-policy') ?? '';
+    const weakenedCsp = rootCsp.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'");
+    const cspSource = [
+      headersSource.trimEnd(),
+      '',
+      '/stories/*',
+      `  Content-Security-Policy: ${weakenedCsp}`,
+    ].join('\n');
+    expect(validateSecurityHeaders(cspSource)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(
+          `for "/stories/sample": CSP directive "script-src" must not allow 'unsafe-eval'`,
+        ),
+      ]),
+    );
+
+    const frameSource = [
+      headersSource.trimEnd(),
+      '',
+      '/stories/*',
+      '  X-Frame-Options: SAMEORIGIN',
+    ].join('\n');
+    expect(validateSecurityHeaders(frameSource)).toEqual(
+      expect.arrayContaining(['for "/stories/sample": X-Frame-Options must be "DENY"']),
+    );
+  });
+
   it('rejects weakening or incomplete security header policies', () => {
     const weaken = (replace: (source: string) => string): string[] =>
       validateSecurityHeaders(replace(headersSource));

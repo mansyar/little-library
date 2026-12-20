@@ -109,6 +109,63 @@ test('hides after dismissal and after appinstalled without adding a storage key'
   await expect(installButton(page)).toHaveCount(0);
 });
 
+test('keeps the deferred prompt across SPA navigation to a story and back', async ({ page }) => {
+  await page.goto('/');
+  await dispatchInstallPrompt(page);
+  await expect(installButton(page)).toBeVisible();
+
+  await page.getByRole('link', { name: /Open/ }).click();
+  await expect(page).toHaveURL((url) => url.pathname === storyPath);
+  await expect(installButton(page)).toHaveCount(0);
+
+  await page.getByRole('link', { name: UI_STRINGS.cover.backToLibrary, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+  const button = installButton(page);
+  await expect(button).toBeVisible();
+  await button.click();
+  expect(await page.evaluate(() => window.__installProbe?.promptCalls)).toBe(1);
+  await resolveInstallChoice(page, 'accepted');
+  await expect(installButton(page)).toHaveCount(0);
+});
+
+test('keeps session dismissal across grown-ups navigation without adding a storage key', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await dispatchInstallPrompt(page);
+  await expect(installButton(page)).toBeVisible();
+  await installButton(page).click();
+  await resolveInstallChoice(page, 'dismissed');
+  await expect(installButton(page)).toHaveCount(0);
+
+  await page.getByRole('link', { name: UI_STRINGS.grownUps.linkLabel, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/grown-ups');
+  await expect(installButton(page)).toHaveCount(0);
+
+  await page.locator('.grown-ups-back-link').click();
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await dispatchInstallPrompt(page);
+  await expect(installButton(page)).toHaveCount(0);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
+});
+
+test('captures a deep-link install prompt on a story route for the later Library visit', async ({
+  page,
+}) => {
+  await page.goto(storyPath);
+  await dispatchInstallPrompt(page);
+  await expect(installButton(page)).toHaveCount(0);
+  expect(await page.evaluate(() => window.__installEvent?.defaultPrevented)).toBe(true);
+
+  await page.getByRole('link', { name: UI_STRINGS.cover.backToLibrary, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+  const button = installButton(page);
+  await expect(button).toBeVisible();
+  await button.click();
+  expect(await page.evaluate(() => window.__installProbe?.promptCalls)).toBe(1);
+});
+
 test('never renders the Install control on story, grown-ups or missing views', async ({ page }) => {
   for (const route of [
     storyPath,

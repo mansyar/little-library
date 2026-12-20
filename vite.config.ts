@@ -389,8 +389,118 @@ function parsePermissionsPolicy(value: string, errors: string[]): Map<string, st
   return features;
 }
 
+function headerSignature(headers: readonly { name: string; value: string }[]): string {
+  return headers
+    .map((header) => `${header.name.toLowerCase()}:${header.value}`)
+    .toSorted()
+    .join('\n');
+}
+
+function validateResolvedSecurityHeaders(
+  headers: ReadonlyMap<string, string>,
+  pathname: string,
+  errors: string[],
+): void {
+  const prefix = pathname === '/' ? '' : `for "${pathname}": `;
+  const add = (message: string): void => {
+    errors.push(`${prefix}${message}`);
+  };
+
+  const csp = headers.get('content-security-policy');
+  if (csp === undefined) {
+    add('missing Content-Security-Policy header');
+  } else {
+    const cspErrors: string[] = [];
+    const directives = parseCspDirectives(csp, cspErrors);
+    for (const error of cspErrors) {
+      add(error);
+    }
+    for (const [directive, tokens] of directives) {
+      if (tokens.length === 0) {
+        add(`CSP directive "${directive}" has no source list`);
+        continue;
+      }
+      if (tokens.includes("'unsafe-eval'")) {
+        add(`CSP directive "${directive}" must not allow 'unsafe-eval'`);
+      }
+      for (const token of tokens) {
+        const allowed =
+          token === "'self'" ||
+          token === "'none'" ||
+          (directive === 'style-src' && token === "'unsafe-inline'");
+        if (!allowed) {
+          add(`CSP directive "${directive}" has unsupported source token "${token}"`);
+        }
+      }
+    }
+
+    for (const [directive, expectedTokens] of REQUIRED_CSP_DIRECTIVES) {
+      const actualTokens = directives.get(directive);
+      if (actualTokens === undefined) {
+        add(`CSP missing required directive "${directive}"`);
+        continue;
+      }
+      const expected = new Set(expectedTokens);
+      const actual = new Set(actualTokens);
+      if (
+        expected.size !== actual.size ||
+        [...expected].some((token) => !actual.has(token)) ||
+        [...actual].some((token) => !expected.has(token))
+      ) {
+        add(
+          `CSP directive "${directive}" must be "${expectedTokens.join(' ')}" (found "${actualTokens.join(' ')}")`,
+        );
+      }
+    }
+  }
+
+  const contentTypeOptions = headers.get('x-content-type-options');
+  if (contentTypeOptions?.toLowerCase() !== 'nosniff') {
+    add('X-Content-Type-Options must be "nosniff"');
+  }
+
+  const referrerPolicy = headers.get('referrer-policy');
+  if (referrerPolicy === undefined) {
+    add('missing Referrer-Policy header');
+  } else if (!ALLOWED_REFERRER_POLICIES.has(referrerPolicy.toLowerCase())) {
+    add(`unsupported Referrer-Policy "${referrerPolicy}"`);
+  }
+
+  const permissionsPolicy = headers.get('permissions-policy');
+  if (permissionsPolicy === undefined) {
+    add('missing Permissions-Policy header');
+  } else {
+    const policyErrors: string[] = [];
+    const features = parsePermissionsPolicy(permissionsPolicy, policyErrors);
+    for (const error of policyErrors) {
+      add(error);
+    }
+    for (const feature of REQUIRED_PERMISSIONS_DENIED) {
+      if (features.get(feature) !== '') {
+        add(`Permissions-Policy must deny "${feature}" with "${feature}=()"`);
+      }
+    }
+    for (const [feature, allowlist] of features) {
+      if (allowlist !== '') {
+        add(`Permissions-Policy feature "${feature}" must have an empty allowlist`);
+      }
+    }
+  }
+
+  const frameOptions = headers.get('x-frame-options');
+  if (frameOptions?.toUpperCase() !== 'DENY') {
+    add('X-Frame-Options must be "DENY"');
+  } else if (csp !== undefined) {
+    const frameAncestors = parseCspDirectives(csp, []).get('frame-ancestors');
+    if (frameAncestors?.length !== 1 || frameAncestors[0] !== "'none'") {
+      add('frame-ancestors must match X-Frame-Options: DENY');
+    }
+  }
+}
+
 /**
- * Validates the enforcing CSP and companion security headers. Returns every
+ * Validates the enforcing CSP and companion security headers for the site root
+ * and for a concrete sample path matching every rule pattern. Returns every
  * violation so build guards, unit tests and emitted-artifact checks fail closed.
  */
 export function validateSecurityHeaders(source: string): string[] {
@@ -405,91 +515,28 @@ export function validateSecurityHeaders(source: string): string[] {
   if (!rules.some((rule) => rule.pattern === '/*')) {
     errors.push('_headers must contain a site-wide "/*" rule');
   }
-  const headers = new Map(
-    resolveHeadersForPath(rules, '/').map((header) => [header.name.toLowerCase(), header.value]),
-  );
 
-  const csp = headers.get('content-security-policy');
-  if (csp === undefined) {
-    errors.push('missing Content-Security-Policy header');
-  } else {
-    const directives = parseCspDirectives(csp, errors);
-    for (const [directive, tokens] of directives) {
-      if (tokens.length === 0) {
-        errors.push(`CSP directive "${directive}" has no source list`);
+  const samplePaths = new Set<string>(['/']);
+  for (const rule of rules) {
+    samplePaths.add(rule.pattern.replaceAll('*', 'sample'));
+  }
+  const resolvedByPath = new Map<string, ReturnType<typeof resolveHeadersForPath>>();
+  for (const pathname of samplePaths) {
+    resolvedByPath.set(pathname, resolveHeadersForPath(rules, pathname));
+  }
+  const rootHeaders = resolvedByPath.get('/') ?? [];
+  const seenSignatures = new Set<string>([headerSignature(rootHeaders)]);
+  for (const pathname of samplePaths) {
+    const resolved = resolvedByPath.get(pathname) ?? [];
+    if (pathname !== '/') {
+      const signature = headerSignature(resolved);
+      if (seenSignatures.has(signature)) {
         continue;
       }
-      if (tokens.includes("'unsafe-eval'")) {
-        errors.push(`CSP directive "${directive}" must not allow 'unsafe-eval'`);
-      }
-      for (const token of tokens) {
-        const allowed =
-          token === "'self'" ||
-          token === "'none'" ||
-          (directive === 'style-src' && token === "'unsafe-inline'");
-        if (!allowed) {
-          errors.push(`CSP directive "${directive}" has unsupported source token "${token}"`);
-        }
-      }
+      seenSignatures.add(signature);
     }
-
-    for (const [directive, expectedTokens] of REQUIRED_CSP_DIRECTIVES) {
-      const actualTokens = directives.get(directive);
-      if (actualTokens === undefined) {
-        errors.push(`CSP missing required directive "${directive}"`);
-        continue;
-      }
-      const expected = new Set(expectedTokens);
-      const actual = new Set(actualTokens);
-      if (
-        expected.size !== actual.size ||
-        [...expected].some((token) => !actual.has(token)) ||
-        [...actual].some((token) => !expected.has(token))
-      ) {
-        errors.push(
-          `CSP directive "${directive}" must be "${expectedTokens.join(' ')}" (found "${actualTokens.join(' ')}")`,
-        );
-      }
-    }
-  }
-
-  const contentTypeOptions = headers.get('x-content-type-options');
-  if (contentTypeOptions?.toLowerCase() !== 'nosniff') {
-    errors.push('X-Content-Type-Options must be "nosniff"');
-  }
-
-  const referrerPolicy = headers.get('referrer-policy');
-  if (referrerPolicy === undefined) {
-    errors.push('missing Referrer-Policy header');
-  } else if (!ALLOWED_REFERRER_POLICIES.has(referrerPolicy.toLowerCase())) {
-    errors.push(`unsupported Referrer-Policy "${referrerPolicy}"`);
-  }
-
-  const permissionsPolicy = headers.get('permissions-policy');
-  if (permissionsPolicy === undefined) {
-    errors.push('missing Permissions-Policy header');
-  } else {
-    const features = parsePermissionsPolicy(permissionsPolicy, errors);
-    for (const feature of REQUIRED_PERMISSIONS_DENIED) {
-      if (features.get(feature) !== '') {
-        errors.push(`Permissions-Policy must deny "${feature}" with "${feature}=()"`);
-      }
-    }
-    for (const [feature, allowlist] of features) {
-      if (allowlist !== '') {
-        errors.push(`Permissions-Policy feature "${feature}" must have an empty allowlist`);
-      }
-    }
-  }
-
-  const frameOptions = headers.get('x-frame-options');
-  if (frameOptions?.toUpperCase() !== 'DENY') {
-    errors.push('X-Frame-Options must be "DENY"');
-  } else if (csp !== undefined) {
-    const frameAncestors = parseCspDirectives(csp, []).get('frame-ancestors');
-    if (frameAncestors?.length !== 1 || frameAncestors[0] !== "'none'") {
-      errors.push('frame-ancestors must match X-Frame-Options: DENY');
-    }
+    const headers = new Map(resolved.map((header) => [header.name.toLowerCase(), header.value]));
+    validateResolvedSecurityHeaders(headers, pathname, errors);
   }
 
   return errors;

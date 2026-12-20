@@ -9,6 +9,12 @@ export {
   type InstallManagerTarget,
 } from './install-manager.ts';
 export {
+  getPwaInstallState,
+  promptPwaInstall,
+  startPwaInstallRuntime,
+  subscribePwaInstall,
+} from './install-runtime.ts';
+export {
   createPwaUpdateManager,
   type PwaUpdateManager,
   type PwaUpdateManagerOptions,

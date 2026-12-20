@@ -48,6 +48,7 @@ export function createPwaUpdateManager(options: PwaUpdateManagerOptions): PwaUpd
   let state: UpdateNoticeState = 'idle';
   let registration: ServiceWorkerRegistrationLike | null = null;
   let waitingWorker: ServiceWorkerLike | null = null;
+  let trackedInstalling: ServiceWorkerLike | null = null;
   let dismissedWorker: ServiceWorkerLike | null = null;
   let pendingReload = false;
   let reloaded = false;
@@ -89,27 +90,38 @@ export function createPwaUpdateManager(options: PwaUpdateManagerOptions): PwaUpd
     considerWaiting(registration?.waiting ?? worker);
   }
 
+  function trackInstalling(worker: ServiceWorkerLike | null): void {
+    if (destroyed || worker === null || worker === trackedInstalling) {
+      return;
+    }
+    trackedInstalling = worker;
+    worker.addEventListener('statechange', () => handleStateChange(worker));
+    if (worker.state === 'installed') {
+      handleStateChange(worker);
+    }
+  }
+
   function handleUpdateFound(): void {
     if (destroyed || registration === null) {
       return;
     }
-    const installing = registration.installing;
-    if (installing === null) {
-      return;
-    }
-    installing.addEventListener('statechange', () => handleStateChange(installing));
-    if (installing.state === 'installed') {
-      handleStateChange(installing);
-    }
+    trackInstalling(registration.installing);
   }
 
-  function handleControllerChange(): void {
-    if (destroyed || !pendingReload || reloaded) {
+  function reloadOnce(): void {
+    if (destroyed || reloaded) {
       return;
     }
     reloaded = true;
     pendingReload = false;
     reload();
+  }
+
+  function handleControllerChange(): void {
+    if (destroyed || !pendingReload) {
+      return;
+    }
+    reloadOnce();
   }
 
   if (container !== null) {
@@ -123,6 +135,7 @@ export function createPwaUpdateManager(options: PwaUpdateManagerOptions): PwaUpd
         registration = registered;
         registered.addEventListener('updatefound', handleUpdateFound);
         considerWaiting(registered.waiting ?? null);
+        trackInstalling(registered.installing);
       })
       .catch(() => {
         // Registration failures leave the current session working online.
@@ -149,8 +162,22 @@ export function createPwaUpdateManager(options: PwaUpdateManagerOptions): PwaUpd
       if (destroyed || refreshing || state !== 'ready') {
         return;
       }
-      const worker = registration?.waiting ?? waitingWorker;
+      const waiting = registration?.waiting ?? null;
+      const worker = waiting ?? waitingWorker;
       if (worker === null) {
+        return;
+      }
+      if (waiting === null && worker.state === 'activated') {
+        // Another tab already activated this worker; reload once directly.
+        refreshing = true;
+        setState('reloading');
+        reloadOnce();
+        return;
+      }
+      if (waiting === null && worker.state === 'redundant') {
+        // A newer worker superseded this one; return the notice to idle.
+        waitingWorker = null;
+        setState('idle');
         return;
       }
       refreshing = true;

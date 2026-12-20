@@ -185,6 +185,72 @@ describe('waiting-service-worker update manager', () => {
     manager.destroy();
   });
 
+  it('tracks an installing worker that is already present when register resolves', async () => {
+    const container = new FakeContainer();
+    const installing = new FakeWorker();
+    container.registration.installing = installing;
+    const manager = createPwaUpdateManager({ container });
+    await flush();
+    expect(manager.getState()).toBe('idle');
+
+    container.registration.waiting = installing;
+    installing.setState('installed');
+    expect(manager.getState()).toBe('ready');
+
+    installing.setState('installed');
+    expect(manager.getState()).toBe('ready');
+    manager.destroy();
+  });
+
+  it('reloads once directly when Refresh finds an already-activated waiting worker', async () => {
+    const container = new FakeContainer();
+    const waiting = new FakeWorker();
+    waiting.state = 'installed';
+    container.registration.waiting = waiting;
+    const reload = vi.fn<() => void>();
+    const manager = createPwaUpdateManager({ container, reload });
+    await flush();
+    expect(manager.getState()).toBe('ready');
+
+    container.registration.waiting = null;
+    waiting.state = 'activated';
+    await manager.refresh();
+    expect(waiting.posted).toEqual([]);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(manager.getState()).toBe('reloading');
+
+    await manager.refresh();
+    container.emit('controllerchange');
+    expect(reload).toHaveBeenCalledTimes(1);
+    manager.destroy();
+  });
+
+  it('returns to idle when Refresh finds a redundant waiting worker', async () => {
+    const container = new FakeContainer();
+    const waiting = new FakeWorker();
+    waiting.state = 'installed';
+    container.registration.waiting = waiting;
+    const reload = vi.fn<() => void>();
+    const manager = createPwaUpdateManager({ container, reload });
+    await flush();
+    expect(manager.getState()).toBe('ready');
+
+    container.registration.waiting = null;
+    waiting.state = 'redundant';
+    await manager.refresh();
+    expect(manager.getState()).toBe('idle');
+    expect(reload).not.toHaveBeenCalled();
+    expect(waiting.posted).toEqual([]);
+
+    const next = new FakeWorker();
+    container.registration.waiting = next;
+    container.registration.installing = next;
+    container.registration.emit('updatefound');
+    next.setState('installed');
+    expect(manager.getState()).toBe('ready');
+    manager.destroy();
+  });
+
   it('dismisses the same waiting worker for the session without storage', async () => {
     const container = new FakeContainer();
     const manager = createPwaUpdateManager({ container });
