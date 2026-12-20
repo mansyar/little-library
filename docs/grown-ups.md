@@ -8,6 +8,7 @@ content is generated from structured data that must stay in sync with the
 story manifests, the dependency pins and the licence texts.
 
 Related docs: [Reader shell reference](./reader-shell.md) ·
+[Accessibility conformance record](./accessibility.md) ·
 [Dependency licences](./dependency-licenses.md) ·
 [Narration audio](./audio/narration.md)
 
@@ -47,6 +48,23 @@ There is deliberately **no** `For grown-ups` link on story pages
 reading flow itself stays free of adult-facing chrome. The link label is
 `UI_STRINGS.grownUps.linkLabel` (`For grown-ups`), and the page's own single
 link back is `Back to library` (`/`).
+
+This entry pattern is an accepted design decision (F5) recorded in the
+[Accessibility conformance record](./accessibility.md): keeping the grown-ups
+entry only beside the calm toggle on Library/Cover/End protects the focused
+reading flow and compact/calm budgets while remaining consistent where offered.
+
+## Accessibility
+
+The `/grown-ups` page stays a quiet static information page with no extra
+interactive widgets. It uses the same semantic landmarks, visible focus outline,
+64 px+ targets and normal/calm axe coverage as the rest of the shell, with no
+external links. The [Accessibility conformance record](./accessibility.md)
+holds the per-criterion WCAG 2.2 A/AA statuses, evidence tests and the
+outstanding RM-19 manual assistive-technology/hardware handoff. It is a
+docs-only self-assessment, not a certification: automated axe/unit/E2E checks
+cover Chromium and WebKit, while real VoiceOver/NVDA/JAWS/TalkBack and hardware
+checks are not yet executed.
 
 ## What the page shows
 
