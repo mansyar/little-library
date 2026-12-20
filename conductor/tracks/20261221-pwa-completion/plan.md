@@ -83,9 +83,12 @@
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `src/components/reader/PwaInstallControl.svelte`, `src/components/reader/PwaUpdateNotice.svelte`, `src/lib/pwa/**`, `src/App.svelte`, `src/main.ts`, `vite.config.ts`, `tests/unit/**`, `tests/e2e/**`, `docs/deployment.md`, `conductor/tracks/20261221-pwa-completion/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** PASS - F1–F5 resolved with unit and production E2E coverage (611 unit tests; targeted pwa-install/pwa-update E2E 16 passed, 2 skipped).
+- **Checkpoint:** 54b8087
+- **Evidence:** conductor/tracks/20261221-pwa-completion/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve F1 — page-session install runtime and SPA/deep-link E2E tests** — covers: F1
-- [ ] **R1.T2: Resolve F2 — update-manager installing/refresh lifecycle races and unit tests** — covers: F2
-- [ ] **R1.T3: Resolve F3-F5 — headers guard path samples, route-served test worker, and rollback doc wording** — covers: F3, F4, F5
-- [ ] **R1.T4: Run verification and record phase-R1 evidence** — covers: F1, F2, F3, F4, F5
+- [x] **R1.T1: Resolve F1 - page-session install runtime and SPA/deep-link E2E tests** - covers: F1
+- [x] **R1.T2: Resolve F2 - update-manager installing/refresh lifecycle races and unit tests** - covers: F2
+- [x] **R1.T3: Resolve F3-F5 - headers guard path samples, route-served test worker, and rollback doc wording** - covers: F3, F4, F5
+- [x] **R1.T4: Run verification and record phase-R1 evidence** - covers: F1, F2, F3, F4, F5
