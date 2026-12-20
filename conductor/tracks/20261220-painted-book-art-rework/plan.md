@@ -73,20 +73,24 @@
 - **Covers:** FR-9, FR-10, FR-11, FR-13, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-9, AC-10, AC-11, AC-13
 - **Touches:** `index.html`, `package.json`, `src/lib/art/**`, `src/lib/reader/**`, `src/components/reader/**`, `src/lib/grown-ups/**`, `src/styles/**`, `vite.config.ts`, `tools/**`, `tests/**`, `docs/**`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `stories/tortoise-and-hare/art.json`, `conductor/tracks/20261220-painted-book-art-rework/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Remove Legacy SVG Production Pipeline and Scripts** - covers: FR-9
-  - [ ] **P3.T1.1: Delete SVG kit assets, scene recipes, kit/scene schemas/runtime, rig motion wiring, legacy production stage/cover-art components, SVG optimizer/gallery/plate/inline-scene tools, and remove inline production-scene templates/metadata from `index.html`**
-  - [ ] **P3.T1.2: Clean `package.json` scripts, `src/lib/reader/index.ts` exports, and retained token fallback wiring; verify no dead legacy references remain**
-- [ ] **P3.T2: PWA Precache and Offline Painted Art** - covers: FR-10, NFR-1
-  - [ ] **P3.T2.1: Add the 11 painted WebPs to Workbox precache configuration and verify the production build precache manifest includes them within the size budget**
-  - [ ] **P3.T2.2: Update PWA/deploy E2E tests for offline painted views and precache assertions (audio precache remains deferred to RM-16)**
-- [ ] **P3.T3: Test Suite Modernization, Accessibility, and Visual Baselines** - covers: FR-13, NFR-2, NFR-5, AC-13
-  - [ ] **P3.T3.1: Remove legacy kit/scene/rig/inline-generator unit tests; add/update painted manifest/stage/motion/hotspot/fallback tests to keep >= 80% coverage on new/changed code**
-  - [ ] **P3.T3.2: Update E2E/a11y specs (reader-production-scene, art-kit, reader-accessibility, deploy-artifacts, pwa) and regenerate visual baselines for all views, calm, and hotspot states**
-  - [ ] **P3.T3.3: Run axe across reader and grown-ups views, confirm zero critical/serious violations, and verify 1280x800, 1024x768, and phone fallback layouts**
-- [ ] **P3.T4: Docs, Provenance, and Grown-Ups Licence Ledger** - covers: FR-11, NFR-6
-  - [ ] **P3.T4.1: Update README, `docs/reader-shell.md`, style bible, asset conventions, fidelity checklist, and replace the art-kit guide with a painted art pipeline/master/regeneration guide; sync product/guidelines/tech-stack deviation notes**
-  - [ ] **P3.T4.2: Add AI-generation provenance to the art manifest, docs, and `/grown-ups` structured licence ledger (`src/lib/grown-ups/data.ts`, `docs/grown-ups.md`, `docs/dependency-licenses.md` including `sharp`); keep zero external links and update disclosure tests**
-- [ ] **P3.T5: Full Verification and Evidence** - covers: FR-13, AC-13
-  - [ ] **P3.T5.1: Run `pnpm verify:full`, record evidence in `verification/phase-3.md`, and mark phase verified**
+- [x] **P3.T1: Remove Legacy SVG Production Pipeline and Scripts** - covers: FR-9
+  - [x] **P3.T1.1: Delete SVG kit assets, scene recipes, kit/scene schemas/runtime, rig motion wiring, legacy production stage/cover-art components, SVG optimizer/gallery/plate/inline-scene tools, and remove inline production-scene templates/metadata from `index.html`**
+  - [x] **P3.T1.2: Clean `package.json` scripts, `src/lib/reader/index.ts` exports, and retained token fallback wiring; verify no dead legacy references remain**
+- [x] **P3.T2: PWA Precache and Offline Painted Art** - covers: FR-10, NFR-1
+  - [x] **P3.T2.1: Add the 11 painted WebPs to Workbox precache configuration and verify the production build precache manifest includes them within the size budget**
+  - [x] **P3.T2.2: Update PWA/deploy E2E tests for offline painted views and precache assertions (audio precache remains deferred to RM-16)**
+- [x] **P3.T3: Test Suite Modernization, Accessibility, and Visual Baselines** - covers: FR-13, NFR-2, NFR-5, AC-13
+  - [x] **P3.T3.1: Remove legacy kit/scene/rig/inline-generator unit tests; add/update painted manifest/stage/motion/hotspot/fallback tests to keep >= 80% coverage on new/changed code**
+  - [x] **P3.T3.2: Update E2E/a11y specs (reader-production-scene, art-kit, reader-accessibility, deploy-artifacts, pwa) and regenerate visual baselines for all views, calm, and hotspot states**
+  - [x] **P3.T3.3: Run axe across reader and grown-ups views, confirm zero critical/serious violations, and verify 1280x800, 1024x768, and phone fallback layouts**
+- [x] **P3.T4: Docs, Provenance, and Grown-Ups Licence Ledger** - covers: FR-11, NFR-6
+  - [x] **P3.T4.1: Update README, `docs/reader-shell.md`, style bible, asset conventions, fidelity checklist, and replace the art-kit guide with a painted art pipeline/master/regeneration guide; sync product/guidelines/tech-stack deviation notes**
+  - [x] **P3.T4.2: Add AI-generation provenance to the art manifest, docs, and `/grown-ups` structured licence ledger (`src/lib/grown-ups/data.ts`, `docs/grown-ups.md`, `docs/dependency-licenses.md` including `sharp`); keep zero external links and update disclosure tests**
+- [x] **P3.T5: Full Verification and Evidence** - covers: FR-13, AC-13
+  - [x] **P3.T5.1: Run `pnpm verify:full`, record evidence in `verification/phase-3.md`, and mark phase verified**
+
+**Result:** verified
+**Checkpoint:** 8dd771e
+**Evidence:** conductor/tracks/20261220-painted-book-art-rework/verification/phase-3.md
