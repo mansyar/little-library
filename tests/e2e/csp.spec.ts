@@ -310,7 +310,10 @@ test.describe('enforced CSP service worker and offline', () => {
     browserName,
   }) => {
     test.setTimeout(180_000);
-    test.skip(browserName !== 'chromium', 'offline service-worker CSP check is Chromium-only');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker offline automation is Chromium-only: offline CSP deep-link check',
+    );
 
     await installCspRecorder(page);
     const health = trackPageHealth(page, server.baseURL);

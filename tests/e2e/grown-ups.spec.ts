@@ -411,7 +411,7 @@ test.describe('For grown-ups panel offline', () => {
   }) => {
     test.skip(
       browserName !== 'chromium',
-      'Service-worker offline pattern is Chromium-only, as in pwa.spec.ts',
+      'Playwright service-worker offline automation is Chromium-only: /grown-ups offline deep link',
     );
 
     await page.goto('/');

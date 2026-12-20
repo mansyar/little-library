@@ -451,6 +451,11 @@
   }
 
   function handlePointerDown(event: PointerEvent): void {
+    if (swipeStart !== null && event.isPrimary) {
+      // Firefox can drop pointerup when the pointer is released outside the
+      // viewport. A fresh primary press starts a new gesture.
+      swipeStart = null;
+    }
     if (activeRoute.kind !== 'story' || event.defaultPrevented || swipeStart !== null) {
       return;
     }

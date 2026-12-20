@@ -100,7 +100,10 @@ test.describe('waiting service worker update notice', () => {
     page,
     browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'service worker update simulation runs in Chromium');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker update simulation is Chromium-only',
+    );
     const { scriptName, cleanup } = stageNextWorker();
     let loads = 0;
     page.on('load', () => {
@@ -159,7 +162,10 @@ test.describe('waiting service worker update notice', () => {
     page,
     browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'service worker update simulation runs in Chromium');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker update simulation is Chromium-only',
+    );
     const { scriptName, cleanup } = stageNextWorker();
     let loads = 0;
     page.on('load', () => {
