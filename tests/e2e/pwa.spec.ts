@@ -153,10 +153,11 @@ test.describe('preview service worker registration', () => {
     expect(storyResponse?.fromServiceWorker()).toBe(true);
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
     await expect(page).toHaveTitle(`${storyBook.title} · Page 3 of 8 · Little Library`);
-    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
-    await expect(page.locator('.production-scene-art')).toHaveCount(1);
-    await expect(page.locator('.production-scene-art')).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.locator('.production-scene-art')).toHaveAttribute('focusable', 'false');
+    await expect(page.locator('[data-painted-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveCount(1);
+    await expect(page.locator('.painted-stage')).toBeVisible();
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(0);
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
 
     const deepLinkResponse = await page.goto(`${storyPath}/page-4`);
     expect(deepLinkResponse?.status()).toBe(200);

@@ -8,6 +8,8 @@ export * from './library.ts';
 export * from './narration.ts';
 export * from './narration-ui.ts';
 export * from './page-copy.ts';
+export * from './painted-art.ts';
+export * from './painted-motion.ts';
 export * from './production-hotspot.ts';
 export * from './production-rig.ts';
 export * from './production-scene.ts';

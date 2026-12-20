@@ -58,6 +58,8 @@
     deriveProductionRigPlacements,
     deriveProductionRigResponse,
     formatPageIndicator,
+    getPaintedArtScene,
+    getPaintedHotspotAnchor,
     getProductionHotspotAnchor,
     getProductionStageScene,
     getStoryPageNavigation,
@@ -67,6 +69,7 @@
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
   import NarrationStatus from './NarrationStatus.svelte';
+  import PaintedStage from './PaintedStage.svelte';
   import ProductionStoryStage from './ProductionStoryStage.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
@@ -118,8 +121,15 @@
   );
   const hotspot = $derived(resolveHotspot(page));
   const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
-  const productionScene = $derived(getProductionStageScene(story.id, page.id));
-  const productionHotspotAnchor = $derived(getProductionHotspotAnchor(story.id, page.id));
+  const paintedScene = $derived(getPaintedArtScene(story.id, page.sceneKey));
+  const productionScene = $derived(
+    paintedScene === null ? getProductionStageScene(story.id, page.id) : null,
+  );
+  const paintedHotspotAnchor = $derived(getPaintedHotspotAnchor(story.id, page.id));
+  const productionHotspotAnchor = $derived(
+    paintedScene === null ? getProductionHotspotAnchor(story.id, page.id) : null,
+  );
+  const activeHotspotAnchor = $derived(paintedHotspotAnchor ?? productionHotspotAnchor);
   const productionRig = $derived.by(() => {
     if (productionScene === null) {
       return null;
@@ -172,18 +182,21 @@
 
 <section
   class="reader-view story-view"
-  class:story-view--production={productionScene !== null}
+  class:story-view--production={paintedScene !== null || productionScene !== null}
   aria-label={UI_STRINGS.storyPage.regionLabel(story.title, indicator)}
   bind:this={viewEl}
 >
-  {#key productionScene?.sceneKey ?? page.id}
+  {#key paintedScene?.sceneKey ?? productionScene?.sceneKey ?? page.id}
     <div
       class="reader-stage"
       data-reader-stage
       data-production-stage={productionScene !== null ? 'true' : 'false'}
+      data-painted-stage={paintedScene !== null ? 'true' : 'false'}
       use:stageParallax={{ calm }}
     >
-      {#if productionScene !== null}
+      {#if paintedScene !== null}
+        <PaintedStage scene={paintedScene} {calm} />
+      {:else if productionScene !== null}
         <ProductionStoryStage storyId={story.id} pageId={page.id} />
       {:else}
         <ReaderStage variant={pageNumber} />
@@ -245,7 +258,7 @@
         {calm}
         {soundEnabled}
         motionAdapter={productionRig?.motion ?? null}
-        productionAnchor={productionHotspotAnchor}
+        productionAnchor={activeHotspotAnchor}
         {getSharedAudioContext}
         onAnnounce={announceCaption}
       />

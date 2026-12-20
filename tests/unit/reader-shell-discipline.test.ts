@@ -30,7 +30,10 @@ const approvedProductionSources: SourceFile[] = [
   'src/lib/reader/production-scene.ts',
   'src/lib/reader/production-hotspot.ts',
   'src/lib/reader/production-rig.ts',
+  'src/lib/reader/painted-art.ts',
+  'src/lib/reader/painted-motion.ts',
   'src/components/reader/production-stage-motion.ts',
+  'src/components/reader/painted-stage-motion.ts',
   'src/lib/motion/rig.ts',
 ].map((path) => ({
   path,
@@ -116,6 +119,8 @@ describe('reader art and token discipline', () => {
       source.path.endsWith('/StoryPageView.svelte'),
     );
     expect(storyPage?.content ?? '').toContain('getProductionStageScene');
+    expect(storyPage?.content ?? '').toContain('getPaintedArtScene');
+    expect(storyPage?.content ?? '').toContain('<PaintedStage');
     expect(storyPage?.content ?? '').toContain('<ProductionStoryStage');
     expect(storyPage?.content ?? '').toContain('<ReaderStage variant={pageNumber} />');
 
@@ -173,12 +178,31 @@ describe('reader art and token discipline', () => {
     expect(readerComponents.length).toBeGreaterThanOrEqual(7);
     for (const source of [...componentSources, appSource]) {
       expectNoMatch(source, /<text[\s>]/i);
-      expectNoMatch(source, /<img[\s>]/i);
+      if (!source.path.endsWith('/PaintedStage.svelte')) {
+        expectNoMatch(source, /<img[\s>]/i);
+      }
       expectNoMatch(source, /data:image/i);
       expectNoMatch(source, /\.(?:png|jpe?g|webp)['")]/i);
       expectNoMatch(source, /lib\/art|\.\.\/art\//);
       expectNoMatch(source, /START_SCREEN_COPY|lib\/content/);
     }
+
+    const paintedStage = componentSources.find((source) =>
+      source.path.endsWith('/PaintedStage.svelte'),
+    );
+    if (paintedStage === undefined) {
+      throw new Error('Missing PaintedStage component');
+    }
+    expectMatch(paintedStage, /<img[\s\S]*?alt=""[\s\S]*?aria-hidden="true"/);
+    expect(paintedStage.content).toContain('loading="eager"');
+    expect(paintedStage.content).toContain('width={scene.width}');
+    expect(paintedStage.content).toContain('height={scene.height}');
+    expect(paintedStage.content).toContain('onerror={handleImageError}');
+    expect(paintedStage.content).toContain('data-painted-fallback');
+    expect(paintedStage.content).toContain('data-painted-overlay');
+    expect(paintedStage.content).toContain('use:paintedStageMotion={{ calm }}');
+    expect(paintedStage.content).not.toContain('<button');
+    expect(paintedStage.content).not.toContain('<a ');
   });
 
   it('marks every root illustration as decorative and accessible-hidden', () => {
@@ -359,6 +383,11 @@ describe('reader parallax layers, calm toggle and motion token discipline', () =
     expect(runtimeSource.content).toContain("from 'motion/mini'");
     expect(runtimeSource.content).not.toMatch(/from 'motion'/);
     expect(runtimeSource.content).toContain("from '../../lib/motion/index.ts'");
+    const paintedMotionSource = approvedProductionSources.find((source) =>
+      source.path.endsWith('/painted-motion.ts'),
+    );
+    expect(paintedMotionSource?.content ?? '').toContain("from 'motion/mini'");
+    expect(paintedMotionSource?.content ?? '').not.toMatch(/from 'motion'\s*;/);
     expect(appSource.content).toContain("from './components/reader/motion-runtime.ts'");
   });
 

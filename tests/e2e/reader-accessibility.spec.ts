@@ -26,7 +26,6 @@ import {
   TORTOISE_AND_HARE_PAGE_7_RECIPE,
   TORTOISE_AND_HARE_PAGE_8_RECIPE,
 } from '../../src/lib/art/scenes/tortoise-and-hare-production';
-import { TORTOISE_AND_HARE_PAGE_3_RECIPE } from '../../src/lib/art/scenes/tortoise-and-hare-page-3';
 
 const HOTSPOT_TARGET_SIZE = 72;
 const HOTSPOT_VIEWPORT_MARGIN = 8;
@@ -51,6 +50,23 @@ interface HotspotBookFixture {
 const hotspotBook = JSON.parse(
   readFileSync(join(process.cwd(), 'stories', 'tortoise-and-hare', 'book.json'), 'utf8'),
 ) as HotspotBookFixture;
+
+const paintedArtManifest = JSON.parse(
+  readFileSync(join(process.cwd(), 'stories', 'tortoise-and-hare', 'art.json'), 'utf8'),
+) as {
+  readonly scenes: readonly {
+    readonly sceneKey: string;
+    readonly hotspot?: { readonly x: number; readonly y: number };
+  }[];
+};
+
+function paintedHotspotPosition(sceneKey: string): { readonly x: number; readonly y: number } {
+  const scene = paintedArtManifest.scenes.find((entry) => entry.sceneKey === sceneKey);
+  if (scene?.hotspot === undefined) {
+    throw new Error(`Painted art manifest is missing hotspot for ${sceneKey}`);
+  }
+  return { x: scene.hotspot.x, y: scene.hotspot.y };
+}
 
 function tapMomentFor(pageNumber: number) {
   const page = hotspotBook.pages.find((entry) => entry.id === `page-${pageNumber}`);
@@ -82,7 +98,7 @@ function productionHotspotPosition(recipe: {
 const productionHotspotPositions: Record<number, { readonly x: number; readonly y: number }> = {
   1: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_1_RECIPE),
   2: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_2_RECIPE),
-  3: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_3_RECIPE),
+  3: paintedHotspotPosition('tortoise-and-hare-page-3'),
   4: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_4_RECIPE),
   5: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_5_RECIPE),
   6: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_6_RECIPE),

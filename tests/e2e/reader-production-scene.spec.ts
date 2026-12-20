@@ -20,7 +20,7 @@ const productionLayers = [
 
 const productionViews = [
   { label: 'cover', path: storyPath, sceneKey: 'tortoise-and-hare-cover' },
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map((page) => ({
+  ...[1, 2, 4, 5, 6, 7, 8].map((page) => ({
     label: `page ${page}`,
     path: `${storyPath}/page-${page}`,
     sceneKey: `tortoise-and-hare-page-${page}`,
@@ -74,8 +74,8 @@ async function expectProductionSceneBudgets(
   expect(geometry.imageNodes, context).toBe(0);
 }
 
-test.describe('production story page 3', () => {
-  test('renders the inline scene within DOM budgets, makes no art requests and renders every later page as production art', async ({
+test.describe('painted and legacy story page art', () => {
+  test('renders the painted Page 3 stage, requests only its WebP and keeps later pages as legacy production art', async ({
     page,
     baseURL,
   }) => {
@@ -86,57 +86,54 @@ test.describe('production story page 3', () => {
 
     await page.goto(`${storyPath}/page-3`);
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
-    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
-    const scene = page.locator('.production-scene-art');
-    await expect(scene).toHaveCount(1);
-    await expect(scene).toHaveAttribute('role', 'presentation');
-    await expect(scene).toHaveAttribute('aria-hidden', 'true');
-    await expect(scene).toHaveAttribute('focusable', 'false');
-    await expect(scene).toHaveAttribute('viewBox', '0 0 1600 1000');
-    await expect(scene).toHaveAttribute('data-production-scene', 'tortoise-and-hare-page-3');
+    await expect(page.locator('[data-painted-stage="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(0);
+    const stage = page.locator('[data-painted-stage="tortoise-and-hare-page-3"]');
+    await expect(stage).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    const image = page.locator('.painted-stage__image');
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAttribute('src', '/art/tortoise-and-hare/page-3.webp');
+    await expect(image).toHaveAttribute('alt', '');
+    await expect(image).toHaveAttribute('aria-hidden', 'true');
+    await expect(image).toHaveAttribute('width', '1600');
+    await expect(image).toHaveAttribute('height', '1000');
+    await expect(image).toHaveAttribute('loading', 'eager');
+    await expect(image).toHaveAttribute('draggable', 'false');
 
-    const geometry = await scene.evaluate((svg) => ({
-      layers: Array.from(svg.querySelectorAll(':scope > [data-scene-layer]')).map((layer) => ({
-        layer: layer.getAttribute('data-scene-layer'),
-        parallax: layer.getAttribute('data-parallax'),
-      })),
-      domNodes: svg.querySelectorAll('*').length + 1,
-      animatedPlacements: svg.querySelectorAll('[data-scene-animated="true"]').length,
-      animatedRigGroups: svg.querySelectorAll('[data-scene-animated="true"] [data-rig-group]')
-        .length,
-      rigGroups: svg.querySelectorAll('[data-rig-group]').length,
-      textNodes: svg.querySelectorAll('text').length,
-      imageNodes: svg.querySelectorAll('image').length,
-    }));
-    expect(geometry.layers).toEqual(productionLayers.map((layer) => ({ layer, parallax: layer })));
-    expect(geometry.domNodes).toBeGreaterThan(0);
-    expect(geometry.domNodes).toBeLessThanOrEqual(1500);
-    expect(geometry.animatedPlacements).toBe(6);
-    expect(geometry.animatedRigGroups).toBe(30);
-    expect(geometry.rigGroups).toBe(36);
-    expect(geometry.textNodes).toBe(0);
-    expect(geometry.imageNodes).toBe(0);
-
-    const initialRigState = await scene.evaluate((svg) => {
-      const groups = Array.from(svg.querySelectorAll('[data-rig-group]'));
-      const active = groups.filter((group) => group.getAttribute('data-rig-active') === 'true');
+    const geometry = await stage.evaluate((element) => {
+      const img = element.querySelector('img');
+      const rect = element.getBoundingClientRect();
+      const overlays = Array.from(element.querySelectorAll('[data-painted-overlay]'));
       return {
-        activeCount: active.length,
-        activeWillChange: active.map((group) => getComputedStyle(group).willChange),
-        inactiveWillChange: groups
-          .filter((group) => group.getAttribute('data-rig-active') !== 'true')
-          .map((group) => getComputedStyle(group).willChange),
+        fallbackCount: element.querySelectorAll('[data-painted-fallback]').length,
+        naturalHeight: img?.naturalHeight ?? 0,
+        naturalWidth: img?.naturalWidth ?? 0,
+        objectFit: img === null ? '' : getComputedStyle(img).objectFit,
+        overlayAriaHidden: overlays.every(
+          (overlay) => overlay.getAttribute('aria-hidden') === 'true',
+        ),
+        overlayCount: overlays.length,
+        pointerEvents: getComputedStyle(element).pointerEvents,
+        stageHeight: rect.height,
+        stageWidth: rect.width,
       };
     });
-    expect(initialRigState.activeCount).toBeLessThanOrEqual(1);
-    expect(initialRigState.inactiveWillChange.every((value) => value === 'auto')).toBe(true);
-    if (initialRigState.activeCount === 1) {
-      expect(initialRigState.activeWillChange).toEqual(['transform']);
-    }
+    expect(geometry.naturalWidth).toBe(1600);
+    expect(geometry.naturalHeight).toBe(1000);
+    expect(geometry.objectFit).toBe('cover');
+    expect(geometry.stageWidth).toBe(1280);
+    expect(geometry.stageHeight).toBe(800);
+    expect(geometry.pointerEvents).toBe('none');
+    expect(geometry.overlayCount).toBe(1);
+    expect(geometry.overlayAriaHidden).toBe(true);
+    expect(geometry.fallbackCount).toBe(0);
 
     const origin = new URL(baseURL ?? page.url()).origin;
+    const paintedImageRequests = requests.filter((url) => /\/art\/.+\.webp(?:\?|$)/.test(url));
+    expect(paintedImageRequests).toEqual([`${origin}/art/tortoise-and-hare/page-3.webp`]);
     const runtimeArtRequests = requests.filter((url) =>
-      /\.svg(?:\?|$)|\/kits\/|kit\.json|\/art\/|gallery/i.test(url),
+      /\.svg(?:\?|$)|\/kits\/|kit\.json|gallery/i.test(url),
     );
     expect(runtimeArtRequests).toEqual([]);
     expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);
@@ -147,6 +144,46 @@ test.describe('production story page 3', () => {
       ),
     ).toEqual([]);
 
+    await expect
+      .poll(() =>
+        stage.evaluate((element) => {
+          const drift = element.querySelector('[data-painted-drift]');
+          return drift === null ? 0 : drift.getAnimations().length;
+        }),
+      )
+      .toBeGreaterThan(0);
+
+    await page.locator('[data-calm-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    await expect(stage).toHaveCount(1);
+    await expect(stage).toHaveAttribute('data-painted-calm', 'true');
+    const calmState = await stage.evaluate((element) => {
+      const drift = element.querySelector('[data-painted-drift]');
+      const parallax = element.querySelector('[data-painted-parallax]');
+      const overlayItem = element.querySelector('[data-painted-overlay] > *');
+      return {
+        driftAnimations: drift === null ? -1 : drift.getAnimations().length,
+        driftTransform: drift instanceof HTMLElement ? drift.style.transform : 'none',
+        overlayAnimation:
+          overlayItem === null ? 'none' : getComputedStyle(overlayItem).animationName,
+        parallaxTransform: parallax instanceof HTMLElement ? parallax.style.transform : 'none',
+      };
+    });
+    expect(calmState.driftAnimations).toBe(0);
+    expect(calmState.driftTransform).toBe('');
+    expect(calmState.parallaxTransform).toBe('');
+    expect(calmState.overlayAnimation).toBe('none');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveCount(1);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveAttribute(
+      'data-painted-calm',
+      'true',
+    );
+    await page.locator('[data-calm-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
+
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
     await expect(page.locator('[data-production-stage="true"]')).toHaveCount(1);
@@ -155,6 +192,7 @@ test.describe('production story page 3', () => {
       'data-production-scene',
       'tortoise-and-hare-page-4',
     );
+    await expect(page.locator('.painted-stage')).toHaveCount(0);
     await expect(page.locator('.reader-stage-art')).toHaveCount(0);
     await expect(page.locator('.tap-hotspot-layer')).toHaveAttribute(
       'data-hotspot-production',
@@ -165,29 +203,30 @@ test.describe('production story page 3', () => {
       productionHotspotAnchors[4] ?? '',
     );
 
-    await page.goto(`${storyPath}/page-3`);
-    await expect(page.locator('.production-scene-art')).toHaveCount(1);
-    await page.locator('[data-calm-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    await expect(page.locator('.production-scene-art')).toHaveCount(1);
-    await expect.poll(async () => page.locator('[data-rig-active="true"]').count()).toBe(0);
-    const calmRigState = await page.locator('.production-scene-art').evaluate((svg) => ({
-      activeCount: svg.querySelectorAll('[data-rig-group][data-rig-active="true"]').length,
-      willChangeValues: Array.from(svg.querySelectorAll('[data-rig-group]')).map(
-        (group) => getComputedStyle(group).willChange,
-      ),
-    }));
-    expect(calmRigState.activeCount).toBe(0);
-    expect(calmRigState.willChangeValues.every((value) => value === 'auto')).toBe(true);
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    await expect(page.locator('.production-scene-art')).toHaveCount(1);
-    await page.locator('[data-calm-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
-
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
     expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('falls back to the calm token/paper stage on painted image error without a broken image or layout jump', async ({
+    page,
+  }) => {
+    await page.route('**/art/tortoise-and-hare/page-3.webp', (route) => route.abort());
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    await page.goto(`${storyPath}/page-3`);
+    const stage = page.locator('[data-painted-stage="tortoise-and-hare-page-3"]');
+    await expect(stage).toHaveCount(1);
+    await expect(page.locator('[data-painted-fallback]')).toHaveCount(1);
+    await expect(page.locator('.painted-stage__image')).toHaveCount(0);
+    await expect(page.locator('img')).toHaveCount(0);
+    const bounds = await stage.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds?.width ?? 0).toBeGreaterThanOrEqual(1279);
+    expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(799);
+    await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Next', exact: true })).toBeVisible();
+    expect(pageErrors).toEqual([]);
   });
 
   test('supports Page 3 hotspot cue and response by pointer, keyboard, repeat, Sound toggle, calm and route teardown', async ({
@@ -227,6 +266,8 @@ test.describe('production story page 3', () => {
       productionHotspotAnchors[3] ?? '',
     );
 
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
     const response = page.locator('[data-hotspot-response]');
@@ -234,23 +275,6 @@ test.describe('production story page 3', () => {
     await expect(response).toHaveClass(/hotspot-response--daisy-sway-petals/);
     await expect(response).toHaveClass(/hotspot-response--running/);
     await expect(page.locator('[data-story-tap-status]')).toHaveText('The daisies wave hello!');
-    const responseRigState = await page.locator('.production-scene-art').evaluate((svg) => {
-      const daisy = svg.querySelector('[data-rig-group="daisy-patch:bloom-center"]');
-      const groups = Array.from(svg.querySelectorAll('[data-rig-group]'));
-      return {
-        active: daisy?.getAttribute('data-rig-active'),
-        activeCount: groups.filter((group) => group.getAttribute('data-rig-active') === 'true')
-          .length,
-        daisyWillChange: daisy === null ? null : getComputedStyle(daisy).willChange,
-        inactiveWillChange: groups
-          .filter((group) => group !== daisy && group.getAttribute('data-rig-active') !== 'true')
-          .map((group) => getComputedStyle(group).willChange),
-      };
-    });
-    expect(responseRigState.active).toBe('true');
-    expect(responseRigState.activeCount).toBe(1);
-    expect(responseRigState.daisyWillChange).toBe('transform');
-    expect(responseRigState.inactiveWillChange.every((value) => value === 'auto')).toBe(true);
 
     await button.click();
     await expect(button).toHaveAttribute('data-hotspot-active', 'true');
@@ -272,7 +296,8 @@ test.describe('production story page 3', () => {
 
     await page.goBack();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
-    await expect(page.locator('.production-scene-art')).toHaveCount(1);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveCount(1);
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
     await expect(response).toHaveCount(0);
 
     await page.locator('[data-calm-toggle]').click();
@@ -313,7 +338,11 @@ test.describe('production story page 3', () => {
       const context = `${viewport.width}x${viewport.height}`;
       await page.setViewportSize(viewport);
       await page.goto(`${storyPath}/page-3`);
-      await expect(page.locator('.production-scene-art'), context).toHaveCount(1);
+      await expect(
+        page.locator('[data-painted-stage="tortoise-and-hare-page-3"]'),
+        context,
+      ).toHaveCount(1);
+      await expect(page.locator('.production-scene-art'), context).toHaveCount(0);
       await expectNoHorizontalOverflow(page);
       await expectMinimumTargetSizes(page);
 
@@ -405,7 +434,10 @@ test.describe('production story page 3', () => {
       await page.mouse.move(startX - 180, startY, { steps: 8 });
       await page.mouse.up();
       await expect(page, context).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
-      await expect(page.locator('.production-scene-art'), context).toHaveCount(1);
+      await expect(
+        page.locator('[data-painted-stage="tortoise-and-hare-page-3"]'),
+        context,
+      ).toHaveCount(1);
     }
 
     await page.goto(`${storyPath}/page-4`);
@@ -425,7 +457,7 @@ test.describe('production story page 3', () => {
     );
   });
 
-  test('renders production scenes within budgets on cover, every story page, and end', async ({
+  test('renders legacy production scenes within budgets on cover, the remaining story pages, and end', async ({
     page,
     baseURL,
   }) => {

@@ -9,6 +9,12 @@ import {
 } from '../../src/lib/art/kit-schema.ts';
 import type { KitManifest, KitPart } from '../../src/lib/art/kit-schema.ts';
 import {
+  PAINTED_ART_MAX_SCENE_BYTES,
+  PAINTED_ART_MAX_TOTAL_BYTES,
+  validatePaintedArtManifestInput,
+  type PaintedArtManifest,
+} from '../../src/lib/art/painted-art-schema.ts';
+import {
   KIT_GALLERY_CSS_PATH,
   KIT_GALLERY_INDEX_PATH,
   KIT_MANIFEST_PATH,
@@ -413,6 +419,80 @@ function parsePngDimensions(file: Buffer): { width: number; height: number } | u
     return undefined;
   }
   return { height: file.readUInt32BE(20), width: file.readUInt32BE(16) };
+}
+
+function parseWebpDimensions(file: Buffer): { width: number; height: number } | undefined {
+  if (
+    file.length < 20 ||
+    file.subarray(0, 4).toString('ascii') !== 'RIFF' ||
+    file.subarray(8, 12).toString('ascii') !== 'WEBP'
+  ) {
+    return undefined;
+  }
+
+  let offset = 12;
+  while (offset + 8 <= file.length) {
+    const fourcc = file.subarray(offset, offset + 4).toString('ascii');
+    const chunkSize = file.readUInt32LE(offset + 4);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + chunkSize;
+    if (dataEnd > file.length) {
+      return undefined;
+    }
+    const data = file.subarray(dataStart, dataEnd);
+
+    if (fourcc === 'VP8X' && data.length >= 10) {
+      const width = 1 + (data[4] ?? 0) + ((data[5] ?? 0) << 8) + ((data[6] ?? 0) << 16);
+      const height = 1 + (data[7] ?? 0) + ((data[8] ?? 0) << 8) + ((data[9] ?? 0) << 16);
+      return width > 0 && height > 0 ? { height, width } : undefined;
+    }
+
+    if (
+      fourcc === 'VP8 ' &&
+      data.length >= 10 &&
+      data[3] === 0x9d &&
+      data[4] === 0x01 &&
+      data[5] === 0x2a
+    ) {
+      const width = data.readUInt16LE(6) & 0x3fff;
+      const height = data.readUInt16LE(8) & 0x3fff;
+      return width > 0 && height > 0 ? { height, width } : undefined;
+    }
+
+    if (fourcc === 'VP8L' && data.length >= 5 && data[0] === 0x2f) {
+      const bits = data.readUInt32LE(1);
+      const width = (bits & 0x3fff) + 1;
+      const height = ((bits >> 14) & 0x3fff) + 1;
+      return { height, width };
+    }
+
+    const paddedSize = chunkSize + (chunkSize % 2);
+    offset = dataStart + paddedSize;
+  }
+  return undefined;
+}
+
+function findPaintedArtManifestPaths(root: string): string[] {
+  const storiesRoot = join(root, 'stories');
+  let entries: import('node:fs').Dirent[];
+  try {
+    entries = readdirSync(storiesRoot, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const manifestPaths: string[] = [];
+  for (const entry of entries.toSorted((left, right) =>
+    left.name.localeCompare(right.name, 'en'),
+  )) {
+    if (!entry.isDirectory()) {
+      continue;
+    }
+    const relativePath = `stories/${entry.name}/art.json`;
+    if (readText(join(root, ...relativePath.split('/'))) !== undefined) {
+      manifestPaths.push(relativePath);
+    }
+  }
+  return manifestPaths;
 }
 
 function parseTokenValues(css: string): Map<string, string> {
@@ -1796,12 +1876,130 @@ export const kitCheck: AssetCheck = {
   },
 };
 
-/** Default contract: app/art tokens, reference plates, kit, manifest, icons, fonts and OFL licenses. */
+export interface PaintedArtValidationOptions {
+  readonly requireComplete?: boolean;
+}
+
+/**
+ * Validates painted art manifests, runtime WebP files, docs-only PNG masters,
+ * dimensions, provenance and size budgets. `requireComplete` enables the
+ * all-11-view completeness and Story Page 1-8 anchor checks used by Phase 2
+ * and validator unit tests.
+ */
+export function validatePaintedArtManifestAssets(
+  root: string,
+  options: PaintedArtValidationOptions = {},
+): string[] {
+  const errors: string[] = [];
+  const manifestPaths = findPaintedArtManifestPaths(root);
+  if (manifestPaths.length === 0) {
+    return ['missing painted art manifest (expected stories/<story-id>/art.json)'];
+  }
+
+  for (const relativePath of manifestPaths) {
+    const manifestText = readText(join(root, ...relativePath.split('/')));
+    if (manifestText === undefined) {
+      errors.push(`missing painted art manifest ${relativePath}`);
+      continue;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(manifestText);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      errors.push(`painted art manifest ${relativePath} is not valid JSON (${detail})`);
+      continue;
+    }
+
+    const issues = validatePaintedArtManifestInput(parsed, {
+      requireComplete: options.requireComplete === true,
+    });
+    if (issues.length > 0) {
+      for (const issue of issues) {
+        errors.push(`painted art manifest ${relativePath}: ${issue}`);
+      }
+      continue;
+    }
+
+    const manifest = parsed as PaintedArtManifest;
+    if (
+      [manifest.provenance.generator, manifest.provenance.source].some((value) =>
+        /\b(?:https?:\/\/|www\.)/i.test(value),
+      )
+    ) {
+      errors.push(
+        `painted art manifest ${relativePath}: provenance must not contain external links`,
+      );
+    }
+
+    let totalBytes = 0;
+    for (const scene of manifest.scenes) {
+      const prefix = `painted art scene "${scene.sceneKey}" (${relativePath})`;
+
+      const master = readBinary(join(root, ...scene.master.split('/')));
+      if (master === undefined) {
+        errors.push(`${prefix}: missing PNG master ${scene.master}`);
+      } else {
+        const dimensions = parsePngDimensions(master);
+        if (dimensions === undefined) {
+          errors.push(`${prefix}: master ${scene.master} is not a valid PNG file`);
+        } else if (dimensions.width !== scene.width || dimensions.height !== scene.height) {
+          errors.push(
+            `${prefix}: master ${scene.master} is ${dimensions.width}x${dimensions.height}, expected ${scene.width}x${scene.height}`,
+          );
+        }
+      }
+
+      const runtimeRelativePath = `${PUBLIC_DIR}${scene.image}`;
+      const runtime = readBinary(join(root, ...runtimeRelativePath.split('/')));
+      if (runtime === undefined) {
+        errors.push(
+          `${prefix}: missing runtime WebP ${runtimeRelativePath} (run pnpm optimize:art)`,
+        );
+        continue;
+      }
+      totalBytes += runtime.length;
+      if (runtime.length > PAINTED_ART_MAX_SCENE_BYTES) {
+        errors.push(
+          `${prefix}: runtime WebP ${runtimeRelativePath} is ${runtime.length} bytes, exceeds the 450 KB budget (${PAINTED_ART_MAX_SCENE_BYTES})`,
+        );
+      }
+      const dimensions = parseWebpDimensions(runtime);
+      if (dimensions === undefined) {
+        errors.push(`${prefix}: runtime WebP ${runtimeRelativePath} is not a valid WebP file`);
+      } else if (dimensions.width !== scene.width || dimensions.height !== scene.height) {
+        errors.push(
+          `${prefix}: runtime WebP ${runtimeRelativePath} is ${dimensions.width}x${dimensions.height}, expected ${scene.width}x${scene.height}`,
+        );
+      }
+    }
+
+    if (totalBytes > PAINTED_ART_MAX_TOTAL_BYTES) {
+      errors.push(
+        `painted art manifest ${relativePath}: runtime WebP total ${totalBytes} bytes exceeds the 4.5 MB budget (${PAINTED_ART_MAX_TOTAL_BYTES})`,
+      );
+    }
+  }
+
+  return errors;
+}
+
+/** Validates painted art manifests, masters, runtime WebPs, provenance and budgets. */
+export const paintedArtCheck: AssetCheck = {
+  name: 'painted-art',
+  run(root) {
+    return validatePaintedArtManifestAssets(root);
+  },
+};
+
+/** Default contract: app/art tokens, reference plates, kit, painted art, manifest, icons, fonts and OFL licenses. */
 export const DEFAULT_CHECKS: readonly AssetCheck[] = [
   tokensCheck,
   artTokensCheck,
   artPlatesCheck,
   kitCheck,
+  paintedArtCheck,
   manifestCheck,
   iconsCheck,
   fontsCheck,

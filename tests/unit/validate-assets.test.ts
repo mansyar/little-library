@@ -56,6 +56,48 @@ function makePng(width: number, height: number): Buffer {
   return buffer;
 }
 
+function makeWebp(width: number, height: number): Buffer {
+  const buffer = Buffer.alloc(30);
+  buffer.write('RIFF', 0, 'ascii');
+  buffer.writeUInt32LE(22, 4);
+  buffer.write('WEBP', 8, 'ascii');
+  buffer.write('VP8X', 12, 'ascii');
+  buffer.writeUInt32LE(10, 16);
+  buffer.writeUIntLE(width - 1, 24, 3);
+  buffer.writeUIntLE(height - 1, 27, 3);
+  return buffer;
+}
+
+const FIXTURE_PAINTED_MANIFEST = {
+  schemaVersion: 1,
+  storyId: 'tortoise-and-hare',
+  provenance: {
+    generator: 'Antigravity image-generator (Nano Banana Gemini image model)',
+    generatedAt: '2026-12-20',
+    source: 'AI-generated for Little Library; no external links',
+  },
+  scenes: [
+    {
+      sceneKey: 'tortoise-and-hare-page-3',
+      image: '/art/tortoise-and-hare/page-3.webp',
+      width: 1600,
+      height: 1000,
+      master: 'docs/art/masters/tortoise-and-hare-page-3.png',
+      hotspot: {
+        placementId: 'daisy-patch',
+        label: 'Three-daisy patch',
+        x: 1240,
+        y: 655,
+      },
+      overlay: 'petals',
+    },
+  ],
+};
+
+const FIXTURE_PAINTED_MANIFEST_PATH = 'stories/tortoise-and-hare/art.json';
+const FIXTURE_PAINTED_MASTER_PATH = 'docs/art/masters/tortoise-and-hare-page-3.png';
+const FIXTURE_PAINTED_WEBP_PATH = 'public/art/tortoise-and-hare/page-3.webp';
+
 const REPO_ART_TOKENS_CSS = readFileSync(join(process.cwd(), ART_TOKENS_PATH), 'utf8');
 
 interface FixtureKitPart {
@@ -164,6 +206,14 @@ function createValidFixture(): string {
   }
   writeKitGallery(root);
 
+  writeFixtureFile(
+    root,
+    FIXTURE_PAINTED_MANIFEST_PATH,
+    `${JSON.stringify(FIXTURE_PAINTED_MANIFEST, null, 2)}\n`,
+  );
+  writeFixtureFile(root, FIXTURE_PAINTED_MASTER_PATH, makePng(1600, 1000));
+  writeFixtureFile(root, FIXTURE_PAINTED_WEBP_PATH, makeWebp(1600, 1000));
+
   for (const plate of REQUIRED_PLATES) {
     writeFixtureFile(root, `${ART_REFERENCE_DIR}/${plate.file}`, FIXTURE_PLATE_SVG);
     writeFixtureFile(root, `${ART_PREVIEW_DIR}/${plate.preview}`, makePng(1600, 1000));
@@ -206,8 +256,8 @@ describe('validate-assets', () => {
     const result = runValidation(process.cwd());
     expect(result.ok).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(result.checks).toHaveLength(8);
-    expect(result.summary).toContain('Asset validation passed: 8/8 checks OK');
+    expect(result.checks).toHaveLength(9);
+    expect(result.summary).toContain('Asset validation passed: 9/9 checks OK');
   });
 
   it('passes against a minimal valid fixture', () => {
@@ -496,11 +546,11 @@ describe('validate-assets', () => {
 
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(0);
     expect(errors).toEqual([]);
-    expect(logs[0]).toContain('Asset validation passed: 8/8 checks OK');
+    expect(logs[0]).toContain('Asset validation passed: 9/9 checks OK');
 
     rmSync(join(validRoot, TOKENS_PATH));
     expect(main(['node', 'validate-assets.ts', validRoot], io)).toBe(1);
-    expect(errors[0]).toContain('Asset validation failed: 2 issue(s) in 2 of 8 checks.');
+    expect(errors[0]).toContain('Asset validation failed: 2 issue(s) in 2 of 9 checks.');
     expect(errors[1]).toContain(`  - tokens: missing token source ${TOKENS_PATH}`);
   });
 

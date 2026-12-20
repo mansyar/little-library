@@ -14,6 +14,10 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 import {
+  PaintedArtManifestSchema,
+  type PaintedArtScene,
+} from '../../src/lib/art/painted-art-schema.ts';
+import {
   ART_PREVIEW_DIR,
   ART_REFERENCE_DIR,
   PLATE_HEIGHT,
@@ -73,6 +77,286 @@ export async function renderArtPlates(root: string): Promise<string[]> {
     await context.close();
   } finally {
     await browser.close();
+  }
+
+  return written;
+}
+
+export const PAINTED_REVIEW_DIR =
+  'conductor/tracks/20261220-painted-book-art-rework/verification/painted-review';
+
+export const PAINTED_REVIEW_VIEWPORTS = [
+  { height: 800, id: '1280x800', width: 1280 },
+  { height: 768, id: '1024x768', width: 1024 },
+] as const;
+
+export interface PaintedReviewRender {
+  readonly file: string;
+  readonly storyId: string;
+  readonly sceneKey: string;
+  readonly label: string;
+  readonly route: string;
+  readonly viewportId: string;
+  readonly viewportWidth: number;
+  readonly viewportHeight: number;
+  readonly state: 'normal' | 'calm';
+  readonly activated: boolean;
+}
+
+function findPaintedArtManifestPaths(root: string): string[] {
+  const storiesRoot = join(root, 'stories');
+  if (!existsSync(storiesRoot)) {
+    return [];
+  }
+  const entries = readdirSync(storiesRoot, { withFileTypes: true }).toSorted((left, right) =>
+    left.name.localeCompare(right.name, 'en'),
+  );
+  const manifests: string[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) {
+      continue;
+    }
+    const relativePath = `stories/${entry.name}/art.json`;
+    if (existsSync(join(root, ...relativePath.split('/')))) {
+      manifests.push(relativePath);
+    }
+  }
+  return manifests;
+}
+
+function sceneSuffix(storyId: string, sceneKey: string): string {
+  const prefix = `${storyId}-`;
+  if (!sceneKey.startsWith(prefix)) {
+    throw new Error(`Painted scene "${sceneKey}" does not belong to story "${storyId}".`);
+  }
+  return sceneKey.slice(prefix.length);
+}
+
+function paintedSceneRoute(storyId: string, sceneKey: string): string {
+  const suffix = sceneSuffix(storyId, sceneKey);
+  if (suffix === 'library') {
+    return '/';
+  }
+  if (suffix === 'cover') {
+    return `/stories/${storyId}`;
+  }
+  if (suffix === 'end') {
+    return `/stories/${storyId}/end`;
+  }
+  if (/^page-[1-8]$/.test(suffix)) {
+    return `/stories/${storyId}/${suffix}`;
+  }
+  throw new Error(`Painted scene "${sceneKey}" has no known reader route.`);
+}
+
+function paintedSceneLabel(storyId: string, sceneKey: string): string {
+  const suffix = sceneSuffix(storyId, sceneKey);
+  if (suffix === 'library') {
+    return 'Library';
+  }
+  if (suffix === 'cover') {
+    return 'Cover';
+  }
+  if (suffix === 'end') {
+    return 'End';
+  }
+  if (suffix.startsWith('page-')) {
+    return `Story Page ${suffix.slice('page-'.length)}`;
+  }
+  return `${storyId} ${suffix}`;
+}
+
+function readPaintedReviewScenes(
+  root: string,
+): Array<{ readonly storyId: string; readonly scene: PaintedArtScene }> {
+  const manifestPaths = findPaintedArtManifestPaths(root);
+  if (manifestPaths.length === 0) {
+    throw new Error('No painted art manifests found under stories/*/art.json.');
+  }
+  const entries: Array<{ readonly storyId: string; readonly scene: PaintedArtScene }> = [];
+  for (const relativePath of manifestPaths) {
+    const raw = readFileSync(join(root, ...relativePath.split('/')), 'utf8');
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw) as unknown;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Painted art manifest ${relativePath} is not valid JSON (${detail})`, {
+        cause: error,
+      });
+    }
+    const manifest = PaintedArtManifestSchema.parse(parsed);
+    for (const scene of manifest.scenes) {
+      entries.push({ scene, storyId: manifest.storyId });
+    }
+  }
+  return entries;
+}
+
+/**
+ * Builds the deterministic painted review-render plan: every declared painted
+ * scene at 1280x800 and 1024x768, normal and calm rest, plus normal/calm
+ * activated hotspot states when the scene declares a Story Page anchor.
+ */
+export function buildPaintedReviewPlan(root: string = process.cwd()): PaintedReviewRender[] {
+  const plan: PaintedReviewRender[] = [];
+  for (const { storyId, scene } of readPaintedReviewScenes(root)) {
+    const suffix = sceneSuffix(storyId, scene.sceneKey);
+    const hasStoryHotspot = scene.hotspot !== undefined && /^page-[1-8]$/.test(suffix);
+    const route = paintedSceneRoute(storyId, scene.sceneKey);
+    const label = paintedSceneLabel(storyId, scene.sceneKey);
+    for (const viewport of PAINTED_REVIEW_VIEWPORTS) {
+      for (const state of ['normal', 'calm'] as const) {
+        for (const activated of hasStoryHotspot ? [false, true] : [false]) {
+          const suffixPart = activated
+            ? state === 'calm'
+              ? '-hotspot-calm-activated'
+              : '-hotspot-activated'
+            : state === 'calm'
+              ? '-calm'
+              : '';
+          plan.push({
+            activated,
+            file: `${scene.sceneKey}-${viewport.id}${suffixPart}.png`,
+            label: activated ? `${label} — hotspot activated (${state})` : `${label} (${state})`,
+            route,
+            sceneKey: scene.sceneKey,
+            state,
+            storyId,
+            viewportHeight: viewport.height,
+            viewportId: viewport.id,
+            viewportWidth: viewport.width,
+          });
+        }
+      }
+    }
+  }
+  return plan;
+}
+
+async function capturePaintedRender(
+  context: BrowserContext,
+  baseURL: string,
+  render: PaintedReviewRender,
+  outputPath: string,
+): Promise<void> {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${baseURL}${render.route}`, { waitUntil: 'load' });
+    await waitForFonts(page);
+    const stage = page.locator(`[data-painted-stage="${render.sceneKey}"]`);
+    if ((await stage.count()) !== 1) {
+      throw new Error(
+        `Expected one painted stage "${render.sceneKey}" at ${render.route} for ${render.file}.`,
+      );
+    }
+    const image = page.locator('.painted-stage__image');
+    if ((await image.count()) !== 1) {
+      throw new Error(`Expected one painted image at ${render.route} for ${render.file}.`);
+    }
+    await image.evaluate(async (node) => {
+      if (!(node instanceof HTMLImageElement)) {
+        throw new Error('Painted stage image is not an HTMLImageElement');
+      }
+      if (!node.complete) {
+        await new Promise<void>((resolvePromise) => {
+          node.addEventListener('load', () => resolvePromise(), { once: true });
+          node.addEventListener('error', () => resolvePromise(), { once: true });
+        });
+      }
+      if (typeof node.decode === 'function') {
+        await node.decode().catch(() => {});
+      }
+      if (node.naturalWidth === 0) {
+        throw new Error('Painted stage image failed to load during review capture');
+      }
+    });
+    await freezeMotion(page);
+    if (render.activated) {
+      await freezeHotspotTimers(page);
+      const hotspot = page.locator('[data-hotspot-button]');
+      if ((await hotspot.count()) !== 1) {
+        throw new Error(`Expected one hotspot button at ${render.route} for ${render.file}.`);
+      }
+      await hotspot.click();
+      await page
+        .locator('[data-hotspot-button][data-hotspot-active="true"]')
+        .waitFor({ state: 'visible' });
+      await page.locator('[data-hotspot-response]').waitFor({ state: 'visible' });
+    }
+    await page.screenshot({
+      path: outputPath,
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: true,
+    });
+  } finally {
+    await page.close();
+  }
+}
+
+/**
+ * Renders deterministic proof captures of every painted scene at the primary
+ * tablet sizes from the built app in `dist/`. Artifacts stay under track
+ * verification (or an explicit output dir) and never enter `dist/`/precache.
+ */
+export async function renderPaintedReviewRenders(
+  root: string,
+  outputDir: string = PAINTED_REVIEW_DIR,
+): Promise<string[]> {
+  const resolvedOutput = resolve(root, outputDir);
+  const plan = buildPaintedReviewPlan(root);
+  if (plan.length === 0) {
+    throw new Error(`No painted scenes found for ${PAINTED_REVIEW_DIR}.`);
+  }
+  rmSync(resolvedOutput, { force: true, recursive: true });
+  mkdirSync(resolvedOutput, { recursive: true });
+
+  const { server, baseURL } = await serveDist(root);
+  const browser = await chromium.launch();
+  const written: string[] = [];
+  const contextCache = new Map<string, BrowserContext>();
+
+  const contextFor = async (
+    viewportWidth: number,
+    viewportHeight: number,
+    state: 'normal' | 'calm',
+  ): Promise<BrowserContext> => {
+    const key = `${viewportWidth}x${viewportHeight}-${state}`;
+    const existing = contextCache.get(key);
+    if (existing !== undefined) {
+      return existing;
+    }
+    const created = await browser.newContext({
+      colorScheme: 'light',
+      deviceScaleFactor: 1,
+      reducedMotion: state === 'calm' ? 'reduce' : 'no-preference',
+      serviceWorkers: 'block',
+      viewport: { height: viewportHeight, width: viewportWidth },
+    });
+    contextCache.set(key, created);
+    return created;
+  };
+
+  try {
+    for (const render of plan) {
+      const context = await contextFor(render.viewportWidth, render.viewportHeight, render.state);
+      const outputPath = join(resolvedOutput, render.file);
+      await capturePaintedRender(context, baseURL, render, outputPath);
+      written.push(
+        outputDir === PAINTED_REVIEW_DIR
+          ? join(PAINTED_REVIEW_DIR, render.file)
+          : join(outputDir, render.file),
+      );
+    }
+  } finally {
+    for (const context of contextCache.values()) {
+      await context.close();
+    }
+    await browser.close();
+    await new Promise<void>((resolvePromise) => {
+      server.close(() => resolvePromise());
+    });
   }
 
   return written;
@@ -193,6 +477,7 @@ const CONTENT_TYPES: Record<string, string> = {
   '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2',
@@ -456,6 +741,15 @@ async function main(): Promise<void> {
   const root = positional[0] ? resolve(positional[0]) : process.cwd();
   if (!statSync(root).isDirectory()) {
     throw new Error(`Repository root is not a directory: ${root}`);
+  }
+
+  if (args.includes('--painted-review')) {
+    const written = await renderPaintedReviewRenders(root);
+    console.log(`Rendered ${written.length} painted review render(s):`);
+    for (const file of written) {
+      console.log(`  ${file}`);
+    }
+    return;
   }
 
   if (args.includes('--review-renders')) {

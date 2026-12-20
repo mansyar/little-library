@@ -86,6 +86,186 @@
   will-change: transform;
 }
 
+/* Painted stage art: full-bleed slice-equivalent cover image, calm token/paper
+   fallback, overscan drift target, parallax wrapper and decorative overlays. */
+.painted-stage {
+  background-color: var(--art-meadow-paper);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  user-select: none;
+}
+
+.painted-stage__parallax,
+.painted-stage__drift {
+  inset: 0;
+  position: absolute;
+}
+
+.painted-stage__image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  transform: scale(1.04);
+  user-select: none;
+  width: 100%;
+}
+
+.painted-stage__fallback {
+  background:
+    radial-gradient(
+      circle at 18% 22%,
+      color-mix(in srgb, var(--art-meadow-buttercup) 55%, transparent) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 82% 74%,
+      color-mix(in srgb, var(--art-meadow-leaf) 48%, transparent) 0%,
+      transparent 46%
+    ),
+    linear-gradient(
+      180deg,
+      var(--art-meadow-sky) 0%,
+      var(--art-meadow-paper) 56%,
+      var(--art-meadow-olive) 100%
+    );
+  inset: 0;
+  position: absolute;
+}
+
+.painted-stage__overlay {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.painted-stage__petal {
+  animation: painted-petal-drift var(--motion-duration-slow) var(--motion-ease-calm) infinite
+    alternate;
+  background-color: color-mix(in srgb, var(--art-meadow-blossom) 72%, var(--art-meadow-white));
+  border-radius: 70% 30% 65% 35%;
+  height: 1.2rem;
+  opacity: 0.65;
+  position: absolute;
+  width: 0.7rem;
+}
+
+.painted-stage__petal--1 {
+  left: 72%;
+  top: 24%;
+}
+
+.painted-stage__petal--2 {
+  animation-delay: calc(var(--motion-duration-fast) * -4);
+  left: 82%;
+  top: 38%;
+}
+
+.painted-stage__petal--3 {
+  left: 64%;
+  top: 46%;
+  width: 0.55rem;
+}
+
+.painted-stage__petal--4 {
+  animation-delay: calc(var(--motion-duration-fast) * -8);
+  left: 88%;
+  top: 58%;
+  width: 0.6rem;
+}
+
+.painted-stage__sunbeam {
+  animation: painted-sunbeam-sway var(--motion-duration-slow) var(--motion-ease-calm) infinite
+    alternate;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--art-light-sunbeam) 55%, transparent),
+    transparent
+  );
+  filter: none;
+  height: 82%;
+  opacity: 0.42;
+  position: absolute;
+  top: -12%;
+  transform-origin: top center;
+  width: 18%;
+}
+
+.painted-stage__sunbeam--1 {
+  left: 12%;
+  rotate: 18deg;
+}
+
+.painted-stage__sunbeam--2 {
+  animation-delay: calc(var(--motion-duration-fast) * -5);
+  left: 58%;
+  rotate: -16deg;
+  width: 14%;
+}
+
+.painted-stage__butterfly {
+  animation: painted-butterfly-flutter calc(var(--motion-duration-slow) * 0.5)
+    var(--motion-ease-calm) infinite alternate;
+  background-color: var(--art-char-butterfly);
+  border-radius: 70% 30% 70% 30%;
+  box-shadow: 0.5rem 0 0 -0.05rem var(--art-char-butterfly-deep);
+  height: 0.55rem;
+  opacity: 0.72;
+  position: absolute;
+  width: 0.55rem;
+}
+
+.painted-stage__butterfly--1 {
+  left: 72%;
+  top: 40%;
+}
+
+.painted-stage__butterfly--2 {
+  animation-delay: calc(var(--motion-duration-fast) * -6);
+  left: 56%;
+  top: 56%;
+}
+
+@keyframes painted-petal-drift {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  to {
+    opacity: 0.8;
+    transform: translate3d(1.4rem, -2rem, 0) rotate(24deg);
+  }
+}
+
+@keyframes painted-sunbeam-sway {
+  from {
+    opacity: 0.28;
+    transform: translate3d(-1.5%, 0, 0) scaleX(0.96);
+  }
+
+  to {
+    opacity: 0.48;
+    transform: translate3d(1.5%, 0, 0) scaleX(1.04);
+  }
+}
+
+@keyframes painted-butterfly-flutter {
+  from {
+    opacity: 0.5;
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+
+  to {
+    opacity: 0.8;
+    transform: translate3d(0, -0.8rem, 0) rotate(8deg);
+  }
+}
+
 .story-view--production .reader-overlay--story {
   background: linear-gradient(
     to bottom,
@@ -1318,6 +1498,19 @@
   animation: none;
 }
 
+:root[data-calm='true'] .painted-stage__overlay *,
+.painted-stage[data-painted-calm='true'] .painted-stage__overlay * {
+  animation: none;
+  transform: none;
+}
+
+:root[data-calm='true'] .painted-stage__drift,
+:root[data-calm='true'] .painted-stage__parallax,
+.painted-stage[data-painted-calm='true'] .painted-stage__drift,
+.painted-stage[data-painted-calm='true'] .painted-stage__parallax {
+  transform: none;
+}
+
 :root[data-calm='true'] .hotspot-cue__glow,
 .tap-hotspot-layer[data-hotspot-calm='true'] .hotspot-cue__glow {
   animation: none;
@@ -1356,6 +1549,16 @@
 
   .library-nook__beam {
     animation: none;
+  }
+
+  .painted-stage__overlay * {
+    animation: none;
+    transform: none;
+  }
+
+  .painted-stage__drift,
+  .painted-stage__parallax {
+    transform: none;
   }
 
   .tap-hotspot-layer .hotspot-cue__glow {

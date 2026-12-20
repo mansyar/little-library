@@ -405,7 +405,7 @@ describe('production Story Page 3 reader rendering', () => {
     await vite?.close();
   });
 
-  it('renders the production stage on Page 3 while preserving overlay copy and hotspot contracts', () => {
+  it('renders the painted stage on Page 3 while preserving overlay copy and hotspot contracts', () => {
     const [story] = LIBRARY_STORIES;
     expect(story).toBeDefined();
     if (story === undefined) return;
@@ -418,16 +418,20 @@ describe('production Story Page 3 reader rendering', () => {
     }).body;
 
     expect(body).toContain('class="reader-view story-view story-view--production"');
-    expect(body).toContain('data-production-stage="true"');
-    expect(body).toContain('class="production-scene"');
-    expect(body).toContain('data-production-scene="tortoise-and-hare-page-3"');
-    expect(body).toContain('class="production-scene-art"');
+    expect(body).toContain('data-painted-stage="true"');
+    expect(body).toContain('data-production-stage="false"');
+    expect(body).toContain('class="painted-stage"');
+    expect(body).toContain('data-painted-stage="tortoise-and-hare-page-3"');
+    expect(body).toContain('class="painted-stage__image"');
+    expect(body).toContain('src="/art/tortoise-and-hare/page-3.webp"');
+    expect(body).toContain('width="1600"');
+    expect(body).toContain('height="1000"');
+    expect(body).not.toContain('class="production-scene"');
+    expect(body).not.toContain('class="production-scene-art"');
     expect(body).not.toContain('class="reader-stage-art"');
-    for (const layer of PARALLAX_LAYERS) {
-      expect(body).toContain(`data-layer="${layer}" data-parallax="${layer}"`);
-    }
-    expect(body).toContain('data-ambient-drift');
-    expect(body).toContain('data-rig-group="daisy-patch:bloom-center"');
+    expect(body).toContain('data-painted-drift');
+    expect(body).toContain('data-painted-parallax');
+    expect(body).toContain('data-painted-overlay="petals"');
 
     expect(body).toContain('class="reader-body story-read-aloud"');
     expect(textContent(body)).toContain(page3.readAloud);

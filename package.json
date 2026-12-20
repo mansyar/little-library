@@ -19,12 +19,14 @@
     "check:docs": "node tools/docs/check-docs.ts",
     "optimize:assets": "node tools/assets/optimize-svg.ts",
     "optimize:assets:check": "node tools/assets/optimize-svg.ts --check",
+    "optimize:art": "node tools/assets/optimize-painted-art.ts",
+    "optimize:art:check": "node tools/assets/optimize-painted-art.ts --check",
     "gallery:assets": "node tools/assets/build-kit-gallery.ts",
     "build:production-scene": "node tools/assets/build-production-scene-inline.ts",
     "check:production-scene": "node tools/assets/build-production-scene-inline.ts --check",
     "test:e2e": "node tests/e2e/run.ts",
     "test:visual": "node tests/visual/run.ts",
-    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm check:production-scene && pnpm validate:content && pnpm check:docs && pnpm build",
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm optimize:art:check && pnpm check:production-scene && pnpm validate:content && pnpm check:docs && pnpm build",
     "verify:full": "pnpm verify && pnpm test:e2e && pnpm test:visual"
   },
   "dependencies": {
@@ -40,6 +42,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
+    "sharp": "0.35.6",
     "svelte-check": "4.8.0",
     "svgo": "4.1.0",
     "typescript": "6.0.3",
