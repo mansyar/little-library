@@ -140,12 +140,7 @@
   aria-label={UI_STRINGS.storyPage.regionLabel(story.title, indicator)}
 >
   {#key paintedScene?.sceneKey ?? page.id}
-    <div
-      class="reader-stage"
-      data-reader-stage
-      data-painted-stage={paintedScene !== null ? 'true' : 'false'}
-      use:stageParallax={{ calm }}
-    >
+    <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
       {#if paintedScene !== null}
         <PaintedStage scene={paintedScene} {calm} />
       {:else}

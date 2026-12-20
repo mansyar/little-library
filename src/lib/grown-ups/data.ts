@@ -116,7 +116,7 @@ export const LICENCE_LEDGER: readonly LicenceLedgerCategory[] = [
         version: '4.6.7',
         scope: 'Runtime dependency',
         licence: 'MIT',
-        provenance: 'Used in the app to validate story and narration manifests',
+        provenance: 'Used in the app to validate story, art and narration manifests',
         distributionStatus: 'Bundled with the app',
       },
     ],

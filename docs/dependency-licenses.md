@@ -41,7 +41,7 @@ second record: see [For grown-ups](./grown-ups.md#licences-and-credits).
 
 ## Story illustrations (AI-generated at build time)
 
-The painted story illustrations are original Little Library content, AI-generated at build time with AI under human art direction. They are not produced by a runtime model or external service:
+The painted story illustrations are original Little Library content, AI-generated at build time under human art direction. They are not produced by a runtime model or external service:
 
 - **Antigravity image-generator** (Nano Banana Gemini image model) produced the
   approved Story Page 3 and Story Page 7 spike anchors.

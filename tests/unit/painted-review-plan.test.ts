@@ -6,6 +6,7 @@ import {
   PAINTED_REVIEW_DIR,
   PAINTED_REVIEW_MANIFEST,
   PAINTED_REVIEW_VIEWPORTS,
+  buildPaintedReviewContactSheetHtml,
   buildPaintedReviewPlan,
 } from '../../tools/assets/render-painted-review.ts';
 
@@ -83,5 +84,12 @@ describe('painted review render plan', () => {
       expect(renders.filter((render) => render.activated)).toHaveLength(4);
     }
     expect(plan.filter((render) => render.activated)).toHaveLength(32);
+  });
+
+  it('escapes every ampersand in the contact sheet regeneration command', () => {
+    const html = buildPaintedReviewContactSheetHtml(buildPaintedReviewPlan(process.cwd()));
+    expect(html).toContain('Regenerate with: pnpm build &amp;&amp; pnpm review:art');
+    expect(html).not.toContain('&amp;& ');
+    expect(html).not.toContain('pnpm build && pnpm review:art');
   });
 });

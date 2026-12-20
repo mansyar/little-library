@@ -100,8 +100,8 @@
       "hotspot": {
         "placementId": "oak-leaves-above-hare",
         "label": "Oak leaves above Hare",
-        "x": 780,
-        "y": 160
+        "x": 1050,
+        "y": 230
       },
       "provenance": {
         "generator": "Qwen-Image 2.1 (GGUF, local ComfyUI build-time)",

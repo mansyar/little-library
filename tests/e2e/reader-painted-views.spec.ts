@@ -156,6 +156,7 @@ test.describe('painted reader views', () => {
         await expectPaintedImageLoaded(page, sceneKey, `${view.label} ${sceneKey}`, fullBleed);
       }
       await expect(page.locator('.painted-stage')).toHaveCount(view.scenes.length);
+      await expect(page.locator('[data-painted-stage]')).toHaveCount(view.scenes.length);
       await expect(page.locator('.reader-stage-art')).toHaveCount(0);
       await expect(page.locator('.book-cover-art')).toHaveCount(0);
       await expect(page.locator('.library-nook')).toHaveCount(0);
@@ -371,6 +372,31 @@ test.describe('painted reader views', () => {
   test('falls back to the calm token/paper stage on painted image error without a broken image or layout jump', async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      const recorded: Animation[] = [];
+      (
+        window as unknown as {
+          paintedStageAnimations?: Animation[];
+        }
+      ).paintedStageAnimations = recorded;
+      const originalAnimate = Element.prototype.animate;
+      Element.prototype.animate = function (
+        this: Element,
+        ...args: Parameters<Element['animate']>
+      ) {
+        const animation = originalAnimate.apply(this, args);
+        recorded.push(animation);
+        return animation;
+      };
+      const OriginalAnimation = window.Animation;
+      window.Animation = new Proxy(OriginalAnimation, {
+        construct(target, args, newTarget) {
+          const animation = Reflect.construct(target, args, newTarget) as Animation;
+          recorded.push(animation);
+          return animation;
+        },
+      }) as typeof Animation;
+    });
     await page.route('**/art/tortoise-and-hare/page-3.webp', (route) => route.abort());
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -378,14 +404,51 @@ test.describe('painted reader views', () => {
     const stage = page.locator('[data-painted-stage="tortoise-and-hare-page-3"]');
     await expect(stage).toHaveCount(1);
     await expect(page.locator('[data-painted-fallback]')).toHaveCount(1);
+    await expect(stage).toHaveAttribute('data-painted-calm', 'true');
     await expect(page.locator('.painted-stage__image')).toHaveCount(0);
     await expect(page.locator('img')).toHaveCount(0);
+    const animationLog = () =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              paintedStageAnimations?: Animation[];
+            }
+          ).paintedStageAnimations ?? [],
+      );
+    const recordedAfterError = await animationLog();
+    expect(recordedAfterError.length).toBeGreaterThan(0);
+    expect(
+      recordedAfterError.filter((animation) => animation.playState === 'running'),
+    ).toHaveLength(0);
     const bounds = await stage.boundingBox();
     const viewport = page.viewportSize();
     expect(bounds).not.toBeNull();
     expect(viewport).not.toBeNull();
     expect(bounds?.width ?? 0).toBeGreaterThanOrEqual((viewport?.width ?? 1280) - 1);
     expect(bounds?.height ?? 0).toBeGreaterThanOrEqual((viewport?.height ?? 800) - 1);
+    const recordedCount = recordedAfterError.length;
+    await page.evaluate(async () => {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: 900,
+          clientY: 400,
+          pointerType: 'mouse',
+        }),
+      );
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      });
+    });
+    const recordedAfterPointerMove = await animationLog();
+    expect(recordedAfterPointerMove).toHaveLength(recordedCount);
+    expect(
+      recordedAfterPointerMove.filter((animation) => animation.playState === 'running'),
+    ).toHaveLength(0);
     await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Next', exact: true })).toBeVisible();
     expect(pageErrors).toEqual([]);

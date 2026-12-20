@@ -27,9 +27,9 @@
     class:painted-stage--calm={calm}
     class:painted-stage--failed={failed}
     data-painted-stage={scene.sceneKey}
-    data-painted-calm={calm ? 'true' : 'false'}
+    data-painted-calm={calm || failed ? 'true' : 'false'}
     data-painted-overlay-preset={scene.overlay ?? 'none'}
-    use:paintedStageMotion={{ calm }}
+    use:paintedStageMotion={{ calm: calm || failed }}
   >
     {#if failed}
       <div class="painted-stage__fallback" data-painted-fallback aria-hidden="true"></div>

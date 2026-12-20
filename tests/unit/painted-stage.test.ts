@@ -613,7 +613,8 @@ describe('painted stage component and CSS contracts', () => {
     expect(page3Body).toContain('class="painted-stage painted-stage--calm');
     expect(page3Body).toContain('data-painted-stage="tortoise-and-hare-page-3"');
     expect(page3Body).toContain('data-painted-calm="true"');
-    expect(page3Body).toContain('data-painted-stage="true"');
+    expect(page3Body).not.toContain('data-painted-stage="true"');
+    expect(page3Body).not.toContain('data-painted-stage="false"');
     expect(page3Body).not.toContain('data-production-stage');
     expect(page3Body).not.toContain('class="production-scene"');
     expect(page3Body).not.toContain('class="production-scene-art"');
@@ -632,7 +633,8 @@ describe('painted stage component and CSS contracts', () => {
     const page4Body = renderView(StoryPageView, {
       props: { page: page4, pageNumber: 4, story },
     }).body;
-    expect(page4Body).toContain('data-painted-stage="true"');
+    expect(page4Body).not.toContain('data-painted-stage="true"');
+    expect(page4Body).not.toContain('data-painted-stage="false"');
     expect(page4Body).toContain('data-painted-stage="tortoise-and-hare-page-4"');
     expect(page4Body).toContain('src="/art/tortoise-and-hare/page-4.webp"');
     expect(page4Body).toContain('data-painted-overlay="sunbeams"');
@@ -644,7 +646,7 @@ describe('painted stage component and CSS contracts', () => {
     const fallbackBody = renderView(StoryPageView, {
       props: { page: page4, pageNumber: 4, story: { ...story, id: 'unknown-story' } },
     }).body;
-    expect(fallbackBody).toContain('data-painted-stage="false"');
+    expect(fallbackBody).not.toContain('data-painted-stage');
     expect(fallbackBody).not.toContain('data-production-stage');
     expect(fallbackBody).toContain('reader-stage-art');
     expect(fallbackBody).not.toContain('class="painted-stage"');
@@ -691,5 +693,7 @@ describe('painted stage component and CSS contracts', () => {
     expect(componentSource).toContain('handleImageError');
     expect(componentSource).toContain('painted-stage__fallback');
     expect(componentSource).toContain('aria-hidden="true"');
+    expect(componentSource).toContain('data-painted-calm={calm || failed ?');
+    expect(componentSource).toContain('use:paintedStageMotion={{ calm: calm || failed }}');
   });
 });

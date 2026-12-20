@@ -914,6 +914,15 @@ test.describe('reader accessibility and responsive layout', () => {
         const maxX = Math.max(minX, viewport.width - cueMargin);
         const minY = half + HOTSPOT_VIEWPORT_MARGIN;
         const maxY = Math.max(minY, viewport.height - half - HOTSPOT_VIEWPORT_MARGIN);
+        if (viewport.width >= 1024) {
+          // Primary tablet story-page anchors must sit near their declared painted
+          // point; a declared anchor colliding with panel/topbar clearance is
+          // displaced hundreds of pixels onto unrelated artwork.
+          expect(
+            Math.hypot(alignment.buttonCenterX - rawX, alignment.buttonCenterY - rawY),
+            `${context} declared painted anchor displacement`,
+          ).toBeLessThanOrEqual(HOTSPOT_SAFE_AREA_CLEARANCE);
+        }
         let expectedCenterX = Math.min(Math.max(rawX, minX), maxX);
         let expectedCenterY = Math.min(Math.max(rawY, minY), maxY);
         const avoidRects = [alignment.panel, alignment.topbar];

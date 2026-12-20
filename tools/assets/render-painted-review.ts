@@ -242,7 +242,7 @@ async function capturePaintedRender(
   }
 }
 
-function buildPaintedReviewContactSheetHtml(plan: readonly PaintedReviewRender[]): string {
+export function buildPaintedReviewContactSheetHtml(plan: readonly PaintedReviewRender[]): string {
   const sections = PAINTED_REVIEW_VIEWPORTS.flatMap((viewport) => [
     {
       activated: false,
@@ -301,7 +301,7 @@ function buildPaintedReviewContactSheetHtml(plan: readonly PaintedReviewRender[]
     '</head>',
     '<body>',
     '  <h1>Little Library — painted book art review pack</h1>',
-    `  <p>Deterministic captures of all 11 painted reader views (library, cover, Story Pages 1–8, end) at 1280x800 and 1024x768 in normal and calm rest, plus hotspot-activated states for Story Pages 1–8. Final-art approval status: pending human approval at the merge gate. Regenerate with: ${PAINTED_REVIEW_COMMAND.replace('&', '&amp;')}</p>`,
+    `  <p>Deterministic captures of all 11 painted reader views (library, cover, Story Pages 1–8, end) at 1280x800 and 1024x768 in normal and calm rest, plus hotspot-activated states for Story Pages 1–8. Final-art approval status: pending human approval at the merge gate. Regenerate with: ${PAINTED_REVIEW_COMMAND.replaceAll('&', '&amp;')}</p>`,
     sections,
     '</body>',
     '</html>',

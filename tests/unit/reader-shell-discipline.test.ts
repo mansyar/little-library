@@ -185,7 +185,7 @@ describe('reader art and token discipline', () => {
     expect(paintedStage.content).toContain('onerror={handleImageError}');
     expect(paintedStage.content).toContain('data-painted-fallback');
     expect(paintedStage.content).toContain('data-painted-overlay');
-    expect(paintedStage.content).toContain('use:paintedStageMotion={{ calm }}');
+    expect(paintedStage.content).toContain('use:paintedStageMotion={{ calm: calm || failed }}');
     expect(paintedStage.content).not.toContain('<button');
     expect(paintedStage.content).not.toContain('<a ');
   });

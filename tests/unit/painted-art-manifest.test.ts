@@ -136,7 +136,7 @@ describe('painted art manifest schema', () => {
       'page-1': { placementId: 'butterfly-on-wildflower', x: 1320, y: 615 },
       'page-2': { placementId: 'bluebird-on-signpost', x: 1450, y: 265 },
       'page-3': { placementId: 'daisy-patch', x: 1240, y: 655 },
-      'page-4': { placementId: 'oak-leaves-above-hare', x: 780, y: 160 },
+      'page-4': { placementId: 'oak-leaves-above-hare', x: 1050, y: 230 },
       'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
       'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
       'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
@@ -418,7 +418,7 @@ describe('painted art fail-closed loader', () => {
     const expectedAnchors: Record<string, { placementId: string; x: number; y: number }> = {
       'page-1': { placementId: 'butterfly-on-wildflower', x: 1320, y: 615 },
       'page-2': { placementId: 'bluebird-on-signpost', x: 1450, y: 265 },
-      'page-4': { placementId: 'oak-leaves-above-hare', x: 780, y: 160 },
+      'page-4': { placementId: 'oak-leaves-above-hare', x: 1050, y: 230 },
       'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
       'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
       'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
