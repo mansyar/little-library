@@ -30,6 +30,7 @@ import {
   stretchHotspotResponseTimers,
   trackPageHealth,
 } from './reader-fixtures';
+import { UI_STRINGS } from '../../src/lib/ui-strings';
 
 interface HotspotBookFixture {
   readonly pages: readonly {
@@ -72,6 +73,8 @@ function hotspotPositionFor(
   return { x: scene.hotspot.x, y: scene.hotspot.y };
 }
 
+const WCAG_2_2_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+
 const readerViews = [
   { name: 'library', path: '/' },
   { name: 'cover', path: storyPath },
@@ -87,14 +90,14 @@ test.describe('reader accessibility and responsive layout', () => {
   test.describe.configure({ timeout: 300_000 });
 
   for (const view of readerViews) {
-    test(`has zero serious or critical axe violations on the ${view.name} in normal and calm modes`, async ({
+    test(`has zero WCAG 2.2 A/AA axe violations on the ${view.name} in normal and calm modes`, async ({
       page,
     }) => {
       const modes = [
         { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
         { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
       ];
-      const seriousViolations: Array<{
+      const violations: Array<{
         page: string;
         id: string;
         impact: string | null;
@@ -109,20 +112,18 @@ test.describe('reader accessibility and responsive layout', () => {
           mode.calm ? 'true' : 'false',
         );
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
         for (const violation of results.violations) {
-          if (violation.impact === 'serious' || violation.impact === 'critical') {
-            seriousViolations.push({
-              id: violation.id,
-              impact: violation.impact,
-              nodes: violation.nodes.map((node) => node.target.join(' ')),
-              page: `${view.name} (${mode.name})`,
-            });
-          }
+          violations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            page: `${view.name} (${mode.name})`,
+          });
         }
       }
 
-      expect(seriousViolations).toEqual([]);
+      expect(violations).toEqual([]);
     });
   }
 
@@ -171,23 +172,21 @@ test.describe('reader accessibility and responsive layout', () => {
         await page.addInitScript((key) => {
           window.localStorage.removeItem(key);
         }, SOUND_KEY);
-        const seriousViolations: Array<{
+        const violations: Array<{
           state: string;
           id: string;
           impact: string | null;
           nodes: string[];
         }> = [];
         const analyzeState = async (state: string): Promise<void> => {
-          const results = await new AxeBuilder({ page }).analyze();
+          const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
           for (const violation of results.violations) {
-            if (violation.impact === 'serious' || violation.impact === 'critical') {
-              seriousViolations.push({
-                id: violation.id,
-                impact: violation.impact,
-                nodes: violation.nodes.map((node) => node.target.join(' ')),
-                state,
-              });
-            }
+            violations.push({
+              id: violation.id,
+              impact: violation.impact,
+              nodes: violation.nodes.map((node) => node.target.join(' ')),
+              state,
+            });
           }
         };
 
@@ -236,7 +235,7 @@ test.describe('reader accessibility and responsive layout', () => {
         await expect(soundOff, context).toHaveAttribute('aria-pressed', 'false');
         await analyzeState(`hotspot sound-off (${context})`);
 
-        expect(seriousViolations).toEqual([]);
+        expect(violations).toEqual([]);
       });
     }
   }
@@ -471,23 +470,21 @@ test.describe('reader accessibility and responsive layout', () => {
     }
     expect((await getAudioSnapshot(page)).playCalls).toBe(0);
 
-    const seriousViolations: Array<{
+    const violations: Array<{
       state: string;
       id: string;
       impact: string | null;
       nodes: string[];
     }> = [];
     const analyzeState = async (state: string): Promise<void> => {
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
       for (const violation of results.violations) {
-        if (violation.impact === 'serious' || violation.impact === 'critical') {
-          seriousViolations.push({
-            id: violation.id,
-            impact: violation.impact,
-            nodes: violation.nodes.map((node) => node.target.join(' ')),
-            state,
-          });
-        }
+        violations.push({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => node.target.join(' ')),
+          state,
+        });
       }
     };
 
@@ -551,7 +548,7 @@ test.describe('reader accessibility and responsive layout', () => {
     );
     await analyzeState('error');
 
-    expect(seriousViolations).toEqual([]);
+    expect(violations).toEqual([]);
   });
 
   test('disables control transitions and painted art motion under reduced motion', async ({
@@ -649,23 +646,21 @@ test.describe('reader accessibility and responsive layout', () => {
         { name: 'cover', path: storyPath, hasSound: true },
         { name: 'end page', path: `${storyPath}/end`, hasSound: true },
       ];
-      const seriousViolations: Array<{
+      const violations: Array<{
         state: string;
         id: string;
         impact: string | null;
         nodes: string[];
       }> = [];
       const analyzeState = async (state: string): Promise<void> => {
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
         for (const violation of results.violations) {
-          if (violation.impact === 'serious' || violation.impact === 'critical') {
-            seriousViolations.push({
-              id: violation.id,
-              impact: violation.impact,
-              nodes: violation.nodes.map((node) => node.target.join(' ')),
-              state,
-            });
-          }
+          violations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            state,
+          });
         }
       };
 
@@ -735,7 +730,7 @@ test.describe('reader accessibility and responsive layout', () => {
       }
       await analyzeState(`${context} sound-off responding`);
 
-      expect(seriousViolations).toEqual([]);
+      expect(violations).toEqual([]);
     });
   }
 
@@ -1064,4 +1059,269 @@ test.describe('reader accessibility and responsive layout', () => {
       expect(tabOrder, context).toEqual(expectedFocusLabels);
     });
   }
+
+  test('names every reader view as a labelled region landmark', async ({ page }) => {
+    const expectedRegions = [
+      { name: UI_STRINGS.library.regionLabel, path: '/' },
+      { name: UI_STRINGS.cover.regionLabel(storyBook.title), path: storyPath },
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => ({
+        name: UI_STRINGS.storyPage.regionLabel(
+          storyBook.title,
+          UI_STRINGS.storyPage.pageIndicator(pageNumber, 8),
+        ),
+        path: `${storyPath}/page-${pageNumber}`,
+      })),
+      { name: UI_STRINGS.endPage.regionLabel(storyBook.title), path: `${storyPath}/end` },
+      { name: UI_STRINGS.notFound.regionLabel, path: '/stories/unknown-story' },
+    ];
+
+    for (const region of expectedRegions) {
+      await page.goto(region.path);
+      const landmark = page.getByRole('region', { name: region.name, exact: true });
+      await expect(landmark, region.path).toHaveCount(1);
+      await expect(landmark, region.path).toHaveClass(/reader-view/);
+    }
+  });
+
+  test('stacks compact-viewport hotspots clear of the story panel and caption while keeping them keyboard reachable', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    await stretchHotspotResponseTimers(page);
+    const compactViewports = [
+      { height: 400, width: 640 },
+      { height: 568, width: 320 },
+    ];
+    const violations: Array<{
+      state: string;
+      id: string;
+      impact: string | null;
+      nodes: string[];
+    }> = [];
+    const analyzeState = async (state: string): Promise<void> => {
+      const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
+      for (const violation of results.violations) {
+        violations.push({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => node.target.join(' ')),
+          state,
+        });
+      }
+    };
+
+    for (const viewport of compactViewports) {
+      await page.setViewportSize(viewport);
+      for (const pageNumber of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+        const context = `${viewport.width}x${viewport.height} page-${pageNumber}`;
+        await page.goto(`${storyPath}/page-${pageNumber}`);
+        await expect(page.getByRole('heading', { level: 1 }), context).toBeVisible();
+        await page.addStyleTag({
+          content:
+            '.hotspot-cue__glow, .hotspot-cue__shimmer { animation: none !important; transform: none !important; }',
+        });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                resolve();
+              });
+            });
+          });
+        });
+        await expectNoHorizontalOverflow(page);
+        await expectMinimumTargetSizes(page);
+
+        const tapMoment = tapMomentFor(pageNumber);
+        const button = page.locator('[data-hotspot-button]');
+        await expect(button, context).toHaveAccessibleName(tapMoment.accessibleLabel);
+        const geometry = await page.evaluate(() => {
+          const buttonElement = document.querySelector('[data-hotspot-button]');
+          const cue = document.querySelector('[data-hotspot-cue]');
+          const panel = document.querySelector('.story-panel');
+          const caption = document.querySelector('.story-tap-caption');
+          if (
+            !(buttonElement instanceof HTMLElement) ||
+            !(cue instanceof SVGElement) ||
+            !(panel instanceof HTMLElement) ||
+            !(caption instanceof HTMLElement)
+          ) {
+            throw new Error('Compact hotspot elements are missing');
+          }
+          const rectOf = (element: Element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              bottom: rect.bottom,
+              height: rect.height,
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              width: rect.width,
+            };
+          };
+          const intersects = (
+            a: { left: number; right: number; top: number; bottom: number },
+            b: { left: number; right: number; top: number; bottom: number },
+          ): boolean =>
+            a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const boxes = {
+            button: rectOf(buttonElement),
+            caption: rectOf(caption),
+            cue: rectOf(cue),
+            panel: rectOf(panel),
+          };
+          return {
+            ...boxes,
+            buttonOverlapsCaption: intersects(boxes.button, boxes.caption),
+            buttonOverlapsPanel: intersects(boxes.button, boxes.panel),
+            cueOverlapsCaption: intersects(boxes.cue, boxes.caption),
+            cueOverlapsPanel: intersects(boxes.cue, boxes.panel),
+          };
+        });
+        expect(geometry.button.width, context).toBeGreaterThanOrEqual(64);
+        expect(geometry.button.height, context).toBeGreaterThanOrEqual(64);
+        expect(geometry.button.left, context).toBeGreaterThanOrEqual(-1);
+        expect(geometry.button.right, context).toBeLessThanOrEqual(viewport.width + 1);
+        expect(geometry.button.top, context).toBeGreaterThanOrEqual(-1);
+        expect(geometry.buttonOverlapsCaption, context).toBe(false);
+        expect(geometry.buttonOverlapsPanel, context).toBe(false);
+        expect(geometry.cueOverlapsCaption, context).toBe(false);
+        expect(geometry.cueOverlapsPanel, context).toBe(false);
+
+        if (pageNumber === 3) {
+          await analyzeState(`${context} idle`);
+        }
+
+        let reachedHotspot = false;
+        for (let step = 0; step < 16; step += 1) {
+          await page.keyboard.press('Tab');
+          const focusedHotspot = await page.evaluate(
+            () => document.activeElement?.hasAttribute('data-hotspot-button') ?? false,
+          );
+          if (focusedHotspot) {
+            reachedHotspot = true;
+            break;
+          }
+        }
+        expect(reachedHotspot, `${context} keyboard reachable`).toBe(true);
+        await expect(button, context).toBeFocused();
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() => {
+                const element = document.activeElement;
+                if (!(element instanceof HTMLElement)) {
+                  return false;
+                }
+                const rect = element.getBoundingClientRect();
+                return (
+                  rect.top >= -1 &&
+                  rect.bottom <= window.innerHeight + 1 &&
+                  rect.left >= -1 &&
+                  rect.right <= window.innerWidth + 1
+                );
+              }),
+            { message: `${context} focused hotspot settles inside viewport` },
+          )
+          .toBe(true);
+        const focusState = await page.evaluate(() => {
+          const element = document.activeElement;
+          if (!(element instanceof HTMLElement)) {
+            return null;
+          }
+          const style = getComputedStyle(element);
+          return {
+            outlineColor: style.outlineColor,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: Number.parseFloat(style.outlineWidth),
+          };
+        });
+        expect(focusState, context).not.toBeNull();
+        if (focusState === null) {
+          throw new Error(`Hotspot focus state missing at ${context}`);
+        }
+        expect(focusState.outlineStyle, context).toBe('solid');
+        expect(focusState.outlineWidth, context).toBeGreaterThanOrEqual(3);
+        expect(focusState.outlineColor, context).not.toBe('rgba(0, 0, 0, 0)');
+
+        await page.keyboard.press('Enter');
+        await expect(page.locator('[data-story-tap-status]'), context).toHaveText(
+          tapMoment.caption,
+        );
+        if (pageNumber === 3) {
+          await analyzeState(`${context} responding`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  test('keeps compact phone calm-toggle semantics and the reading-chrome navigation pattern consistent', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const forcedLabel = 'Calm mode on — Reduced motion from device settings';
+    for (const view of readerViews) {
+      await page.goto(view.path);
+      const toggle = page.locator('[data-calm-toggle]');
+      await expect(toggle, view.name).toHaveAttribute('aria-label', forcedLabel);
+      await expect(toggle, view.name).toHaveAttribute('aria-pressed', 'true');
+      await expect(toggle, view.name).toContainText('Calm mode on');
+      const meta = toggle.locator('.reader-calm-toggle__meta');
+      await expect(meta, view.name).toHaveCount(1);
+      expect(await meta.evaluate((element) => getComputedStyle(element).display), view.name).toBe(
+        'none',
+      );
+      const box = await toggle.boundingBox();
+      expect(box?.width ?? 0, view.name).toBeGreaterThanOrEqual(64);
+      expect(box?.height ?? 0, view.name).toBeGreaterThanOrEqual(64);
+    }
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.getByRole('link', { name: 'For grown-ups', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Read-aloud controls' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Page navigation' })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${storyPath}/page-3`);
+    const desktopMeta = page.locator('.reader-calm-toggle__meta');
+    expect(await desktopMeta.evaluate((element) => getComputedStyle(element).display)).not.toBe(
+      'none',
+    );
+  });
+
+  test('reflows without clipping or horizontal overflow across zoom-equivalent viewports and WCAG text spacing', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const compactReflowViewports = [
+      { height: 400, width: 640 },
+      { height: 568, width: 320 },
+      { height: 200, width: 320 },
+    ];
+    for (const viewport of compactReflowViewports) {
+      await page.setViewportSize(viewport);
+      for (const view of readerViews) {
+        await page.goto(view.path);
+        await expect(page.getByRole('heading', { level: 1 }), view.name).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+      }
+    }
+
+    const textSpacingCss =
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+    for (const viewport of [
+      { height: 800, width: 1280 },
+      { height: 844, width: 390 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const view of readerViews) {
+        await page.goto(view.path);
+        await page.addStyleTag({ content: textSpacingCss });
+        await expect(page.getByRole('heading', { level: 1 }), view.name).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+      }
+    }
+  });
 });

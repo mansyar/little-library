@@ -1015,6 +1015,8 @@ describe('reader views SSR with calm toggle and stage layers', () => {
       expect(body).toContain('data-reader-stage');
       expect(body).toContain('class="reader-stage"');
     }
+    expect(bodies[0]).toContain(`aria-label="${UI_STRINGS.library.regionLabel}"`);
+    expect(bodies[4]).toContain(`aria-label="${UI_STRINGS.notFound.regionLabel}"`);
 
     const libraryBody = bodies[0] ?? '';
     expect(libraryBody).toContain('data-painted-stage="tortoise-and-hare-library"');

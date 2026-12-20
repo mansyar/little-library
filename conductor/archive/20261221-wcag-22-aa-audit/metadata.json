@@ -1,0 +1,39 @@
+{
+  "id": "20261221-wcag-22-aa-audit",
+  "title": "Audit and remediate accessibility to WCAG 2.2 AA across reader, calm mode, narration, and overlays",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261216-reader-shell",
+    "20261216-audio-controller-readaloud",
+    "20261216-motion-parallax-calm-mode",
+    "20261217-tap-to-discover-hotspot-system",
+    "20261218-production-book-art",
+    "20261218-grown-ups-panel",
+    "20261220-painted-book-art-rework"
+  ],
+  "created_at": "2026-12-21T00:30:00Z",
+  "updated_at": "2026-12-20T17:30:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261221-wcag-22-aa-audit",
+  "base_branch": "main",
+  "base_sha": "d81420fea6ffbc9fa0f616f1d0c5125ee581cbd5",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 24,
+    "tasks_done": 24
+  },
+  "last_checkpoint": "2a77ff8",
+  "review_verdict": "PASS",
+  "review_rounds": 2,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/little-library/pull/19",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-20T17:30:00Z",
+  "archive_path": "conductor/archive/20261221-wcag-22-aa-audit"
+}

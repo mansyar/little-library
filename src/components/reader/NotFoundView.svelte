@@ -19,7 +19,7 @@
   }: NotFoundViewProps = $props();
 </script>
 
-<section class="reader-view not-found-view">
+<section class="reader-view not-found-view" aria-label={UI_STRINGS.notFound.regionLabel}>
   <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     <LibraryNook />
   </div>

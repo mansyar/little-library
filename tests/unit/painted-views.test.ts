@@ -8,6 +8,7 @@ import {
   getEndPage,
   getStoryPage,
 } from '../../src/lib/reader/index.ts';
+import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
 
 let vite: ViteDevServer;
 let renderView: (typeof import('svelte/server'))['render'];
@@ -56,6 +57,7 @@ describe('painted production views', () => {
     expect(body).toContain('src="/art/tortoise-and-hare/library.webp"');
     expect(body).toContain('src="/art/tortoise-and-hare/cover.webp"');
     expect(body).toContain('data-painted-calm="true"');
+    expect(body).toContain(`aria-label="${UI_STRINGS.library.regionLabel}"`);
     expect(body).not.toContain('class="production-scene');
     expect(body).not.toContain('class="reader-stage-art');
     expect(body).not.toContain('class="library-nook');

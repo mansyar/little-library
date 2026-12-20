@@ -21,17 +21,15 @@ import {
 const GROWN_UPS_PATH = '/grown-ups';
 const CALM_STORAGE_KEY = 'little-library.motion.calm.v1';
 const ALLOWED_STORAGE_KEYS = [PROGRESS_KEY, SOUND_KEY, CALM_STORAGE_KEY];
+const WCAG_2_2_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
 function grownUpsLink(page: Page) {
   return page.getByRole('link', { name: UI_STRINGS.grownUps.linkLabel, exact: true });
 }
 
-async function expectBlockingAxeViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).analyze();
-  const blocking = results.violations.filter(
-    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
-  );
-  expect(blocking).toEqual([]);
+async function expectNoWcagAxeViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
+  expect(results.violations).toEqual([]);
 }
 
 async function tabToLink(page: Page, pathname: string): Promise<void> {
@@ -247,14 +245,14 @@ test.describe('For grown-ups panel', () => {
     { name: 'normal motion', reducedMotion: 'no-preference', calm: 'false' },
     { name: 'calm mode', reducedMotion: 'reduce', calm: 'true' },
   ] as const) {
-    test(`has no serious or critical axe violations in ${mode.name}`, async ({ page }) => {
+    test(`has no WCAG 2.2 A/AA axe violations in ${mode.name}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: mode.reducedMotion });
       await page.goto(GROWN_UPS_PATH);
       await expect(page.locator('html')).toHaveAttribute('data-calm', mode.calm);
       await expect(
         page.getByRole('heading', { level: 1, name: UI_STRINGS.grownUps.heading }),
       ).toBeVisible();
-      await expectBlockingAxeViolations(page);
+      await expectNoWcagAxeViolations(page);
 
       if (mode.reducedMotion === 'reduce') {
         const animated = await page.evaluate(
@@ -272,7 +270,7 @@ test.describe('For grown-ups panel', () => {
     for (const route of ['/', storyPath, `${storyPath}/end`]) {
       await page.goto(route);
       await expect(grownUpsLink(page)).toBeVisible();
-      await expectBlockingAxeViolations(page);
+      await expectNoWcagAxeViolations(page);
     }
   });
 

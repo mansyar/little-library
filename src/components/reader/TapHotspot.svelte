@@ -101,6 +101,18 @@
         if (safe !== undefined) {
           centerX = safe.x;
           centerY = safe.y;
+        } else {
+          // Compact and short viewports have no in-viewport safe spot beside the
+          // panel, so stack the hotspot below every avoided region instead of
+          // leaving it over reading copy.
+          const cueRadius = (HOTSPOT_CUE_VIEWPORT_RADIUS + 4) * scale;
+          const stackClearance = Math.max(clearance, cueRadius + HOTSPOT_VIEWPORT_MARGIN);
+          const stackMarginX = Math.max(horizontalMargin, cueRadius + HOTSPOT_VIEWPORT_MARGIN);
+          const stackMinX = stackMarginX;
+          const stackMaxX = Math.max(stackMinX, viewportWidth - stackMarginX);
+          const stackTop = Math.max(...avoid.map((rect) => rect.bottom));
+          centerX = clamp(centerX, stackMinX, stackMaxX);
+          centerY = stackTop + stackClearance;
         }
       }
     }
