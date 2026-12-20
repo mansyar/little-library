@@ -132,7 +132,7 @@ Round 1 (`d81420fea6ffbc9fa0f616f1d0c5125ee581cbd5..511a264`, verdict `PASS WITH
 
 ## Doc sync
 
-`pending` — primary post-review documentation sync happens now that review findings are resolved (note: primary pre-review sync of `conductor/product.md`, `conductor/product-guidelines.md`, and `conductor/tech-stack.md` was already committed in `511a264`).
+`none` — no additional post-review documentation changes were required. The review-fix docs edit (`docs/accessibility.md` archive-safe links) was committed in `2a77ff8`, and the pre-review Conductor doc sync (`conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`) was committed in `511a264`. `pnpm check:docs` and the accessibility record unit test were re-run after the review fixes and passed.
 
 ## History
 
