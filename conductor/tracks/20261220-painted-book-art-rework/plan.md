@@ -45,22 +45,26 @@
 - **Covers:** FR-1, FR-6, FR-7, FR-8, FR-12, AC-1, AC-6, AC-7, AC-8, AC-12
 - **Touches:** `docs/art/masters/**`, `public/art/**`, `stories/tortoise-and-hare/art.json`, `src/components/reader/**`, `src/lib/art/**`, `src/styles/**`, `tools/assets/**`, `tests/**`, `conductor/tracks/20261220-painted-book-art-rework/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Produce Painted Masters for All Views** - covers: FR-1, FR-7
-  - [ ] **P2.T1.1: Reuse the approved spike anchors (Cover recomposed, Story Page 3, Story Page 7) and generate the remaining 8 spreads (library, Story Pages 1, 2, 4, 5, 6, 8, end) in consistent gouache/paper-cut style as 1600x1000 PNG masters, depicting every page's tap object and respecting tablet safe zones**
-  - [ ] **P2.T1.2: Review each master against the safe-zone/character-consistency brief and regenerate any obscured-focal, off-style, or artifacting view before integration**
-- [ ] **P2.T2: Integrate All 11 Views, Anchors, Overlays, and Library Card** - covers: FR-1, FR-6, FR-8
-  - [ ] **P2.T2.1: Add manifest entries for all 11 scene keys with explicit Story Page 1-8 hotspot anchors, overlay presets, and provenance; generate and validate all WebPs via the optimizer**
-  - [ ] **P2.T2.2: Switch library, cover, all 8 story pages, and end page to the painted stage and update Library card artwork to the painted cover; confirm no production view uses a legacy SVG scene**
-- [ ] **P2.T3: Cover Overlay Refinement** - covers: FR-7
-  - [ ] **P2.T3.1: Refine cover panel width/surface treatment while keeping title, tagline, credit, buttons, narration controls, and calm toggle AA-legible; verify Tortoise and Hare are fully visible at 1280x800 and 1024x768**
-  - [ ] **P2.T3.2: Add/update visual and E2E checks for cover character visibility, non-overlap, contrast/axe, and phone best-effort layout**
-- [ ] **P2.T4: Painted Review Pack and Human Final-Art Approval** - covers: FR-12, AC-12
-  - [ ] **P2.T4.1: Finalize the review-render script to commit a contact sheet plus all 11 views at 1280x800 and 1024x768, including calm and hotspot-active states, under track verification**
-  - [ ] **P2.T4.2: Present the review pack for human final-art approval and record approval (or requested revisions) in `verification/phase-2.md` before Phase 3**
-- [ ] **P2.T5: Phase 2 Verification** - covers: AC-1
-  - [ ] **P2.T5.1: Run `pnpm verify`, record evidence in `verification/phase-2.md` with the human approval record, and mark phase verified**
+- [x] **P2.T1: Produce Painted Masters for All Views** - covers: FR-1, FR-7
+  - [x] **P2.T1.1: Reuse the approved spike anchors (Cover recomposed, Story Page 3, Story Page 7) and generate the remaining 8 spreads (library, Story Pages 1, 2, 4, 5, 6, 8, end) in consistent gouache/paper-cut style as 1600x1000 PNG masters, depicting every page's tap object and respecting tablet safe zones**
+  - [x] **P2.T1.2: Review each master against the safe-zone/character-consistency brief and regenerate any obscured-focal, off-style, or artifacting view before integration**
+- [x] **P2.T2: Integrate All 11 Views, Anchors, Overlays, and Library Card** - covers: FR-1, FR-6, FR-8
+  - [x] **P2.T2.1: Add manifest entries for all 11 scene keys with explicit Story Page 1-8 hotspot anchors, overlay presets, and provenance; generate and validate all WebPs via the optimizer**
+  - [x] **P2.T2.2: Switch library, cover, all 8 story pages, and end page to the painted stage and update Library card artwork to the painted cover; confirm no production view uses a legacy SVG scene**
+- [x] **P2.T3: Cover Overlay Refinement** - covers: FR-7
+  - [x] **P2.T3.1: Refine cover panel width/surface treatment while keeping title, tagline, credit, buttons, narration controls, and calm toggle AA-legible; verify Tortoise and Hare are fully visible at 1280x800 and 1024x768**
+  - [x] **P2.T3.2: Add/update visual and E2E checks for cover character visibility, non-overlap, contrast/axe, and phone best-effort layout**
+- [x] **P2.T4: Painted Review Pack and Human Final-Art Approval** - covers: FR-12, AC-12
+  - [x] **P2.T4.1: Finalize the review-render script to commit a contact sheet plus all 11 views at 1280x800 and 1024x768, including calm and hotspot-active states, under track verification**
+  - [x] **P2.T4.2: Present the review pack for human final-art approval and record approval (or requested revisions) in `verification/phase-2.md` before Phase 3**
+- [x] **P2.T5: Phase 2 Verification** - covers: AC-1
+  - [x] **P2.T5.1: Run `pnpm verify`, record evidence in `verification/phase-2.md` with the human approval record, and mark phase verified**
+
+**Result:** verified
+**Checkpoint:** 2286c44
+**Evidence:** conductor/tracks/20261220-painted-book-art-rework/verification/phase-2.md
 
 ## Phase 3: Retire SVG Pipeline, PWA Precache, Tests, Docs, and Licence Ledger
 
