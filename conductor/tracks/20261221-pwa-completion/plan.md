@@ -38,18 +38,21 @@
 - **Covers:** FR-5, FR-6, AC-4, AC-5
 - **Touches:** `src/components/reader/LibraryView.svelte`, `src/components/reader/GrownUpsView.svelte`, `src/components/reader/PwaInstallControl.svelte`, `src/components/reader/PwaUpdateNotice.svelte`, `src/lib/pwa/**`, `src/lib/ui-strings.ts`, `src/App.svelte`, `src/main.ts`, `src/styles/reader.css`, `src/styles/grown-ups.css`, `vite.config.ts`, `index.html`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `docs/grown-ups.md`, `docs/reader-shell.md`, `README.md`, `conductor/tracks/20261221-pwa-completion/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** Library Install control, `/grown-ups` Add-to-Home-Screen guidance, and prompt-mode waiting-worker update notice implemented with unit, E2E, axe, visual, and doc updates.
+- **Checkpoint:** 007f954
+- **Evidence:** `conductor/tracks/20261221-pwa-completion/verification/phase-2.md`
 
-- [ ] **P2.T1: Quiet Install Control and Grown-Ups Guidance** - covers: FR-5
-  - [ ] **P2.T1.1: Implement `beforeinstallprompt` capability manager + Library Install control (prompt call, appinstalled hide, in-memory session dismissal, no storage key, never on story pages) and static `/grown-ups` Add-to-Home-Screen guidance with no external links**
-  - [ ] **P2.T1.2: Add unit/E2E/axe tests for supported/unsupported prompt events, click prompt, install/dismiss states, story-page absence, accessible names/targets, and grown-ups guidance**
-- [ ] **P2.T2: Quiet Waiting-Worker Update Notice** - covers: FR-6
-  - [ ] **P2.T2.1: Switch to a prompt/waiting service-worker update flow (module registration without inline script if required) and render a calm accessible Refresh/Dismiss notice that never auto-reloads and activates the waiting worker on Refresh**
-  - [ ] **P2.T2.2: Add unit/component and production E2E/build tests for waiting detection, single notice, Refresh activation/reload, dismissal behavior, and no automatic reload**
-- [ ] **P2.T3: Accessibility, Visuals, and Docs for New UI** - covers: FR-5, FR-6
-  - [ ] **P2.T3.1: Verify axe zero serious/critical and keyboard/focus/target/contrast behavior for new controls in Chromium + WebKit, refresh affected visual baselines (e.g., grown-ups guidance), and update docs**
-- [ ] **P2.T4: Phase 2 Verification** - covers: AC-4, AC-5
-  - [ ] **P2.T4.1: Run `pnpm verify`, record evidence in `verification/phase-2.md`, and mark phase verified**
+- [x] **P2.T1: Quiet Install Control and Grown-Ups Guidance** - covers: FR-5
+  - [x] **P2.T1.1: Implement `beforeinstallprompt` capability manager + Library Install control (prompt call, appinstalled hide, in-memory session dismissal, no storage key, never on story pages) and static `/grown-ups` Add-to-Home-Screen guidance with no external links**
+  - [x] **P2.T1.2: Add unit/E2E/axe tests for supported/unsupported prompt events, click prompt, install/dismiss states, story-page absence, accessible names/targets, and grown-ups guidance**
+- [x] **P2.T2: Quiet Waiting-Worker Update Notice** - covers: FR-6
+  - [x] **P2.T2.1: Switch to a prompt/waiting service-worker update flow (module registration without inline script if required) and render a calm accessible Refresh/Dismiss notice that never auto-reloads and activates the waiting worker on Refresh**
+  - [x] **P2.T2.2: Add unit/component and production E2E/build tests for waiting detection, single notice, Refresh activation/reload, dismissal behavior, and no automatic reload**
+- [x] **P2.T3: Accessibility, Visuals, and Docs for New UI** - covers: FR-5, FR-6
+  - [x] **P2.T3.1: Verify axe zero serious/critical and keyboard/focus/target/contrast behavior for new controls in Chromium + WebKit, refresh affected visual baselines (e.g., grown-ups guidance), and update docs**
+- [x] **P2.T4: Phase 2 Verification** - covers: AC-4, AC-5
+  - [x] **P2.T4.1: Run `pnpm verify`, record evidence in `verification/phase-2.md`, and mark phase verified**
 
 ## Phase 3: Enforcing CSP/Security Headers, Budgets, Docs, and Full Verification
 
