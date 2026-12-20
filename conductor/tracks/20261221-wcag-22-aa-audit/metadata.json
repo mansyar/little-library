@@ -2,7 +2,7 @@
   "id": "20261221-wcag-22-aa-audit",
   "title": "Audit and remediate accessibility to WCAG 2.2 AA across reader, calm mode, narration, and overlays",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261216-reader-shell",
@@ -14,7 +14,7 @@
     "20261220-painted-book-art-rework"
   ],
   "created_at": "2026-12-21T00:30:00Z",
-  "updated_at": "2026-12-21T00:30:00Z",
+  "updated_at": "2026-12-20T15:02:39Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-wcag-22-aa-audit",
