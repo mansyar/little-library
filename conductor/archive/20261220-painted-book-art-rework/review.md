@@ -111,6 +111,11 @@ All configured layers were last executed by the primary on the final R2 code tre
 
 `none` — no further product/spec/tech-stack/guideline documentation changes were required after review fixes; F5's licence/ledger wording fixes were already applied in R1 (`adfd93e`) and the post-review doc sync confirmed docs remain in sync.
 
+## Merge-gate rework (2026-12-21)
+
+- Tower human merge-gate decision requested two rework fixes before merge: archive review-render doc/tool paths and Page 7 daisy-basket hotspot alignment (`365, 920` anchor; new normal/calm Chromium+WebKit E2E regression check; refreshed Page 7 baselines and 79-file review pack). All art observations (Page 2/6 edge crops, library card crop, Pages 1/2/5 Tortoise/panel overlap) were accepted as-is; no masters/WebPs changed.
+- Final `pnpm verify:full` on the rework tree: exit 0 (567 unit tests; 338 E2E tests: 334 passed, 4 expected WebKit skips; visual 28/28; axe clean; `check:docs` 0 issues). Details: `verification/merge-gate-rework.md`. Verdict remains **PASS**.
+
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |

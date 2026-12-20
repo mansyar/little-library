@@ -673,7 +673,7 @@ describe('docs checker CLI behavior', () => {
 describe('painted art pipeline and review documentation', () => {
   const REVIEW_COMMAND = 'pnpm build && pnpm review:art';
   const REVIEW_DIR =
-    'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders/';
+    'conductor/archive/20261220-painted-book-art-rework/verification/review-renders/';
   const APPROVAL_PHRASE = 'pending human approval at the merge gate';
 
   function readRepoFile(relativePath: string): string {
@@ -698,6 +698,20 @@ describe('painted art pipeline and review documentation', () => {
       'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
     );
     expect(readRepoFile('docs/art/fidelity-checklist.md')).toContain(REVIEW_DIR);
+    for (const relativePath of [
+      'README.md',
+      'docs/reader-shell.md',
+      'docs/art/style-bible.md',
+      'docs/art/fidelity-checklist.md',
+      'docs/art/painted-art.md',
+      'conductor/tech-stack.md',
+    ]) {
+      const content = readRepoFile(relativePath);
+      expect(content).toContain(REVIEW_DIR);
+      expect(content).not.toContain(
+        'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders',
+      );
+    }
 
     for (const file of [
       'contact-sheet.html',

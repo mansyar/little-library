@@ -157,8 +157,8 @@
       "hotspot": {
         "placementId": "daisy-basket",
         "label": "Daisy basket at the finish line",
-        "x": 375,
-        "y": 840
+        "x": 365,
+        "y": 920
       },
       "provenance": {
         "generator": "Antigravity image-generator (Nano Banana Gemini image model)",

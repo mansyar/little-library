@@ -99,7 +99,7 @@ pnpm validate:assets      # full asset validation
 
 ## 6. Review pack
 
-The deterministic painted review pack for the human final-art approval gate lives under [`conductor/tracks/20261220-painted-book-art-rework/verification/review-renders/`](../../conductor/tracks/20261220-painted-book-art-rework/verification/review-renders/):
+The deterministic painted review pack for the human final-art approval gate lives under [`conductor/archive/20261220-painted-book-art-rework/verification/review-renders/`](../../conductor/archive/20261220-painted-book-art-rework/verification/review-renders/):
 
 - **76 WebP renders:** all 11 scenes × 2 viewports (`1280x800`, `1024x768`) × normal/calm rest, plus hotspot-activated normal/calm states for Story Pages 1–8.
 - **Contact sheet:** `contact-sheet.html` and `contact-sheet.png`.

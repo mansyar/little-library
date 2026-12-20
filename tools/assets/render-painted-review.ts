@@ -20,7 +20,7 @@ import {
 } from '../../src/lib/art/painted-art-schema.ts';
 
 export const PAINTED_REVIEW_DIR =
-  'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders';
+  'conductor/archive/20261220-painted-book-art-rework/verification/review-renders';
 
 export const PAINTED_CONTACT_SHEET_HTML = 'contact-sheet.html';
 export const PAINTED_CONTACT_SHEET_PNG = 'contact-sheet.png';

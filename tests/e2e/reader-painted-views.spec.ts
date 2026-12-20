@@ -256,6 +256,99 @@ test.describe('painted reader views', () => {
     expect(health.thirdPartyRequests).toEqual([]);
   });
 
+  test('keeps the Story Page 7 daisy-basket cue and response on the painted basket at both tablet sizes in normal and calm modes', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await installAudioStub(page);
+    const basketAnchor = { x: 365, y: 920 };
+
+    for (const viewport of [
+      { height: 800, width: 1280 },
+      { height: 768, width: 1024 },
+    ]) {
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        const context = `page 7 ${viewport.width}x${viewport.height} ${reducedMotion}`;
+        await page.emulateMedia({ reducedMotion });
+        await page.setViewportSize(viewport);
+        await page.goto(`${storyPath}/page-7`);
+        await expect(page.locator('.tap-hotspot-layer'), context).toHaveAttribute(
+          'data-hotspot-anchor',
+          'daisy-basket',
+        );
+        await expect(page.locator('[data-hotspot-button]'), context).toHaveCount(1);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                resolve();
+              });
+            });
+          });
+        });
+
+        const alignment = await page.evaluate(() => {
+          const layer = document.querySelector('.tap-hotspot-layer');
+          const cue = document.querySelector('[data-hotspot-cue]');
+          const button = document.querySelector('[data-hotspot-button]');
+          if (
+            !(layer instanceof HTMLElement) ||
+            !(cue instanceof SVGElement) ||
+            !(button instanceof HTMLElement)
+          ) {
+            throw new Error('Page 7 hotspot elements are missing');
+          }
+          const layerRect = layer.getBoundingClientRect();
+          const cueRect = cue.getBoundingClientRect();
+          const buttonRect = button.getBoundingClientRect();
+          const scale = Math.max(layerRect.width / 1600, layerRect.height / 1000);
+          const offsetX = (layerRect.width - 1600 * scale) / 2;
+          const offsetY = (layerRect.height - 1000 * scale) / 2;
+          const project = (x: number, y: number) => ({
+            x: layerRect.left + offsetX + x * scale,
+            y: layerRect.top + offsetY + y * scale,
+          });
+          return {
+            basketBox: {
+              bottom: project(291, 940).y,
+              left: project(291, 777).x,
+              right: project(437, 777).x,
+              top: project(291, 777).y,
+            },
+            buttonCenter: {
+              x: buttonRect.left + buttonRect.width / 2,
+              y: buttonRect.top + buttonRect.height / 2,
+            },
+            cueCenter: {
+              x: cueRect.left + cueRect.width / 2,
+              y: cueRect.top + cueRect.height / 2,
+            },
+            cueTransform: cue.getAttribute('transform') ?? '',
+            rawAnchor: project(365, 920),
+          };
+        });
+        expect(alignment.buttonCenter.x, context).toBeCloseTo(alignment.rawAnchor.x, 1);
+        expect(alignment.buttonCenter.y, context).toBeCloseTo(alignment.rawAnchor.y, 1);
+        expect(alignment.cueCenter.x, context).toBeCloseTo(alignment.rawAnchor.x, 0);
+        expect(alignment.cueCenter.y, context).toBeCloseTo(alignment.rawAnchor.y, 0);
+        const cueNumbers = (alignment.cueTransform.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+        expect(cueNumbers[0], context).toBeCloseTo(basketAnchor.x, 0);
+        expect(cueNumbers[1], context).toBeCloseTo(basketAnchor.y, 0);
+        expect(alignment.buttonCenter.x, context).toBeGreaterThan(alignment.basketBox.left);
+        expect(alignment.buttonCenter.x, context).toBeLessThan(alignment.basketBox.right);
+        expect(alignment.buttonCenter.y, context).toBeGreaterThan(alignment.basketBox.top);
+        expect(alignment.buttonCenter.y, context).toBeLessThan(alignment.basketBox.bottom);
+
+        await page.locator('[data-hotspot-button]').click();
+        const responseTransform = await page
+          .locator('[data-hotspot-response]')
+          .getAttribute('transform');
+        expect(responseTransform, context).toBe(alignment.cueTransform);
+      }
+    }
+  });
+
   test('supports Page 3 hotspot response repeat, Sound, calm, route teardown and freeze on calm toggle', async ({
     page,
     baseURL,

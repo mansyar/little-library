@@ -139,7 +139,7 @@ describe('painted art manifest schema', () => {
       'page-4': { placementId: 'oak-leaves-above-hare', x: 1050, y: 230 },
       'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
       'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
-      'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
+      'page-7': { placementId: 'daisy-basket', x: 365, y: 920 },
       'page-8': { placementId: 'shared-clover', x: 950, y: 745 },
     };
     for (const scene of manifest?.scenes ?? []) {
@@ -421,7 +421,7 @@ describe('painted art fail-closed loader', () => {
       'page-4': { placementId: 'oak-leaves-above-hare', x: 1050, y: 230 },
       'page-5': { placementId: 'snail-on-leaf', x: 1300, y: 850 },
       'page-6': { placementId: 'bell-flower', x: 1400, y: 765 },
-      'page-7': { placementId: 'daisy-basket', x: 375, y: 840 },
+      'page-7': { placementId: 'daisy-basket', x: 365, y: 920 },
       'page-8': { placementId: 'shared-clover', x: 950, y: 745 },
     };
     for (const [pageId, expected] of Object.entries(expectedAnchors)) {

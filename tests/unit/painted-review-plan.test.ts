@@ -14,7 +14,7 @@ describe('painted review render plan', () => {
   it('covers all 11 painted views at both tablet sizes in normal, calm and hotspot states', () => {
     const plan = buildPaintedReviewPlan(process.cwd());
     expect(PAINTED_REVIEW_DIR).toBe(
-      'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders',
+      'conductor/archive/20261220-painted-book-art-rework/verification/review-renders',
     );
     expect(PAINTED_CONTACT_SHEET_HTML).toBe('contact-sheet.html');
     expect(PAINTED_CONTACT_SHEET_PNG).toBe('contact-sheet.png');
