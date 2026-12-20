@@ -27,7 +27,7 @@ function grownUpsLink(page: Page) {
   return page.getByRole('link', { name: UI_STRINGS.grownUps.linkLabel, exact: true });
 }
 
-async function expectBlockingAxeViolations(page: Page): Promise<void> {
+async function expectNoWcagAxeViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
   expect(results.violations).toEqual([]);
 }
@@ -252,7 +252,7 @@ test.describe('For grown-ups panel', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: UI_STRINGS.grownUps.heading }),
       ).toBeVisible();
-      await expectBlockingAxeViolations(page);
+      await expectNoWcagAxeViolations(page);
 
       if (mode.reducedMotion === 'reduce') {
         const animated = await page.evaluate(
@@ -270,7 +270,7 @@ test.describe('For grown-ups panel', () => {
     for (const route of ['/', storyPath, `${storyPath}/end`]) {
       await page.goto(route);
       await expect(grownUpsLink(page)).toBeVisible();
-      await expectBlockingAxeViolations(page);
+      await expectNoWcagAxeViolations(page);
     }
   });
 

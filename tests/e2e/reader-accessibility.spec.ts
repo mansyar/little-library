@@ -1206,23 +1206,35 @@ test.describe('reader accessibility and responsive layout', () => {
         }
         expect(reachedHotspot, `${context} keyboard reachable`).toBe(true);
         await expect(button, context).toBeFocused();
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() => {
+                const element = document.activeElement;
+                if (!(element instanceof HTMLElement)) {
+                  return false;
+                }
+                const rect = element.getBoundingClientRect();
+                return (
+                  rect.top >= -1 &&
+                  rect.bottom <= window.innerHeight + 1 &&
+                  rect.left >= -1 &&
+                  rect.right <= window.innerWidth + 1
+                );
+              }),
+            { message: `${context} focused hotspot settles inside viewport` },
+          )
+          .toBe(true);
         const focusState = await page.evaluate(() => {
           const element = document.activeElement;
           if (!(element instanceof HTMLElement)) {
             return null;
           }
           const style = getComputedStyle(element);
-          const rect = element.getBoundingClientRect();
           return {
-            bottom: rect.bottom,
-            height: window.innerHeight,
-            left: rect.left,
             outlineColor: style.outlineColor,
             outlineStyle: style.outlineStyle,
             outlineWidth: Number.parseFloat(style.outlineWidth),
-            right: rect.right,
-            top: rect.top,
-            width: window.innerWidth,
           };
         });
         expect(focusState, context).not.toBeNull();
@@ -1232,10 +1244,6 @@ test.describe('reader accessibility and responsive layout', () => {
         expect(focusState.outlineStyle, context).toBe('solid');
         expect(focusState.outlineWidth, context).toBeGreaterThanOrEqual(3);
         expect(focusState.outlineColor, context).not.toBe('rgba(0, 0, 0, 0)');
-        expect(focusState.left, context).toBeGreaterThanOrEqual(-1);
-        expect(focusState.right, context).toBeLessThanOrEqual(focusState.width + 1);
-        expect(focusState.top, context).toBeGreaterThanOrEqual(-1);
-        expect(focusState.bottom, context).toBeLessThanOrEqual(focusState.height + 1);
 
         await page.keyboard.press('Enter');
         await expect(page.locator('[data-story-tap-status]'), context).toHaveText(
