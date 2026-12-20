@@ -14,19 +14,22 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, AC-1, AC-2, AC-3
 - **Touches:** `vite.config.ts`, `index.html`, `public/icons/**`, `tools/assets/manifest.json`, `tools/assets/validate-assets.ts`, `tests/e2e/pwa.spec.ts`, `tests/e2e/deploy-artifacts.spec.ts`, `tests/unit/**`, `docs/deployment.md`, `docs/reader-shell.md`, `README.md`, `conductor/tracks/20261221-pwa-completion/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 8f533bd
+- **Evidence:** conductor/tracks/20261221-pwa-completion/verification/phase-1.md
 
-- [ ] **P1.T1: Full Audio Precache and Budget Guard** - covers: FR-1, FR-3
-  - [ ] **P1.T1.1: Add all 45 audio MP3s (narration plus ambience/music) to Workbox precache with explicit total-budget guard (≤5.5 MiB) and no unwanted docs/audition/raw entries**
-  - [ ] **P1.T1.2: Update `deploy-artifacts.spec.ts` and add unit/config tests asserting the 70-entry membership, audio/painted WebP inclusion, byte budget, and failure on omission/over-budget**
-- [ ] **P1.T2: Offline Audio Playback Verification** - covers: FR-2
-  - [ ] **P1.T2.1: Extend production PWA E2E to install the service worker, disable network, and play a narration clip plus an ambience/music bed from precache across the story flow**
-  - [ ] **P1.T2.2: Preserve and test blocked/missing clip calm fallback, Sound preference, ducking, and offline deep links for all 11 painted views**
-- [ ] **P1.T3: Manifest and Icon Completion** - covers: FR-4
-  - [ ] **P1.T3.1: Audit manifest/icons, add linked 180×180 `apple-touch-icon` (generated via existing tooling or committed asset), and keep any/favicon links and theme/background token sync valid**
-  - [ ] **P1.T3.2: Extend `validate-assets`/unit tests for icon dimensions, manifest fields, apple-touch-icon link, and token sync**
-- [ ] **P1.T4: Phase 1 Verification** - covers: AC-1, AC-2, AC-3
-  - [ ] **P1.T4.1: Run `pnpm verify`, run targeted offline PWA E2E as needed, record evidence in `verification/phase-1.md`, and mark phase verified**
+- [x] **P1.T1: Full Audio Precache and Budget Guard** - covers: FR-1, FR-3
+  - [x] **P1.T1.1: Add all 45 audio MP3s (narration plus ambience/music) to Workbox precache with explicit total-budget guard (≤5.5 MiB) and no unwanted docs/audition/raw entries**
+  - [x] **P1.T1.2: Update `deploy-artifacts.spec.ts` and add unit/config tests asserting the 70-entry membership, audio/painted WebP inclusion, byte budget, and failure on omission/over-budget**
+- [x] **P1.T2: Offline Audio Playback Verification** - covers: FR-2
+  - [x] **P1.T2.1: Extend production PWA E2E to install the service worker, disable network, and play a narration clip plus an ambience/music bed from precache across the story flow**
+  - [x] **P1.T2.2: Preserve and test blocked/missing clip calm fallback, Sound preference, ducking, and offline deep links for all 11 painted views**
+- [x] **P1.T3: Manifest and Icon Completion** - covers: FR-4
+  - [x] **P1.T3.1: Audit manifest/icons, add linked 180×180 `apple-touch-icon` (generated via existing tooling or committed asset), and keep any/favicon links and theme/background token sync valid**
+  - [x] **P1.T3.2: Extend `validate-assets`/unit tests for icon dimensions, manifest fields, apple-touch-icon link, and token sync**
+- [x] **P1.T4: Phase 1 Verification** - covers: AC-1, AC-2, AC-3
+  - [x] **P1.T4.1: Run `pnpm verify`, run targeted offline PWA E2E as needed, record evidence in `verification/phase-1.md`, and mark phase verified**
 
 ## Phase 2: Install Hint and Quiet Update UX
 
