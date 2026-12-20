@@ -30,7 +30,7 @@ Nothing in this document should reject an idea just because it isn't listed here
 
 ## UX Principles & Interaction Patterns
 
-**Implemented in the delivered reader shell (RM-7, RM-9, RM-10, RM-11, RM-12; see [reader shell reference](../docs/reader-shell.md)):**
+**Implemented in the delivered reader shell (RM-7, RM-9, RM-10, RM-11, RM-12, RM-16; see [reader shell reference](../docs/reader-shell.md)):**
 
 - **Library-first arrival:** `/` opens the calm reading nook showing every valid story on the shelf with large `Open` targets; selecting a story shows its cover with title, tagline, credit, production cover art, `Start story` and conditional `Continue reading`. `Start story` always begins at page 1; the cover waits for a tap and nothing auto-plays.
 - **Page turn:** story pages present read-aloud text in an HTML panel over the stage with large `Back`/`Next` controls as the primary path; `ArrowLeft`/`ArrowRight` (modifiers and editable fields ignored) and a ~48 px horizontal stage swipe are alternate paths. Swipes never start from panels, read-aloud text, controls or interactive targets; browser Back/Forward and deep links work.
@@ -43,10 +43,11 @@ Nothing in this document should reject an idea just because it isn't listed here
 - **Hotspots (RM-11, delivered):** tap-to-discover hotspots on Story Pages 1–8 have discoverable visual cues (plus an optional gentle idle hint), are repeatable, and respond with visual feedback plus optional synthesized sound and/or a short line of text, with accessible equivalents and no fail states. No hidden-only or timed hotspots. All story-page hotspots are anchored to painted manifest placements through `getPaintedHotspotAnchor` and the existing `TapHotspot` projection/panel-avoidance contract.
 - **Motion and calm (RM-10, delivered):** token-driven page transitions, calm mode forced by OS reduced-motion, painted-stage overscan drift and fine-pointer parallax, and fallback-stage layer parallax; all painted and overlay motion freezes under Calm/reduced motion.
 
+- **Offline and install/update (RM-16, delivered):** all 45 audio MP3s, the 11 painted WebPs and the app shell (70 entries, 5,250,006 bytes ≤5.5 MiB) are precached so the library, painted deep links and narration/ambience/music playback work offline after first load. Library shows a quiet `Install app` control only while the browser exposes `beforeinstallprompt` (activation prompts, install hides it, session dismissal is in-memory with no new storage key, never shown on story pages); `/grown-ups` shows static Add-to-Home-Screen guidance with no external links. A waiting service-worker update surfaces one calm `Refresh`/`Dismiss` notice that never auto-reloads mid-story; Refresh activates the waiting worker and reloads once, Dismiss keeps the current session working.
+
 **Planned for later tracks (not yet shipped):**
 
 - **Final art (RM-13):** painted production art is delivered for library, cover, end and Story Pages 1–8 from the validated manifest (not-found remains a simple HTML fallback; no-art views keep token fallback stages); final art approval is pending human approval at the merge gate, with the deterministic painted review pack and per-view agent review record in the track verification evidence.
-- **Offline narration precaching (RM-16):** narration MP3s are intentionally not precached (shell-only precache); production offline audio caching/precache scope remains deferred.
 - **Narration voice approval:** default `af_heart` story clips are generated; final voice selection requires human listening and remains pending.
 
 ## Accessibility
@@ -71,7 +72,7 @@ Nothing in this document should reject an idea just because it isn't listed here
 ## Platform & Book Conventions
 
 - **Tablet landscape first** (roughly 4:3 to 16:10), with generous safe zones. Phone portrait is a functional fallback, not separately art-directed in v1. Desktop centers the same stage with the same controls.
-- **PWA:** a gentle, dismissible install hint for grown-ups and a quiet offline-ready indicator; no nag modals. Updates apply on next launch or page turn. Browser Back returns to the previous page; Escape closes overlays; no scroll traps.
+- **PWA:** install is always optional and never naggy; there are no nag modals. Library shows a quiet `Install app` control only when the browser exposes `beforeinstallprompt` (dismissible for the session in memory, no prompt on load), `/grown-ups` provides static Add-to-Home-Screen guidance with no external links, and the offline-ready state stays quiet. A waiting update never auto-reloads mid-story: one calm `Refresh`/`Dismiss` notice lets the reader choose; Refresh activates the waiting worker and reloads once, Dismiss keeps the current session working (RM-16 delivered). Browser Back returns to the previous page; Escape closes overlays; no scroll traps.
 - **Reader state only:** no CLI or developer tooling is part of the reader experience.
 
 ## Legal, Privacy & Compliance
