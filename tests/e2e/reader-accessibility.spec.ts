@@ -72,6 +72,8 @@ function hotspotPositionFor(
   return { x: scene.hotspot.x, y: scene.hotspot.y };
 }
 
+const WCAG_2_2_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+
 const readerViews = [
   { name: 'library', path: '/' },
   { name: 'cover', path: storyPath },
@@ -87,14 +89,14 @@ test.describe('reader accessibility and responsive layout', () => {
   test.describe.configure({ timeout: 300_000 });
 
   for (const view of readerViews) {
-    test(`has zero serious or critical axe violations on the ${view.name} in normal and calm modes`, async ({
+    test(`has zero WCAG 2.2 A/AA axe violations on the ${view.name} in normal and calm modes`, async ({
       page,
     }) => {
       const modes = [
         { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
         { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
       ];
-      const seriousViolations: Array<{
+      const violations: Array<{
         page: string;
         id: string;
         impact: string | null;
@@ -109,20 +111,18 @@ test.describe('reader accessibility and responsive layout', () => {
           mode.calm ? 'true' : 'false',
         );
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
         for (const violation of results.violations) {
-          if (violation.impact === 'serious' || violation.impact === 'critical') {
-            seriousViolations.push({
-              id: violation.id,
-              impact: violation.impact,
-              nodes: violation.nodes.map((node) => node.target.join(' ')),
-              page: `${view.name} (${mode.name})`,
-            });
-          }
+          violations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            page: `${view.name} (${mode.name})`,
+          });
         }
       }
 
-      expect(seriousViolations).toEqual([]);
+      expect(violations).toEqual([]);
     });
   }
 
@@ -171,23 +171,21 @@ test.describe('reader accessibility and responsive layout', () => {
         await page.addInitScript((key) => {
           window.localStorage.removeItem(key);
         }, SOUND_KEY);
-        const seriousViolations: Array<{
+        const violations: Array<{
           state: string;
           id: string;
           impact: string | null;
           nodes: string[];
         }> = [];
         const analyzeState = async (state: string): Promise<void> => {
-          const results = await new AxeBuilder({ page }).analyze();
+          const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
           for (const violation of results.violations) {
-            if (violation.impact === 'serious' || violation.impact === 'critical') {
-              seriousViolations.push({
-                id: violation.id,
-                impact: violation.impact,
-                nodes: violation.nodes.map((node) => node.target.join(' ')),
-                state,
-              });
-            }
+            violations.push({
+              id: violation.id,
+              impact: violation.impact,
+              nodes: violation.nodes.map((node) => node.target.join(' ')),
+              state,
+            });
           }
         };
 
@@ -236,7 +234,7 @@ test.describe('reader accessibility and responsive layout', () => {
         await expect(soundOff, context).toHaveAttribute('aria-pressed', 'false');
         await analyzeState(`hotspot sound-off (${context})`);
 
-        expect(seriousViolations).toEqual([]);
+        expect(violations).toEqual([]);
       });
     }
   }
@@ -471,23 +469,21 @@ test.describe('reader accessibility and responsive layout', () => {
     }
     expect((await getAudioSnapshot(page)).playCalls).toBe(0);
 
-    const seriousViolations: Array<{
+    const violations: Array<{
       state: string;
       id: string;
       impact: string | null;
       nodes: string[];
     }> = [];
     const analyzeState = async (state: string): Promise<void> => {
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
       for (const violation of results.violations) {
-        if (violation.impact === 'serious' || violation.impact === 'critical') {
-          seriousViolations.push({
-            id: violation.id,
-            impact: violation.impact,
-            nodes: violation.nodes.map((node) => node.target.join(' ')),
-            state,
-          });
-        }
+        violations.push({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => node.target.join(' ')),
+          state,
+        });
       }
     };
 
@@ -551,7 +547,7 @@ test.describe('reader accessibility and responsive layout', () => {
     );
     await analyzeState('error');
 
-    expect(seriousViolations).toEqual([]);
+    expect(violations).toEqual([]);
   });
 
   test('disables control transitions and painted art motion under reduced motion', async ({
@@ -649,23 +645,21 @@ test.describe('reader accessibility and responsive layout', () => {
         { name: 'cover', path: storyPath, hasSound: true },
         { name: 'end page', path: `${storyPath}/end`, hasSound: true },
       ];
-      const seriousViolations: Array<{
+      const violations: Array<{
         state: string;
         id: string;
         impact: string | null;
         nodes: string[];
       }> = [];
       const analyzeState = async (state: string): Promise<void> => {
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
         for (const violation of results.violations) {
-          if (violation.impact === 'serious' || violation.impact === 'critical') {
-            seriousViolations.push({
-              id: violation.id,
-              impact: violation.impact,
-              nodes: violation.nodes.map((node) => node.target.join(' ')),
-              state,
-            });
-          }
+          violations.push({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => node.target.join(' ')),
+            state,
+          });
         }
       };
 
@@ -735,7 +729,7 @@ test.describe('reader accessibility and responsive layout', () => {
       }
       await analyzeState(`${context} sound-off responding`);
 
-      expect(seriousViolations).toEqual([]);
+      expect(violations).toEqual([]);
     });
   }
 

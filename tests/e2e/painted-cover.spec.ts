@@ -16,6 +16,7 @@ const COVER_ART_HEIGHT = 1000;
 const COVER_CHARACTER_ZONE = { left: 680, right: 1380, top: 330, bottom: 800 } as const;
 const COVER_DRIFT_ALLOWANCE_PX = 5;
 const COVER_PANEL_CLEARANCE_PX = 12;
+const WCAG_2_2_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
 async function measureCoverLayout(page: import('@playwright/test').Page) {
   return page.evaluate(
@@ -195,14 +196,13 @@ test.describe('painted cover safe zone, panel and accessibility', () => {
           );
         }
 
-        const results = await new AxeBuilder({ page }).analyze();
-        const serious = results.violations
-          .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-          .map((violation) => ({
-            id: violation.id,
-            nodes: violation.nodes.map((node) => node.target.join(' ')),
-          }));
-        expect(serious, context).toEqual([]);
+        const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
+        const wcagViolations = results.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => node.target.join(' ')),
+        }));
+        expect(wcagViolations, context).toEqual([]);
         expect(
           results.violations.filter((violation) => violation.id === 'color-contrast'),
           context,
@@ -238,13 +238,12 @@ test.describe('painted cover safe zone, panel and accessibility', () => {
       expect(control.rect.bottom, control.label).toBeLessThanOrEqual(844);
     }
 
-    const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations
-      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-      .map((violation) => ({
-        id: violation.id,
-        nodes: violation.nodes.map((node) => node.target.join(' ')),
-      }));
-    expect(serious).toEqual([]);
+    const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
+    const wcagViolations = results.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      nodes: violation.nodes.map((node) => node.target.join(' ')),
+    }));
+    expect(wcagViolations).toEqual([]);
   });
 });
