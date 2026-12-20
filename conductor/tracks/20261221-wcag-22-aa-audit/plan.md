@@ -69,3 +69,14 @@
   - [x] **P3.T2.1: Update reader-shell/grown-ups/README and product/tech-stack docs for audit results and links; keep accessibility record docs-only (no in-app section); verify `pnpm check:docs`**
 - [x] **P3.T3: Full Gate and Phase Evidence** - covers: FR-10, AC-8, AC-9
   - [x] **P3.T3.1: Run `pnpm verify:full`, confirm coverage/budgets/visual results, record evidence in `verification/phase-3.md`, and mark phase verified**
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4, and F5.
+- **Depends on:** Phase 3
+- **Covers:** F1, F2, F3, F4, F5
+- **Touches:** `docs/accessibility.md`, `tests/e2e/reader-accessibility.spec.ts`, `tests/e2e/grown-ups.spec.ts`, `conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-R1.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1, F2, F3, F4, and F5** — covers: F1, F2, F3, F4, F5
