@@ -14,17 +14,20 @@
 - **Covers:** FR-1, FR-2, NFR-2, NFR-3, AC-1, AC-2
 - **Touches:** `playwright.config.ts`, `tests/e2e/**`, `src/**` (minimal compatibility fixes only)
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** a906ac2
+- **Evidence:** conductor/tracks/20261221-launch-readiness-hardening/verification/phase-1.md
 
-- [ ] **P1.T1: Add Firefox to the Playwright E2E matrix** - covers: FR-1
-  - [ ] **P1.T1.1: Configure the Desktop Firefox project** — add a `firefox` project using `devices['Desktop Firefox']` alongside `chromium` and `webkit` in `playwright.config.ts`; keep visual baselines Chromium-only.
-  - [ ] **P1.T1.2: Audit every browser skip and condition** — inspect existing `test.skip`/browser-name branches across `tests/e2e/**`, preserve intentional Chromium-only service-worker/offline skips with explicit capability reasons, and ensure no test silently skips on Firefox without justification.
-- [ ] **P1.T2: Triage and fix Firefox failures** - covers: FR-2
-  - [ ] **P1.T2.1: Run and classify the full Firefox suite** — execute `pnpm test:e2e` and classify every failure as a genuine compatibility defect, an incorrect test assumption, or a documented browser-automation capability gap; record the triage table in phase evidence.
-  - [ ] **P1.T2.2: Fix genuine compatibility defects with regression coverage** — make the smallest behavior-preserving fixes in `src/**` and/or test harness corrections in `tests/e2e/**`; do not waive failures without explicit documented reasons.
-- [ ] **P1.T3: Prove all-engine parity and publish skip inventory** - covers: FR-1, FR-2
-  - [ ] **P1.T3.1: Run the full integrated gate** — re-run `pnpm verify:full` and confirm Chromium, WebKit and Firefox all pass with zero unexpected failures, console errors or axe violations, and Chromium/WebKit coverage is unchanged.
-  - [ ] **P1.T3.2: Record the skip inventory** — write the explicit engine/test/reason skip inventory into phase evidence for downstream CI and documentation tasks.
+- [x] **P1.T1: Add Firefox to the Playwright E2E matrix** - covers: FR-1
+  - [x] **P1.T1.1: Configure the Desktop Firefox project** — add a `firefox` project using `devices['Desktop Firefox']` alongside `chromium` and `webkit` in `playwright.config.ts`; keep visual baselines Chromium-only.
+  - [x] **P1.T1.2: Audit every browser skip and condition** — inspect existing `test.skip`/browser-name branches across `tests/e2e/**`, preserve intentional Chromium-only service-worker/offline skips with explicit capability reasons, and ensure no test silently skips on Firefox without justification.
+- [x] **P1.T2: Triage and fix Firefox failures** - covers: FR-2
+  - [x] **P1.T2.1: Run and classify the full Firefox suite** — execute `pnpm test:e2e` and classify every failure as a genuine compatibility defect, an incorrect test assumption, or a documented browser-automation capability gap; record the triage table in phase evidence.
+  - [x] **P1.T2.2: Fix genuine compatibility defects with regression coverage** — make the smallest behavior-preserving fixes in `src/**` and/or test harness corrections in `tests/e2e/**`; do not waive failures without explicit documented reasons.
+- [x] **P1.T3: Prove all-engine parity and publish skip inventory** - covers: FR-1, FR-2
+  - [x] **P1.T3.1: Run the full integrated gate** — re-run `pnpm verify:full` and confirm Chromium, WebKit and Firefox all pass with zero unexpected failures, console errors or axe violations, and Chromium/WebKit coverage is unchanged.
+  - [x] **P1.T3.2: Record the skip inventory** — write the explicit engine/test/reason skip inventory into phase evidence for downstream CI and documentation tasks.
 
 ## Phase 2: Runtime performance budgets and CI wiring
 
@@ -75,3 +78,4 @@ Review fixes are appended by `conductor-review` as Phase R1 etc. if needed.
 ---
 
 **Plan summary:** 3 phases, 9 top-level tasks / 31 checkboxes total, disjoint phase scopes, dependencies `Phase 1 → Phase 2 → Phase 3`. Phase 1 proves cross-browser parity; Phase 2 builds and wires performance + CI; Phase 3 delivers honest docs and the human QA gate.
+
