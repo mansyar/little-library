@@ -12,7 +12,7 @@
     "20261218-grown-ups-panel"
   ],
   "created_at": "2026-12-20T10:31:00Z",
-  "updated_at": "2026-12-20T12:25:00Z",
+  "updated_at": "2026-12-20T12:45:00Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261220-painted-book-art-rework",
@@ -25,8 +25,8 @@
     "tasks_done": 46
   },
   "last_checkpoint": "adfd93e",
-  "review_verdict": "BLOCK",
-  "review_rounds": 1,
+  "review_verdict": "PASS",
+  "review_rounds": 2,
   "doc_sync": "pending",
   "pr_url": null,
   "reverted_at": null,

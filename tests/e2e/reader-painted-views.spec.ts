@@ -407,20 +407,19 @@ test.describe('painted reader views', () => {
     await expect(stage).toHaveAttribute('data-painted-calm', 'true');
     await expect(page.locator('.painted-stage__image')).toHaveCount(0);
     await expect(page.locator('img')).toHaveCount(0);
-    const animationLog = () =>
-      page.evaluate(
-        () =>
+    const animationStates = () =>
+      page.evaluate(() =>
+        (
           (
             window as unknown as {
               paintedStageAnimations?: Animation[];
             }
-          ).paintedStageAnimations ?? [],
+          ).paintedStageAnimations ?? []
+        ).map((animation) => animation.playState),
       );
-    const recordedAfterError = await animationLog();
+    const recordedAfterError = await animationStates();
     expect(recordedAfterError.length).toBeGreaterThan(0);
-    expect(
-      recordedAfterError.filter((animation) => animation.playState === 'running'),
-    ).toHaveLength(0);
+    expect(recordedAfterError.filter((state) => state === 'running')).toHaveLength(0);
     const bounds = await stage.boundingBox();
     const viewport = page.viewportSize();
     expect(bounds).not.toBeNull();
@@ -444,11 +443,9 @@ test.describe('painted reader views', () => {
         });
       });
     });
-    const recordedAfterPointerMove = await animationLog();
+    const recordedAfterPointerMove = await animationStates();
     expect(recordedAfterPointerMove).toHaveLength(recordedCount);
-    expect(
-      recordedAfterPointerMove.filter((animation) => animation.playState === 'running'),
-    ).toHaveLength(0);
+    expect(recordedAfterPointerMove.filter((state) => state === 'running')).toHaveLength(0);
     await expect(page.locator('[data-hotspot-button]')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Next', exact: true })).toBeVisible();
     expect(pageErrors).toEqual([]);
