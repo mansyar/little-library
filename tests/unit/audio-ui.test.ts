@@ -236,6 +236,9 @@ describe('reader narration UI rendering', () => {
     expect(loading).toContain(UI_STRINGS.narration.pauseLabel);
     expect(loading).toContain('aria-busy="true"');
     expect(loading).toContain(UI_STRINGS.narration.loading);
+    expect(loading).toContain('role="status"');
+    expect(loading).toContain('aria-atomic="true"');
+    expect(loading.match(/role="status"/g) ?? []).toHaveLength(1);
   });
 
   it('disables playback controls when sound is off while keeping Sound interactive', () => {
@@ -259,6 +262,8 @@ describe('reader narration UI rendering', () => {
     expect(body).toContain(UI_STRINGS.narration.listenLabel);
     expect(body).toContain(UI_STRINGS.narration.error);
     expect(body).toContain('role="status"');
+    expect(body).toContain('aria-atomic="true"');
+    expect(body.match(/role="status"/g) ?? []).toHaveLength(1);
     expect(body).not.toContain('errorCode');
     expect(body).not.toContain('disabled');
   });

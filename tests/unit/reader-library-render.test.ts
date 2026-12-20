@@ -38,6 +38,7 @@ describe('LibraryView shelf rendering', () => {
     const { body } = renderView(LibraryView, { props: { stories: [] } });
 
     expect(body).toContain('library-empty reader-panel');
+    expect(body).toContain(`aria-label="${UI_STRINGS.library.regionLabel}"`);
     expect(body).toContain(UI_STRINGS.library.heading);
     expect(body).toContain(UI_STRINGS.library.emptyHeading);
     expect(body).toContain(UI_STRINGS.library.emptyBody);
@@ -59,6 +60,7 @@ describe('LibraryView shelf rendering', () => {
     const cardHrefs = [...body.matchAll(/href="(\/stories\/[^"]+)"/g)].map((match) => match[1]);
 
     expect(body.match(/class="library-card[\s"]/g) ?? []).toHaveLength(2);
+    expect(body).toContain(`aria-label="${UI_STRINGS.library.regionLabel}"`);
     expect(new Set(cardHrefs).size).toBe(cardHrefs.length);
     expect(body).not.toContain('id="cover-daisy"');
     expect(body).toContain('data-painted-stage="tortoise-and-hare-library"');

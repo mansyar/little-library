@@ -16,10 +16,16 @@
 
 {#if narration.available}
   {#if hasError}
-    <p class="reader-caption narration-status narration-status--error" role="status">
+    <p
+      class="reader-caption narration-status narration-status--error"
+      role="status"
+      aria-atomic="true"
+    >
       {UI_STRINGS.narration.error}
     </p>
   {:else if isLoading}
-    <p class="reader-caption narration-status">{UI_STRINGS.narration.loading}</p>
+    <p class="reader-caption narration-status" role="status" aria-atomic="true">
+      {UI_STRINGS.narration.loading}
+    </p>
   {/if}
 {/if}

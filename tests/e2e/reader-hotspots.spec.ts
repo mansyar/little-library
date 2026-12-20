@@ -1474,10 +1474,16 @@ test.describe('tap-to-discover hotspots', () => {
     await expect(pause).toBeVisible();
     const loadingText = page.locator('.narration-status');
     await expect(loadingText).toHaveText('Getting the narration ready…');
+    const loadingStatus = page.getByRole('status');
+    await expect(loadingStatus).toHaveCount(1);
+    await expect(loadingStatus).toHaveText('Getting the narration ready…');
+    await expect(loadingStatus).toHaveAttribute('aria-atomic', 'true');
 
     const { before, after } = await activateHotspotAndAssertIndependence(page, 1);
     await expect(pause).toBeVisible();
     await expect(loadingText).toBeVisible();
+    await expect(loadingStatus).toHaveCount(1);
+    await expect(loadingStatus).toHaveText('Getting the narration ready…');
     expect(after.audio.playCalls).toBe(before.audio.playCalls);
     expect(after.audio.pauseCalls).toBe(before.audio.pauseCalls);
     expect(after.audio.currentTimeMs).toBe(before.audio.currentTimeMs);

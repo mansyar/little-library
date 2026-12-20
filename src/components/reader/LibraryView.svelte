@@ -34,7 +34,7 @@
   const paintedLibraryScene = $derived(getPaintedArtSceneForPage(libraryStoryId, 'library'));
 </script>
 
-<section class="reader-view library-view">
+<section class="reader-view library-view" aria-label={UI_STRINGS.library.regionLabel}>
   <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     {#if paintedLibraryScene !== null}
       <PaintedStage scene={paintedLibraryScene} {calm} />

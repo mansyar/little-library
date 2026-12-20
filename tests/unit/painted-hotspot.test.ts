@@ -193,6 +193,27 @@ describe('painted Page 3 hotspot projection and lifecycle', () => {
     expect(projection.top + projection.size).toBeLessThanOrEqual(metrics.viewportHeight);
   });
 
+  it('stacks the hotspot below the story panel when no in-viewport safe spot exists', () => {
+    const anchor = getPaintedHotspotAnchor('tortoise-and-hare', 'page-3');
+    expect(anchor).not.toBeNull();
+    if (anchor === null) return;
+    const metrics: ProjectionMetrics = {
+      stageHeight: 1100,
+      stageWidth: 320,
+      viewportHeight: 568,
+      viewportWidth: 320,
+    };
+    const panel: AvoidRect = { bottom: 700, left: 26, right: 294, top: 260 };
+    const topbar: AvoidRect = { bottom: 210, left: 20, right: 300, top: 32 };
+    const projection = projectHotspot(anchor.position, metrics, [panel, topbar]);
+    expect(projection.top).toBeGreaterThan(panel.bottom);
+    expect(projection.centerY).toBeGreaterThan(panel.bottom + safeAreaClearance);
+    expect(projection.size).toBeGreaterThanOrEqual(64);
+    expect(projection.left).toBeGreaterThanOrEqual(0);
+    expect(projection.left + projection.size).toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(projection.clampedY).toBe(true);
+  });
+
   it('renders the painted anchor on a native keyboard-operable hotspot button with caption', () => {
     const [story] = LIBRARY_STORIES;
     expect(story).toBeDefined();

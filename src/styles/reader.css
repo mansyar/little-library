@@ -1680,3 +1680,11 @@
     align-self: center;
   }
 }
+
+/* Short or narrow compact viewports stack the hotspot beneath the story panel
+   instead of over the caption, reserving scrollable room for cue, target and focus ring. */
+@media (max-height: 480px), (max-width: 360px) {
+  .story-view .reader-overlay--story {
+    padding-bottom: calc(var(--space-reader-xl) + var(--layout-reader-action-min) + 12rem);
+  }
+}
