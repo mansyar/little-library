@@ -2,6 +2,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
+import {
+  PRECACHE_EXPECTED_ENTRIES,
+  PRECACHE_GLOB_PATTERNS,
+  PRECACHE_MAX_TOTAL_BYTES,
+  readRequiredPrecacheUrls,
+  validatePrecachePolicy,
+} from '../../vite.config.ts';
 
 const rootDir = process.cwd();
 const distDir = join(rootDir, 'dist');
@@ -39,6 +46,7 @@ test.describe('deploy artifacts', () => {
     for (const icon of manifest.icons) {
       expect(existsSync(join(distDir, icon.src))).toBe(true);
     }
+    expect(existsSync(join(distDir, 'icons', 'apple-touch-icon-180.png'))).toBe(true);
     expect(existsSync(join(distDir, 'sw.js'))).toBe(true);
 
     const html = readFileSync(indexPath, 'utf8');
@@ -115,7 +123,9 @@ test.describe('deploy artifacts', () => {
           file.includes('gallery') ||
           file.includes('kits') ||
           file.endsWith('kit.json') ||
-          file.includes('masters/'),
+          file.includes('masters/') ||
+          file.includes('audition/') ||
+          file.includes('review-renders/'),
       ),
     ).toEqual([]);
 
@@ -126,17 +136,20 @@ test.describe('deploy artifacts', () => {
     expect(readerCss).toContain('.painted-stage__image {');
   });
 
-  test('keeps painted WebPs, the shell and fonts in the precache while audio stays deferred', () => {
+  test('precaches all 45 audio MP3s, 11 painted WebPs, the shell, fonts and icons within the 5.5 MiB budget', () => {
     const viteConfig = readFileSync(join(rootDir, 'vite.config.ts'), 'utf8');
     expect((viteConfig.match(/globPatterns/g) ?? []).length).toBe(1);
-    expect(viteConfig).toMatch(
-      /globPatterns:\s*\['\*\*\/\*\.\{js,css,html,woff2,txt\}',\s*'art\/\*\*\/\*\.webp'\]/,
-    );
+    expect(viteConfig).toContain('globPatterns: [...PRECACHE_GLOB_PATTERNS]');
+    expect(PRECACHE_GLOB_PATTERNS).toEqual([
+      '**/*.{js,css,html,woff2,txt}',
+      'art/**/*.webp',
+      'audio/**/*.mp3',
+    ]);
 
     const sw = readFileSync(join(distDir, 'sw.js'), 'utf8');
     const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1] ?? '');
-    expect(precacheUrls.length).toBe(25);
-    expect(new Set(precacheUrls).size).toBe(25);
+    expect(precacheUrls.length).toBe(PRECACHE_EXPECTED_ENTRIES);
+    expect(new Set(precacheUrls).size).toBe(PRECACHE_EXPECTED_ENTRIES);
     expect(precacheUrls).toContain('index.html');
     expect(precacheUrls).toContain('registerSW.js');
     expect(precacheUrls).toContain('manifest.webmanifest');
@@ -150,13 +163,42 @@ test.describe('deploy artifacts', () => {
       expect(precacheUrls).toContain(paintedUrl);
       expect(existsSync(join(distDir, ...paintedUrl.split('/')))).toBe(true);
     }
+    const expectedAudio = readRequiredPrecacheUrls(rootDir).filter((url) => url.endsWith('.mp3'));
+    expect(expectedAudio).toHaveLength(45);
+    expect(expectedAudio.filter((url) => /\/(?:ambience|music)\//.test(url))).toHaveLength(13);
+    for (const audioUrl of expectedAudio) {
+      expect(precacheUrls).toContain(audioUrl);
+      expect(existsSync(join(distDir, ...audioUrl.split('/')))).toBe(true);
+    }
     const allowedPrecache =
-      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png|art\/tortoise-and-hare\/(?:library|cover|page-[1-8]|end)\.webp)$/;
+      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png|icons\/apple-touch-icon-180\.png|art\/tortoise-and-hare\/(?:library|cover|page-[1-8]|end)\.webp|audio\/tortoise-and-hare\/(?:(?:cover|end|page-[1-8])-[0-9]+|ambience\/[a-z-]+|music\/[a-z-]+)\.mp3)$/;
     expect(precacheUrls.filter((url) => !allowedPrecache.test(url))).toEqual([]);
     expect(
       precacheUrls.filter((url) =>
-        /\.(svg|mp3|wav|ogg|m4a|aac)$|\/audio\/|\/kits\/|kit\.json|gallery/i.test(url),
+        /\.(svg|wav|ogg|m4a|aac)$|\/(?:kits|audition|raw|review)\/|kit\.json|gallery|docs\/art/i.test(
+          url,
+        ),
       ),
+    ).toEqual([]);
+
+    const sizes = new Map<string, number>();
+    let totalBytes = 0;
+    for (const url of precacheUrls) {
+      const filePath = join(distDir, ...url.split('/'));
+      expect(existsSync(filePath), url).toBe(true);
+      const bytes = readFileSync(filePath).byteLength;
+      sizes.set(url, bytes);
+      totalBytes += bytes;
+    }
+    expect(totalBytes).toBeGreaterThan(0);
+    expect(totalBytes).toBeLessThanOrEqual(PRECACHE_MAX_TOTAL_BYTES);
+    expect(PRECACHE_MAX_TOTAL_BYTES).toBe(5_767_168);
+    expect(
+      validatePrecachePolicy({
+        bytesByUrl: sizes,
+        precacheUrls,
+        requiredUrls: readRequiredPrecacheUrls(rootDir),
+      }).errors,
     ).toEqual([]);
   });
 

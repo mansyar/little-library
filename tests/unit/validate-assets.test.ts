@@ -3,11 +3,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  APPLE_TOUCH_ICON,
   ART_PREVIEW_DIR,
   ART_REFERENCE_DIR,
   ART_TOKENS_PATH,
   FONTS_CSS_PATH,
   FONTS_DIR,
+  INDEX_HTML_PATH,
   LICENSES_DIR,
   MANIFEST_BACKGROUND_TOKEN,
   MANIFEST_PATH,
@@ -121,7 +123,10 @@ const FIXTURE_PLATE_SVG = `<?xml version="1.0" encoding="UTF-8"?>
 const FIXTURE_MANIFEST = {
   name: 'Little Library',
   short_name: 'Little Library',
+  description: 'Fixture manifest description.',
+  lang: 'en',
   start_url: '/',
+  scope: '/',
   display: 'standalone',
   theme_color: '#a6432a',
   background_color: '#fbf3e4',
@@ -132,6 +137,19 @@ const FIXTURE_MANIFEST = {
     purpose: icon.purpose,
   })),
 };
+
+const FIXTURE_INDEX_HTML = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="${APPLE_TOUCH_ICON.sizes}" href="/${APPLE_TOUCH_ICON.file}" />
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
+`;
 
 function createValidFixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'little-library-assets-'));
@@ -164,9 +182,15 @@ function createValidFixture(): string {
   }
 
   writeFixtureFile(root, MANIFEST_PATH, JSON.stringify(FIXTURE_MANIFEST, null, 2));
+  writeFixtureFile(root, INDEX_HTML_PATH, FIXTURE_INDEX_HTML);
   for (const icon of REQUIRED_ICONS) {
     writeFixtureFile(root, `${PUBLIC_DIR}/${icon.file}`, makePng(icon.width, icon.height));
   }
+  writeFixtureFile(
+    root,
+    `${PUBLIC_DIR}/${APPLE_TOUCH_ICON.file}`,
+    makePng(APPLE_TOUCH_ICON.width, APPLE_TOUCH_ICON.height),
+  );
 
   const fontCss = [
     '@font-face {',
@@ -248,7 +272,10 @@ describe('validate-assets', () => {
       JSON.stringify({
         name: '',
         short_name: '   ',
+        description: '',
+        lang: '',
         start_url: 'https://example.com',
+        scope: 'relative',
         display: 'fullscreen',
         theme_color: '#000000',
         background_color: 'paper',
@@ -262,12 +289,35 @@ describe('validate-assets', () => {
     expect(result.errors).toContain(
       'manifest: manifest "start_url" must be a root-relative path starting with "/"',
     );
+    expect(result.errors).toContain(
+      'manifest: manifest "scope" must be a root-relative path starting with "/"',
+    );
+    expect(result.errors).toContain('manifest: manifest "description" must be a non-empty string');
+    expect(result.errors).toContain('manifest: manifest "lang" must be a non-empty string');
     expect(result.errors).toContain('manifest: manifest "display" must be "standalone"');
     expect(result.errors).toContain(
       `manifest: manifest theme_color "#000000" must match token "${MANIFEST_THEME_TOKEN}" (#a6432a) from ${TOKENS_PATH}`,
     );
     expect(result.errors).toContain(
       `manifest: manifest "background_color" must be a 6-digit hex color matching token "${MANIFEST_BACKGROUND_TOKEN}" (#fbf3e4)`,
+    );
+  });
+
+  it('reports a missing or malformed apple-touch-icon link in index.html', () => {
+    const missingRoot = createValidFixture();
+    rmSync(join(missingRoot, INDEX_HTML_PATH));
+    expect(runValidation(missingRoot).errors).toContain(
+      `manifest: missing ${INDEX_HTML_PATH} for apple-touch-icon link`,
+    );
+
+    const wrongRoot = createValidFixture();
+    writeFixtureFile(
+      wrongRoot,
+      INDEX_HTML_PATH,
+      FIXTURE_INDEX_HTML.replace(`${APPLE_TOUCH_ICON.sizes}`, '152x152'),
+    );
+    expect(runValidation(wrongRoot).errors).toContain(
+      `manifest: ${INDEX_HTML_PATH} must link rel="apple-touch-icon" sizes="${APPLE_TOUCH_ICON.sizes}" href="/${APPLE_TOUCH_ICON.file}"`,
     );
   });
 
@@ -359,6 +409,28 @@ describe('validate-assets', () => {
     );
     expect(result.errors).toContain(
       `icons: icon ${PUBLIC_DIR}/${third.file} is not a valid PNG file`,
+    );
+  });
+
+  it('reports missing, wrong-dimension and non-PNG apple-touch-icon files', () => {
+    const touchPath = `${PUBLIC_DIR}/${APPLE_TOUCH_ICON.file}`;
+
+    const missingRoot = createValidFixture();
+    rmSync(join(missingRoot, touchPath));
+    expect(runValidation(missingRoot).errors).toContain(
+      `icons: missing apple-touch-icon ${touchPath}`,
+    );
+
+    const wrongRoot = createValidFixture();
+    writeFixtureFile(wrongRoot, touchPath, makePng(180, 152));
+    expect(runValidation(wrongRoot).errors).toContain(
+      `icons: apple-touch-icon ${touchPath} is 180x152, expected ${APPLE_TOUCH_ICON.sizes}`,
+    );
+
+    const invalidRoot = createValidFixture();
+    writeFixtureFile(invalidRoot, touchPath, 'not-a-png');
+    expect(runValidation(invalidRoot).errors).toContain(
+      `icons: apple-touch-icon ${touchPath} is not a valid PNG file`,
     );
   });
 

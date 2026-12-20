@@ -742,9 +742,11 @@ describe('painted art pipeline and review documentation', () => {
     ]) {
       expect(readerShell).toContain(sceneKey);
     }
-    expect(readerShell).toContain('25 precache entries');
+    expect(readerShell).toContain('70 precache entries total');
+    expect(readerShell).toContain('5,238,165');
+    expect(readerShell).toContain('45 audio MP3s');
     expect(readerShell).toContain('1,819,264');
-    expect(readerShell).toContain('97,477');
+    expect(readerShell).toContain('98.07 kB gzip JS');
     expect(readerShell).toContain('painted-stage');
     expect(readerShell).toContain('ReaderStage');
     expect(readerShell).toContain('stories/tortoise-and-hare/art.json');
@@ -753,8 +755,10 @@ describe('painted art pipeline and review documentation', () => {
 
     const readme = readRepoFile('README.md');
     expect(readme).toContain('1,819,264');
-    expect(readme).toContain('97,477');
-    expect(readme).toContain('25-entry');
+    expect(readme).toContain('98.07 kB gzip JS');
+    expect(readme).toContain('70-entry');
+    expect(readme).toContain('5,238,165');
+    expect(readme).toContain('45 audio MP3s');
     expect(readme).toContain('docs/art/painted-art.md');
 
     const paintedArt = readRepoFile('docs/art/painted-art.md');
