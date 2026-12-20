@@ -1,7 +1,7 @@
 # Painted Art Pipeline, Masters and Regeneration Guide
 
 **Status:** current production art pipeline for Little Library (delivered in `20261220-painted-book-art-rework`; the legacy modular SVG production kit, scene recipes, inline-scene generator and docs-only kit gallery were retired in Phase 3).
-**Companions:** [Style bible](./style-bible.md) · [Asset conventions](./asset-conventions.md) · [Fidelity checklist](./fidelity-checklist.md) · [Art tokens](../../src/styles/art-tokens.css)
+**Companions:** [Style bible](./style-bible.md) · [Asset conventions](./asset-conventions.md) · [Fidelity checklist](./fidelity-checklist.md) · [Art tokens](../../src/styles/art-tokens.css) · [Generation method record](./painted-art-generation.md)
 
 This guide is the source of truth for how the eleven painted _Sunny Meadow Race_ reader views are stored, validated, optimised, precached and regenerated. It replaces the retired art-kit guide; there is no production SVG kit, scene-composer runtime or inline production-scene template anymore.
 
@@ -69,6 +69,7 @@ The painted illustrations are **AI-generated at build time** under human art dir
 - **Qwen-Image 2.1** (GGUF, local ComfyUI build-time) produced the recomposed Cover without a style reference (to keep a clean left safe zone) and the remaining eight views using the approved Story Page 3 painting as visual style reference.
 - Generation happened before the app was built. The app only loads static WebP derivatives: **there are no runtime AI calls**, no model weights ship, and the build does not contact an AI service.
 - The manifest records the build-time provenance per manifest and per scene; `/grown-ups` renders the structured ledger disclosure (with no external links) and [Dependency licences](../dependency-licenses.md) records the build-time tools.
+- The committed [art-generation method record](./painted-art-generation.md) inventories all 11 masters (path, dimensions, byte size, SHA-256), per-scene generator/model/date/style-reference usage, known settings and exact captured prompts (`painted-art-generation-prompts.json`), the ComfyUI workflow examples, unknown/not-captured items, a manual runbook for future masters and the upstream non-reproducibility vs downstream determinism statement.
 - **Final-art approval is pending human approval at the merge gate.** Automation and agent review do not self-approve the finished art.
 
 ## 4. Optimiser and validator

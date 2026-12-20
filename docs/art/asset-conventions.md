@@ -1,7 +1,7 @@
 # Little Library Art Asset Conventions
 
 **Status:** v1 convention for the painted/hybrid art pipeline (updated 2026-12-20 when the legacy modular SVG production kit was retired)
-**Companions:** [Style bible](./style-bible.md) · [Fidelity checklist](./fidelity-checklist.md) · [Painted art pipeline](./painted-art.md) · [Art tokens](../../src/styles/art-tokens.css)
+**Companions:** [Style bible](./style-bible.md) · [Fidelity checklist](./fidelity-checklist.md) · [Painted art pipeline](./painted-art.md) · [Generation method record](./painted-art-generation.md) · [Art tokens](../../src/styles/art-tokens.css)
 
 These conventions keep art consistent, deterministic, accessible and cheap to render. They define the **global** mechanical contract; story-specific designs live in that story's style-bible chapter (see [the _Sunny Meadow Race_ chapter](./style-bible.md#2-story-chapter-the-sunny-meadow-race)).
 
@@ -173,6 +173,10 @@ docs/art/
   fidelity-checklist.md       # review bar and verdicts
   asset-conventions.md        # this file
   painted-art.md              # painted pipeline, masters, manifest, optimiser/validator, review pack
+  painted-art-generation.md   # upstream generation method record, master hashes, prompts/settings, runbook, reproducibility
+  painted-art-generation-prompts.json  # exact captured prompts/settings/model & master hashes
+  qwen-image-2.1-painted-with-reference.api.json  # ComfyUI workflow example (reference-conditioned)
+  qwen-image-2.1-painted-text-only.api.json       # ComfyUI workflow example (text-only)
   masters/                    # docs-only 1600x1000 PNG masters for all 11 views
   reference/                  # static docs-only reference plates and committed PNG previews
 stories/<story-id>/

@@ -1,0 +1,73 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "unet_name": "qwen-image-2.1-Q4_K_M.gguf"
+      }
+    },
+    "2": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_8b_w4a8_heretic.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "clip": ["2", 0],
+        "vae": ["3", 0],
+        "prompt": "Storybook illustration. Wide airy bright morning meadow storybook cover spread: a winding tan path curves from lower center toward a big friendly oak at midground right, clear blue sky with soft clouds, far pale tree line, wildflowers and foreground daisies. Tortoise: gentle leaf-green tortoise with a round domed terracotta-brown shell with simple repeating plate pattern, cream-ochre belly, rounded head, gentle dark eyes, rosy cheek dots, short sturdy legs, kind calm smile. and Hare: warm sand-colored hare with cream belly and muzzle, long upright ears with pink inner ears, pink nose, big bright eyes, long springy feet, fluffy round tail. stand fully visible side by side on the right third of the spread on the path beside the oak, both smiling warmly, Tortoise calm on the left of the pair, Hare balancing cheerfully beside her, with a resting yellow butterfly on a nearby wildflower and two tiny birds on an oak branch. The entire left half of the image is calm, empty, low-detail soft sunlit meadow and pale sky reserved for a title panel overlay; absolutely no characters, no animals, no props, and no busy detail in the left half, only open grass and sky. Warm gouache picture-book illustration with layered cut-paper depth, soft matte hand-painted color shapes, subtle paper tooth texture, rounded hand-cut forms, warm cream and buttercup yellows, fresh leaf greens, clear sky blue, terracotta path, cool violet shadows, never pure black, no hard black outlines, no text, no words, no letters, no logo, no watermark, no border, full-bleed wide 16:10 landscape storybook spread.",
+        "negative_prompt": "",
+        "resolution": 1024,
+        "images": {}
+      }
+    },
+    "5": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1280,
+        "height": 800,
+        "batch_size": 1
+      }
+    },
+    "6": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": ["1", 0],
+        "positive": ["4", 0],
+        "negative": ["4", 1],
+        "latent_image": ["5", 0],
+        "seed": 420111,
+        "steps": 25,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["6", 0],
+        "vae": ["3", 0]
+      }
+    },
+    "8": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": ["7", 0],
+        "filename_prefix": "painted/cover"
+      }
+    }
+  },
+  "client_id": "painted-art"
+}
