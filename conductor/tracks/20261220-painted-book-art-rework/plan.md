@@ -14,25 +14,29 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-5, FR-6, FR-12, AC-2, AC-3, AC-4, AC-5, AC-6
 - **Touches:** `src/lib/art/**`, `src/lib/reader/**`, `src/components/reader/**`, `src/styles/**`, `stories/tortoise-and-hare/art.json`, `public/art/**`, `docs/art/masters/**`, `tools/assets/**`, `package.json`, `tests/unit/**`, `tests/e2e/**`, `docs/reader-shell.md`, `conductor/tracks/20261220-painted-book-art-rework/verification/**`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Art Manifest Schema and Fail-Closed Loader** - covers: FR-2
-  - [ ] **P1.T1.1: Define painted art schema/types and loader for `stories/tortoise-and-hare/art.json` (schemaVersion, scene entries, image path, 1600x1000 dimensions, master path, hotspot anchor, overlay preset, provenance)**
-  - [ ] **P1.T1.2: Add unit tests for valid and invalid manifests (missing image, wrong dimensions, over-budget, duplicate/missing scenes, missing Story Page 1-8 anchors)**
-- [ ] **P1.T2: Painted Asset Optimizer and Validator** - covers: FR-3
-  - [ ] **P1.T2.1: Add exact-pinned `sharp` devDependency and `tools/assets/optimize-painted-art.ts` wired to `optimize:art` and `optimize:art:check`**
-  - [ ] **P1.T2.2: Commit the Story Page 3 1600x1000 PNG master (docs-only) and generate its WebP derivative; extend `validate:assets` to validate painted manifest, files, dimensions, provenance, and size budgets**
-  - [ ] **P1.T2.3: Add unit tests for optimizer deterministic parity, check mode, and validator failure modes**
-- [ ] **P1.T3: Painted Stage with Hybrid Gentle Motion** - covers: FR-4, FR-5
-  - [ ] **P1.T3.1: Build the painted stage component with slice-equivalent full-bleed image mapping, eager loading without fallback flicker, explicit aspect/dimensions, and graceful token/paper fallback on image error**
-  - [ ] **P1.T3.2: Implement overscan drift and pointer parallax using existing motion tokens plus manifest overlay presets (aria-hidden, pointer-events none, frozen under Calm and prefers-reduced-motion); wire Story Page 3 to the painted stage while legacy scenes remain for other views until Phase 2**
-  - [ ] **P1.T3.3: Add unit/component tests for mapping, fallback, motion tokens, and Calm/reduced-motion freeze behavior**
-- [ ] **P1.T4: Painted Hotspot Anchor Integration** - covers: FR-6
-  - [ ] **P1.T4.1: Drive the existing TapHotspot production anchor from manifest stage coordinates for Story Page 3 and verify cue projection/panel avoidance at 1280x800 and 1024x768**
-  - [ ] **P1.T4.2: Add/update tests for anchor projection, keyboard activation, repeatable response, and calm static response**
-- [ ] **P1.T5: Painted Review Render Scaffold and Phase 1 Verification** - covers: FR-12
-  - [ ] **P1.T5.1: Add painted review-render script support for 1280x800 and 1024x768 captures and capture a Story Page 3 proof render in track verification**
-  - [ ] **P1.T5.2: Run `pnpm verify`, record evidence in `verification/phase-1.md`, and mark phase verified**
+- [x] **P1.T1: Art Manifest Schema and Fail-Closed Loader** - covers: FR-2
+  - [x] **P1.T1.1: Define painted art schema/types and loader for `stories/tortoise-and-hare/art.json` (schemaVersion, scene entries, image path, 1600x1000 dimensions, master path, hotspot anchor, overlay preset, provenance)**
+  - [x] **P1.T1.2: Add unit tests for valid and invalid manifests (missing image, wrong dimensions, over-budget, duplicate/missing scenes, missing Story Page 1-8 anchors)**
+- [x] **P1.T2: Painted Asset Optimizer and Validator** - covers: FR-3
+  - [x] **P1.T2.1: Add exact-pinned `sharp` devDependency and `tools/assets/optimize-painted-art.ts` wired to `optimize:art` and `optimize:art:check`**
+  - [x] **P1.T2.2: Commit the Story Page 3 1600x1000 PNG master (docs-only) and generate its WebP derivative; extend `validate:assets` to validate painted manifest, files, dimensions, provenance, and size budgets**
+  - [x] **P1.T2.3: Add unit tests for optimizer deterministic parity, check mode, and validator failure modes**
+- [x] **P1.T3: Painted Stage with Hybrid Gentle Motion** - covers: FR-4, FR-5
+  - [x] **P1.T3.1: Build the painted stage component with slice-equivalent full-bleed image mapping, eager loading without fallback flicker, explicit aspect/dimensions, and graceful token/paper fallback on image error**
+  - [x] **P1.T3.2: Implement overscan drift and pointer parallax using existing motion tokens plus manifest overlay presets (aria-hidden, pointer-events none, frozen under Calm and prefers-reduced-motion); wire Story Page 3 to the painted stage while legacy scenes remain for other views until Phase 2**
+  - [x] **P1.T3.3: Add unit/component tests for mapping, fallback, motion tokens, and Calm/reduced-motion freeze behavior**
+- [x] **P1.T4: Painted Hotspot Anchor Integration** - covers: FR-6
+  - [x] **P1.T4.1: Drive the existing TapHotspot production anchor from manifest stage coordinates for Story Page 3 and verify cue projection/panel avoidance at 1280x800 and 1024x768**
+  - [x] **P1.T4.2: Add/update tests for anchor projection, keyboard activation, repeatable response, and calm static response**
+- [x] **P1.T5: Painted Review Render Scaffold and Phase 1 Verification** - covers: FR-12
+  - [x] **P1.T5.1: Add painted review-render script support for 1280x800 and 1024x768 captures and capture a Story Page 3 proof render in track verification**
+  - [x] **P1.T5.2: Run `pnpm verify`, record evidence in `verification/phase-1.md`, and mark phase verified**
+
+**Result:** verified
+**Checkpoint:** 6c5f4b6
+**Evidence:** conductor/tracks/20261220-painted-book-art-rework/verification/phase-1.md
 
 ## Phase 2: All 11 Production Spreads, Cover Refinement, and Human Art Approval
 
