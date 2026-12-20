@@ -1,0 +1,37 @@
+{
+  "id": "20261220-painted-book-art-rework",
+  "title": "Replace inline SVG production art with a painted/hybrid illustration pipeline across all reader views",
+  "type": "feature",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [
+    "20261216-motion-parallax-calm-mode",
+    "20261217-tap-to-discover-hotspot-system",
+    "20261217-vertical-slice-production-spread",
+    "20261218-production-book-art",
+    "20261218-grown-ups-panel"
+  ],
+  "created_at": "2026-12-20T10:31:00Z",
+  "updated_at": "2026-12-20T10:31:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261220-painted-book-art-rework",
+  "base_branch": "main",
+  "base_sha": "5cea3299f61e3b80085a67a75695722e5be87a09",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 46,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
