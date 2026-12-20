@@ -77,6 +77,9 @@
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `docs/accessibility.md`, `tests/e2e/reader-accessibility.spec.ts`, `tests/e2e/grown-ups.spec.ts`, `conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-R1.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 2a77ff8
+- **Evidence:** conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve F1, F2, F3, F4, and F5** — covers: F1, F2, F3, F4, F5
+- [x] **R1.T1: Resolve F1, F2, F3, F4, and F5** — covers: F1, F2, F3, F4, F5
