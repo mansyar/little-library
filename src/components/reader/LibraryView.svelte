@@ -4,17 +4,15 @@
   import {
     createCoverRoute,
     getCoverPage,
-    getProductionStageScene,
+    getPaintedArtSceneForPage,
     hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import BookCoverArt from './BookCoverArt.svelte';
   import LibraryNook from './LibraryNook.svelte';
-  import ProductionCoverArt from './ProductionCoverArt.svelte';
+  import PaintedStage from './PaintedStage.svelte';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
-  import ProductionStoryStage from './ProductionStoryStage.svelte';
-  import { productionStageMotion } from './production-stage-motion.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import { stageParallax } from './stage-parallax.ts';
 
@@ -32,20 +30,14 @@
     onToggleCalm = () => {},
   }: LibraryViewProps = $props();
 
-  const libraryScene = $derived(
-    getProductionStageScene(stories[0]?.id ?? 'tortoise-and-hare', 'library'),
-  );
+  const libraryStoryId = $derived(stories[0]?.id ?? 'tortoise-and-hare');
+  const paintedLibraryScene = $derived(getPaintedArtSceneForPage(libraryStoryId, 'library'));
 </script>
 
 <section class="reader-view library-view">
-  <div
-    class="reader-stage"
-    data-reader-stage
-    use:stageParallax={{ calm }}
-    use:productionStageMotion={{ scene: libraryScene, calm }}
-  >
-    {#if libraryScene !== null}
-      <ProductionStoryStage storyId={libraryScene.storyId} pageId="library" />
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
+    {#if paintedLibraryScene !== null}
+      <PaintedStage scene={paintedLibraryScene} {calm} />
     {:else}
       <LibraryNook />
     {/if}
@@ -67,11 +59,12 @@
         {#each stories as story (story.id)}
           {@const cover = getCoverPage(story.manifest)}
           {@const subtitle = story.manifest.subtitle ?? cover?.tagline ?? ''}
-          {@const coverScene = getProductionStageScene(story.id, cover?.id ?? 'cover')}
+          {@const coverPageId = cover?.id ?? 'cover'}
+          {@const paintedCoverScene = getPaintedArtSceneForPage(story.id, coverPageId)}
           <a class="library-card" href={hrefForRoute(createCoverRoute(story.id))} tabindex="0">
             <div class="library-card__cover">
-              {#if coverScene !== null}
-                <ProductionCoverArt scene={coverScene} />
+              {#if paintedCoverScene !== null}
+                <PaintedStage scene={paintedCoverScene} calm={true} />
               {:else}
                 <BookCoverArt />
               {/if}

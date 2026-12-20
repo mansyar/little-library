@@ -1,6 +1,6 @@
 # Dependency licences
 
-Last verified: 2026-12-18 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16) and the in-app structured licence ledger in `src/lib/grown-ups/data.ts`. Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages. The in-app ledger rendered at `/grown-ups` summarizes this document; this document remains the detailed source.
+Last verified: 2026-12-20 from the installed packages under `node_modules/` and the committed pin in `package.json` / `pnpm-lock.yaml`, plus the local narration tool venv metadata under `tools/narrate/.venv/Lib/site-packages/` and `tools/narrate/requirements.txt` (2026-12-16) and the in-app structured licence ledger in `src/lib/grown-ups/data.ts`. Only direct app dependencies are summarized in the first table; the local-only Python narration tool section below also lists its pinned transitive packages. The in-app ledger rendered at `/grown-ups` summarizes this document; this document remains the detailed source.
 
 ## Direct dependencies
 
@@ -16,15 +16,15 @@ Last verified: 2026-12-18 from the installed packages under `node_modules/` and 
 | `@vitest/coverage-v8`          | 5.1.2   | dev / test    | MIT               |
 | `oxfmt`                        | 0.83.0  | dev / tooling | MIT               |
 | `oxlint`                       | 1.98.0  | dev / tooling | MIT               |
+| `sharp`                        | 0.35.6  | dev / build   | Apache-2.0        |
 | `svelte-check`                 | 4.8.0   | dev / tooling | MIT               |
-| `svgo`                         | 4.1.0   | dev / build   | MIT               |
 | `typescript`                   | 6.0.3   | dev / tooling | Apache-2.0        |
 | `vite`                         | 8.4.3   | dev / build   | MIT               |
 | `vite-plugin-pwa`              | 2.0.0   | dev / build   | MIT               |
 | `vitest`                       | 5.1.2   | dev / test    | MIT               |
 | `wrangler`                     | 4.173.1 | dev / deploy  | MIT OR Apache-2.0 |
 
-`motion` (`motion/mini`) is the exact-pinned MIT-licensed motion runtime from Motion B.V. (installed `node_modules/motion/LICENSE.md`); the app imports only `motion/mini`, tree-shaken into the production bundle and recorded in `conductor/tech-stack.md`. `@axe-core/playwright` is a test-only tool and is not included in the production build. `svgo` is build/asset tooling used by `tools/assets/optimize-svg.ts` to canonicalize kit SVG sources while preserving IDs, `<title>`/`<desc>`, `data-*` hooks, token fallbacks and `<use>`/`href` semantics; it is not imported by the app and is not included in the production bundle. The kit gallery generator and validator are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the kit or gallery. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
+`motion` (`motion/mini`) is the exact-pinned MIT-licensed motion runtime from Motion B.V. (installed `node_modules/motion/LICENSE.md`); the app imports only `motion/mini`, tree-shaken into the production bundle and recorded in `conductor/tech-stack.md`. `@axe-core/playwright` is a test-only tool and is not included in the production build. `sharp` (Apache-2.0, exact-pinned devDependency) is build/asset tooling used by `tools/assets/optimize-painted-art.ts` to deterministically encode painted 1600×1000 PNG masters into runtime WebP derivatives; it is not imported by the app and is not included in the production bundle. The asset validator and painted review-render tool are Node/TypeScript build tools using existing dependencies; no runtime dependency was added for the painted pipeline. `wrangler` is deploy and configuration tooling and is not included in the production bundle. All runtime dependencies use permissive licences.
 
 ## In-app licence ledger (`/grown-ups`)
 
@@ -33,10 +33,34 @@ The app renders a structured summary of the licences below on its
 The page's single source of truth is `LICENCE_LEDGER` in
 `src/lib/grown-ups/data.ts`, rendered as plain text with no external links;
 its categories are application code, bundled runtime libraries, bundled
-fonts, story text and artwork, narration and audio, and local-only build
-tools (not redistributed). This document remains the detailed source for the
-same facts — full tables, file lists and provenance — and the page is
-orientation, not a second record: see [For grown-ups](./grown-ups.md#licences-and-credits).
+fonts, story text and artwork (including the AI-generated illustration
+provenance entry), narration and audio, and local-only build tools (not
+redistributed). This document remains the detailed source for the same facts —
+full tables, file lists and provenance — and the page is orientation, not a
+second record: see [For grown-ups](./grown-ups.md#licences-and-credits).
+
+## Story illustrations (AI-generated at build time)
+
+The painted story illustrations are original Little Library content, AI-generated at build time under human art direction. They are not produced by a runtime model or external service:
+
+- **Antigravity image-generator** (Nano Banana Gemini image model) produced the
+  approved Story Page 3 and Story Page 7 spike anchors.
+- **Qwen-Image 2.1** (GGUF, local ComfyUI build-time) produced the recomposed
+  Cover (without a style reference, keeping the left safe zone clear) and the
+  remaining eight views using the approved Story Page 3 painting as visual
+  style reference.
+- Model weights stayed on the local build machine and are not bundled or
+  redistributed. The app only loads static optimised WebP derivatives; **there
+  are no runtime AI calls**, no external links and no third-party runtime
+  requests.
+- Provenance is recorded in `stories/tortoise-and-hare/art.json` (manifest and
+  per-scene entries, validated to reject external URLs) and in the
+  `story-art-illustrations` entry of the grown-ups ledger.
+- **Human final-art approval is pending at the merge gate.** The 11 painted
+  WebPs (`public/art/tortoise-and-hare/*.webp`, 1,819,264 bytes total) ship as
+  story assets and are precached; the 1600×1000 PNG masters under
+  `docs/art/masters/` are docs-only and never shipped. See the
+  [painted art pipeline](./art/painted-art.md).
 
 Keep the two in sync: `tests/unit/grown-ups-data.test.ts` compares the ledger
 entries against `package.json`, `LICENSE`, the shipped OFL texts, the

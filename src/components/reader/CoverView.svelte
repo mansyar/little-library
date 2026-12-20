@@ -9,15 +9,14 @@
     UNAVAILABLE_NARRATION_CONTROLS,
     createStoryRoute,
     getCoverPage,
-    getProductionStageScene,
+    getPaintedArtSceneForPage,
     hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
-  import ProductionStoryStage from './ProductionStoryStage.svelte';
-  import { productionStageMotion } from './production-stage-motion.ts';
+  import PaintedStage from './PaintedStage.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -43,21 +42,17 @@
   }: CoverViewProps = $props();
 
   const cover = $derived(getCoverPage(story.manifest));
-  const productionScene = $derived(getProductionStageScene(story.id, cover?.id ?? 'cover'));
+  const coverPageId = $derived(cover?.id ?? 'cover');
+  const paintedScene = $derived(getPaintedArtSceneForPage(story.id, coverPageId));
   const title = $derived(cover?.title ?? story.title);
   const tagline = $derived(cover?.tagline ?? story.manifest.subtitle ?? '');
   const credit = $derived(cover?.credit ?? story.manifest.credit);
 </script>
 
 <section class="reader-view cover-view" aria-label={UI_STRINGS.cover.regionLabel(title)}>
-  <div
-    class="reader-stage"
-    data-reader-stage
-    use:stageParallax={{ calm }}
-    use:productionStageMotion={{ scene: productionScene, calm }}
-  >
-    {#if productionScene !== null}
-      <ProductionStoryStage storyId={story.id} pageId={cover?.id ?? 'cover'} />
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
+    {#if paintedScene !== null}
+      <PaintedStage scene={paintedScene} {calm} />
     {:else}
       <ReaderStage variant="cover" />
     {/if}

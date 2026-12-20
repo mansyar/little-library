@@ -17,16 +17,6 @@ import {
   HOTSPOT_STAGE_WIDTH,
   getHotspotPreset,
 } from '../../src/lib/reader/hotspots';
-import {
-  TORTOISE_AND_HARE_PAGE_1_RECIPE,
-  TORTOISE_AND_HARE_PAGE_2_RECIPE,
-  TORTOISE_AND_HARE_PAGE_4_RECIPE,
-  TORTOISE_AND_HARE_PAGE_5_RECIPE,
-  TORTOISE_AND_HARE_PAGE_6_RECIPE,
-  TORTOISE_AND_HARE_PAGE_7_RECIPE,
-  TORTOISE_AND_HARE_PAGE_8_RECIPE,
-} from '../../src/lib/art/scenes/tortoise-and-hare-production';
-import { TORTOISE_AND_HARE_PAGE_3_RECIPE } from '../../src/lib/art/scenes/tortoise-and-hare-page-3';
 
 const HOTSPOT_TARGET_SIZE = 72;
 const HOTSPOT_VIEWPORT_MARGIN = 8;
@@ -52,6 +42,15 @@ const hotspotBook = JSON.parse(
   readFileSync(join(process.cwd(), 'stories', 'tortoise-and-hare', 'book.json'), 'utf8'),
 ) as HotspotBookFixture;
 
+const paintedArtManifest = JSON.parse(
+  readFileSync(join(process.cwd(), 'stories', 'tortoise-and-hare', 'art.json'), 'utf8'),
+) as {
+  readonly scenes: readonly {
+    readonly sceneKey: string;
+    readonly hotspot?: { readonly x: number; readonly y: number };
+  }[];
+};
+
 function tapMomentFor(pageNumber: number) {
   const page = hotspotBook.pages.find((entry) => entry.id === `page-${pageNumber}`);
   if (page?.tapMoment === undefined) {
@@ -60,41 +59,17 @@ function tapMomentFor(pageNumber: number) {
   return page.tapMoment;
 }
 
-function productionHotspotPosition(recipe: {
-  readonly hotspot?: { readonly placementId: string; readonly x: number; readonly y: number };
-  readonly layers: readonly {
-    readonly placements: readonly { readonly id: string; readonly x: number; readonly y: number }[];
-  }[];
-}): { readonly x: number; readonly y: number } {
-  const hotspot = recipe.hotspot;
-  if (hotspot === undefined) {
-    throw new Error('Production recipe is missing its hotspot placement');
-  }
-  for (const layer of recipe.layers) {
-    const placement = layer.placements.find((entry) => entry.id === hotspot.placementId);
-    if (placement !== undefined) {
-      return { x: placement.x, y: placement.y };
-    }
-  }
-  throw new Error('Production hotspot placement is missing from recipe layers');
-}
-
-const productionHotspotPositions: Record<number, { readonly x: number; readonly y: number }> = {
-  1: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_1_RECIPE),
-  2: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_2_RECIPE),
-  3: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_3_RECIPE),
-  4: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_4_RECIPE),
-  5: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_5_RECIPE),
-  6: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_6_RECIPE),
-  7: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_7_RECIPE),
-  8: productionHotspotPosition(TORTOISE_AND_HARE_PAGE_8_RECIPE),
-};
-
 function hotspotPositionFor(
   pageNumber: number,
   preset: { readonly position: { readonly x: number; readonly y: number } },
 ): { readonly x: number; readonly y: number } {
-  return productionHotspotPositions[pageNumber] ?? preset.position;
+  const scene = paintedArtManifest.scenes.find(
+    (entry) => entry.sceneKey === `tortoise-and-hare-page-${pageNumber}`,
+  );
+  if (scene?.hotspot === undefined) {
+    return preset.position;
+  }
+  return { x: scene.hotspot.x, y: scene.hotspot.y };
 }
 
 const readerViews = [
@@ -579,13 +554,21 @@ test.describe('reader accessibility and responsive layout', () => {
     expect(seriousViolations).toEqual([]);
   });
 
-  test('disables control transitions and production art motion under reduced motion', async ({
+  test('disables control transitions and painted art motion under reduced motion', async ({
     page,
   }) => {
     await page.goto('/');
-    await expect(
-      page.locator('.production-scene-art[data-production-scene="tortoise-and-hare-library"]'),
-    ).toBeVisible();
+    const stage = page.locator('[data-painted-stage="tortoise-and-hare-library"]');
+    await expect(stage).toBeVisible();
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    await expect
+      .poll(() =>
+        stage.evaluate((element) => {
+          const drift = element.querySelector('[data-painted-drift]');
+          return drift === null ? 0 : drift.getAnimations().length;
+        }),
+      )
+      .toBeGreaterThan(0);
     const running = await page.evaluate(() => {
       const card = document.querySelector('.library-card');
       return {
@@ -596,6 +579,9 @@ test.describe('reader accessibility and responsive layout', () => {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect
+      .poll(() => page.evaluate(() => document.querySelector('html')?.dataset.calm))
+      .toBe('true');
+    await expect
       .poll(() =>
         page.evaluate(() => {
           const card = document.querySelector('.library-card');
@@ -603,8 +589,25 @@ test.describe('reader accessibility and responsive layout', () => {
         }),
       )
       .toBe('0s');
-    await expect(page.locator('[data-ambient-drift]')).not.toHaveCount(0);
-    await expect(page.locator('[data-rig-active="true"]')).toHaveCount(0);
+    await expect(stage).toHaveAttribute('data-painted-calm', 'true');
+    const calmPainted = await stage.evaluate((element) => {
+      const drift = element.querySelector('[data-painted-drift]');
+      const parallax = element.querySelector('[data-painted-parallax]');
+      const overlayItem = element.querySelector('[data-painted-overlay] > *');
+      return {
+        driftAnimations: drift === null ? 0 : drift.getAnimations().length,
+        driftTransform: drift instanceof HTMLElement ? drift.style.transform : '',
+        overlayAnimation:
+          overlayItem === null ? 'none' : getComputedStyle(overlayItem).animationName,
+        parallaxTransform: parallax instanceof HTMLElement ? parallax.style.transform : '',
+      };
+    });
+    expect(calmPainted).toEqual({
+      driftAnimations: 0,
+      driftTransform: '',
+      overlayAnimation: 'none',
+      parallaxTransform: '',
+    });
 
     const reduced = await page.evaluate(() => {
       const card = document.querySelector('.library-card');
@@ -911,6 +914,15 @@ test.describe('reader accessibility and responsive layout', () => {
         const maxX = Math.max(minX, viewport.width - cueMargin);
         const minY = half + HOTSPOT_VIEWPORT_MARGIN;
         const maxY = Math.max(minY, viewport.height - half - HOTSPOT_VIEWPORT_MARGIN);
+        if (viewport.width >= 1024) {
+          // Primary tablet story-page anchors must sit near their declared painted
+          // point; a declared anchor colliding with panel/topbar clearance is
+          // displaced hundreds of pixels onto unrelated artwork.
+          expect(
+            Math.hypot(alignment.buttonCenterX - rawX, alignment.buttonCenterY - rawY),
+            `${context} declared painted anchor displacement`,
+          ).toBeLessThanOrEqual(HOTSPOT_SAFE_AREA_CLEARANCE);
+        }
         let expectedCenterX = Math.min(Math.max(rawX, minX), maxX);
         let expectedCenterY = Math.min(Math.max(rawY, minY), maxY);
         const avoidRects = [alignment.panel, alignment.topbar];

@@ -169,15 +169,75 @@ describe('grown-ups licence ledger sync', () => {
     expect(fredoka.provenance).toBe('The Fredoka Project Authors');
   });
 
-  it('matches the story and artwork entry to the book source status', () => {
+  it('matches the story and artwork entries to the book source status and AI provenance', () => {
     const manifest = loadBookManifest();
+    const artManifest = JSON.parse(readRepoFile('stories', 'tortoise-and-hare', 'art.json')) as {
+      readonly provenance: { readonly generator: string; readonly source: string };
+      readonly scenes: readonly {
+        readonly sceneKey: string;
+        readonly provenance: { readonly generator: string; readonly source: string };
+      }[];
+    };
     const entry = ledgerEntry('story-art');
+    const illustrations = ledgerEntry('story-art-illustrations');
+    const dependencyDoc = readRepoFile('docs', 'dependency-licenses.md');
+    const grownUpsDoc = readRepoFile('docs', 'grown-ups.md');
 
     expect(manifest.source?.publicDomain).toBe(true);
     expect(manifest.source?.fable ?? '').toContain('The Tortoise and the Hare');
     expect(entry.licence).toContain('public-domain');
     expect(entry.provenance).toContain('original');
     expect(entry.distributionStatus).toBe('Shipped as a story asset');
+
+    expect(illustrations.distributionStatus).toBe('Shipped as a story asset');
+    expect(illustrations.name).toContain('illustrations');
+    expect(illustrations.provenance).toContain('AI-generated at build time');
+    expect(illustrations.provenance).toContain('Antigravity image-generator');
+    expect(illustrations.provenance).toContain('Nano Banana Gemini image model');
+    expect(illustrations.provenance).toContain('Qwen-Image 2.1');
+    expect(illustrations.provenance).toContain('No runtime AI calls');
+    expect(illustrations.notes).toContain('pending at the merge gate');
+    expect(JSON.stringify(illustrations)).not.toMatch(/https?:\/\/|www\./);
+
+    expect(artManifest.provenance.generator).toContain('Antigravity image-generator');
+    expect(artManifest.provenance.generator).toContain('Qwen-Image 2.1');
+    expect(artManifest.provenance.source).toContain('no runtime AI calls');
+    expect(artManifest.scenes).toHaveLength(11);
+    for (const scene of artManifest.scenes) {
+      expect(scene.provenance.generator.length).toBeGreaterThan(0);
+      expect(scene.provenance.source).not.toMatch(/https?:\/\/|www\./);
+    }
+    const anchorScenes = artManifest.scenes.filter(
+      (scene) =>
+        scene.sceneKey === 'tortoise-and-hare-page-3' ||
+        scene.sceneKey === 'tortoise-and-hare-page-7',
+    );
+    const localScenes = artManifest.scenes.filter(
+      (scene) =>
+        scene.sceneKey !== 'tortoise-and-hare-page-3' &&
+        scene.sceneKey !== 'tortoise-and-hare-page-7',
+    );
+    expect(anchorScenes).toHaveLength(2);
+    expect(localScenes).toHaveLength(9);
+    expect(
+      anchorScenes.every((scene) =>
+        scene.provenance.generator.includes('Antigravity image-generator'),
+      ),
+    ).toBe(true);
+    expect(
+      localScenes.every((scene) => scene.provenance.generator.includes('Qwen-Image 2.1')),
+    ).toBe(true);
+
+    expect(dependencyDoc).toContain('`sharp`');
+    expect(dependencyDoc).toContain('0.35.6');
+    expect(dependencyDoc).toContain('Apache-2.0');
+    expect(dependencyDoc).toContain('Antigravity image-generator');
+    expect(dependencyDoc).toContain('Qwen-Image 2.1');
+    expect(dependencyDoc).not.toContain('`svgo`');
+    expect(grownUpsDoc).toContain('Antigravity image-generator');
+    expect(grownUpsDoc).toContain('Qwen-Image 2.1');
+    expect(grownUpsDoc).toContain('no runtime AI calls');
+    expect(grownUpsDoc).toContain('story-art-illustrations');
   });
 
   it('matches the narration model and clips entries to the narration manifest and docs', () => {
@@ -446,7 +506,24 @@ describe('grown-ups documentation sync', () => {
     expect(doc).toContain('LICENCE_LEDGER');
     expect(doc).toContain('src/lib/grown-ups/data.ts');
     expect(doc).toContain('Updating this page and its docs');
-    expect(doc).toContain('91.93 KB gzip');
-    expect(doc).toContain('6.81 KB gzip');
+    expect(doc).toContain('95.19 KB gzip');
+    expect(doc).toContain('7.22 KB gzip');
+    expect(doc).toContain('25 entries');
+  });
+
+  it('discloses AI-generated illustrations consistently across docs and the ledger', () => {
+    const grownUpsDoc = readRepoFile('docs', 'grown-ups.md');
+    const dependencyDoc = readRepoFile('docs', 'dependency-licenses.md');
+    const entry = ledgerEntry('story-art-illustrations');
+
+    for (const doc of [grownUpsDoc, dependencyDoc]) {
+      expect(doc).toContain('AI-generated at build time');
+      expect(doc).toContain('Antigravity image-generator');
+      expect(doc).toContain('Qwen-Image 2.1');
+      expect(doc).toContain('no runtime AI calls');
+      expect(doc).not.toMatch(/https?:\/\//);
+    }
+    expect(grownUpsDoc).toContain('pending at the merge gate');
+    expect(entry.notes).toContain('pending at the merge gate');
   });
 });

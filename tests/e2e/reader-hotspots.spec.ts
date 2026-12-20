@@ -1907,8 +1907,8 @@ test.describe('tap-to-discover hotspots', () => {
     expect(swResponse.ok()).toBe(true);
     const swText = await swResponse.text();
     const precacheUrls = [...swText.matchAll(/url:"([^"]+)"/g)].map((match) => match[1] ?? '');
-    expect(precacheUrls.length).toBe(14);
-    expect(precacheUrls.filter((url) => /\.(mp3|wav|ogg|m4a|aac)$/i.test(url))).toEqual([]);
+    expect(precacheUrls.length).toBe(25);
+    expect(precacheUrls.filter((url) => /\.(?:mp3|wav|ogg|m4a|aac)$/i.test(url))).toEqual([]);
     expect(await page.locator('audio, source').count()).toBe(0);
 
     await page.getByRole('button', { name: 'Sound On', exact: true }).click();

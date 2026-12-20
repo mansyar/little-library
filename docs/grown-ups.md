@@ -80,6 +80,25 @@ runtime.
   stayed on the local build machine and are not redistributed; only the
   generated clips ship, as story assets.
 
+### How the illustrations were made
+
+The painted story illustrations are **AI-generated at build time** under human
+art direction; the app only loads static optimised WebP derivatives and makes
+**no runtime AI calls**:
+
+- **Antigravity image-generator** (Nano Banana Gemini image model) produced the
+  approved Story Page 3 and Story Page 7 spike anchors.
+- **Qwen-Image 2.1** (GGUF, local ComfyUI build-time) produced the recomposed
+  Cover (without a style reference, keeping the left safe zone clear) and the
+  remaining eight views using the approved Story Page 3 painting as visual
+  style reference.
+- Model weights and generation services are never bundled or called at
+  runtime. The manifest `stories/tortoise-and-hare/art.json` records per-scene
+  provenance, and `pnpm validate:assets` rejects external links in provenance.
+- **Human final-art approval is pending at the merge gate**; see the
+  [painted art pipeline](./art/painted-art.md) and the committed review pack
+  under the track verification evidence.
+
 ### Privacy
 
 The privacy note (`PRIVACY_NOTE`) states that Little Library is
@@ -104,11 +123,15 @@ structured single source of truth for what the page renders. Its categories
 are: application code (MIT, Copyright (c) 2026 mansyar, per `LICENSE`),
 bundled runtime libraries (Motion 15.0.3, Svelte 5.61.1 and Zod 4.6.7, all
 MIT), bundled fonts (Andika and Fredoka under the SIL Open Font License 1.1,
-with licence texts kept beside the font files), story text and artwork,
-narration and audio (Apache-2.0 Kokoro model, local only; generated clips
-shipped as story assets), and local-only build tools (never redistributed:
-`kokoro-onnx` and `onnxruntime` under MIT, `ffmpeg`/`ffprobe`, `phonemizer`
-and eSpeak NG under GPL terms).
+with licence texts kept beside the font files), story text and artwork
+(`story-art` for the original public-domain-based story text and
+`story-art-illustrations` for the AI-generated painted illustrations, naming
+Antigravity image-generator / Nano Banana Gemini and Qwen-Image 2.1 via local
+ComfyUI, no runtime AI calls, and pending human final-art approval at the merge
+gate), narration and audio (Apache-2.0 Kokoro model, local only; generated
+clips shipped as story assets), and local-only build tools (never
+redistributed: `kokoro-onnx` and `onnxruntime` under MIT, `ffmpeg`/`ffprobe`,
+`phonemizer` and eSpeak NG under GPL terms).
 
 This document is the detailed human-readable record and stays the source for
 full tables and provenance; the in-app ledger is its summary rendering. The
@@ -116,16 +139,19 @@ two are kept consistent by the sync tests below — update both together.
 
 ## Budgets and precache
 
-The page adds no dependency, no storage key and no precache entry. It ships
-inside the existing app bundle within the shell budgets enforced by
-`tests/e2e/deploy-artifacts.spec.ts`:
+The page adds no dependency, no storage key and no extra precache entry of its
+own (it ships inside the existing app shell, alongside the 11 precached painted
+WebPs owned by the painted art rework). It ships inside the existing app bundle
+within the shell budgets enforced by `tests/e2e/deploy-artifacts.spec.ts`:
 
-- all built JS together at or below **100 KB gzip** (91.93 KB gzip measured
-  for the grown-ups build, Phase 2/3 verification);
-- all built CSS together at or below **30 KB gzip** (6.81 KB gzip measured);
-- the Workbox precache unchanged at **14 entries** with the glob
-  `**/*.{js,css,html,woff2,txt}` — `/grown-ups` is served from the precached
-  app shell, and narration MP3s remain outside the precache.
+- all built JS together at or below **100 KB gzip** (97,477 bytes gzip /
+  95.19 KB gzip measured for the current build);
+- all built CSS together at or below **30 KB gzip** (7,395 bytes gzip /
+  7.22 KB gzip measured);
+- the Workbox precache at **25 entries**: the shell/font/icon entries (glob
+  `**/*.{js,css,html,woff2,txt}`) plus the 11 painted WebPs (`art/**/*.webp`) —
+  `/grown-ups` is served from the precached app shell, and narration MP3s
+  remain outside the precache (RM-16).
 
 ## Updating this page and its docs
 
@@ -162,7 +188,11 @@ tests name the stale side when the two disagree.
   story credit is derived from the manifest at build time, with no data edit.
   If credit or source fields change, update the manifest schema docs
   ([Content schema](./content-schema.md)) and the derivation in `data.ts`
-  together.
+  together. Story illustrations follow the manifest provenance in
+  `stories/<story-id>/art.json` and the
+  [painted art pipeline guide](./art/painted-art.md); update the
+  `story-art-illustrations` ledger entry and this doc if the generation tools
+  or approval status change.
 - **Docs only:** keep links repo-relative and run `pnpm check:docs`; broken
   file links or heading anchors fail there and in `tests/unit/check-docs.test.ts`.
 
@@ -182,8 +212,10 @@ tests name the stale side when the two disagree.
   Library/Cover/End (never Story Pages or not-found), section content,
   narration stop on leaving a story, offline deep link, axe and responsive
   checks.
-- `tests/e2e/deploy-artifacts.spec.ts` — JS/CSS gzip budgets, the unchanged
-  14-entry precache glob, and the `/grown-ups` deep-link guard.
+- `tests/e2e/deploy-artifacts.spec.ts` — JS/CSS gzip budgets, the 25-entry
+  precache (shell + 11 painted WebPs, audio deferred) and the `/grown-ups`
+  deep-link guard; `tests/e2e/pwa.spec.ts` verifies all 11 painted deep links
+  load offline from precache.
 - `tests/visual/reader-shell.spec.ts` — the `grown-ups.png` and
   `grown-ups-calm.png` baselines (the static page renders identically in calm
   mode).

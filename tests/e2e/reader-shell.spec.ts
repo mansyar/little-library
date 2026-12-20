@@ -121,7 +121,7 @@ async function readProgress(
 }
 
 test.describe('library entry screen', () => {
-  test('renders the library nook, one Open card per story, token SVG art and self-hosted fonts', async ({
+  test('renders the painted library nook, one Open card per story and self-hosted fonts', async ({
     page,
     baseURL,
   }) => {
@@ -144,11 +144,25 @@ test.describe('library entry screen', () => {
 
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description).toBeTruthy();
-    expect(await page.locator('img').count()).toBe(0);
+    const paintedImages = page.locator('.painted-stage__image');
+    await expect(paintedImages).toHaveCount(2);
+    const imageAttributes = await paintedImages.evaluateAll((elements) =>
+      elements.map((element) => ({
+        ariaHidden: element.getAttribute('aria-hidden'),
+        alt: element.getAttribute('alt'),
+      })),
+    );
+    expect(imageAttributes).toEqual([
+      { ariaHidden: 'true', alt: '' },
+      { ariaHidden: 'true', alt: '' },
+    ]);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-library"]')).toHaveCount(1);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-cover"]')).toHaveCount(1);
     expect(await page.locator('svg text').count()).toBe(0);
-    expect(
-      await page.locator('svg[aria-hidden="true"][focusable="false"]').count(),
-    ).toBeGreaterThan(0);
+    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    await expect(page.locator('.reader-stage-art')).toHaveCount(0);
+    await expect(page.locator('.library-nook')).toHaveCount(0);
+    await expect(page.locator('.book-cover-art')).toHaveCount(0);
 
     await page.evaluate(async () => {
       await document.fonts.ready;

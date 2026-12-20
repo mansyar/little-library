@@ -1017,17 +1017,32 @@ describe('reader views SSR with calm toggle and stage layers', () => {
     }
 
     const libraryBody = bodies[0] ?? '';
-    expect(libraryBody).toContain('data-layer="sky" data-parallax="sky"');
-    expect(libraryBody).toContain('data-layer="light-atmosphere" data-parallax="light-atmosphere"');
-    expect(libraryBody).toContain('data-layer="mid" data-parallax="mid"');
-    expect(libraryBody).toContain('data-layer="foreground" data-parallax="foreground"');
+    expect(libraryBody).toContain('data-painted-stage="tortoise-and-hare-library"');
+    expect(libraryBody).toContain('data-painted-stage="tortoise-and-hare-cover"');
+    expect(libraryBody).toContain('src="/art/tortoise-and-hare/library.webp"');
+    expect(libraryBody).toContain('src="/art/tortoise-and-hare/cover.webp"');
+    expect(libraryBody).not.toContain('class="production-scene');
 
-    const storyBodies = bodies.slice(1, 4).join('\n');
-    for (const layer of ['sky', 'far', 'mid', 'cast', 'foreground', 'light-atmosphere']) {
-      expect(storyBodies).toContain(`data-layer="${layer}" data-parallax="${layer}"`);
+    const paintedViewBodies = bodies.slice(1, 4);
+    expect(paintedViewBodies[0]).toContain('data-painted-stage="tortoise-and-hare-cover"');
+    expect(paintedViewBodies[1]).toContain('data-painted-stage="tortoise-and-hare-page-1"');
+    expect(paintedViewBodies[2]).toContain('data-painted-stage="tortoise-and-hare-end"');
+    for (const body of paintedViewBodies) {
+      expect(body).toContain('painted-stage__image');
+      expect(body).toContain('data-painted-overlay');
+      expect(body).not.toContain('class="production-scene');
+      expect(body).not.toContain('class="reader-stage-art');
     }
-    expect(storyBodies).toContain('data-ambient-drift');
-    expect(storyBodies).toContain('reader-calm-toggle__meta');
+
+    const notFoundBody = bodies[4] ?? '';
+    expect(notFoundBody).toContain('data-layer="sky" data-parallax="sky"');
+    expect(notFoundBody).toContain(
+      'data-layer="light-atmosphere" data-parallax="light-atmosphere"',
+    );
+    expect(notFoundBody).toContain('data-layer="mid" data-parallax="mid"');
+    expect(notFoundBody).toContain('data-layer="foreground" data-parallax="foreground"');
+    expect(notFoundBody).not.toContain('class="painted-stage');
+    expect(paintedViewBodies.join('\n')).toContain('reader-calm-toggle__meta');
   });
 
   it('renders default off toggle and empty library fallback without required calm props', () => {

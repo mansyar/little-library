@@ -63,117 +63,99 @@ test.describe('deploy artifacts', () => {
     expect(await grownUpsLink.text()).toContain('Little Library');
   });
 
-  test('keeps every inline production scene within raw SVG, element and animation budgets', () => {
+  test('ships no inline legacy production scenes and emits all 11 painted WebPs within budgets', () => {
     const html = readFileSync(join(distDir, 'index.html'), 'utf8');
     const indexBytes = Buffer.byteLength(html, 'utf8');
-    const expectedSceneKeys = [
-      'tortoise-and-hare-library',
-      'tortoise-and-hare-cover',
-      ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => `tortoise-and-hare-page-${pageNumber}`),
-      'tortoise-and-hare-end',
-    ];
+    expect(indexBytes).toBeLessThanOrEqual(2 * 1024 * 1024);
+    expect(indexBytes).toBeLessThanOrEqual(64 * 1024);
+    expect(html).not.toContain('data-production-scene-template');
+    expect(html).not.toContain('data-production-scene-meta');
+    expect(html).not.toContain('production-scene');
+    expect(html).not.toContain('data-scene-layer');
+    expect(html).not.toContain('<template');
+    expect(html).not.toContain('kit.json');
+    expect(html).not.toContain('docs/art/gallery');
 
-    const templates = new Map<string, string>();
-    for (const match of html.matchAll(
-      /<template[^>]*data-production-scene-template[^>]*>([\s\S]*?)<\/template>/g,
-    )) {
-      const svg = match[1] ?? '';
-      const sceneKey = /data-production-scene="([^"]+)"/.exec(svg)?.[1] ?? '';
-      expect(sceneKey, 'inline production template carries a scene key').not.toBe('');
-      expect(templates.has(sceneKey), `duplicate inline template for ${sceneKey}`).toBe(false);
-      templates.set(sceneKey, svg);
-    }
-    expect([...templates.keys()].sort()).toEqual([...expectedSceneKeys].sort());
-
-    const metas = new Map<string, { metrics?: Record<string, number>; rigGroups?: unknown[] }>();
-    for (const match of html.matchAll(
-      /<script id="production-scene-([^"]+)-meta"[^>]*>([\s\S]*?)<\/script>/g,
-    )) {
-      metas.set(
-        match[1] ?? '',
-        JSON.parse(match[2] ?? '{}') as {
-          metrics?: Record<string, number>;
-          rigGroups?: unknown[];
-        },
-      );
-    }
-    expect([...metas.keys()].sort()).toEqual([...expectedSceneKeys].sort());
-
-    let inlineSceneBytes = 0;
-    for (const sceneKey of expectedSceneKeys) {
-      const svg = templates.get(sceneKey) ?? '';
-      const rawBytes = Buffer.byteLength(svg, 'utf8');
-      inlineSceneBytes += rawBytes;
-      expect(rawBytes, `${sceneKey} raw SVG bytes`).toBeGreaterThan(0);
-      expect(rawBytes, `${sceneKey} raw SVG bytes`).toBeLessThanOrEqual(600 * 1024);
-      const openingTags = svg.match(/<(?![!/])[A-Za-z][^>]*>/g) ?? [];
-      expect(openingTags.length, `${sceneKey} SVG element count`).toBeLessThanOrEqual(1500);
-      const animatedPlacements = svg.match(/data-scene-animated="true"/g) ?? [];
-      expect(animatedPlacements.length, `${sceneKey} animated placements`).toBeLessThanOrEqual(6);
-      const rigGroupsInSvg = svg.match(/data-rig-group="/g) ?? [];
-      expect(rigGroupsInSvg.length, `${sceneKey} total rig groups`).toBeGreaterThan(0);
-      expect(svg, `${sceneKey} ships no active rig state`).not.toContain('data-rig-active');
-
-      const meta = metas.get(sceneKey);
-      expect(meta, `${sceneKey} inline meta`).toBeDefined();
-      expect(meta?.metrics?.animatedPlacementCount, sceneKey).toBe(animatedPlacements.length);
-      expect(meta?.metrics?.animatedPlacementCount, sceneKey).toBeLessThanOrEqual(6);
-      expect(meta?.metrics?.rigGroupCount, sceneKey).toBe(rigGroupsInSvg.length);
-      expect(meta?.metrics?.rigGroupCount, sceneKey).toBe(meta?.rigGroups?.length ?? -1);
-      const animatedRigGroups = (meta?.rigGroups ?? []).filter(
-        (group) => (group as { animated?: boolean }).animated === true,
-      ).length;
-      expect(meta?.metrics?.animatedRigGroupCount, sceneKey).toBe(animatedRigGroups);
-      expect(meta?.metrics?.animatedRigGroupCount, sceneKey).toBeLessThanOrEqual(
-        meta?.metrics?.rigGroupCount ?? 0,
-      );
-      expect(meta?.metrics?.maxConcurrentAnimatedGroups, sceneKey).toBe(1);
-      if (sceneKey === 'tortoise-and-hare-page-3') {
-        expect(meta?.metrics?.animatedRigGroupCount).toBe(30);
-        expect(meta?.rigGroups).toHaveLength(36);
-      }
-      expect(svg).toContain(`data-production-scene="${sceneKey}"`);
-      expect(svg).toContain('aria-hidden="true"');
-      expect(svg).toContain('focusable="false"');
-      expect(svg).toContain('role="presentation"');
-      expect(svg).not.toMatch(/<text|<image|<script|data:image|<foreignObject/i);
-      expect(svg).not.toMatch(/\son[a-z]+=/i);
-    }
-
-    // Aggregate inline growth guard: all 11 scenes + shell must stay within
-    // 2 MiB of index.html so precache payload cannot drift unbounded.
-    expect(
-      indexBytes,
-      `index.html bytes ${indexBytes}; inline scene SVG bytes ${inlineSceneBytes}`,
-    ).toBeLessThanOrEqual(2 * 1024 * 1024);
-    // eslint-disable-next-line no-console
-    console.log(
-      `production budgets: index.html=${indexBytes} bytes, inline scenes=${inlineSceneBytes} bytes across ${expectedSceneKeys.length} scenes`,
+    const manifest = JSON.parse(
+      readFileSync(join(rootDir, 'stories', 'tortoise-and-hare', 'art.json'), 'utf8'),
+    ) as { scenes: Array<{ image: string }> };
+    expect(manifest.scenes).toHaveLength(11);
+    const artFiles = readdirSync(join(distDir, 'art', 'tortoise-and-hare')).toSorted();
+    expect(artFiles).toEqual(
+      manifest.scenes.map((scene) => scene.image.split('/').at(-1) ?? '').toSorted(),
     );
+    let totalBytes = 0;
+    for (const scene of manifest.scenes) {
+      const filePath = join(distDir, ...scene.image.slice(1).split('/'));
+      expect(existsSync(filePath), scene.image).toBe(true);
+      const bytes = readFileSync(filePath).byteLength;
+      expect(bytes, scene.image).toBeGreaterThan(0);
+      expect(bytes, scene.image).toBeLessThanOrEqual(450 * 1024);
+      totalBytes += bytes;
+    }
+    expect(totalBytes, 'painted art WebP total bytes').toBeLessThanOrEqual(4.5 * 1024 * 1024);
+
+    const distFiles: string[] = [];
+    const walk = (directory: string): void => {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        const fullPath = join(directory, entry.name);
+        if (entry.isDirectory()) {
+          walk(fullPath);
+        } else {
+          distFiles.push(fullPath.slice(distDir.length + 1).replaceAll('\\', '/'));
+        }
+      }
+    };
+    walk(distDir);
+    expect(
+      distFiles.filter(
+        (file) =>
+          file.endsWith('.svg') ||
+          file.includes('docs/art') ||
+          file.includes('gallery') ||
+          file.includes('kits') ||
+          file.endsWith('kit.json') ||
+          file.includes('masters/'),
+      ),
+    ).toEqual([]);
 
     const readerCss = readFileSync(join(rootDir, 'src', 'styles', 'reader.css'), 'utf8');
-    expect(readerCss).toContain(".production-scene [data-rig-group][data-rig-active='true']");
-    expect(readerCss).not.toMatch(/\.production-scene \[data-rig-group\]\s*\{/);
+    expect(readerCss).not.toContain('.production-scene');
+    expect(readerCss).not.toContain('data-rig-group');
+    expect(readerCss).toContain('.painted-stage {');
+    expect(readerCss).toContain('.painted-stage__image {');
   });
 
-  test('keeps the shell-only precache entries and glob unchanged', () => {
+  test('keeps painted WebPs, the shell and fonts in the precache while audio stays deferred', () => {
     const viteConfig = readFileSync(join(rootDir, 'vite.config.ts'), 'utf8');
     expect((viteConfig.match(/globPatterns/g) ?? []).length).toBe(1);
-    expect(viteConfig).toMatch(/globPatterns:\s*\['\*\*\/\*\.\{js,css,html,woff2,txt\}'\]/);
+    expect(viteConfig).toMatch(
+      /globPatterns:\s*\['\*\*\/\*\.\{js,css,html,woff2,txt\}',\s*'art\/\*\*\/\*\.webp'\]/,
+    );
 
     const sw = readFileSync(join(distDir, 'sw.js'), 'utf8');
     const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1] ?? '');
-    expect(precacheUrls.length).toBe(14);
-    expect(new Set(precacheUrls).size).toBe(14);
+    expect(precacheUrls.length).toBe(25);
+    expect(new Set(precacheUrls).size).toBe(25);
     expect(precacheUrls).toContain('index.html');
     expect(precacheUrls).toContain('registerSW.js');
     expect(precacheUrls).toContain('manifest.webmanifest');
+    const expectedPainted = [
+      'library',
+      'cover',
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => `page-${pageNumber}`),
+      'end',
+    ].map((suffix) => `art/tortoise-and-hare/${suffix}.webp`);
+    for (const paintedUrl of expectedPainted) {
+      expect(precacheUrls).toContain(paintedUrl);
+      expect(existsSync(join(distDir, ...paintedUrl.split('/')))).toBe(true);
+    }
     const allowedPrecache =
-      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png)$/;
+      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png|art\/tortoise-and-hare\/(?:library|cover|page-[1-8]|end)\.webp)$/;
     expect(precacheUrls.filter((url) => !allowedPrecache.test(url))).toEqual([]);
     expect(
       precacheUrls.filter((url) =>
-        /\.(svg|mp3|wav|ogg|m4a|aac)$|\/kits\/|kit\.json|gallery/i.test(url),
+        /\.(svg|mp3|wav|ogg|m4a|aac)$|\/audio\/|\/kits\/|kit\.json|gallery/i.test(url),
       ),
     ).toEqual([]);
   });

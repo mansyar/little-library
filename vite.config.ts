@@ -23,7 +23,10 @@ export default defineConfig({
       workbox: {
         // The manifest and its icons are precached by vite-plugin-pwa from the
         // manifest itself; globbing them again would duplicate precache URLs.
-        globPatterns: ['**/*.{js,css,html,woff2,txt}'],
+        // Painted runtime WebPs are precached so every painted view renders
+        // offline; narration MP3s and hotspot audio stay out of the precache
+        // until RM-16.
+        globPatterns: ['**/*.{js,css,html,woff2,txt}', 'art/**/*.webp'],
       },
       devOptions: {
         enabled: false,

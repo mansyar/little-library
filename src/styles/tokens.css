@@ -92,6 +92,7 @@
 
   /* Reader shell */
   --type-size-reader-display: clamp(2.5rem, 1.7rem + 4vw, 5rem);
+  --type-size-reader-cover: clamp(2rem, 1.45rem + 2.1vw, 3rem);
   --type-size-reader-title: clamp(1.75rem, 1.25rem + 2.2vw, 3rem);
   --type-size-reader-body: clamp(1.125rem, 1rem + 0.65vw, 1.5rem);
   --type-size-reader-caption: clamp(0.9375rem, 0.88rem + 0.3vw, 1.0625rem);
@@ -106,6 +107,7 @@
   --space-reader-xl: clamp(var(--space-lg), 4vw, var(--space-2xl));
   --radius-reader-panel: var(--radius-lg);
   --layout-reader-panel-width: 56rem;
+  --layout-reader-cover-panel-width: clamp(19rem, 34vw, 27rem);
   --layout-reader-card-width: clamp(15rem, 23vw, 19rem);
   --layout-reader-action-min: 4rem;
   --layout-reader-stage-inline: 12.5%;

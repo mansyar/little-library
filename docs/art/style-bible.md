@@ -9,8 +9,9 @@ This document is the visual source of truth for Little Library. The first part d
 Companion documents:
 
 - [Fidelity checklist](./fidelity-checklist.md) — the observable, reviewable definition of "production grade".
-- [Asset conventions](./asset-conventions.md) — modular SVG structure, stage geometry, layer names, naming and authoring rules.
-- [Art tokens](../../src/styles/art-tokens.css) — the single source of truth for every art color value.
+- [Asset conventions](./asset-conventions.md) — painted master/manifest conventions, stage geometry, safe zones, naming, token fallbacks and validation rules.
+- [Painted art pipeline](./painted-art.md) — masters → `pnpm optimize:art` → WebPs, manifest schema/provenance/anchors/overlays, validator, review-pack regeneration and build-time AI provenance.
+- [Art tokens](../../src/styles/art-tokens.css) — the single source of truth for every art colour and UI/fallback token value.
 
 > **Creative permission.** This bible is a production quality bar, not a cage. A story may deliberately break any guideline when the result is safer, kinder, clearer, more accessible, or simply more beautiful. Document every deliberate deviation in the story's art notes with the reason and the affected pages or assets. Undocumented drift is the only thing this bible treats as a defect.
 
@@ -44,7 +45,7 @@ The default house palette is **sunlit meadow**: warm cream paper, buttercup and 
 - **Palette proportion.** Roughly 60% warm paper/light midtones, 30% greens/sky/path supporting tones, 10% accent (terracotta, blossom, bright bird blue, buttercup pop). Accents are reserved for focal subjects, tap cues and small delights.
 - **Text-safe surfaces stay quiet.** Behind story text or controls, use the paper/cream/surface tokens (`--art-meadow-paper`, `--art-meadow-cream`, `--art-ui-surface`) or a calm translucent panel so text contrast stays predictable.
 
-**Token colors are the source of truth.** Production art, reference plates and docs refer to `--art-*` tokens instead of copying raw hex values. Where a standalone SVG needs a fallback, use `var(--art-…, #hex)` with the exact value from `art-tokens.css`; `pnpm validate:assets` rejects drift.
+**Tokens are the source of truth for UI, overlays and fallback art.** Painted masters follow this palette and light direction in paint; app UI, hotspot overlays, token fallback stages and static reference plates refer to `--art-*` tokens instead of copying raw hex values. Where a standalone SVG needs a fallback, use `var(--art-…, #hex)` with the exact value from `art-tokens.css`; `pnpm validate:assets` rejects drift.
 
 ### 1.3 Line, shape and texture language
 
@@ -58,7 +59,7 @@ The default house palette is **sunlit meadow**: warm cream paper, buttercup and 
 ### 1.4 Typography and HTML-overlay composition
 
 - **Fonts are fixed for v1.** Display: **Fredoka** (500/600, `--type-display-family`). Body and read-aloud text: **Andika** (400/700, `--type-body-family`). Both are self-hosted OFL fonts; do not introduce new fonts or web-font requests.
-- **Production copy lives in HTML, not SVG.** Story text, captions, labels, buttons and UI microcopy are rendered as HTML overlays above the SVG stage. SVG scenes contain no `<text>` except documentation reference-sheet annotations (see [asset conventions](./asset-conventions.md#44-annotation-text-exception)).
+- **Production copy lives in HTML, not illustration.** Story text, captions, labels, buttons and UI microcopy are rendered as HTML overlays above the painted stage (and above the token fallback stage for stories without painted art). Painted masters contain no baked story text; retained SVG hotspot/fallback scenes contain no `<text>` except documentation reference-sheet annotations (see [asset conventions](./asset-conventions.md#31-docs-annotation-text-exception)).
 - **Composition reserves real space for type.** In a page layout, the art beat map names where the open, quiet region for text sits (usually sky, paper or a calm blurred/toned grass area). The illustration does not place important faces or tap cues underneath where copy will sit.
 - **Title and display treatment.** Story titles use Fredoka 600, tight leading and balanced lines over open sky/paper. Subtitles and read-aloud lines use Andika with comfortable leading (1.6) and a generous measure. Avoid placing text directly over busy high-contrast detail.
 - **UI overlays are calm and legible.** Controls sit above the stage on quiet surfaces with clear labels, visible focus rings and 64 px+ tap targets. Read-aloud captions and tap-response captions use text-safe pairs from `--art-ui-*` (ink on paper/surface, or on-accent on accent) and never rely on color alone.
@@ -66,7 +67,7 @@ The default house palette is **sunlit meadow**: warm cream paper, buttercup and 
 
 ### 1.5 Depth-layer model
 
-Every scene is composed as a stack of named depth layers. The layer names are global and story-agnostic; the artwork inside them is story-scoped. Order from back to front:
+Every scene is composed as a stack of named depth planes. The layer names are global and story-agnostic; the artwork inside them is story-scoped. Painted masters bake this depth stack into the illustration; the fallback token stages and hotspot overlays keep the named layer hooks for their restrained motion. Order from back to front:
 
 | Order | Layer name         | Contents                                               | Parallax depth guidance  | Nesting / compositing notes                                                                                 |
 | ----- | ------------------ | ------------------------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -81,7 +82,7 @@ Every scene is composed as a stack of named depth layers. The layer names are gl
 **Parallax and nesting guidance**
 
 - The **mid** layer is the visual anchor. Keep the focal action inside the centered 4:3 safe zone so a slight parallax shift never crops it.
-- Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#1-stage-safe-zone-and-bleed) so edges never reveal empty canvas when layers slide.
+- Each layer is authored with the bleed margin described in [asset conventions](./asset-conventions.md#1-stage-safe-zone-and-composition) so edges never reveal empty canvas when layers slide.
 - Interactive cues live in the `interactive` layer with a small visual glow or gentle idle hint; they are not buried inside a flat background.
 - Do not parallax text or UI controls with the art. Text overlays remain readable as layers move.
 - In calm mode, layers hold still at their neutral `0 0` position with no pointer parallax or ambient drift (see §1.6).
@@ -95,8 +96,8 @@ Motion is part of the illustration, not an afterthought. It should feel like pap
 - **One gesture at a time.** Avoid simultaneous large motions. If Hare hops, the flowers respond softly while the background stays calm.
 - **Interaction language.** A tappable element carries a visible cue (gentle glow, soft ring, slight lift or idle shimmer) plus an optional quiet hint. On tap, respond with friendly visual feedback and, when Sound is on, optional audio. Responses are repeatable, no-fail and never timed.
 - **Calm-mode equivalents are artful, not stripped.** Under `prefers-reduced-motion: reduce` or the in-app calm mode, replace travel/spin/bounce with a still, beautiful state: a steady glow, a single gentle fade, or a held pose. The cue remains discoverable and the caption still conveys the moment. Each page beat map below names its calm-mode visual.
-- **Motion tokens (RM-10).** Motion values live in `src/styles/tokens.css` as `--motion-*` custom properties mirrored by `src/lib/motion/tokens.ts` (`MOTION_TOKENS`/`MOTION_PRESETS`), and scene components consume tokens/presets rather than hard-coded durations or distances. Normal motion: `--motion-duration-fast` 160 ms, `--motion-duration-slow` 6 s, page enter 420 ms / exit 260 ms / settle 720 ms, `--motion-float-offset` 0.35rem, page enter distance 18 px / exit 12 px, parallax max travel 14 px x / 9 px y, ambient drift 14 s over ±5 px. Depth factors: `sky` 0.1, `far` 0.28, `mid` 0.55, `cast` 0.82, `interactive` 0.82, `foreground` 1.12 (clamped to the stage max travel), `light-atmosphere` 0.2. Eases include `--motion-ease-calm`, `--motion-ease-enter`, `--motion-ease-exit` and `--motion-ease-drift`. Calm overrides: page transition uses only `--motion-calm-fade-duration` (140 ms opacity-only) or an immediate 0 ms swap, page distance 0 px, parallax depth 0 and ambient drift 0 px. **Production rigs (all production scenes):** token-derived presets in `src/lib/motion/rig.ts` drive `src/lib/reader/production-rig.ts` — one ambient gesture at a time across each scene's `data-rig-group` pivots (Page 3: `hare`, `tortoise`, `daisy-patch`, `hum-notes`, `butterfly-near-patch`, `drifting-petals-high`), transform/opacity-only keyframes, hidden-tab suspend, a held calm pose and a single production response gesture shared with the hotspot.
-- **Calm-mode contract (RM-10).** Effective calm is the OS `prefers-reduced-motion: reduce` setting **or** the persisted in-app preference under versioned key `little-library.motion.calm.v1` (`{"version":1,"calm":boolean}`, default off; corrupt/unavailable storage resolves off); live OS media changes apply immediately. Pointer parallax is enabled only on `(hover: hover) and (pointer: fine)` devices, is clamped to the viewport/travel bounds and never transforms HTML text, panels or controls; the light-atmosphere `data-ambient-drift` group supplies gentle ambient motion. In calm mode pointer parallax and ambient drift stop and layer transforms settle/clear, decorative CSS loops and control/card transitions stop via `:root[data-calm='true']` and `prefers-reduced-motion: reduce`, and route changes fade opacity-only or swap immediately. Each view renders a `ReaderCalmToggle` with `aria-pressed`, state-bearing accessible label and visible "Reduced motion from device settings" text when the OS forces calm. Hidden documents suspend motion loops and restore them safely on visibility. Motion uses transform/opacity-only keyframes; `motion` is exact-pinned `15.0.3` (MIT) and imported through `motion/mini`.
+- **Painted-stage hybrid motion:** painted views use the token-derived gentle overscan drift (`--motion-ambient-drift-*`), clamped mid-depth pointer parallax (fine-pointer devices only) and lightweight decorative CSS overlay presets (`sunbeams`, `petals`, `butterflies`) from the manifest. Motion is transform/opacity only, hidden tabs suspend it, route changes dispose it and calm mode freezes it immediately. Legacy scene rigs, kit pivots and inline production-scene motion were retired in the painted art rework; the fallback token stages keep their restrained layer parallax/ambient hooks for no-art stories.
+- **Calm-mode contract (RM-10).** Effective calm is the OS `prefers-reduced-motion: reduce` setting **or** the persisted in-app preference under versioned key `little-library.motion.calm.v1` (`{"version":1,"calm":boolean}`, default off; corrupt/unavailable storage resolves off); live OS media changes apply immediately. Pointer parallax is enabled only on `(hover: hover) and (pointer: fine)` devices, is clamped to viewport/travel bounds and never transforms HTML text, panels or controls. Painted drift, pointer parallax and decorative overlays stop/clear under calm, and the fallback stage stops its layer parallax/ambient drift; decorative CSS loops and control/card transitions stop via `:root[data-calm='true']` and `prefers-reduced-motion: reduce`, and route changes fade opacity-only or swap immediately. Each view renders a `ReaderCalmToggle` with `aria-pressed`, state-bearing accessible label and visible "Reduced motion from device settings" text when the OS forces calm. Hidden documents suspend motion loops and restore them safely on visibility. Motion uses transform/opacity-only keyframes; `motion` is exact-pinned `15.0.3` (MIT) and imported through `motion/mini`.
 - **No color-only meaning.** Cues combine shape, position, label/caption and motion; color is reinforcement only.
 
 ### 1.7 Accessibility in art
@@ -113,18 +114,18 @@ The declared contrast pairs and their thresholds are enforced by `tools/assets/v
 
 Every asset moves through this loop before approval:
 
-1. **Generate:** build the asset from kit parts/tokens inside the scene or on the stage at 1600×1000 with the intended layer and pivot.
-2. **Render/capture:** render in Chromium at the target stage size and in WebKit; capture a still frame (and calm-mode frame when motion is involved) at tablet landscape. Reference plates are rendered by `tools/assets/render-art-plates.ts`; production story views are captured for review by `pnpm build && node tools/assets/render-art-plates.ts --review-renders` (committed under the producing track's verification evidence, never in `dist/`/precache).
+1. **Generate:** generate or paint the 1600×1000 master (or a token-SVG docs sheet/hotspot/fallback asset) following this bible and the [fidelity checklist](./fidelity-checklist.md), then encode runtime WebPs with `pnpm optimize:art`.
+2. **Render/capture:** render in Chromium at the target tablet-landscape stage and in WebKit; capture rest, active and calm-mode states. Static reference plates are rendered in E2E by `tests/e2e/art-plates.spec.ts`; painted story views are captured for human review by `pnpm build && pnpm review:art` into the current track's committed verification evidence (never in `dist/`/precache).
 3. **Critique:** review against the [fidelity checklist](./fidelity-checklist.md) and the story's chapter notes. Name concrete gaps, not vibes.
-4. **Revise:** make the smallest change that closes the gaps; keep token and naming consistency.
+4. **Revise:** make the smallest change that closes the gaps; for painted views update the master, regenerate WebPs and update the manifest/provenance as needed.
 5. **Re-test:** re-render both engines, re-run `pnpm verify` (and `pnpm verify:full` for visual tracks), check console and external requests.
-6. **Approve:** record the verdict and evidence path. Approve only when every required check passes or a documented override exists.
+6. **Approve:** record the verdict and evidence path. Approve only when every required check passes or a documented override exists. Final art approval remains a human merge-gate decision.
 
-The loop applies to reference plates and to production story art. First-pass output is always treated as a draft.
+The loop applies to static reference plates, painted masters and retained hotspot/fallback art. First-pass output is always treated as a draft.
 
 ### 1.9 Reference plates
 
-The five reference plates under `docs/art/reference/` are docs-only visual anchors for this bible. They are token-based, self-contained SVGs rendered to committed PNG previews; they are never imported into the app bundle or PWA precache.
+The five reference plates under `docs/art/reference/` are static, docs-only visual anchors for this bible. They are token-based, self-contained SVGs with committed PNG previews; they are never imported into the app bundle or PWA precache, and there is no regeneration script for these static docs plates in the current toolchain (`pnpm validate:assets` validates their structure/token fallbacks and `tests/e2e/art-plates.spec.ts` renders them).
 
 | Plate | Subject                                   | Master SVG                                                                                       |
 | ----- | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -244,7 +245,7 @@ Each map names framing/camera, lighting, depth-layer usage, key props/friends, t
 - **Key props/friends:** Winding path, leaning wildflowers, three-daisy tap patch, big oak ahead, butterflies, motion lines.
 - **Tap-cue highlight:** Three daisies with round yellow centers and white petals lean gently beside the path, grouped inside one soft glow patch with a slight petal-lift cue. Caption: "The daisies wave hello!"
 - **Calm-mode visual:** Petals sway only a tiny amount once and settle; no drifting confetti loop; the static glow stays; caption visible.
-- **Production status (2026-12-18):** Story Page 3 was the first kit-composed production spread inline in the reader shell (`sceneKey: tortoise-and-hare-page-3`: 7 ordered layers, 27 placements including 6 animated placements (30 animated rig groups out of 36, one concurrently animated group at a time), midday lighting, three-daisy production hotspot with calm static glow), and production book art has since delivered kit-composed scenes for every view (library, cover, Pages 1–8, end) on the same terms. The whole-book fidelity review record (per-view verdicts and documented deviations D1–D4) lives in `conductor/archive/20261218-production-book-art/verification/fidelity-review.md` with committed review renders beside it; whole-book final art approval is **pending human approval at the merge gate** (RM-13).
+- **Production status (2026-12-20):** all eleven _Sunny Meadow Race_ views (library, cover, Story Pages 1–8, end) now render painted gouache/paper-cut spreads from `stories/tortoise-and-hare/art.json` and `public/art/tortoise-and-hare/*.webp` through `PaintedStage.svelte`, with token-driven drift/parallax, manifest hotspot anchors on all eight story pages and calm freeze. The legacy modular SVG production kit/scenes and inline production-scene templates were retired in `20261220-painted-book-art-rework` Phase 3; the earlier RM-13 fidelity review record remains archived at `conductor/archive/20261218-production-book-art/verification/fidelity-review.md`. The current painted review pack lives at `conductor/archive/20261220-painted-book-art-rework/verification/review-renders/` (regenerate with `pnpm build && pnpm review:art`); whole-book final art approval is **pending human approval at the merge gate**.
 
 #### Story Page 4 — _Whoosh! Hare spotted a cozy spot beneath the big oak tree. "I'll rest just a minute," he yawned._
 
@@ -304,12 +305,12 @@ Each map names framing/camera, lighting, depth-layer usage, key props/friends, t
 
 - **Documented deviations:** Record any intentional departure from palette, layer order, cue placement or character design in the story's `art-notes.md` (or the relevant track evidence) with page, change and reason. For example, a page may move the oak left or right to keep the text pocket open — that is an allowed composition choice, not a defect.
 - **Consistency anchors:** Keep the same shell pattern and skin/shadow relationship for Tortoise, the same ear length and fur palette for Hare, and the same silhouettes for recurring friends across every page.
-- **Downstream hand-off:** RM-5 built these designs and conventions into the reusable SVG kit at [`src/lib/art/kits/tortoise-and-hare/`](../../src/lib/art/kits/tortoise-and-hare/kit.json), with a catalog, optimizer, validator and docs-only gallery; RM-7 built the reader stage and HTML overlay; RM-10 implements the layer/parallax/motion system and calm mode; RM-11 builds tap cues and captions; the `20261217-vertical-slice-production-spread` track added four Page 3 props (36 parts total) and delivered Story Page 3 as the first production kit-composed inline spread with production rig/calm hooks and a production daisy hotspot, and the `20261218-production-book-art` track delivered production scenes for the remaining views (library, cover, Pages 1–2 and 4–8, end) with deterministic review renders and a per-view fidelity record. Whole-book final art approval remains the human merge-gate decision (RM-13, pending). The [fidelity checklist](./fidelity-checklist.md) is the review bar for each of those tracks.
-- **Production kit and gallery:** The shipped kit is documented in the [art kit usage guide](./art-kit.md) and browsable in the generated docs-only [kit gallery](./gallery/index.html) (all 36 parts, rig/ground metadata and lead expression states; regenerate with `pnpm gallery:assets`, canonicalize with `pnpm optimize:assets`, validate with `pnpm validate:assets`). All eleven composed scenes' SVG + metadata ship inline in `index.html` inside the existing shell precache (runtime reader imports art types only; recipes/schema/composer remain for validation and unit tests with a freshness test), while kit SVGs, `kit.json`, the gallery and the committed review renders are not emitted into `dist/` or the PWA precache. The not-found view remains a simple HTML fallback with no production scene, stories/views without a recipe keep the fallback stages, and whole-book final art approval is pending human approval at the merge gate (RM-13).
+- **Downstream hand-off:** RM-5 and RM-12 originally built the modular SVG kit and inline production scenes; RM-7 built the reader stage and HTML overlay; RM-10 implemented stage parallax/motion and calm mode; RM-11 built tap cues and captions; `20261218-production-book-art` delivered the kit-composed inline book art with a fidelity review record. In `20261220-painted-book-art-rework` those legacy SVG production assets were retired and replaced by the painted/hybrid pipeline: committed 1600×1000 PNG masters under [`docs/art/masters/`](./masters/), runtime WebPs under `public/art/tortoise-and-hare/`, the versioned manifest `stories/tortoise-and-hare/art.json`, `PaintedStage.svelte` painted stages with gentle hybrid motion and manifest hotspot anchors, and the committed painted review pack. Whole-book final art approval remains the human merge-gate decision (pending). The [fidelity checklist](./fidelity-checklist.md) is the review bar for each of those tracks.
+- **Painted pipeline documentation:** The current pipeline is documented in the [painted art pipeline guide](./painted-art.md) and [asset conventions](./asset-conventions.md): masters → `pnpm optimize:art` → WebPs, manifest schema/provenance/anchors/overlays, `pnpm validate:assets` checks, review pack regeneration with `pnpm build && pnpm review:art`, and offline precache of the 11 WebPs. Legacy kit assets, scene recipes, inline production-scene templates, gallery and production rigs no longer exist; the not-found view remains a simple HTML fallback, and token fallback stages remain only for stories without painted art.
 
 ### 2.7 Reference plate gallery
 
-The five reference plates are authored as token-based SVG masters under [`reference/`](./reference/) and rendered to PNG previews by [`tools/assets/render-art-plates.ts`](../../tools/assets/render-art-plates.ts). Each preview is embedded below for visual review.
+The five reference plates are authored as static, token-based SVG docs masters under [`reference/`](./reference/) with committed PNG previews. Each preview is embedded below for visual review; they are never imported into the app bundle or PWA precache and have no regeneration script in the current toolchain (`pnpm validate:assets` validates their structure and token fallbacks).
 
 ### Plate 1 — Palette, light and type swatch sheet
 
@@ -346,16 +347,12 @@ The five reference plates are authored as token-based SVG masters under [`refere
 - **Master:** [`reference/plate-05-parallax-motion-study.svg`](./reference/plate-05-parallax-motion-study.svg)
 - **Use it for:** layer order and depth guidance, moving-hold timing language, follow-through, and reduced-motion equivalents.
 
-All five masters use a consistent `1600×1000` viewBox (the diagram/sheet plates are deliberately laid out as reference sheets, not story scenes). They are docs-only references: never import them into the app bundle or PWA precache. Regenerate every PNG preview with:
+All five masters use a consistent `1600×1000` viewBox (the diagram/sheet plates are deliberately laid out as reference sheets, not story scenes). They are static docs-only references: never import them into the app bundle or PWA precache, and do not treat them as production spreads. Validate them with `pnpm validate:assets` and the static render check in `tests/e2e/art-plates.spec.ts`.
+
+Painted story views (library, cover, Story Pages 1–8 and end, in normal and calm rest plus activated hotspot states) are captured for human review — with a contact sheet and manifest — from the built app by:
 
 ```bash
-node tools/assets/render-art-plates.ts
+pnpm build && pnpm review:art
 ```
 
-Production story views (library, cover, Pages 1–8, end, plus the not-found fallback) are captured for human review — normal and calm at rest and with activated hotspots, with a contact sheet — from the built app by:
-
-```bash
-pnpm build && node tools/assets/render-art-plates.ts --review-renders
-```
-
-The captures are committed under the producing track's `verification/review-renders/` (for production book art: `conductor/archive/20261218-production-book-art/verification/review-renders/`) and never enter `dist/` or the PWA precache.
+The captures are committed under the producing track's `verification/review-renders/` (currently `conductor/archive/20261220-painted-book-art-rework/verification/review-renders/`) and never enter `dist/` or the PWA precache. Final-art approval is **pending human approval at the merge gate**.

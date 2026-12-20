@@ -1,0 +1,79 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "UnetLoaderGGUF",
+      "inputs": {
+        "unet_name": "qwen-image-2.1-Q4_K_M.gguf"
+      }
+    },
+    "2": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_8b_w4a8_heretic.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "TextEncodeQwenImage21",
+      "inputs": {
+        "clip": ["2", 0],
+        "vae": ["3", 0],
+        "prompt": "Storybook illustration. Story Page 1: sunny meadow morning, wide establishing view. Tortoise: gentle leaf-green tortoise with a round domed terracotta-brown shell with simple repeating plate pattern, cream-ochre belly, rounded head, gentle dark eyes, rosy cheek dots, short sturdy legs, kind calm smile. strolls slowly along the winding tan path left of center, smiling and noticing wildflowers; Hare: warm sand-colored hare with cream belly and muzzle, long upright ears with pink inner ears, pink nose, big bright eyes, long springy feet, fluffy round tail. bounces in a mid-hop beside her with one paw lifted in friendly invitation. A tall wildflower beside the path on the right foreground carries a large clear bright yellow butterfly with wide rounded gently shimmering wings, a main focal detail. Big friendly oak at midground with dappled shade, wildflowers, tiny birds. Keep the left third and bottom-left area calm and softly painted for a read-aloud text panel. Warm gouache picture-book illustration with layered cut-paper depth, soft matte hand-painted color shapes, subtle paper tooth texture, rounded hand-cut forms, warm cream and buttercup yellows, fresh leaf greens, clear sky blue, terracotta path, cool violet shadows, never pure black, no hard black outlines, no text, no words, no letters, no logo, no watermark, no border, full-bleed wide 16:10 landscape storybook spread. Match the warm gouache storybook painting style, brush softness, palette, and character designs of the reference image.",
+        "negative_prompt": "",
+        "resolution": 1024,
+        "images.image_1": ["9", 0]
+      }
+    },
+    "5": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1280,
+        "height": 800,
+        "batch_size": 1
+      }
+    },
+    "6": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": ["1", 0],
+        "positive": ["4", 0],
+        "negative": ["4", 1],
+        "latent_image": ["5", 0],
+        "seed": 420102,
+        "steps": 25,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["6", 0],
+        "vae": ["3", 0]
+      }
+    },
+    "8": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": ["7", 0],
+        "filename_prefix": "painted/page-1"
+      }
+    },
+    "9": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "painted-ref.png"
+      }
+    }
+  },
+  "client_id": "painted-art"
+}

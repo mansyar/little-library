@@ -670,23 +670,25 @@ describe('docs checker CLI behavior', () => {
   });
 });
 
-describe('production book art documentation', () => {
-  const REVIEW_COMMAND = 'node tools/assets/render-art-plates.ts --review-renders';
-  const REVIEW_DIR = 'conductor/archive/20261218-production-book-art/verification/review-renders/';
+describe('painted art pipeline and review documentation', () => {
+  const REVIEW_COMMAND = 'pnpm build && pnpm review:art';
+  const REVIEW_DIR =
+    'conductor/archive/20261220-painted-book-art-rework/verification/review-renders/';
   const APPROVAL_PHRASE = 'pending human approval at the merge gate';
 
   function readRepoFile(relativePath: string): string {
     return readFileSync(join(process.cwd(), relativePath), 'utf8');
   }
 
-  it('documents the exact regeneration commands and committed review artifacts', () => {
+  it('documents the exact regeneration commands and committed painted review artifacts', () => {
     for (const relativePath of [
       'README.md',
       'docs/reader-shell.md',
       'docs/art/style-bible.md',
       'docs/art/fidelity-checklist.md',
       'docs/art/asset-conventions.md',
-      'docs/art/art-kit.md',
+      'docs/art/painted-art.md',
+      'conductor/product.md',
     ]) {
       expect(readRepoFile(relativePath)).toContain(REVIEW_COMMAND);
     }
@@ -695,19 +697,33 @@ describe('production book art documentation', () => {
     expect(readRepoFile('docs/art/fidelity-checklist.md')).toContain(
       'conductor/archive/20261218-production-book-art/verification/fidelity-review.md',
     );
-    expect(readRepoFile('conductor/product.md')).toContain(REVIEW_COMMAND);
+    expect(readRepoFile('docs/art/fidelity-checklist.md')).toContain(REVIEW_DIR);
+    for (const relativePath of [
+      'README.md',
+      'docs/reader-shell.md',
+      'docs/art/style-bible.md',
+      'docs/art/fidelity-checklist.md',
+      'docs/art/painted-art.md',
+      'conductor/tech-stack.md',
+    ]) {
+      const content = readRepoFile(relativePath);
+      expect(content).toContain(REVIEW_DIR);
+      expect(content).not.toContain(
+        'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders',
+      );
+    }
 
     for (const file of [
       'contact-sheet.html',
       'contact-sheet.png',
-      'library.png',
-      'cover-calm.png',
-      'page-3.png',
-      'page-3-hotspot-activated.png',
-      'page-3-hotspot-calm-activated.png',
-      'page-8-calm.png',
-      'end.png',
-      'not-found.png',
+      'manifest.json',
+      'tortoise-and-hare-library-1280x800.webp',
+      'tortoise-and-hare-cover-1024x768-calm.webp',
+      'tortoise-and-hare-page-3-1280x800.webp',
+      'tortoise-and-hare-page-3-1280x800-hotspot-activated.webp',
+      'tortoise-and-hare-page-3-1024x768-hotspot-calm-activated.webp',
+      'tortoise-and-hare-page-8-1024x768-calm.webp',
+      'tortoise-and-hare-end-1280x800.webp',
     ]) {
       const artifactPath = join(process.cwd(), REVIEW_DIR, file);
       expect(existsSync(artifactPath)).toBe(true);
@@ -715,7 +731,7 @@ describe('production book art documentation', () => {
     }
   });
 
-  it('documents production coverage, budgets, and fallback rules without stale claims', () => {
+  it('documents painted coverage, budgets, fallback rules and commands without stale claims', () => {
     const readerShell = readRepoFile('docs/reader-shell.md');
     for (const sceneKey of [
       'tortoise-and-hare-library',
@@ -726,20 +742,67 @@ describe('production book art documentation', () => {
     ]) {
       expect(readerShell).toContain(sceneKey);
     }
-    expect(readerShell).toContain('14-entry');
-    expect(readerShell).toContain('1,693,539');
-    expect(readerShell).toContain('87.53 KB gzip');
-    expect(readerShell).toContain('simple HTML/typographic fallback');
-    expect(readerShell).toContain('without a production recipe');
+    expect(readerShell).toContain('25 precache entries');
+    expect(readerShell).toContain('1,819,264');
+    expect(readerShell).toContain('97,477');
+    expect(readerShell).toContain('painted-stage');
+    expect(readerShell).toContain('ReaderStage');
+    expect(readerShell).toContain('stories/tortoise-and-hare/art.json');
+    expect(readerShell).toContain('pnpm optimize:art');
+    expect(readerShell).toContain('pnpm optimize:art:check');
 
     const readme = readRepoFile('README.md');
-    expect(readme).toContain('1,693,539');
-    expect(readme).toContain('87.53 KB gzip');
-    expect(readerShell).toContain('pnpm build:production-scene');
-    expect(readerShell).toContain('pnpm check:production-scene');
-    expect(readRepoFile('docs/art/art-kit.md')).toContain('pnpm build:production-scene');
+    expect(readme).toContain('1,819,264');
+    expect(readme).toContain('97,477');
+    expect(readme).toContain('25-entry');
+    expect(readme).toContain('docs/art/painted-art.md');
 
-    expect(readRepoFile('conductor/tech-stack.md')).toContain('2,087.04 KiB');
+    const paintedArt = readRepoFile('docs/art/painted-art.md');
+    expect(paintedArt).toContain('pnpm optimize:art');
+    expect(paintedArt).toContain('pnpm validate:assets');
+    expect(paintedArt).toContain('Antigravity image-generator');
+    expect(paintedArt).toContain('Qwen-Image 2.1');
+
+    const techStack = readRepoFile('conductor/tech-stack.md');
+    expect(techStack).toContain('25 precache entries');
+    expect(techStack).toContain('sharp');
+    expect(techStack).toContain('0.35.6');
+    expect(techStack).toContain('Qwen-Image 2.1');
+    expect(techStack).toContain('Antigravity image-generator');
+
+    const liveDocs = [
+      'README.md',
+      'docs/reader-shell.md',
+      'docs/art/style-bible.md',
+      'docs/art/fidelity-checklist.md',
+      'docs/art/asset-conventions.md',
+      'docs/art/painted-art.md',
+      'docs/grown-ups.md',
+      'docs/dependency-licenses.md',
+      'conductor/product.md',
+      'conductor/product-guidelines.md',
+      'conductor/tech-stack.md',
+      'conductor/workflow.md',
+    ];
+    for (const relativePath of liveDocs) {
+      const contents = readRepoFile(relativePath);
+      for (const stale of [
+        'optimize:assets',
+        'gallery:assets',
+        'build:production-scene',
+        'check:production-scene',
+        'render-art-plates.ts',
+        'art-kit.md',
+        'docs/art/gallery',
+        'ProductionStoryStage',
+        'ProductionCoverArt',
+        'data-production-scene-template',
+      ]) {
+        if (contents.includes(stale)) {
+          throw new Error(`${relativePath} mentions stale ${stale}`);
+        }
+      }
+    }
 
     expect(readerShell).not.toContain('607.21 KiB');
     expect(readme).not.toContain('Only Story Page 3 renders production');
@@ -749,11 +812,12 @@ describe('production book art documentation', () => {
     expect(readRepoFile('conductor/product.md')).not.toContain('remain placeholder token-SVG');
   });
 
-  it('documents approval status, fidelity deviations, and residual scope consistently', () => {
+  it('documents approval status, painted provenance and residual scope consistently', () => {
     for (const relativePath of [
       'README.md',
       'docs/reader-shell.md',
       'docs/art/style-bible.md',
+      'docs/art/painted-art.md',
       'conductor/product.md',
       'conductor/product-guidelines.md',
       'conductor/tech-stack.md',

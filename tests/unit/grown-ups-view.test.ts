@@ -69,6 +69,10 @@ describe('GrownUpsView rendering', () => {
         expect(body).toContain(entry.licence);
       }
     }
+    expect(body).toContain('Story illustrations');
+    expect(body).toContain('Antigravity image-generator');
+    expect(body).toContain('Qwen-Image 2.1');
+    expect(body).toContain('No runtime AI calls');
 
     expect(body.match(/<h2[\s>]/g) ?? []).toHaveLength(4);
     expect(countOccurrences(body, '<h1')).toBe(1);
