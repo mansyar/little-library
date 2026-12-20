@@ -58,11 +58,14 @@
 - **Covers:** FR-9, FR-10, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, AC-1, AC-8, AC-9
 - **Touches:** `docs/accessibility.md`, `docs/reader-shell.md`, `docs/grown-ups.md`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `tests/**`, `conductor/tracks/20261221-wcag-22-aa-audit/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 8b7cb8a
+- **Evidence:** conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-3.md
 
-- [ ] **P3.T1: Finalize Conformance Record** - covers: FR-1, FR-9
-  - [ ] **P3.T1.1: Complete every criterion row (Supports / Partially Supports / Does Not Apply with rationale), link evidence tests, list known limitations and RM-19 manual hardware/VoiceOver handoff, and include a non-certification statement**
-- [ ] **P3.T2: Documentation Sync** - covers: FR-9
-  - [ ] **P3.T2.1: Update reader-shell/grown-ups/README and product/tech-stack docs for audit results and links; keep accessibility record docs-only (no in-app section); verify `pnpm check:docs`**
-- [ ] **P3.T3: Full Gate and Phase Evidence** - covers: FR-10, AC-8, AC-9
-  - [ ] **P3.T3.1: Run `pnpm verify:full`, confirm coverage/budgets/visual results, record evidence in `verification/phase-3.md`, and mark phase verified**
+- [x] **P3.T1: Finalize Conformance Record** - covers: FR-1, FR-9
+  - [x] **P3.T1.1: Complete every criterion row (Supports / Partially Supports / Does Not Apply with rationale), link evidence tests, list known limitations and RM-19 manual hardware/VoiceOver handoff, and include a non-certification statement**
+- [x] **P3.T2: Documentation Sync** - covers: FR-9
+  - [x] **P3.T2.1: Update reader-shell/grown-ups/README and product/tech-stack docs for audit results and links; keep accessibility record docs-only (no in-app section); verify `pnpm check:docs`**
+- [x] **P3.T3: Full Gate and Phase Evidence** - covers: FR-10, AC-8, AC-9
+  - [x] **P3.T3.1: Run `pnpm verify:full`, confirm coverage/budgets/visual results, record evidence in `verification/phase-3.md`, and mark phase verified**
