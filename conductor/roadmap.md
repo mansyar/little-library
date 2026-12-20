@@ -38,7 +38,7 @@ roadmap.
 | RM-20 | Harden reader edge cases: preloading, blocked audio, slow/offline network, orientation, 404, and error boundaries | feature | high | RM-9, RM-16, RM-19 | — | user |
 | RM-21 | Run the child-and-family playtest and resolve calm-UX and comprehension findings | chore | high | RM-13, RM-17, RM-20 | — | user |
 | RM-22 | Package the public showcase: portfolio narrative, walkthrough video, social/OG previews, release notes, and v1 tag | chore | high | RM-2, RM-13, RM-19, RM-21 | - | user |
-| RM-34 | Replace inline SVG production art with a painted/hybrid illustration pipeline across all reader views | feature | high | RM-10, RM-11, RM-12, RM-13, RM-15 | - | user |
+| RM-34 | Replace inline SVG production art with a painted/hybrid illustration pipeline across all reader views | feature | high | RM-10, RM-11, RM-12, RM-13, RM-15 | 20261220-painted-book-art-rework | user |
 | RM-23 | Complete final documentation and runbooks: README, art-kit guide, style bible, narration regeneration, and deploy/rollback | chore | medium | RM-13, RM-15, RM-16, RM-22 | - | user |
 
 ## Later
