@@ -214,6 +214,306 @@ function readBuildSizes(outDir: string, urls: readonly string[]): Map<string, nu
   return sizes;
 }
 
+export interface HeaderEntry {
+  readonly name: string;
+  readonly value: string;
+}
+
+export interface HeaderRule {
+  readonly pattern: string;
+  readonly headers: readonly HeaderEntry[];
+}
+
+/**
+ * Parses a Cloudflare `_headers` file into ordered URL-pattern rules. Header
+ * lines must be indented under a `/`-prefixed rule; `#` lines are comments.
+ */
+export function parseHeadersFile(source: string): HeaderRule[] {
+  const rules: Array<{ pattern: string; headers: HeaderEntry[] }> = [];
+  let current: { pattern: string; headers: HeaderEntry[] } | undefined;
+  const lines = source.split(/\r?\n/);
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const rawLine = lines[index] ?? '';
+    const line = rawLine.trim();
+    const lineNumber = index + 1;
+    if (line === '' || line.startsWith('#')) {
+      continue;
+    }
+
+    if (/^\s/.test(rawLine)) {
+      if (current === undefined) {
+        throw new Error(`_headers line ${lineNumber}: header appears before a rule`);
+      }
+      const colon = line.indexOf(':');
+      if (colon <= 0) {
+        throw new Error(`_headers line ${lineNumber}: expected "Name: value"`);
+      }
+      const name = line.slice(0, colon).trim();
+      const value = line.slice(colon + 1).trim();
+      if (!/^[A-Za-z0-9-]+$/.test(name)) {
+        throw new Error(`_headers line ${lineNumber}: invalid header name "${name}"`);
+      }
+      if (value === '') {
+        throw new Error(`_headers line ${lineNumber}: header "${name}" has an empty value`);
+      }
+      if (current.headers.some((header) => header.name.toLowerCase() === name.toLowerCase())) {
+        throw new Error(
+          `_headers line ${lineNumber}: duplicate header "${name}" for rule "${current.pattern}"`,
+        );
+      }
+      current.headers.push({ name, value });
+      continue;
+    }
+
+    if (!line.startsWith('/')) {
+      throw new Error(`_headers line ${lineNumber}: rule pattern must start with "/"`);
+    }
+    current = { pattern: line, headers: [] };
+    rules.push(current);
+  }
+
+  return rules;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesHeaderPattern(pattern: string, pathname: string): boolean {
+  if (pattern === '/*') {
+    return true;
+  }
+  const source = pattern
+    .split('*')
+    .map((part) => escapeRegExp(part))
+    .join('.*');
+  return new RegExp(`^${source}$`).test(pathname);
+}
+
+/** Resolves the headers that apply to a URL path; later rules override earlier names. */
+export function resolveHeadersForPath(
+  rules: readonly HeaderRule[],
+  pathname: string,
+): HeaderEntry[] {
+  const resolved = new Map<string, HeaderEntry>();
+  for (const rule of rules) {
+    if (!matchesHeaderPattern(rule.pattern, pathname)) {
+      continue;
+    }
+    for (const header of rule.headers) {
+      resolved.set(header.name.toLowerCase(), header);
+    }
+  }
+  return [...resolved.values()];
+}
+
+const REQUIRED_CSP_DIRECTIVES: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ['default-src', ["'self'"]],
+  ['script-src', ["'self'"]],
+  ['style-src', ["'self'", "'unsafe-inline'"]],
+  ['img-src', ["'self'"]],
+  ['font-src', ["'self'"]],
+  ['media-src', ["'self'"]],
+  ['connect-src', ["'self'"]],
+  ['manifest-src', ["'self'"]],
+  ['worker-src', ["'self'"]],
+  ['child-src', ["'self'"]],
+  ['object-src', ["'none'"]],
+  ['base-uri', ["'self'"]],
+  ['form-action', ["'self'"]],
+  ['frame-ancestors', ["'none'"]],
+];
+const ALLOWED_REFERRER_POLICIES = new Set([
+  'no-referrer',
+  'strict-origin-when-cross-origin',
+  'same-origin',
+  'strict-origin',
+  'origin-when-cross-origin',
+]);
+const REQUIRED_PERMISSIONS_DENIED = [
+  'accelerometer',
+  'camera',
+  'geolocation',
+  'gyroscope',
+  'magnetometer',
+  'microphone',
+  'payment',
+  'usb',
+] as const;
+
+function parseCspDirectives(policy: string, errors: string[]): Map<string, string[]> {
+  const directives = new Map<string, string[]>();
+  for (const rawDirective of policy.split(';')) {
+    const directive = rawDirective.trim();
+    if (directive === '') {
+      continue;
+    }
+    const [name, ...tokens] = directive.split(/\s+/);
+    if (name === undefined) {
+      continue;
+    }
+    const normalizedName = name.toLowerCase();
+    if (directives.has(normalizedName)) {
+      errors.push(`CSP contains duplicate directive "${normalizedName}"`);
+      continue;
+    }
+    directives.set(
+      normalizedName,
+      tokens.map((token) => token.toLowerCase()),
+    );
+  }
+  return directives;
+}
+
+function parsePermissionsPolicy(value: string, errors: string[]): Map<string, string> {
+  const features = new Map<string, string>();
+  for (const rawFeature of value.split(',')) {
+    const feature = rawFeature.trim();
+    if (feature === '') {
+      continue;
+    }
+    const match = /^([a-z][a-z0-9-]*)=\((.*)\)$/.exec(feature);
+    if (match === null) {
+      errors.push(`Permissions-Policy entry "${feature}" must use "feature=(...)" syntax`);
+      continue;
+    }
+    const name = match[1] ?? '';
+    const allowlist = (match[2] ?? '').trim();
+    if (features.has(name)) {
+      errors.push(`Permissions-Policy contains duplicate feature "${name}"`);
+      continue;
+    }
+    features.set(name, allowlist);
+  }
+  return features;
+}
+
+/**
+ * Validates the enforcing CSP and companion security headers. Returns every
+ * violation so build guards, unit tests and emitted-artifact checks fail closed.
+ */
+export function validateSecurityHeaders(source: string): string[] {
+  const errors: string[] = [];
+  let rules: HeaderRule[];
+  try {
+    rules = parseHeadersFile(source);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+
+  if (!rules.some((rule) => rule.pattern === '/*')) {
+    errors.push('_headers must contain a site-wide "/*" rule');
+  }
+  const headers = new Map(
+    resolveHeadersForPath(rules, '/').map((header) => [header.name.toLowerCase(), header.value]),
+  );
+
+  const csp = headers.get('content-security-policy');
+  if (csp === undefined) {
+    errors.push('missing Content-Security-Policy header');
+  } else {
+    const directives = parseCspDirectives(csp, errors);
+    for (const [directive, tokens] of directives) {
+      if (tokens.length === 0) {
+        errors.push(`CSP directive "${directive}" has no source list`);
+        continue;
+      }
+      if (tokens.includes("'unsafe-eval'")) {
+        errors.push(`CSP directive "${directive}" must not allow 'unsafe-eval'`);
+      }
+      for (const token of tokens) {
+        const allowed =
+          token === "'self'" ||
+          token === "'none'" ||
+          (directive === 'style-src' && token === "'unsafe-inline'");
+        if (!allowed) {
+          errors.push(`CSP directive "${directive}" has unsupported source token "${token}"`);
+        }
+      }
+    }
+
+    for (const [directive, expectedTokens] of REQUIRED_CSP_DIRECTIVES) {
+      const actualTokens = directives.get(directive);
+      if (actualTokens === undefined) {
+        errors.push(`CSP missing required directive "${directive}"`);
+        continue;
+      }
+      const expected = new Set(expectedTokens);
+      const actual = new Set(actualTokens);
+      if (
+        expected.size !== actual.size ||
+        [...expected].some((token) => !actual.has(token)) ||
+        [...actual].some((token) => !expected.has(token))
+      ) {
+        errors.push(
+          `CSP directive "${directive}" must be "${expectedTokens.join(' ')}" (found "${actualTokens.join(' ')}")`,
+        );
+      }
+    }
+  }
+
+  const contentTypeOptions = headers.get('x-content-type-options');
+  if (contentTypeOptions?.toLowerCase() !== 'nosniff') {
+    errors.push('X-Content-Type-Options must be "nosniff"');
+  }
+
+  const referrerPolicy = headers.get('referrer-policy');
+  if (referrerPolicy === undefined) {
+    errors.push('missing Referrer-Policy header');
+  } else if (!ALLOWED_REFERRER_POLICIES.has(referrerPolicy.toLowerCase())) {
+    errors.push(`unsupported Referrer-Policy "${referrerPolicy}"`);
+  }
+
+  const permissionsPolicy = headers.get('permissions-policy');
+  if (permissionsPolicy === undefined) {
+    errors.push('missing Permissions-Policy header');
+  } else {
+    const features = parsePermissionsPolicy(permissionsPolicy, errors);
+    for (const feature of REQUIRED_PERMISSIONS_DENIED) {
+      if (features.get(feature) !== '') {
+        errors.push(`Permissions-Policy must deny "${feature}" with "${feature}=()"`);
+      }
+    }
+    for (const [feature, allowlist] of features) {
+      if (allowlist !== '') {
+        errors.push(`Permissions-Policy feature "${feature}" must have an empty allowlist`);
+      }
+    }
+  }
+
+  const frameOptions = headers.get('x-frame-options');
+  if (frameOptions?.toUpperCase() !== 'DENY') {
+    errors.push('X-Frame-Options must be "DENY"');
+  } else if (csp !== undefined) {
+    const frameAncestors = parseCspDirectives(csp, []).get('frame-ancestors');
+    if (frameAncestors?.length !== 1 || frameAncestors[0] !== "'none'") {
+      errors.push('frame-ancestors must match X-Frame-Options: DENY');
+    }
+  }
+
+  return errors;
+}
+
+function securityHeadersGuardPlugin(): Plugin {
+  return {
+    name: 'little-library-security-headers-guard',
+    apply: 'build',
+    closeBundle() {
+      const headersPath = join(rootDir, 'dist', '_headers');
+      if (!existsSync(headersPath)) {
+        throw new Error('security headers guard: missing dist/_headers after production build');
+      }
+      const errors = validateSecurityHeaders(readFileSync(headersPath, 'utf8'));
+      if (errors.length > 0) {
+        throw new Error(
+          `security headers guard failed:\n${errors.map((error) => `  - ${error}`).join('\n')}`,
+        );
+      }
+    },
+  };
+}
+
 function precacheGuardPlugin(): Plugin {
   return {
     name: 'little-library-precache-guard',
@@ -267,5 +567,6 @@ export default defineConfig({
       },
     }),
     precacheGuardPlugin(),
+    securityHeadersGuardPlugin(),
   ],
 });

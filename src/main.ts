@@ -1,3 +1,4 @@
+import './lib/zod-config.ts';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { startPwaUpdateRuntime } from './lib/pwa/index.ts';

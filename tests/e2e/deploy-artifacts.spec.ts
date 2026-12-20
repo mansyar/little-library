@@ -7,7 +7,10 @@ import {
   PRECACHE_GLOB_PATTERNS,
   PRECACHE_MAX_TOTAL_BYTES,
   readRequiredPrecacheUrls,
+  parseHeadersFile,
+  resolveHeadersForPath,
   validatePrecachePolicy,
+  validateSecurityHeaders,
 } from '../../vite.config.ts';
 
 const rootDir = process.cwd();
@@ -31,6 +34,38 @@ test.describe('deploy artifacts', () => {
     expect(config.assets?.directory).toBe('./dist');
     expect(config.assets?.not_found_handling).toBe('single-page-application');
     expect(config.previews).toEqual({});
+  });
+
+  test('build emits the enforcing _headers policy verbatim from public/_headers', () => {
+    const publicHeadersPath = join(rootDir, 'public', '_headers');
+    const distHeadersPath = join(distDir, '_headers');
+    expect(existsSync(publicHeadersPath)).toBe(true);
+    expect(existsSync(distHeadersPath)).toBe(true);
+    const publicHeaders = readFileSync(publicHeadersPath, 'utf8');
+    const distHeaders = readFileSync(distHeadersPath, 'utf8');
+    expect(distHeaders).toBe(publicHeaders);
+    expect(validateSecurityHeaders(distHeaders)).toEqual([]);
+
+    const rules = parseHeadersFile(distHeaders);
+    expect(rules.some((rule) => rule.pattern === '/*')).toBe(true);
+    for (const pathname of [
+      '/',
+      '/stories/tortoise-and-hare/page-4',
+      '/assets/index.js',
+      '/sw.js',
+    ]) {
+      const headers = new Map(
+        resolveHeadersForPath(rules, pathname).map((header) => [
+          header.name.toLowerCase(),
+          header.value,
+        ]),
+      );
+      expect(headers.get('x-content-type-options')).toBe('nosniff');
+      expect(headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+      expect(headers.get('x-frame-options')).toBe('DENY');
+      expect(headers.get('permissions-policy')).toContain('camera=()');
+      expect(headers.get('content-security-policy')).toContain("script-src 'self'");
+    }
   });
 
   test('build emits required dist artifacts and built asset paths', async ({ page }) => {

@@ -1,0 +1,13 @@
+# Cloudflare Pages / Workers static assets header policy.
+# Enforcing Content-Security-Policy: self-only defaults, no third-party origins,
+# no 'unsafe-eval' and no inline scripts. The only inline allowance is
+# style-src 'unsafe-inline', required by Svelte dynamic style attributes
+# (e.g. TapHotspot projection coordinates, LibraryView label styling) and
+# Motion-driven inline styles. Images, fonts, audio, manifest and the service
+# worker all load from the same origin.
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; child-src 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  X-Frame-Options: DENY

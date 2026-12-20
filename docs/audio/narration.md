@@ -27,10 +27,7 @@ as one set, encodes mono MP3 clips and writes a typed timing manifest.
   default on, safe fallback on corrupt/unavailable storage). Missing or
   blocked clips show a calm retry status via Listen. The app runtime still has
   no Python/TTS dependency and makes no third-party network requests.
-- **PWA precache is intentionally unchanged (RM-16 deferral).** Narration MP3
-  clips are **not** precached; the production precache remains the app-shell
-  glob (`**/*.{js,css,html,woff2,txt}` plus manifest icons), and production
-  offline audio caching/precache-scope review is deferred to RM-16.
+- **PWA precache includes all narration and ambience/music audio (RM-16 delivered).** The 70-entry production precache (5,250,006 bytes, within the 5.5 MiB budget) contains the app shell (`**/*.{js,css,html,woff2,txt}` plus manifest/icons), the 11 painted WebPs and all 45 audio MP3s (32 narration clips plus 13 ambience/music beds), so narration plays offline after first load. The service worker registers only in production from the module entry (no inline script), with a calm `App update` notice for waiting updates.
 
 ## Reader playback integration (RM-9)
 

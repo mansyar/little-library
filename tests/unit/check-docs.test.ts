@@ -743,10 +743,12 @@ describe('painted art pipeline and review documentation', () => {
       expect(readerShell).toContain(sceneKey);
     }
     expect(readerShell).toContain('70 precache entries total');
-    expect(readerShell).toContain('5,249,989');
+    expect(readerShell).toContain('5,250,006');
     expect(readerShell).toContain('45 audio MP3s');
     expect(readerShell).toContain('1,819,264');
-    expect(readerShell).toContain('99.88 kB gzip JS');
+    expect(readerShell).toContain('99.34 kB gzip JS');
+    expect(readerShell).toContain('Content-Security-Policy');
+    expect(readerShell).toContain('_headers');
     expect(readerShell).toContain('painted-stage');
     expect(readerShell).toContain('ReaderStage');
     expect(readerShell).toContain('stories/tortoise-and-hare/art.json');
@@ -755,11 +757,13 @@ describe('painted art pipeline and review documentation', () => {
 
     const readme = readRepoFile('README.md');
     expect(readme).toContain('1,819,264');
-    expect(readme).toContain('99.88 kB gzip JS');
+    expect(readme).toContain('99.34 kB gzip JS');
     expect(readme).toContain('70-entry');
-    expect(readme).toContain('5,249,989');
+    expect(readme).toContain('5,250,006');
     expect(readme).toContain('45 audio MP3s');
     expect(readme).toContain('docs/art/painted-art.md');
+    expect(readme).toContain('Content-Security-Policy');
+    expect(readme).toContain('_headers');
 
     const paintedArt = readRepoFile('docs/art/painted-art.md');
     expect(paintedArt).toContain('pnpm optimize:art');
@@ -768,11 +772,21 @@ describe('painted art pipeline and review documentation', () => {
     expect(paintedArt).toContain('Qwen-Image 2.1');
 
     const techStack = readRepoFile('conductor/tech-stack.md');
-    expect(techStack).toContain('25 precache entries');
+    expect(techStack).toContain('70 precache entries');
+    expect(techStack).toContain('5,250,006');
+    expect(techStack).toContain('Content-Security-Policy');
+    expect(techStack).toContain('_headers');
     expect(techStack).toContain('sharp');
     expect(techStack).toContain('0.35.6');
     expect(techStack).toContain('Qwen-Image 2.1');
     expect(techStack).toContain('Antigravity image-generator');
+
+    const deployment = readRepoFile('docs/deployment.md');
+    expect(deployment).toContain('Content-Security-Policy');
+    expect(deployment).toContain('style-src');
+    expect(deployment).toContain('_headers');
+    expect(deployment).toContain('5,250,006');
+    expect(deployment).not.toContain('/registerSW.js');
 
     const liveDocs = [
       'README.md',
@@ -801,6 +815,8 @@ describe('painted art pipeline and review documentation', () => {
         'ProductionStoryStage',
         'ProductionCoverArt',
         'data-production-scene-template',
+        '25 precache entries',
+        'RM-16 deferral',
       ]) {
         if (contents.includes(stale)) {
           throw new Error(`${relativePath} mentions stale ${stale}`);

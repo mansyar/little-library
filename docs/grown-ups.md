@@ -173,15 +173,19 @@ own (it ships inside the existing app shell, alongside the 11 precached painted
 WebPs owned by the painted art rework). It ships inside the existing app bundle
 within the shell budgets enforced by `tests/e2e/deploy-artifacts.spec.ts`:
 
-- all built JS together at or below **100 KB gzip** (99,291 bytes gzip /
-  96.96 KB gzip measured for the current build);
+- all built JS together at or below **100 KB gzip** (98,711 bytes gzip /
+  96.40 KB gzip measured for the current build);
 - all built CSS together at or below **30 KB gzip** (7,560 bytes gzip /
   7.38 KB gzip measured);
-- the Workbox precache at **70 entries** (5,249,989 bytes): the shell/font/icon
+- the Workbox precache at **70 entries** (5,250,006 bytes): the shell/font/icon
   entries (glob `**/*.{js,css,html,woff2,txt}` plus manifest icons and the
   linked 180×180 apple-touch-icon), the 11 painted WebPs (`art/**/*.webp`) and
   all 45 audio MP3s (`audio/**/*.mp3`: 32 narration clips + 13 ambience/music
   beds) — `/grown-ups` is served from the precached app shell and loads offline.
+  Production responses carry the `public/_headers` enforcing CSP/security policy
+  (self-only sources, no `'unsafe-eval'` or inline scripts, minimal documented
+  `style-src 'unsafe-inline'` allowance); `tests/e2e/csp.spec.ts` verifies zero
+  CSP violations in Chromium and WebKit.
 - install/update chrome adds no dependency and no storage key: the Library
   Install control is in memory only, and the update notice's Dismiss lasts for
   the page session only (see [Reader shell reference](./reader-shell.md)).

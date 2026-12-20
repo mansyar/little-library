@@ -134,11 +134,12 @@ the committed pack is stale.
   recorded in the pack's asset inventory.
 - **JavaScript:** unchanged and still inside the **≤ 100 KB gzip**
   shell budget (see [Reader shell](../reader-shell.md)).
-- **Offline precache:** unchanged at **14 entries**. Neither the
-  beds nor the narration clips are precached; the precache scope
-  remains the app shell only (offline audio caching stays deferred
-  to RM-16), and this pack plus these docs stay out of the
-  production build entirely.
+- **Offline precache:** **70 entries, 5,250,006 bytes** (within the 5.5 MiB
+  budget) — the app shell, the 11 painted WebPs and all 45 audio MP3s
+  (32 narration clips plus these 13 beds) are precached, so beds and
+  narration play offline after first load (RM-16 delivered). The listening
+  review pack and these docs remain out of the production build and are
+  never precached.
 - **New dependencies:** none. The pack generator is Python standard
   library only, and the runtime adds no audio library.
 
