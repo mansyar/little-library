@@ -39,6 +39,18 @@
       </p>
     </header>
 
+    <section class="reader-panel grown-ups-section" aria-labelledby="grown-ups-install-heading">
+      <h2 id="grown-ups-install-heading" class="grown-ups-heading">
+        {grownUps.installHeading}
+      </h2>
+      <p class="grown-ups-body">{grownUps.installIntro}</p>
+      <ul class="grown-ups-statements grown-ups-install-steps">
+        {#each grownUps.installSteps as step (step)}
+          <li>{step}</li>
+        {/each}
+      </ul>
+    </section>
+
     <section
       class="reader-panel grown-ups-section"
       aria-labelledby="grown-ups-story-credits-heading"

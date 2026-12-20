@@ -27,7 +27,7 @@ export const PRECACHE_GLOB_PATTERNS = [
 ] as const;
 
 const PRECACHE_ALLOWED_URL =
-  /^(?:index\.html|registerSW\.js|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:js|css|woff2)|icons\/(?:icon-192\.png|icon-512\.png|icon-maskable-512\.png)|art\/[^/]+\/[^/]+\.webp|audio\/[^/]+\/(?:[^/]+\.mp3|[^/]+\/[^/]+\.mp3))$/;
+  /^(?:index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:js|css|woff2)|icons\/(?:icon-192\.png|icon-512\.png|icon-maskable-512\.png|apple-touch-icon-180\.png)|art\/[^/]+\/[^/]+\.webp|audio\/[^/]+\/(?:[^/]+\.mp3|[^/]+\/[^/]+\.mp3))$/;
 const PRECACHE_FORBIDDEN_URL =
   /(?:\.(?:svg|wav|ogg|m4a|aac)$|\/(?:kits|audition|raw|review)\/|kit\.json|gallery|docs\/)/i;
 const PRECACHE_FORBIDDEN_SEGMENT =
@@ -55,7 +55,11 @@ export interface PrecachePolicyResult {
  * exact entry count.
  */
 export function readRequiredPrecacheUrls(root = rootDir): string[] {
-  const required = new Set<string>(['index.html', 'registerSW.js', 'manifest.webmanifest']);
+  const required = new Set<string>([
+    'index.html',
+    'icons/apple-touch-icon-180.png',
+    'manifest.webmanifest',
+  ]);
 
   const storiesDir = join(root, 'stories');
   if (existsSync(storiesDir)) {
@@ -239,10 +243,12 @@ export default defineConfig({
   plugins: [
     svelte(),
     VitePWA({
-      registerType: 'autoUpdate',
-      // The registration script is injected only into the production build;
+      // Prompt mode installs a waiting worker until the reader chooses Refresh.
+      // Module registration in src/lib/pwa runs only in production builds;
       // devOptions stays off, so `pnpm dev` never registers a service worker.
-      injectRegister: 'script',
+      registerType: 'prompt',
+      injectRegister: false,
+      includeAssets: ['icons/apple-touch-icon-180.png'],
       manifest,
       manifestFilename: 'manifest.webmanifest',
       integration: {

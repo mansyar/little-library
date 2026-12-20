@@ -151,8 +151,9 @@ test.describe('deploy artifacts', () => {
     expect(precacheUrls.length).toBe(PRECACHE_EXPECTED_ENTRIES);
     expect(new Set(precacheUrls).size).toBe(PRECACHE_EXPECTED_ENTRIES);
     expect(precacheUrls).toContain('index.html');
-    expect(precacheUrls).toContain('registerSW.js');
+    expect(precacheUrls).toContain('icons/apple-touch-icon-180.png');
     expect(precacheUrls).toContain('manifest.webmanifest');
+    expect(precacheUrls).not.toContain('registerSW.js');
     const expectedPainted = [
       'library',
       'cover',
@@ -171,7 +172,7 @@ test.describe('deploy artifacts', () => {
       expect(existsSync(join(distDir, ...audioUrl.split('/')))).toBe(true);
     }
     const allowedPrecache =
-      /^(?:registerSW\.js|index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png|icons\/apple-touch-icon-180\.png|art\/tortoise-and-hare\/(?:library|cover|page-[1-8]|end)\.webp|audio\/tortoise-and-hare\/(?:(?:cover|end|page-[1-8])-[0-9]+|ambience\/[a-z-]+|music\/[a-z-]+)\.mp3)$/;
+      /^(?:index\.html|manifest\.webmanifest|fonts\/licenses\/[^/]+\.txt|assets\/[^/]+\.(?:css|js|woff2)|icons\/icon(?:-maskable)?-(?:192|512)\.png|icons\/apple-touch-icon-180\.png|art\/tortoise-and-hare\/(?:library|cover|page-[1-8]|end)\.webp|audio\/tortoise-and-hare\/(?:(?:cover|end|page-[1-8])-[0-9]+|ambience\/[a-z-]+|music\/[a-z-]+)\.mp3)$/;
     expect(precacheUrls.filter((url) => !allowedPrecache.test(url))).toEqual([]);
     expect(
       precacheUrls.filter((url) =>

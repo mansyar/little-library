@@ -427,7 +427,8 @@ test.describe('production PWA artifacts', () => {
     expect(html).toMatch(
       /<link[^>]*rel="apple-touch-icon"[^>]*sizes="180x180"[^>]*href="\/icons\/apple-touch-icon-180\.png"[^>]*>/,
     );
-    expect(html).toContain('registerSW.js');
+    expect(html).not.toContain('registerSW.js');
+    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
     expect(html).not.toContain('data-production-scene-template');
   });
 });

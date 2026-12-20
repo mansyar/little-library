@@ -1572,6 +1572,53 @@
   }
 }
 
+/* Quiet waiting-worker update notice; fixed above reader content without dimming it. */
+.pwa-update-notice {
+  align-items: center;
+  background-color: var(--art-ui-surface);
+  border: 0.1875rem solid var(--art-meadow-paper-deep);
+  border-radius: var(--radius-reader-panel);
+  bottom: var(--space-reader-md);
+  box-shadow: var(--shadow-soft);
+  color: var(--art-ui-ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-reader-sm);
+  justify-content: space-between;
+  left: 50%;
+  max-width: calc(100vw - 2 * var(--layout-gutter));
+  padding: var(--space-reader-sm) var(--space-reader-md);
+  pointer-events: auto;
+  position: fixed;
+  transform: translateX(-50%);
+  width: min(34rem, calc(100vw - 2 * var(--layout-gutter)));
+  z-index: 10;
+}
+
+.pwa-update-notice__message {
+  color: var(--art-ui-ink);
+  flex: 1 1 14rem;
+  font-family: var(--type-body-family);
+  font-size: var(--type-size-reader-caption);
+  font-weight: var(--type-weight-bold);
+  line-height: var(--type-line-height-base);
+  margin: 0;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.pwa-update-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-reader-xs);
+}
+
+.pwa-update-notice__refresh:disabled,
+.pwa-update-notice__dismiss:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
 /* Phone portrait: best-effort scrollable flow with readable text, no clipped overlays. */
 @media (max-width: 767px) {
   .reader-view {

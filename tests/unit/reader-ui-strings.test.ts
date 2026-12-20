@@ -63,7 +63,22 @@ describe('reader UI strings', () => {
     expect(UI_STRINGS.grownUps.distributionLabel).toBe('Distribution');
     expect(UI_STRINGS.grownUps.notesLabel).toBe('Notes');
     expect(UI_STRINGS.grownUps.licenceLedgerHeading).toBe('Licences and credits');
+    expect(UI_STRINGS.grownUps.installHeading).toBe('Add to Home Screen');
+    expect(UI_STRINGS.grownUps.installIntro.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.grownUps.installSteps).toHaveLength(5);
+    for (const step of UI_STRINGS.grownUps.installSteps) {
+      expect(step).not.toMatch(/https?:\/\//);
+    }
     expect(UI_STRINGS.documentTitles.grownUps).toBe('For grown-ups · Little Library');
+  });
+
+  it('centralises quiet install and update notice copy', () => {
+    expect(UI_STRINGS.install.label).toBe('Install app');
+    expect(UI_STRINGS.install.actionLabel).toBe('Install app — Little Library');
+    expect(UI_STRINGS.updateNotice.regionLabel).toBe('App update');
+    expect(UI_STRINGS.updateNotice.message).toBe('A new version is ready.');
+    expect(UI_STRINGS.updateNotice.refresh).toBe('Refresh');
+    expect(UI_STRINGS.updateNotice.dismiss).toBe('Dismiss');
   });
 
   it('still contains the Little Library wordmark for artifact/PWA checks', () => {

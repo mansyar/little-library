@@ -74,8 +74,23 @@ describe('GrownUpsView rendering', () => {
     expect(body).toContain('Qwen-Image 2.1');
     expect(body).toContain('No runtime AI calls');
 
-    expect(body.match(/<h2[\s>]/g) ?? []).toHaveLength(4);
+    expect(body.match(/<h2[\s>]/g) ?? []).toHaveLength(5);
     expect(countOccurrences(body, '<h1')).toBe(1);
+    expect(body).not.toContain('<img');
+    expect(body).not.toContain('<svg');
+  });
+
+  it('renders static Add to Home Screen guidance without links or images', () => {
+    const content = buildGrownUpsContent(LIBRARY_STORIES.map((story) => story.manifest));
+    const { body } = renderView(GrownUpsView, { props: { content } });
+
+    expect(body).toContain(UI_STRINGS.grownUps.installHeading);
+    expect(body).toContain(UI_STRINGS.grownUps.installIntro);
+    for (const step of UI_STRINGS.grownUps.installSteps) {
+      expect(body).toContain(step);
+    }
+    expect(body).not.toContain('href="http');
+    expect(body).not.toContain('<img');
   });
 
   it('renders exactly one internal back link and no external links', () => {

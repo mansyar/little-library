@@ -506,9 +506,9 @@ describe('grown-ups documentation sync', () => {
     expect(doc).toContain('LICENCE_LEDGER');
     expect(doc).toContain('src/lib/grown-ups/data.ts');
     expect(doc).toContain('Updating this page and its docs');
-    expect(doc).toContain('95.19 KB gzip');
-    expect(doc).toContain('7.22 KB gzip');
-    expect(doc).toContain('25 entries');
+    expect(doc).toContain('96.96 KB gzip');
+    expect(doc).toContain('7.38 KB gzip');
+    expect(doc).toContain('70 entries');
   });
 
   it('discloses AI-generated illustrations consistently across docs and the ledger', () => {

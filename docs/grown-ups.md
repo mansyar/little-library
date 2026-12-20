@@ -117,6 +117,17 @@ art direction; the app only loads static optimised WebP derivatives and makes
   [painted art pipeline](./art/painted-art.md) and the committed review pack
   under the track verification evidence.
 
+### Add to Home Screen
+
+The page includes a static `Add to Home Screen` guidance section
+(`UI_STRINGS.grownUps.installHeading`, `installIntro` and `installSteps`): it
+explains the browser Share/menu route on iPhone/iPad Safari and Android Chrome,
+the address-bar/menu route on desktop Chrome and Edge, and that reading in the
+browser stays unchanged. It notes that the Library shows a quiet `Install app`
+control only when the browser offers an install prompt (never on Story Pages)
+and that other browsers can still read the same way. The guidance is plain
+text with no external links, no images and no tracking.
+
 ### Privacy
 
 The privacy note (`PRIVACY_NOTE`) states that Little Library is
@@ -162,14 +173,18 @@ own (it ships inside the existing app shell, alongside the 11 precached painted
 WebPs owned by the painted art rework). It ships inside the existing app bundle
 within the shell budgets enforced by `tests/e2e/deploy-artifacts.spec.ts`:
 
-- all built JS together at or below **100 KB gzip** (97,477 bytes gzip /
-  95.19 KB gzip measured for the current build);
-- all built CSS together at or below **30 KB gzip** (7,395 bytes gzip /
-  7.22 KB gzip measured);
-- the Workbox precache at **25 entries**: the shell/font/icon entries (glob
-  `**/*.{js,css,html,woff2,txt}`) plus the 11 painted WebPs (`art/**/*.webp`) —
-  `/grown-ups` is served from the precached app shell, and narration MP3s
-  remain outside the precache (RM-16).
+- all built JS together at or below **100 KB gzip** (99,291 bytes gzip /
+  96.96 KB gzip measured for the current build);
+- all built CSS together at or below **30 KB gzip** (7,560 bytes gzip /
+  7.38 KB gzip measured);
+- the Workbox precache at **70 entries** (5,249,989 bytes): the shell/font/icon
+  entries (glob `**/*.{js,css,html,woff2,txt}` plus manifest icons and the
+  linked 180×180 apple-touch-icon), the 11 painted WebPs (`art/**/*.webp`) and
+  all 45 audio MP3s (`audio/**/*.mp3`: 32 narration clips + 13 ambience/music
+  beds) — `/grown-ups` is served from the precached app shell and loads offline.
+- install/update chrome adds no dependency and no storage key: the Library
+  Install control is in memory only, and the update notice's Dismiss lasts for
+  the page session only (see [Reader shell reference](./reader-shell.md)).
 
 ## Updating this page and its docs
 
@@ -230,10 +245,12 @@ tests name the stale side when the two disagree.
   Library/Cover/End (never Story Pages or not-found), section content,
   narration stop on leaving a story, offline deep link, axe and responsive
   checks.
-- `tests/e2e/deploy-artifacts.spec.ts` — JS/CSS gzip budgets, the 25-entry
-  precache (shell + 11 painted WebPs, audio deferred) and the `/grown-ups`
+- `tests/e2e/deploy-artifacts.spec.ts` — JS/CSS gzip budgets, the 70-entry
+  precache (shell + 11 painted WebPs + 45 audio MP3s) and the `/grown-ups`
   deep-link guard; `tests/e2e/pwa.spec.ts` verifies all 11 painted deep links
-  load offline from precache.
+  load offline from precache; `tests/e2e/pwa-install.spec.ts` and
+  `tests/e2e/pwa-update.spec.ts` cover the Library Install control, `/grown-ups`
+  Add-to-Home-Screen guidance and the waiting-worker Refresh/Dismiss notice.
 - `tests/visual/reader-shell.spec.ts` — the `grown-ups.png` and
   `grown-ups-calm.png` baselines (the static page renders identically in calm
   mode).

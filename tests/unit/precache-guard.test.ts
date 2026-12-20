@@ -70,9 +70,9 @@ describe('precache guard policy', () => {
     expect(audio.filter((url) => /\/(?:ambience|music)\//.test(url))).toHaveLength(13);
     expect(audio.filter((url) => !/\/(?:ambience|music)\//.test(url))).toHaveLength(32);
     expect(painted).toHaveLength(11);
-    expect(icons).toHaveLength(3);
+    expect(icons).toHaveLength(4);
     expect(required).toContain('index.html');
-    expect(required).toContain('registerSW.js');
+    expect(required).toContain('icons/apple-touch-icon-180.png');
     expect(required).toContain('manifest.webmanifest');
     expect(required).toContain('fonts/licenses/Andika-OFL.txt');
     expect(required).toContain('fonts/licenses/Fredoka-OFL.txt');
@@ -82,7 +82,7 @@ describe('precache guard policy', () => {
     );
     expect(committedAudio.toSorted()).toEqual(audio.toSorted());
     for (const url of required) {
-      if (url === 'index.html' || url === 'registerSW.js' || url === 'manifest.webmanifest') {
+      if (url === 'index.html' || url === 'manifest.webmanifest') {
         continue;
       }
       expect(existsSync(join(root, 'public', ...url.split('/')))).toBe(true);
