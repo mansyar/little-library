@@ -12,7 +12,7 @@
     "20261218-grown-ups-panel"
   ],
   "created_at": "2026-12-20T10:31:00Z",
-  "updated_at": "2026-12-20T14:13:17Z",
+  "updated_at": "2026-12-20T14:29:55Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261220-painted-book-art-rework",
@@ -35,5 +35,6 @@
   "archived_at": "2026-12-20T12:55:00Z",
   "archive_path": "conductor/archive/20261220-painted-book-art-rework"
 }
+
 
 
