@@ -20,4 +20,4 @@
 - [x] **Track: Add the "For grown-ups" panel with credits, synthetic-narration disclosure, privacy note, and licence ledger** - [20261218-grown-ups-panel](./archive/20261218-grown-ups-panel/index.md) - feature - high
 - [x] **Track: Replace inline SVG production art with a painted/hybrid illustration pipeline across all reader views** - [20261220-painted-book-art-rework](./archive/20261220-painted-book-art-rework/index.md) - feature - high
 - [x] **Track: Audit and remediate accessibility to WCAG 2.2 AA across reader, calm mode, narration, and overlays** - [20261221-wcag-22-aa-audit](./archive/20261221-wcag-22-aa-audit/index.md) - feature - high
-- [~] **Track: Complete the PWA: manifest, icons, precache budget, offline replay, install hint, quiet updates, and CSP headers** - [20261221-pwa-completion](./tracks/20261221-pwa-completion/index.md) - feature - high
+- [x] **Track: Complete the PWA: manifest, icons, precache budget, offline replay, install hint, quiet updates, and CSP headers** - [20261221-pwa-completion](./archive/20261221-pwa-completion/index.md) - feature - high
