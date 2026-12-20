@@ -102,11 +102,15 @@
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `stories/tortoise-and-hare/art.json`, `src/components/reader/PaintedStage.svelte`, `src/components/reader/StoryPageView.svelte`, `tools/assets/render-painted-review.ts`, `docs/dependency-licenses.md`, `src/lib/grown-ups/data.ts`, `tests/unit/painted-art-manifest.test.ts`, `tests/unit/painted-review-plan.test.ts`, `tests/unit/painted-stage.test.ts`, `tests/e2e/reader-painted-views.spec.ts`, `tests/e2e/reader-accessibility.spec.ts`, `tests/visual/__screenshots__/reader-shell.spec.ts/**`, `conductor/tracks/20261220-painted-book-art-rework/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Resolve F1 (painted error-fallback motion teardown)** — covers: F1
-- [ ] **R1.T2: Resolve F2 (Story Page 4 painted hotspot anchor + projection check)** — covers: F2
-- [ ] **R1.T3: Resolve F3 (contact-sheet HTML escaping + test)** — covers: F3
-- [ ] **R1.T4: Resolve F4 (duplicate data-painted-stage wrapper attribute)** — covers: F4
-- [ ] **R1.T5: Resolve F5 (dependency-licences wording + Zod ledger summary)** — covers: F5
-- [ ] **R1.T6: Run `pnpm verify:full`, record phase-R1 evidence, mark verified** — covers: F1, F2, F3, F4, F5
+- [x] **R1.T1: Resolve F1 (painted error-fallback motion teardown)** — covers: F1
+- [x] **R1.T2: Resolve F2 (Story Page 4 painted hotspot anchor + projection check)** — covers: F2
+- [x] **R1.T3: Resolve F3 (contact-sheet HTML escaping + test)** — covers: F3
+- [x] **R1.T4: Resolve F4 (duplicate data-painted-stage wrapper attribute)** — covers: F4
+- [x] **R1.T5: Resolve F5 (dependency-licences wording + Zod ledger summary)** — covers: F5
+- [x] **R1.T6: Run `pnpm verify:full`, record phase-R1 evidence, mark verified** — covers: F1, F2, F3, F4, F5
+
+**Result:** verified
+**Checkpoint:** adfd93e
+**Evidence:** conductor/tracks/20261220-painted-book-art-rework/verification/phase-R1.md
