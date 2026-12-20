@@ -14,7 +14,7 @@
     "20261220-painted-book-art-rework"
   ],
   "created_at": "2026-12-21T00:20:00Z",
-  "updated_at": "2026-12-20T16:59:19Z",
+  "updated_at": "2026-12-20T17:07:21Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-pwa-completion",
@@ -27,8 +27,8 @@
     "tasks_done": 30
   },
   "last_checkpoint": "2851cdf",
-  "review_verdict": null,
-  "review_rounds": 0,
+  "review_verdict": "BLOCK",
+  "review_rounds": 1,
   "doc_sync": "pending",
   "pr_url": null,
   "reverted_at": null,
