@@ -61,12 +61,12 @@ pr:
   merge_method: "merge"
 agents:
   phase: "inherit"
-  reviewer: "antigravity:gemini-4-hydrogen"
+  reviewer: "antigravity:gemini-4-neon"
 tower:
   enabled: true
   max_parallel: 3
   report_mode: "queue"
-  impl_model: "opencode:opencode-go/muse-ember-1.1"
+  impl_model: "inherit"
 ```
 
 ## Development Commands
