@@ -164,7 +164,8 @@ Rationale and bounds:
 4. Preview propagation can lag the push/PR. Poll with a bounded wait/retry rather than assuming failure; record the URL Cloudflare reports.
 5. Verify the preview before merge:
    - The preview URL returns HTTP 200 with the Little Library library entry screen (page shell loads `/assets/*.js` and `/assets/*.css`).
-   - Hashed JS/CSS, `/manifest.webmanifest`, `/registerSW.js`, icons and fonts return 200.
+   - Hashed JS/CSS, `/manifest.webmanifest`, `/sw.js`, icons and fonts return 200.
+   - Responses carry the `_headers` policy: enforcing `Content-Security-Policy` (no `'unsafe-eval'`, self-only sources), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options: DENY`.
    - An unknown deep-link path returns 200 app HTML via `assets.not_found_handling` (not a 404 or redirect loop).
    - The PR's `verify`, `e2e` and `visual` checks are green, and the Workers Builds preview succeeded.
 
@@ -188,7 +189,25 @@ Root `wrangler.jsonc` configures `little-library` as a static-assets Worker:
 
 The top-level `"previews": {}` block is required for `npx wrangler preview` / `pnpm exec wrangler preview` to create a Worker Preview; the block may be empty because this static-assets Worker has no Preview-specific variables or bindings. Keep `assets` and `compatibility_date` at the top level — they are not moved into `previews` (see the [Cloudflare Worker Previews configuration documentation](https://developers.cloudflare.com/workers/previews/configuration/)). Omitting the block fails the preview build with `Your Wrangler configuration is missing a previews block to run this command`. `tests/e2e/deploy-artifacts.spec.ts` asserts `previews: {}` is present so this cannot regress silently.
 
-There is no `main` Worker script and no `_redirects` file. Cloudflare Workers Static Assets serves existing files emitted into `dist/` directly (hashed `/assets/*` JS/CSS and fonts, `/manifest.webmanifest`, `/registerSW.js`, icons), and `assets.not_found_handling: "single-page-application"` serves `/index.html` with HTTP 200 for unknown paths so client-side deep links work. `tests/e2e/deploy-artifacts.spec.ts` asserts the `wrangler.jsonc` name, `assets.directory`, `assets.not_found_handling`, absence of a Worker script entry, and required built artifacts (`index.html`, manifest and icons, service worker, hashed asset paths). Verify live preview and production deep links and assets after deploys.
+There is no `main` Worker script and no `_redirects` file. Cloudflare Workers Static Assets serves existing files emitted into `dist/` directly (hashed `/assets/*` JS/CSS and fonts, `/manifest.webmanifest`, `/sw.js`, `_headers`, icons including `/icons/apple-touch-icon-180.png`, and precached audio under `/audio/`), and `assets.not_found_handling: "single-page-application"` serves `/index.html` with HTTP 200 for unknown paths so client-side deep links work. `tests/e2e/deploy-artifacts.spec.ts` asserts the `wrangler.jsonc` name, `assets.directory`, `assets.not_found_handling`, absence of a Worker script entry, and required built artifacts (`index.html`, manifest and icons, service worker, `_headers`, hashed asset paths). `pnpm build` also runs the precache guard in `vite.config.ts`: it fails closed unless the service worker precaches exactly 70 entries (shell, fonts, licenses, manifest/icons including the apple-touch icon, 11 painted WebPs and 45 audio MP3s), excludes docs/audition/raw/review artifacts, and stays within 5.5 MiB (`5,767,168` bytes); the current build precaches 5,250,006 bytes. The security-headers guard validates the emitted `dist/_headers` policy. Verify live preview and production deep links, assets and response headers (including an offline audio replay) after deploys.
+
+## Content-Security-Policy and security headers
+
+`public/_headers` is the single source of truth for the production header policy. Vite copies it verbatim to `dist/_headers`, and Cloudflare Workers Static Assets applies the `/*` rule to every document, SPA deep link, asset, manifest and service-worker response. The emitted policy is enforcing (not report-only):
+
+- `default-src 'self'` — self-only defaults; no third-party origins, analytics or runtime requests.
+- `script-src 'self'` — external module bundles only; no inline scripts and no `'unsafe-eval'` (the Zod runtime opts into jitless mode in `src/lib/zod-config.ts` so its `new Function` eval probe never runs under CSP).
+- `style-src 'self' 'unsafe-inline'` — the minimal documented inline-style allowance required by Svelte dynamic `style` attributes (the hotspot projection coordinates, library label layering) and Motion-driven styles.
+- `img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; child-src 'self'` — self-hosted WebPs, icons, fonts, narration/ambience audio, manifest and service worker.
+- `base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'` — no base/form hijacking, framing or plugin content.
+
+The same `/*` rule sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a deny-by-default `Permissions-Policy` for accelerometer/camera/geolocation/gyroscope/magnetometer/microphone/payment/USB, and `X-Frame-Options: DENY` alongside `frame-ancestors 'none'`.
+
+`vite.config.ts` parses and validates `_headers` at build time (`securityHeadersGuardPlugin`) and exports the same parser/validator used by `tests/unit/headers-policy.test.ts` and the E2E helper. Standard `vite preview` does not apply `_headers`, so `tests/e2e/csp.spec.ts` serves `dist/` with a self-contained Node static server that applies the emitted `dist/_headers` verbatim (plus exact MIME types and SPA fallback). It verifies the served headers match `public/_headers`, exercises fonts, painted images, audio, dynamic inline styles, motion, manifest and navigation with zero `securitypolicyviolation` events, console/page errors or third-party requests in Chromium and WebKit, checks that an injected inline script is blocked by the enforcing policy, and on Chromium confirms service-worker registration, the 70-entry precache and an offline painted deep link under the same policy. After deploying, verify headers on the live origin, for example:
+
+```bash
+curl.exe -sS -D - -o NUL https://little-library.ansyar.dev/ | Select-String -Pattern "content-security-policy|x-content-type-options|referrer-policy|permissions-policy|x-frame-options"
+```
 
 ## Branch protection
 
@@ -259,7 +278,7 @@ Prefer an auditable Git revert for the long-term fix:
 2. Workers Builds builds with `pnpm build` and deploys `main` with `pnpm exec wrangler deploy`.
 3. Re-run the production verification checklist.
 
-Rolling back a Worker version does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a Worker rollback or a fixed deploy with an updated precache manifest delivers the recovery on the next launch/page turn.
+Rolling back a Worker version does not change repository history; follow up with a revert commit if the rollback was needed. If a broken service worker is cached on a device, a Worker rollback or a fixed deploy with an updated precache manifest delivers the recovery via the waiting-worker Refresh notice (or on next launch after existing tabs close).
 
 ## Post-merge production verification checklist
 
@@ -269,9 +288,10 @@ Run after a PR merges to `main` and Workers Builds reports the production build/
 - [ ] Workers Builds production build and deploy for `main` succeeded (`pnpm build` then `pnpm exec wrangler deploy`); build log shows the Node 24 toolchain (Workers Builds image default `24.22.1`, `.nvmrc` `24`) and pnpm `12.21.0` from `packageManager`.
 - [ ] `curl.exe -sS -o NUL -w "%{http_code}" https://little-library.ansyar.dev/` returns `200`.
 - [ ] The HTML shell loads and the built JS bundle contains the reader-shell UI copy (`Little Library`, `Open`, `Start story`).
-- [ ] Hashed `/assets/*.js` and `/assets/*.css`, `/manifest.webmanifest`, `/registerSW.js` and icon assets return 200.
+- [ ] Hashed `/assets/*.js` and `/assets/*.css`, `/manifest.webmanifest`, `/sw.js` and icon assets (including `/icons/apple-touch-icon-180.png`) return 200.
 - [ ] An unknown deep-link path returns 200 app HTML via `assets.not_found_handling: "single-page-application"`.
-- [ ] Production browser check shows the library entry screen and a clean console (no errors).
+- [ ] Production responses carry the `public/_headers` policy (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`).
+- [ ] Production browser check shows the library entry screen, a clean console (no errors) and zero CSP violations.
 - [ ] PR preview build and preview URL were verified before merge (Workers Builds preview check manually reviewed; preview URL recorded from Cloudflare's report; library screen, assets, deep link and clean console).
 - [ ] Quick physical-iPad Safari smoke pass through the library → cover → story pages → end flow and offline replay.
 - [ ] Branch protection on `main` is active and requires `verify`, `e2e`, `visual` (`gh api repos/mansyar/little-library/branches/main/protection`).

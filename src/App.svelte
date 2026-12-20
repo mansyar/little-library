@@ -7,6 +7,7 @@
   import GrownUpsView from './components/reader/GrownUpsView.svelte';
   import LibraryView from './components/reader/LibraryView.svelte';
   import NotFoundView from './components/reader/NotFoundView.svelte';
+  import PwaUpdateNotice from './components/reader/PwaUpdateNotice.svelte';
   import StoryPageView from './components/reader/StoryPageView.svelte';
   import {
     DEFAULT_CALM_STATE,
@@ -635,4 +636,5 @@
       {/if}
     </div>
   </main>
+  <PwaUpdateNotice />
 </div>

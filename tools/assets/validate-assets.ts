@@ -63,6 +63,7 @@ export const FONTS_CSS_PATH = 'src/styles/fonts.css';
 export const FONTS_DIR = 'src/assets/fonts';
 export const LICENSES_DIR = 'public/fonts/licenses';
 export const MANIFEST_PATH = 'tools/assets/manifest.json';
+export const INDEX_HTML_PATH = 'index.html';
 export const PUBLIC_DIR = 'public';
 export const MANIFEST_THEME_TOKEN = '--color-accent';
 export const MANIFEST_BACKGROUND_TOKEN = '--color-paper';
@@ -73,6 +74,13 @@ export interface RequiredIcon {
   readonly width: number;
   readonly height: number;
   readonly purpose: 'any' | 'maskable';
+}
+
+export interface RequiredTouchIcon {
+  readonly file: string;
+  readonly sizes: string;
+  readonly width: number;
+  readonly height: number;
 }
 
 export const REQUIRED_ICONS: readonly RequiredIcon[] = [
@@ -86,6 +94,13 @@ export const REQUIRED_ICONS: readonly RequiredIcon[] = [
     width: 512,
   },
 ];
+
+export const APPLE_TOUCH_ICON: RequiredTouchIcon = {
+  file: 'icons/apple-touch-icon-180.png',
+  height: 180,
+  sizes: '180x180',
+  width: 180,
+};
 
 export const TOKEN_GROUPS: readonly TokenGroup[] = [
   { name: 'color', prefix: '--color-' },
@@ -980,6 +995,15 @@ export const manifestCheck: AssetCheck = {
     if (!isNonEmptyString(parsed.start_url) || !parsed.start_url.startsWith('/')) {
       errors.push('manifest "start_url" must be a root-relative path starting with "/"');
     }
+    if (!isNonEmptyString(parsed.scope) || !parsed.scope.startsWith('/')) {
+      errors.push('manifest "scope" must be a root-relative path starting with "/"');
+    }
+    if (!isNonEmptyString(parsed.description)) {
+      errors.push('manifest "description" must be a non-empty string');
+    }
+    if (!isNonEmptyString(parsed.lang)) {
+      errors.push('manifest "lang" must be a non-empty string');
+    }
     if (parsed.display !== 'standalone') {
       errors.push('manifest "display" must be "standalone"');
     }
@@ -1054,6 +1078,28 @@ export const manifestCheck: AssetCheck = {
         );
       }
     }
+
+    const indexHtml = readText(join(root, INDEX_HTML_PATH));
+    if (indexHtml === undefined) {
+      errors.push(`missing ${INDEX_HTML_PATH} for apple-touch-icon link`);
+    } else {
+      const linkTags = [...indexHtml.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]);
+      const expectedHref = `/${APPLE_TOUCH_ICON.file}`;
+      const hasAppleTouchIcon = linkTags.some(
+        (tag) =>
+          /\brel=["']apple-touch-icon["']/i.test(tag) &&
+          /\bsizes=["']180x180["']/i.test(tag) &&
+          new RegExp(
+            `\\bhref=["']${expectedHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`,
+            'i',
+          ).test(tag),
+      );
+      if (!hasAppleTouchIcon) {
+        errors.push(
+          `${INDEX_HTML_PATH} must link rel="apple-touch-icon" sizes="${APPLE_TOUCH_ICON.sizes}" href="${expectedHref}"`,
+        );
+      }
+    }
     return errors;
   },
 };
@@ -1078,6 +1124,24 @@ export const iconsCheck: AssetCheck = {
       if (dimensions.width !== icon.width || dimensions.height !== icon.height) {
         errors.push(
           `icon ${relativePath} is ${dimensions.width}x${dimensions.height}, expected ${icon.sizes}`,
+        );
+      }
+    }
+
+    const touchRelativePath = `${PUBLIC_DIR}/${APPLE_TOUCH_ICON.file}`;
+    const touchFile = readBinary(join(root, touchRelativePath));
+    if (touchFile === undefined) {
+      errors.push(`missing apple-touch-icon ${touchRelativePath}`);
+    } else {
+      const dimensions = parsePngDimensions(touchFile);
+      if (dimensions === undefined) {
+        errors.push(`apple-touch-icon ${touchRelativePath} is not a valid PNG file`);
+      } else if (
+        dimensions.width !== APPLE_TOUCH_ICON.width ||
+        dimensions.height !== APPLE_TOUCH_ICON.height
+      ) {
+        errors.push(
+          `apple-touch-icon ${touchRelativePath} is ${dimensions.width}x${dimensions.height}, expected ${APPLE_TOUCH_ICON.sizes}`,
         );
       }
     }

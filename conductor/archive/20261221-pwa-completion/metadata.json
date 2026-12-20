@@ -1,0 +1,39 @@
+{
+  "id": "20261221-pwa-completion",
+  "title": "Complete the PWA: manifest, icons, precache budget, offline replay, install hint, quiet updates, and CSP headers",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261215-scaffold-pwa-foundation",
+    "20261215-github-remote-cloudflare-pages",
+    "20261216-reader-shell",
+    "20261218-production-book-art",
+    "20261218-audio-sfx-music-ducking",
+    "20261218-grown-ups-panel",
+    "20261220-painted-book-art-rework"
+  ],
+  "created_at": "2026-12-21T00:20:00Z",
+  "updated_at": "2026-12-20T17:22:50Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261221-pwa-completion",
+  "base_branch": "main",
+  "base_sha": "d81420fea6ffbc9fa0f616f1d0c5125ee581cbd5",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 30,
+    "tasks_done": 30
+  },
+  "last_checkpoint": "54b8087",
+  "review_verdict": "PASS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/little-library/pull/20",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-20T17:22:50Z",
+  "archive_path": "conductor/archive/20261221-pwa-completion"
+}

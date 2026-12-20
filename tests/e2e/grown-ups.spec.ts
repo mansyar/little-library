@@ -78,6 +78,7 @@ test.describe('For grown-ups panel', () => {
     await expect(page.locator('.grown-ups-view h1')).toHaveCount(1);
 
     expect(await page.locator('.grown-ups-view h2').allTextContents()).toEqual([
+      UI_STRINGS.grownUps.installHeading,
       'Story credits',
       NARRATION_DISCLOSURE.heading,
       PRIVACY_NOTE.heading,
@@ -86,6 +87,12 @@ test.describe('For grown-ups panel', () => {
 
     const view = page.locator('.grown-ups-view');
     await expect(view).toContainText(UI_STRINGS.grownUps.introduction);
+    await expect(view).toContainText(UI_STRINGS.grownUps.installIntro);
+    for (const step of UI_STRINGS.grownUps.installSteps) {
+      await expect(view).toContainText(step);
+    }
+    await expect(view.locator('a')).toHaveCount(1);
+    await expect(view.locator('img, svg')).toHaveCount(0);
     await expect(view).toContainText(storyBook.title);
     await expect(view).toContainText(NARRATION_DISCLOSURE.summary);
     await expect(view).toContainText('computer-generated speech, not a recording of a person');

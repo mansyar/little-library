@@ -12,6 +12,7 @@
   import BookCoverArt from './BookCoverArt.svelte';
   import LibraryNook from './LibraryNook.svelte';
   import PaintedStage from './PaintedStage.svelte';
+  import PwaInstallControl from './PwaInstallControl.svelte';
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -51,6 +52,7 @@
       >
         {UI_STRINGS.grownUps.linkLabel}
       </a>
+      <PwaInstallControl />
       <ReaderCalmToggle {calmState} onToggle={onToggleCalm} />
     </header>
     <h1 class="library-wordmark">{UI_STRINGS.library.heading}</h1>

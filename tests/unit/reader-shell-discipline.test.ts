@@ -139,7 +139,10 @@ describe('reader art and token discipline', () => {
 
   it('keeps legacy inline scenes, kit SVGs and gallery references out of index.html and precache', () => {
     const viteConfig = readFileSync(join(projectRoot, 'vite.config.ts'), 'utf8');
-    expect(viteConfig).toContain("globPatterns: ['**/*.{js,css,html,woff2,txt}', 'art/**/*.webp']");
+    expect(viteConfig).toMatch(
+      /PRECACHE_GLOB_PATTERNS = \[\s*'\*\*\/\*\.\{js,css,html,woff2,txt\}',\s*'art\/\*\*\/\*\.webp',\s*'audio\/\*\*\/\*\.mp3',?\s*\]/,
+    );
+    expect(viteConfig).toContain('globPatterns: [...PRECACHE_GLOB_PATTERNS]');
     expect(viteConfig).not.toContain('kit.json');
     expect(viteConfig).not.toContain('lib/art/kits');
 

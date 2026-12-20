@@ -79,6 +79,16 @@ export const UI_STRINGS = {
     distributionLabel: 'Distribution',
     notesLabel: 'Notes',
     licenceLedgerHeading: 'Licences and credits',
+    installHeading: 'Add to Home Screen',
+    installIntro:
+      'Little Library can sit on your home screen like a small app and open without the browser controls. Nothing changes for reading in the browser.',
+    installSteps: [
+      'On iPhone or iPad, open Little Library in Safari, tap Share, then choose Add to Home Screen.',
+      'On Android, open Little Library in Chrome, open the menu, then choose Install app or Add to Home screen.',
+      'On a computer, use the install icon in the address bar in Chrome or Edge, or choose Install from the browser menu.',
+      'The library page shows a quiet Install app button only when your browser offers installation. Story pages never show it.',
+      'If your browser does not offer installation, keep reading in the browser — every story and read-aloud works the same.',
+    ],
   },
   calmMode: {
     regionLabel: 'Motion preferences',
@@ -89,6 +99,16 @@ export const UI_STRINGS = {
       forcedBySystem
         ? `${calm ? 'Calm mode on' : 'Calm mode off'} — Reduced motion from device settings`
         : `Calm mode ${calm ? 'on' : 'off'}`,
+  },
+  install: {
+    label: 'Install app',
+    actionLabel: 'Install app — Little Library',
+  },
+  updateNotice: {
+    regionLabel: 'App update',
+    message: 'A new version is ready.',
+    refresh: 'Refresh',
+    dismiss: 'Dismiss',
   },
   documentTitles: {
     library: 'Little Library',
