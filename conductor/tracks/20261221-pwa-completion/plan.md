@@ -61,14 +61,17 @@
 - **Covers:** FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-6, AC-7, AC-8
 - **Touches:** `public/_headers`, `vite.config.ts`, `index.html`, `tests/e2e/**`, `tests/unit/**`, `docs/**`, `README.md`, `conductor/product.md`, `conductor/tech-stack.md`, `conductor/tracks/20261221-pwa-completion/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** Enforcing self-only CSP and security headers emitted in `dist/_headers`, verified with zero violations in Chromium + WebKit, docs and final measurements sync complete, and `pnpm verify:full` passes.
+- **Checkpoint:** 2851cdf
+- **Evidence:** `conductor/tracks/20261221-pwa-completion/verification/phase-3.md`
 
-- [ ] **P3.T1: Enforcing CSP and Security Headers** - covers: FR-7
-  - [ ] **P3.T1.1: Add `public/_headers` with enforcing CSP (self-only defaults, no `unsafe-eval`, minimal documented inline-style allowance if needed) plus nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options/frame-ancestors, and remove any inline-script blockers**
-  - [ ] **P3.T1.2: Add parser/unit tests for the emitted `_headers` file and update `docs/deployment.md` header policy documentation**
-- [ ] **P3.T2: Enforced-CSP Production Verification** - covers: FR-7, FR-8
-  - [ ] **P3.T2.1: Serve the production build with the emitted headers in Playwright and verify app, service worker, fonts, images, audio, dynamic inline styles, offline flow, and zero CSP console violations in Chromium and WebKit**
-- [ ] **P3.T3: Docs, Budgets, and Records Sync** - covers: FR-9
-  - [ ] **P3.T3.1: Update deployment/reader-shell/README and product/tech-stack docs with final precache entry/byte counts, install/update UX, CSP/header policy, and any dependency/licence notes; refresh visual baselines only if intentionally changed**
-- [ ] **P3.T4: Full Gate and Phase Evidence** - covers: AC-6, AC-7, AC-8
-  - [ ] **P3.T4.1: Run `pnpm verify:full`, record evidence in `verification/phase-3.md`, and mark phase verified**
+- [x] **P3.T1: Enforcing CSP and Security Headers** - covers: FR-7
+  - [x] **P3.T1.1: Add `public/_headers` with enforcing CSP (self-only defaults, no `unsafe-eval`, minimal documented inline-style allowance if needed) plus nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options/frame-ancestors, and remove any inline-script blockers**
+  - [x] **P3.T1.2: Add parser/unit tests for the emitted `_headers` file and update `docs/deployment.md` header policy documentation**
+- [x] **P3.T2: Enforced-CSP Production Verification** - covers: FR-7, FR-8
+  - [x] **P3.T2.1: Serve the production build with the emitted headers in Playwright and verify app, service worker, fonts, images, audio, dynamic inline styles, offline flow, and zero CSP console violations in Chromium and WebKit**
+- [x] **P3.T3: Docs, Budgets, and Records Sync** - covers: FR-9
+  - [x] **P3.T3.1: Update deployment/reader-shell/README and product/tech-stack docs with final precache entry/byte counts, install/update UX, CSP/header policy, and any dependency/licence notes; refresh visual baselines only if intentionally changed**
+- [x] **P3.T4: Full Gate and Phase Evidence** - covers: AC-6, AC-7, AC-8
+  - [x] **P3.T4.1: Run `pnpm verify:full`, record evidence in `verification/phase-3.md`, and mark phase verified**
