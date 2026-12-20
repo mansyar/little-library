@@ -127,7 +127,7 @@ All findings below were raised in round 1; all are resolved in `54b8087` and ver
 
 ## Doc sync
 
-`pending`
+`updated` — post-review sync corrected stale `conductor/workflow.md` PWA prose (70-entry precache, 5.5 MiB guard, waiting-worker Refresh notice) alongside this review record.
 
 ## History
 
