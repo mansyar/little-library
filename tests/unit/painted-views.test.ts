@@ -60,6 +60,8 @@ describe('painted production views', () => {
     expect(body).not.toContain('class="reader-stage-art');
     expect(body).not.toContain('class="library-nook');
     expect(body).not.toContain('class="book-cover-art');
+    expect(body).not.toContain('data-production-scene');
+    expect(body).not.toContain('data-production-stage');
   });
 
   it('renders the painted cover stage for the cover view', () => {
@@ -75,6 +77,7 @@ describe('painted production views', () => {
     expect(body).toContain('src="/art/tortoise-and-hare/cover.webp"');
     expect(body).toContain('data-painted-overlay="butterflies"');
     expect(body).not.toContain('class="production-scene');
+    expect(body).not.toContain('data-production-scene');
     expect(body).not.toContain('class="reader-stage-art');
   });
 
@@ -92,6 +95,7 @@ describe('painted production views', () => {
     expect(body).toContain('src="/art/tortoise-and-hare/end.webp"');
     expect(body).toContain('data-painted-overlay="sunbeams"');
     expect(body).not.toContain('class="production-scene');
+    expect(body).not.toContain('data-production-scene');
     expect(body).not.toContain('class="reader-stage-art');
   });
 
@@ -126,6 +130,8 @@ describe('painted production views', () => {
         `data-hotspot-anchor="${expectedAnchors[pageNumber] ?? ''}"`,
       );
       expect(body, `page ${pageNumber}`).not.toContain('class="production-scene');
+      expect(body, `page ${pageNumber}`).not.toContain('data-production-scene');
+      expect(body, `page ${pageNumber}`).not.toContain('data-production-stage');
       expect(body, `page ${pageNumber}`).not.toContain('class="reader-stage-art');
     }
   });

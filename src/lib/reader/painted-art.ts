@@ -9,10 +9,10 @@ import {
   HOTSPOT_STAGE_HEIGHT,
   HOTSPOT_STAGE_WIDTH,
   isHotspotPageId,
+  type HotspotPageId,
   type HotspotPoint,
   type HotspotPagePreset,
 } from './hotspots.ts';
-import type { ProductionHotspotAnchor } from './production-hotspot.ts';
 import type { StoryModuleMap } from './library.ts';
 
 export type {
@@ -22,10 +22,30 @@ export type {
 } from '../art/painted-art-schema.ts';
 
 /**
+ * Derived, reader-side hotspot anchor metadata for a painted story-page stage.
+ * The manifest anchor is validated inside the stage safe zone and adapted onto
+ * the existing hotspot preset contract for projection and panel avoidance.
+ */
+export interface PaintedHotspotAnchor {
+  readonly pageId: HotspotPageId;
+  readonly placementId: string;
+  readonly selector: string;
+  readonly label: string;
+  readonly position: HotspotPoint;
+  readonly preset: HotspotPagePreset;
+  readonly safeZone: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+/**
  * Fail-closed painted art manifest loader. Manifests are eagerly globbed as raw
  * JSON at build time, guarded-parsed and validated with the strict painted art
  * schema; invalid or malformed manifests are excluded without throwing so views
- * without valid painted art keep the legacy/fallback stage path.
+ * without valid painted art keep the token fallback stage path.
  */
 export function buildPaintedArtManifestMap(
   modules: StoryModuleMap,
@@ -76,8 +96,8 @@ export function getPaintedArtManifest(storyId: string): PaintedArtManifest | nul
 
 /**
  * Resolves one painted scene by its book scene key (for example
- * `tortoise-and-hare-page-3`). Returns null when the story or scene is not yet
- * painted, so callers keep the existing legacy/fallback stage.
+ * `tortoise-and-hare-page-3`). Returns null when the story or scene is not
+ * painted, so callers keep the token fallback stage.
  */
 export function getPaintedArtScene(storyId: string, sceneKey: string): PaintedArtScene | null {
   if (storyId.length === 0 || sceneKey.length === 0) {
@@ -116,7 +136,7 @@ function isInsideStageSafeInset(position: HotspotPoint): boolean {
 export function getPaintedHotspotAnchor(
   storyId: string,
   pageId: string,
-): ProductionHotspotAnchor | null {
+): PaintedHotspotAnchor | null {
   if (!isHotspotPageId(pageId)) {
     return null;
   }

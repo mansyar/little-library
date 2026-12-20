@@ -18,70 +18,6 @@ import {
   PaintedArtManifestSchema,
   type PaintedArtScene,
 } from '../../src/lib/art/painted-art-schema.ts';
-import {
-  ART_PREVIEW_DIR,
-  ART_REFERENCE_DIR,
-  PLATE_HEIGHT,
-  PLATE_WIDTH,
-} from './validate-assets.ts';
-
-/**
- * Lists the SVG master plates in deterministic filename order.
- */
-export function listPlateFiles(referenceDir: string): string[] {
-  return readdirSync(referenceDir)
-    .filter((name) => name.endsWith('.svg'))
-    .toSorted();
-}
-
-/**
- * Renders every reference plate SVG to a committed PNG preview with Chromium.
- */
-export async function renderArtPlates(root: string): Promise<string[]> {
-  const referenceDir = resolve(root, ART_REFERENCE_DIR);
-  const previewDir = resolve(root, ART_PREVIEW_DIR);
-  mkdirSync(previewDir, { recursive: true });
-
-  const plates = listPlateFiles(referenceDir);
-  if (plates.length === 0) {
-    throw new Error(`No SVG reference plates found in ${ART_REFERENCE_DIR}.`);
-  }
-
-  const browser = await chromium.launch();
-  const written: string[] = [];
-
-  try {
-    const context = await browser.newContext({
-      viewport: { width: PLATE_WIDTH, height: PLATE_HEIGHT },
-      deviceScaleFactor: 1,
-    });
-
-    for (const plate of plates) {
-      const svgPath = join(referenceDir, plate);
-      const pngName = plate.replace(/\.svg$/, '.png');
-      const pngPath = join(previewDir, pngName);
-      const page = await context.newPage();
-
-      try {
-        await page.goto(pathToFileURL(svgPath).href, { waitUntil: 'load' });
-        await page.locator('svg').waitFor({ state: 'visible' });
-        await page.screenshot({
-          path: pngPath,
-          clip: { x: 0, y: 0, width: PLATE_WIDTH, height: PLATE_HEIGHT },
-        });
-        written.push(join(ART_PREVIEW_DIR, pngName));
-      } finally {
-        await page.close();
-      }
-    }
-
-    await context.close();
-  } finally {
-    await browser.close();
-  }
-
-  return written;
-}
 
 export const PAINTED_REVIEW_DIR =
   'conductor/tracks/20261220-painted-book-art-rework/verification/review-renders';
@@ -89,6 +25,7 @@ export const PAINTED_REVIEW_DIR =
 export const PAINTED_CONTACT_SHEET_HTML = 'contact-sheet.html';
 export const PAINTED_CONTACT_SHEET_PNG = 'contact-sheet.png';
 export const PAINTED_REVIEW_MANIFEST = 'manifest.json';
+export const PAINTED_REVIEW_COMMAND = 'pnpm build && pnpm review:art';
 export const PAINTED_REVIEW_WEBP_OPTIONS = {
   effort: 6,
   quality: 85,
@@ -364,7 +301,7 @@ function buildPaintedReviewContactSheetHtml(plan: readonly PaintedReviewRender[]
     '</head>',
     '<body>',
     '  <h1>Little Library — painted book art review pack</h1>',
-    '  <p>Deterministic captures of all 11 painted reader views (library, cover, Story Pages 1–8, end) at 1280x800 and 1024x768 in normal and calm rest, plus hotspot-activated states for Story Pages 1–8. Final-art approval status: pending human approval at the merge gate. Regenerate with: pnpm build &amp;&amp; node tools/assets/render-art-plates.ts --painted-review</p>',
+    `  <p>Deterministic captures of all 11 painted reader views (library, cover, Story Pages 1–8, end) at 1280x800 and 1024x768 in normal and calm rest, plus hotspot-activated states for Story Pages 1–8. Final-art approval status: pending human approval at the merge gate. Regenerate with: ${PAINTED_REVIEW_COMMAND.replace('&', '&amp;')}</p>`,
     sections,
     '</body>',
     '</html>',
@@ -375,7 +312,7 @@ function buildPaintedReviewContactSheetHtml(plan: readonly PaintedReviewRender[]
 function buildPaintedReviewManifest(plan: readonly PaintedReviewRender[]): string {
   const manifest = {
     schemaVersion: 1,
-    generatedBy: 'pnpm build && node tools/assets/render-art-plates.ts --painted-review',
+    generatedBy: PAINTED_REVIEW_COMMAND,
     ordering: [
       'painted manifest scene order (library, cover, page-1..page-8, end)',
       'viewport 1280x800 then 1024x768',
@@ -531,112 +468,6 @@ export async function renderPaintedReviewRenders(
   return written;
 }
 
-export const REVIEW_RENDER_DIR =
-  'conductor/archive/20261218-production-book-art/verification/review-renders';
-
-export const REVIEW_CONTACT_SHEET_HTML = 'contact-sheet.html';
-export const REVIEW_CONTACT_SHEET_PNG = 'contact-sheet.png';
-
-export interface ReviewView {
-  readonly id: string;
-  readonly label: string;
-  readonly route: string;
-  readonly sceneKeys: readonly string[];
-  readonly hasHotspot: boolean;
-}
-
-export interface ReviewRender {
-  readonly file: string;
-  readonly viewId: string;
-  readonly label: string;
-  readonly state: 'normal' | 'calm';
-  readonly activated: boolean;
-  readonly route: string;
-  readonly sceneKeys: readonly string[];
-}
-
-const STORY_PATH = '/stories/tortoise-and-hare';
-
-export const REVIEW_VIEWS: readonly ReviewView[] = [
-  {
-    id: 'library',
-    label: 'Library',
-    route: '/',
-    sceneKeys: ['tortoise-and-hare-library', 'tortoise-and-hare-cover'],
-    hasHotspot: false,
-  },
-  {
-    id: 'cover',
-    label: 'Cover',
-    route: STORY_PATH,
-    sceneKeys: ['tortoise-and-hare-cover'],
-    hasHotspot: false,
-  },
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => ({
-    id: `page-${pageNumber}`,
-    label: `Story Page ${pageNumber}`,
-    route: `${STORY_PATH}/page-${pageNumber}`,
-    sceneKeys: [`tortoise-and-hare-page-${pageNumber}`],
-    hasHotspot: true,
-  })),
-  {
-    id: 'end',
-    label: 'End',
-    route: `${STORY_PATH}/end`,
-    sceneKeys: ['tortoise-and-hare-end'],
-    hasHotspot: false,
-  },
-  {
-    id: 'not-found',
-    label: 'Not found (fallback)',
-    route: `${STORY_PATH}/page-9`,
-    sceneKeys: [],
-    hasHotspot: false,
-  },
-];
-
-/**
- * Builds the deterministic review-render plan in stable order: normal rest,
- * normal activated hotspots, calm rest, then calm activated hotspots.
- */
-export function buildReviewRenderPlan(): ReviewRender[] {
-  const plan: ReviewRender[] = [];
-  const add = (view: ReviewView, state: 'normal' | 'calm', activated: boolean): void => {
-    const suffix = activated
-      ? state === 'calm'
-        ? '-hotspot-calm-activated'
-        : '-hotspot-activated'
-      : state === 'calm'
-        ? '-calm'
-        : '';
-    plan.push({
-      file: `${view.id}${suffix}.png`,
-      viewId: view.id,
-      label: activated
-        ? `${view.label} — hotspot activated (${state})`
-        : `${view.label} (${state})`,
-      state,
-      activated,
-      route: view.route,
-      sceneKeys: view.sceneKeys,
-    });
-  };
-
-  for (const view of REVIEW_VIEWS) {
-    add(view, 'normal', false);
-  }
-  for (const view of REVIEW_VIEWS.filter((entry) => entry.hasHotspot)) {
-    add(view, 'normal', true);
-  }
-  for (const view of REVIEW_VIEWS) {
-    add(view, 'calm', false);
-  }
-  for (const view of REVIEW_VIEWS.filter((entry) => entry.hasHotspot)) {
-    add(view, 'calm', true);
-  }
-  return plan;
-}
-
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -732,178 +563,6 @@ async function freezeHotspotTimers(page: Page): Promise<void> {
   });
 }
 
-async function captureRender(
-  context: BrowserContext,
-  baseURL: string,
-  render: ReviewRender,
-  outputPath: string,
-): Promise<void> {
-  const page = await context.newPage();
-  try {
-    await page.goto(`${baseURL}${render.route}`, { waitUntil: 'load' });
-    await waitForFonts(page);
-    await freezeMotion(page);
-    for (const sceneKey of render.sceneKeys) {
-      const scene = page.locator(`.production-scene-art[data-production-scene="${sceneKey}"]`);
-      if ((await scene.count()) !== 1) {
-        throw new Error(
-          `Expected one production scene "${sceneKey}" at ${render.route} for ${render.file}.`,
-        );
-      }
-    }
-    if (render.activated) {
-      await freezeHotspotTimers(page);
-      const hotspot = page.locator('[data-hotspot-button]');
-      if ((await hotspot.count()) !== 1) {
-        throw new Error(`Expected one hotspot button at ${render.route} for ${render.file}.`);
-      }
-      await hotspot.click();
-      await page
-        .locator('[data-hotspot-button][data-hotspot-active="true"]')
-        .waitFor({ state: 'visible' });
-      await page.locator('[data-hotspot-response]').waitFor({ state: 'visible' });
-    }
-    await page.screenshot({
-      path: outputPath,
-      animations: 'disabled',
-      caret: 'hide',
-      fullPage: true,
-    });
-  } finally {
-    await page.close();
-  }
-}
-
-function contactSheetHtml(plan: readonly ReviewRender[]): string {
-  const groups: readonly {
-    readonly title: string;
-    readonly state: 'normal' | 'calm';
-    readonly activated: boolean;
-  }[] = [
-    { title: 'Normal motion — at rest', state: 'normal', activated: false },
-    { title: 'Normal motion — hotspot activated', state: 'normal', activated: true },
-    { title: 'Calm mode — at rest', state: 'calm', activated: false },
-    { title: 'Calm mode — hotspot activated', state: 'calm', activated: true },
-  ];
-  const sections = groups
-    .map((group) => {
-      const figures = plan
-        .filter((render) => render.state === group.state && render.activated === group.activated)
-        .map(
-          (render) =>
-            `      <figure><img src="${render.file}" alt="${render.label}"><figcaption>${render.label} — ${render.route}</figcaption></figure>`,
-        )
-        .join('\n');
-      return `    <section>\n      <h2>${group.title}</h2>\n${figures}\n    </section>`;
-    })
-    .join('\n');
-  return [
-    '<!doctype html>',
-    '<html lang="en">',
-    '<head>',
-    '  <meta charset="utf-8">',
-    '  <title>Little Library — production book art review renders</title>',
-    '  <style>',
-    '    body { font-family: sans-serif; margin: 24px; background: #fff8ee; color: #3a2a1a; }',
-    '    figure { display: inline-block; width: 400px; margin: 0 12px 16px 0; vertical-align: top; }',
-    '    img { width: 100%; border: 1px solid #b9a888; }',
-    '    figcaption { font-size: 14px; }',
-    '  </style>',
-    '</head>',
-    '<body>',
-    '  <h1>Little Library — production book art review renders</h1>',
-    '  <p>Deterministic captures of every production view (library, cover, Story Pages 1–8, end) plus the not-found fallback, in normal and calm states with activated hotspots. Regenerate with: pnpm build &amp;&amp; node tools/assets/render-art-plates.ts --review-renders</p>',
-    sections,
-    '</body>',
-    '</html>',
-    '',
-  ].join('\n');
-}
-
-/**
- * Renders deterministic review captures of every production view from the
- * built app in `dist/` and writes them, plus an HTML/PNG contact sheet, to
- * the track verification directory. Review artifacts never enter `dist/` or
- * the PWA precache.
- */
-export async function renderReviewRenders(root: string): Promise<string[]> {
-  const outputDir = resolve(root, REVIEW_RENDER_DIR);
-  const plan = buildReviewRenderPlan();
-  rmSync(outputDir, { force: true, recursive: true });
-  mkdirSync(outputDir, { recursive: true });
-
-  const { server, baseURL } = await serveDist(root);
-  const browser = await chromium.launch();
-  const written: string[] = [];
-
-  try {
-    const contexts: Record<'normal' | 'calm', BrowserContext> = {
-      normal: await browser.newContext({
-        colorScheme: 'light',
-        deviceScaleFactor: 1,
-        reducedMotion: 'no-preference',
-        serviceWorkers: 'block',
-        viewport: { width: 1280, height: 800 },
-      }),
-      calm: await browser.newContext({
-        colorScheme: 'light',
-        deviceScaleFactor: 1,
-        reducedMotion: 'reduce',
-        serviceWorkers: 'block',
-        viewport: { width: 1280, height: 800 },
-      }),
-    };
-
-    try {
-      for (const render of plan) {
-        const outputPath = join(outputDir, render.file);
-        await captureRender(contexts[render.state], baseURL, render, outputPath);
-        written.push(join(REVIEW_RENDER_DIR, render.file));
-      }
-
-      const htmlPath = join(outputDir, REVIEW_CONTACT_SHEET_HTML);
-      writeFileSync(htmlPath, contactSheetHtml(plan));
-      written.push(join(REVIEW_RENDER_DIR, REVIEW_CONTACT_SHEET_HTML));
-
-      const sheetPage = await contexts.normal.newPage();
-      try {
-        await sheetPage.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
-        await sheetPage.evaluate(async () => {
-          await Promise.all(
-            Array.from(document.images).map((image) =>
-              image.complete
-                ? Promise.resolve()
-                : new Promise((resolvePromise) => {
-                    image.addEventListener('load', resolvePromise, { once: true });
-                    image.addEventListener('error', resolvePromise, { once: true });
-                  }),
-            ),
-          );
-        });
-        await sheetPage.screenshot({
-          path: join(outputDir, REVIEW_CONTACT_SHEET_PNG),
-          animations: 'disabled',
-          caret: 'hide',
-          fullPage: true,
-        });
-        written.push(join(REVIEW_RENDER_DIR, REVIEW_CONTACT_SHEET_PNG));
-      } finally {
-        await sheetPage.close();
-      }
-    } finally {
-      await contexts.normal.close();
-      await contexts.calm.close();
-    }
-  } finally {
-    await browser.close();
-    await new Promise<void>((resolvePromise) => {
-      server.close(() => resolvePromise());
-    });
-  }
-
-  return written;
-}
-
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const positional = args.filter((arg) => !arg.startsWith('-'));
@@ -911,27 +570,8 @@ async function main(): Promise<void> {
   if (!statSync(root).isDirectory()) {
     throw new Error(`Repository root is not a directory: ${root}`);
   }
-
-  if (args.includes('--painted-review')) {
-    const written = await renderPaintedReviewRenders(root);
-    console.log(`Rendered ${written.length} painted review render(s):`);
-    for (const file of written) {
-      console.log(`  ${file}`);
-    }
-    return;
-  }
-
-  if (args.includes('--review-renders')) {
-    const written = await renderReviewRenders(root);
-    console.log(`Rendered ${written.length} review render(s):`);
-    for (const file of written) {
-      console.log(`  ${file}`);
-    }
-    return;
-  }
-
-  const written = await renderArtPlates(root);
-  console.log(`Rendered ${written.length} art plate preview(s):`);
+  const written = await renderPaintedReviewRenders(root);
+  console.log(`Rendered ${written.length} painted review render(s):`);
   for (const file of written) {
     console.log(`  ${file}`);
   }

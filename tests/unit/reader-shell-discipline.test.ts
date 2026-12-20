@@ -26,21 +26,16 @@ const readerCss: SourceFile = {
   path: 'src/styles/reader.css',
   content: readFileSync(join(projectRoot, 'src/styles/reader.css'), 'utf8'),
 };
-const approvedProductionSources: SourceFile[] = [
-  'src/lib/reader/production-scene.ts',
-  'src/lib/reader/production-hotspot.ts',
-  'src/lib/reader/production-rig.ts',
+const approvedPaintedSources: SourceFile[] = [
   'src/lib/reader/painted-art.ts',
   'src/lib/reader/painted-motion.ts',
-  'src/components/reader/production-stage-motion.ts',
   'src/components/reader/painted-stage-motion.ts',
-  'src/lib/motion/rig.ts',
 ].map((path) => ({
   path,
   content: readFileSync(join(projectRoot, path), 'utf8'),
 }));
 const allSources = [appSource, ...componentSources, readerCss];
-const styledSources = [...allSources, ...approvedProductionSources];
+const styledSources = [...allSources, ...approvedPaintedSources];
 
 function expectNoMatch(source: SourceFile, pattern: RegExp): void {
   const match = source.content.match(pattern);
@@ -86,22 +81,10 @@ describe('reader art and token discipline', () => {
     }
   });
 
-  it('allows only approved production scene modules onto the reader stage path', () => {
-    const productionScene = approvedProductionSources.find((source) =>
-      source.path.endsWith('/production-scene.ts'),
-    );
-    expect(productionScene?.content ?? '').toContain('import type {');
-    expect(productionScene?.content ?? '').toContain("from '../art/index.ts'");
-    expect(productionScene?.content ?? '').not.toMatch(
-      /^import\s+\{[\s\S]*?\}\s+from\s+'\.\.\/art\/index\.ts'/m,
-    );
-    expect(productionScene?.content ?? '').toContain('data-production-scene-template');
-    expect(productionScene?.content ?? '').toContain('data-layer=');
-    expect(productionScene?.content ?? '').toContain('data-parallax=');
-    expect(productionScene?.content ?? '').toContain('data-ambient-drift');
-    expect(productionScene?.content ?? '').toContain('aria-hidden="true"');
-
-    for (const source of approvedProductionSources) {
+  it('allows only approved painted art modules onto the reader stage path', () => {
+    expect(componentSources.length).toBeGreaterThan(0);
+    for (const source of approvedPaintedSources) {
+      expect(source.content.length).toBeGreaterThan(0);
       expectNoMatch(source, /<text[\s>]/i);
       expectNoMatch(source, /<img[\s>]/i);
       expectNoMatch(source, /data:image/i);
@@ -111,77 +94,73 @@ describe('reader art and token discipline', () => {
       expectNoMatch(source, /https?:\/\//);
     }
 
-    for (const source of [...allSources, ...approvedProductionSources]) {
+    for (const source of [...allSources, ...approvedPaintedSources]) {
       expectNoMatch(source, /\bfetch\s*\(|XMLHttpRequest|new\s+Image\s*\(/);
+      expectNoMatch(source, /kit\.json|lib\/art\/kits|docs\/art\/gallery|art-kit\.md/);
+      expectNoMatch(
+        source,
+        /production-scene|ProductionStoryStage|ProductionCoverArt|productionStageMotion|getProductionStageScene|getProductionHotspotAnchor|createProductionRigMotion|motion\/rig/,
+      );
     }
 
     const storyPage = componentSources.find((source) =>
       source.path.endsWith('/StoryPageView.svelte'),
     );
-    expect(storyPage?.content ?? '').toContain('getProductionStageScene');
     expect(storyPage?.content ?? '').toContain('getPaintedArtScene');
+    expect(storyPage?.content ?? '').toContain('getPaintedHotspotAnchor');
     expect(storyPage?.content ?? '').toContain('<PaintedStage');
-    expect(storyPage?.content ?? '').toContain('<ProductionStoryStage');
     expect(storyPage?.content ?? '').toContain('<ReaderStage variant={pageNumber} />');
+    expect(storyPage?.content ?? '').not.toContain('ProductionStoryStage');
+    expect(storyPage?.content ?? '').not.toContain('getProductionStageScene');
+    expect(storyPage?.content ?? '').not.toContain('productionRig');
 
-    // Every production view resolves its inline scene and keeps the placeholder
-    // component only as the safe fallback for stories without a recipe.
-    for (const source of approvedProductionSources) {
-      expectNoMatch(source, /^import\s*\{[^}]*\}\s+from\s+'[^']*lib\/art/m);
-      expectNoMatch(source, /kit\.json|lib\/art\/kits|docs\/art\/gallery/);
-    }
     const library = componentSources.find((source) => source.path.endsWith('/LibraryView.svelte'));
-    expect(library?.content ?? '').toContain('getProductionStageScene');
     expect(library?.content ?? '').toContain('getPaintedArtSceneForPage');
     expect(library?.content ?? '').toContain('<PaintedStage');
-    expect(library?.content ?? '').toContain('<ProductionStoryStage');
     expect(library?.content ?? '').toContain('<LibraryNook />');
     expect(library?.content ?? '').toContain('<BookCoverArt />');
 
     const cover = componentSources.find((source) => source.path.endsWith('/CoverView.svelte'));
-    expect(cover?.content ?? '').toContain('getProductionStageScene');
     expect(cover?.content ?? '').toContain('getPaintedArtSceneForPage');
     expect(cover?.content ?? '').toContain('<PaintedStage');
-    expect(cover?.content ?? '').toContain('<ProductionStoryStage');
     expect(cover?.content ?? '').toContain('<ReaderStage variant="cover" />');
 
     const end = componentSources.find((source) => source.path.endsWith('/EndView.svelte'));
-    expect(end?.content ?? '').toContain('getProductionStageScene');
     expect(end?.content ?? '').toContain('getPaintedArtSceneForPage');
     expect(end?.content ?? '').toContain('<PaintedStage');
-    expect(end?.content ?? '').toContain('<ProductionStoryStage');
     expect(end?.content ?? '').toContain('<ReaderStage variant="end" />');
 
     for (const name of ['LibraryView.svelte', 'CoverView.svelte', 'EndView.svelte']) {
       const view = componentSources.find((source) => source.path.endsWith(`/${name}`));
-      expect(view?.content ?? '').toContain('use:productionStageMotion');
-      expect(view?.content ?? '').toContain("from './production-stage-motion.ts'");
+      expect(view?.content ?? '').not.toContain('productionStageMotion');
+      expect(view?.content ?? '').not.toContain('production-stage-motion');
     }
   });
 
-  it('keeps kit SVGs, kit.json and the gallery out of dist and precache with the shell glob unchanged', () => {
+  it('keeps legacy inline scenes, kit SVGs and gallery references out of index.html and precache', () => {
     const viteConfig = readFileSync(join(projectRoot, 'vite.config.ts'), 'utf8');
-    expect(viteConfig).toContain("globPatterns: ['**/*.{js,css,html,woff2,txt}']");
+    expect(viteConfig).toContain("globPatterns: ['**/*.{js,css,html,woff2,txt}', 'art/**/*.webp']");
     expect(viteConfig).not.toContain('kit.json');
     expect(viteConfig).not.toContain('lib/art/kits');
 
     const indexHtml = readFileSync(join(projectRoot, 'index.html'), 'utf8');
-    const templateCount = indexHtml.match(/data-production-scene-template/g)?.length ?? 0;
-    const metaCount = indexHtml.match(/data-production-scene-meta/g)?.length ?? 0;
-    expect(templateCount).toBe(11);
-    expect(metaCount).toBe(11);
+    expect(indexHtml.match(/data-production-scene-template/g)).toBeNull();
+    expect(indexHtml.match(/data-production-scene-meta/g)).toBeNull();
+    expect(indexHtml).not.toContain('production-scene');
+    expect(indexHtml).not.toContain('<template');
     expect(indexHtml).not.toContain('kit.json');
     expect(indexHtml).not.toContain('/src/lib/art/kits/');
     expect(indexHtml).not.toContain('docs/art/gallery');
+    expect(indexHtml).toContain('/src/main.ts');
 
-    for (const source of [...componentSources, appSource, ...approvedProductionSources]) {
+    for (const source of [...componentSources, appSource, ...approvedPaintedSources]) {
       expectNoMatch(source, /kit\.json|docs\/art\/gallery|lib\/art\/kits/);
       expectNoMatch(source, /\bfetch\s*\(\s*['"`][^'"`]*\.svg/i);
     }
   });
 
-  it('keeps decorative SVG free of text, rasters and production art-kit imports', () => {
-    expect(readerComponents.length).toBeGreaterThanOrEqual(7);
+  it('keeps decorative SVG free of text, rasters and legacy art-kit imports', () => {
+    expect(readerComponents.length).toBeGreaterThanOrEqual(6);
     for (const source of [...componentSources, appSource]) {
       expectNoMatch(source, /<text[\s>]/i);
       if (!source.path.endsWith('/PaintedStage.svelte')) {
@@ -381,7 +360,7 @@ describe('reader parallax layers, calm toggle and motion token discipline', () =
   });
 
   it('keeps motion timing, easing and implementation token-driven with narrow Motion imports', () => {
-    const motionUiSources = [...allSources, ...approvedProductionSources, runtimeSource];
+    const motionUiSources = [...allSources, ...approvedPaintedSources, runtimeSource];
     for (const source of motionUiSources) {
       expectNoMatch(source, /cubic-bezier\(/);
       expectNoMatch(source, /(?<![\w-])\d+(?:\.\d+)?(?:ms|s)\b/);
@@ -389,7 +368,7 @@ describe('reader parallax layers, calm toggle and motion token discipline', () =
     expect(runtimeSource.content).toContain("from 'motion/mini'");
     expect(runtimeSource.content).not.toMatch(/from 'motion'/);
     expect(runtimeSource.content).toContain("from '../../lib/motion/index.ts'");
-    const paintedMotionSource = approvedProductionSources.find((source) =>
+    const paintedMotionSource = approvedPaintedSources.find((source) =>
       source.path.endsWith('/painted-motion.ts'),
     );
     expect(paintedMotionSource?.content ?? '').toContain("from 'motion/mini'");

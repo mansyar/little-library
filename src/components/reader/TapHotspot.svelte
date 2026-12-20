@@ -128,7 +128,7 @@
     HotspotControllerSnapshot,
     HotspotModel,
     HotspotMotionAdapter,
-    ProductionHotspotAnchor,
+    PaintedHotspotAnchor,
   } from '../../lib/reader/index.ts';
   import { createCueAudioEngine, createHotspotController } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -139,7 +139,7 @@
     readonly calm?: boolean;
     readonly soundEnabled?: boolean;
     readonly motionAdapter?: HotspotMotionAdapter | null;
-    readonly productionAnchor?: ProductionHotspotAnchor | null;
+    readonly productionAnchor?: PaintedHotspotAnchor | null;
     readonly getSharedAudioContext?: (() => CueAudioContextLike | null) | null;
     readonly onAnnounce?: (caption: string) => void;
   }

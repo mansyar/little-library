@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedBy": "pnpm build && node tools/assets/render-art-plates.ts --painted-review",
+  "generatedBy": "pnpm build && pnpm review:art",
   "ordering": [
     "painted manifest scene order (library, cover, page-1..page-8, end)",
     "viewport 1280x800 then 1024x768",

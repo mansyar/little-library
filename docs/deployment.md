@@ -67,11 +67,11 @@ Branch flow: work happens on feature/track branches, opens a pull request agains
 
 All three jobs run in parallel on `ubuntu-latest` with a 15-minute timeout.
 
-| Job      | What it runs                                                                                                                                                    | Failure artifacts                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `verify` | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, content validation, docs check, production build | None                                                                                                                           |
-| `e2e`    | `pnpm exec playwright install --with-deps chromium webkit`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium and WebKit)                                  | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention    |
-| `visual` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                                                         | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
+| Job      | What it runs                                                                                                                                                                         | Failure artifacts                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `verify` | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, painted WebP parity, content validation, docs check, production build | None                                                                                                                           |
+| `e2e`    | `pnpm exec playwright install --with-deps chromium webkit`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium and WebKit)                                                       | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention    |
+| `visual` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                                                                              | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
 
 Failure artifacts contain Playwright traces, screenshots and visual diff images. They live only in GitHub Actions artifacts for 7 days and are never committed.
 
@@ -117,7 +117,7 @@ Notes:
 
 ## Visual baseline regeneration and tolerance policy
 
-The committed visual baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/` (`library.png`, `cover.png`, `story-page.png`, `story-page-highlighted.png`, `story-page-sound-off.png`, `end-page.png`, `library-calm.png`, `cover-calm.png`, `story-page-calm.png`, `end-page-calm.png`) are **Linux-canonical** (generated in the pinned Playwright Linux image). Do not update them from Windows.
+The committed visual baselines under `tests/visual/__screenshots__/reader-shell.spec.ts/` (`library.png`, `cover.png`, `story-page.png`, `story-page-highlighted.png`, `story-page-sound-off.png`, `end-page.png`, `library-calm.png`, `cover-calm.png`, `story-page-calm.png`, `end-page-calm.png`, the per-story-page and hotspot response baselines, and the static `grown-ups.png`/`grown-ups-calm.png`) are **Linux-canonical** (generated in the pinned Playwright Linux image). All reader baselines capture the painted stages; regenerate only after reviewing an intentional visual change. Do not update them from Windows without the documented tolerance policy.
 
 ### Regeneration command
 

@@ -614,7 +614,7 @@ describe('painted stage component and CSS contracts', () => {
     expect(page3Body).toContain('data-painted-stage="tortoise-and-hare-page-3"');
     expect(page3Body).toContain('data-painted-calm="true"');
     expect(page3Body).toContain('data-painted-stage="true"');
-    expect(page3Body).toContain('data-production-stage="false"');
+    expect(page3Body).not.toContain('data-production-stage');
     expect(page3Body).not.toContain('class="production-scene"');
     expect(page3Body).not.toContain('class="production-scene-art"');
     expect(page3Body).not.toContain('class="reader-stage-art"');
@@ -636,7 +636,7 @@ describe('painted stage component and CSS contracts', () => {
     expect(page4Body).toContain('data-painted-stage="tortoise-and-hare-page-4"');
     expect(page4Body).toContain('src="/art/tortoise-and-hare/page-4.webp"');
     expect(page4Body).toContain('data-painted-overlay="sunbeams"');
-    expect(page4Body).toContain('data-production-stage="false"');
+    expect(page4Body).not.toContain('data-production-stage');
     expect(page4Body).not.toContain('class="production-scene-art"');
     expect(page4Body).not.toContain('reader-stage-art');
     expect(page4Body).toContain('data-hotspot-anchor="oak-leaves-above-hare"');
@@ -645,7 +645,7 @@ describe('painted stage component and CSS contracts', () => {
       props: { page: page4, pageNumber: 4, story: { ...story, id: 'unknown-story' } },
     }).body;
     expect(fallbackBody).toContain('data-painted-stage="false"');
-    expect(fallbackBody).toContain('data-production-stage="false"');
+    expect(fallbackBody).not.toContain('data-production-stage');
     expect(fallbackBody).toContain('reader-stage-art');
     expect(fallbackBody).not.toContain('class="painted-stage"');
     expect(fallbackBody).not.toContain('data-painted-overlay');

@@ -65,27 +65,6 @@
   width: 100%;
 }
 
-/* Produced Story Page 3 stage art and production-overlay scrims. */
-.production-scene {
-  display: block;
-  height: 100%;
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  width: 100%;
-}
-
-.production-scene > svg {
-  display: block;
-  height: 100%;
-  pointer-events: none;
-  width: 100%;
-}
-
-.production-scene [data-rig-group][data-rig-active='true'] {
-  will-change: transform;
-}
-
 /* Painted stage art: full-bleed slice-equivalent cover image, calm token/paper
    fallback, overscan drift target, parallax wrapper and decorative overlays. */
 .painted-stage {
@@ -266,7 +245,7 @@
   }
 }
 
-.story-view--production .reader-overlay--story {
+.story-view--painted .reader-overlay--story {
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--art-ui-surface) 46%, transparent) 0%,
@@ -275,7 +254,7 @@
   );
 }
 
-.story-view--production .reader-topbar__cluster {
+.story-view--painted .reader-topbar__cluster {
   background-color: color-mix(in srgb, var(--art-ui-surface) 92%, transparent);
   border: 0.125rem solid var(--art-meadow-paper-deep);
   border-radius: var(--radius-sm);
@@ -1644,11 +1623,11 @@
     padding: var(--space-reader-md) var(--space-reader-sm);
   }
 
-  .story-view--production .reader-topbar__cluster {
+  .story-view--painted .reader-topbar__cluster {
     max-width: 100%;
   }
 
-  .story-view--production .reader-overlay--story {
+  .story-view--painted .reader-overlay--story {
     background: linear-gradient(
       to bottom,
       color-mix(in srgb, var(--art-ui-surface) 58%, transparent) 0%,

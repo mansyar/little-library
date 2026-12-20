@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   PAINTED_CONTACT_SHEET_HTML,
   PAINTED_CONTACT_SHEET_PNG,
+  PAINTED_REVIEW_COMMAND,
   PAINTED_REVIEW_DIR,
   PAINTED_REVIEW_MANIFEST,
   PAINTED_REVIEW_VIEWPORTS,
   buildPaintedReviewPlan,
-} from '../../tools/assets/render-art-plates.ts';
+} from '../../tools/assets/render-painted-review.ts';
 
 describe('painted review render plan', () => {
   it('covers all 11 painted views at both tablet sizes in normal, calm and hotspot states', () => {
@@ -17,6 +18,7 @@ describe('painted review render plan', () => {
     expect(PAINTED_CONTACT_SHEET_HTML).toBe('contact-sheet.html');
     expect(PAINTED_CONTACT_SHEET_PNG).toBe('contact-sheet.png');
     expect(PAINTED_REVIEW_MANIFEST).toBe('manifest.json');
+    expect(PAINTED_REVIEW_COMMAND).toBe('pnpm build && pnpm review:art');
     expect(PAINTED_REVIEW_VIEWPORTS.map((viewport) => viewport.id)).toEqual([
       '1280x800',
       '1024x768',

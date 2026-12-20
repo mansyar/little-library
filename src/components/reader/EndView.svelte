@@ -7,7 +7,6 @@
     createCoverRoute,
     deriveEndPageCopy,
     getPaintedArtSceneForPage,
-    getProductionStageScene,
     hrefForGrownUps,
     hrefForRoute,
   } from '../../lib/reader/index.ts';
@@ -15,8 +14,6 @@
   import { DEFAULT_CALM_STATE } from './motion-runtime.ts';
   import NarrationControls from './NarrationControls.svelte';
   import PaintedStage from './PaintedStage.svelte';
-  import ProductionStoryStage from './ProductionStoryStage.svelte';
-  import { productionStageMotion } from './production-stage-motion.ts';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import { stageParallax } from './stage-parallax.ts';
@@ -40,24 +37,14 @@
   }: EndViewProps = $props();
 
   const paintedScene = $derived(getPaintedArtSceneForPage(story.id, endPage.id));
-  const productionScene = $derived(
-    paintedScene === null ? getProductionStageScene(story.id, endPage.id) : null,
-  );
   const copy = $derived(deriveEndPageCopy(endPage));
   const readAgainHref = $derived(hrefForRoute(createCoverRoute(story.id)));
 </script>
 
 <section class="reader-view end-view" aria-label={UI_STRINGS.endPage.regionLabel(story.title)}>
-  <div
-    class="reader-stage"
-    data-reader-stage
-    use:stageParallax={{ calm }}
-    use:productionStageMotion={{ scene: productionScene, calm }}
-  >
+  <div class="reader-stage" data-reader-stage use:stageParallax={{ calm }}>
     {#if paintedScene !== null}
       <PaintedStage scene={paintedScene} {calm} />
-    {:else if productionScene !== null}
-      <ProductionStoryStage storyId={story.id} pageId={endPage.id} />
     {:else}
       <ReaderStage variant="end" />
     {/if}

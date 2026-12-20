@@ -72,11 +72,22 @@ test.describe('production PWA artifacts', () => {
     const sw = readFileSync(swPath, 'utf8');
     expect(sw.length).toBeGreaterThan(100);
     const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1]);
-    expect(precacheUrls.length).toBeGreaterThan(0);
+    expect(precacheUrls.length).toBe(25);
     expect(new Set(precacheUrls).size).toBe(precacheUrls.length);
+    const expectedPainted = [
+      'library',
+      'cover',
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => `page-${pageNumber}`),
+      'end',
+    ].map((suffix) => `art/tortoise-and-hare/${suffix}.webp`);
+    for (const paintedUrl of expectedPainted) {
+      expect(precacheUrls).toContain(paintedUrl);
+    }
+    expect(precacheUrls.filter((url) => /\.(?:svg|mp3|wav|ogg)$|\/audio\//i.test(url))).toEqual([]);
     const html = readFileSync(join(process.cwd(), 'dist', 'index.html'), 'utf8');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('registerSW.js');
+    expect(html).not.toContain('data-production-scene-template');
   });
 });
 
@@ -120,12 +131,12 @@ test.describe('preview service worker registration', () => {
     });
   });
 
-  test('serves the library, deep links and page navigation offline from precache', async ({
+  test('serves the library, all 11 painted deep links and page navigation offline from precache', async ({
     page,
     context,
     browserName,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     test.skip(browserName !== 'chromium', 'offline service-worker check is Chromium-only');
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -143,30 +154,50 @@ test.describe('preview service worker registration', () => {
     });
 
     await context.setOffline(true);
-    const libraryResponse = await page.goto('/');
-    expect(libraryResponse?.status()).toBe(200);
-    expect(libraryResponse?.fromServiceWorker()).toBe(true);
-    await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
+    const paintedViews = [
+      {
+        label: 'library',
+        path: '/',
+        sceneKeys: ['tortoise-and-hare-library', 'tortoise-and-hare-cover'],
+      },
+      { label: 'cover', path: storyPath, sceneKeys: ['tortoise-and-hare-cover'] },
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((pageNumber) => ({
+        label: `page ${pageNumber}`,
+        path: `${storyPath}/page-${pageNumber}`,
+        sceneKeys: [`tortoise-and-hare-page-${pageNumber}`],
+      })),
+      { label: 'end', path: `${storyPath}/end`, sceneKeys: ['tortoise-and-hare-end'] },
+    ];
 
-    const storyResponse = await page.goto(`${storyPath}/page-3`);
-    expect(storyResponse?.status()).toBe(200);
-    expect(storyResponse?.fromServiceWorker()).toBe(true);
-    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
-    await expect(page).toHaveTitle(`${storyBook.title} · Page 3 of 8 · Little Library`);
-    await expect(page.locator('[data-painted-stage="true"]')).toHaveCount(1);
-    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveCount(1);
-    await expect(page.locator('.painted-stage')).toBeVisible();
-    await expect(page.locator('[data-production-stage="true"]')).toHaveCount(0);
-    await expect(page.locator('.production-scene-art')).toHaveCount(0);
+    for (const view of paintedViews) {
+      const response = await page.goto(view.path);
+      expect(response?.status(), view.label).toBe(200);
+      expect(response?.fromServiceWorker(), view.label).toBe(true);
+      await expect(page).toHaveURL((url) => url.pathname === view.path);
+      await expect(page.getByRole('heading', { level: 1 }), view.label).toBeVisible();
+      for (const sceneKey of view.sceneKeys) {
+        const stage = page.locator(`[data-painted-stage="${sceneKey}"]`);
+        await expect(stage, `${view.label} ${sceneKey}`).toBeVisible();
+        const image = stage.locator('.painted-stage__image');
+        await expect(image, `${view.label} ${sceneKey}`).toHaveCount(1);
+        await expect
+          .poll(
+            () =>
+              image.evaluate((node) =>
+                node instanceof HTMLImageElement && node.complete ? node.naturalWidth : 0,
+              ),
+            { timeout: 10_000 },
+          )
+          .toBe(1600);
+        await expect(stage.locator('[data-painted-fallback]'), view.label).toHaveCount(0);
+      }
+      await expect(page.locator('.production-scene-art')).toHaveCount(0);
+      await expect(page.locator('[data-production-scene]')).toHaveCount(0);
+      await expect(page.locator('.reader-stage-art')).toHaveCount(0);
+    }
 
-    const deepLinkResponse = await page.goto(`${storyPath}/page-4`);
-    expect(deepLinkResponse?.status()).toBe(200);
-    expect(deepLinkResponse?.fromServiceWorker()).toBe(true);
-    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await page.goto(`${storyPath}/page-4`);
     await expect(page).toHaveTitle(`${storyBook.title} · Page 4 of 8 · Little Library`);
-    await expect(page.getByRole('heading', { level: 1, name: storyBook.title })).toBeVisible();
-    await expect(page.getByText('Page 4 of 8', { exact: true })).toBeVisible();
-
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-5`);
     await expect(page.getByText('Page 5 of 8', { exact: true })).toBeVisible();

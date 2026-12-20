@@ -1,6 +1,6 @@
 # Project Workflow
 
-Little Library is a static, tablet-landscape-first SVG storybook PWA. This workflow keeps the inner loop fast while protecting the craft bar: every phase passes a quick deterministic gate, and every UI, scene, audio or asset phase also passes the full browser, accessibility and visual-frame gate before its PR opens.
+Little Library is a static, tablet-landscape-first painted/hybrid storybook PWA. This workflow keeps the inner loop fast while protecting the craft bar: every phase passes a quick deterministic gate, and every UI, scene, audio or asset phase also passes the full browser, accessibility and visual-frame gate before its PR opens.
 
 ## Guiding Principles
 
@@ -102,15 +102,15 @@ pnpm format:check
 pnpm format
 pnpm check
 
-# Validate tokens, art tokens, contrast pairs, reference plates, art kit (catalog/SVGs/rigs/layers/optimizer/gallery freshness), manifest, icons, fonts and licenses
+# Validate app/art tokens, contrast pairs, static reference plates, painted manifest/masters/WebPs/provenance/budgets, manifest, icons, fonts and licenses
 pnpm validate:assets
 
-# Canonicalize all production kit SVGs in place / check canonical form without writing
-pnpm optimize:assets
-pnpm optimize:assets:check
+# Deterministically encode painted runtime WebPs from docs/art/masters/** / check parity without writing
+pnpm optimize:art
+pnpm optimize:art:check
 
-# Deterministically regenerate the docs-only art kit gallery from kit.json + kit SVGs
-pnpm gallery:assets
+# Regenerate the deterministic painted review pack (after pnpm build)
+pnpm review:art
 
 # Validate story book manifests, manuscript cross-checks and optional narration manifests
 pnpm validate:content
@@ -144,7 +144,7 @@ pnpm verify
 | Tier | Command | Contains | When |
 | --- | --- | --- | --- |
 | Inner loop | targeted scripts (`pnpm test:watch`, filtered unit/E2E/visual runs) | only what is being edited | continuously while working |
-| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm validate:content` → `pnpm check:docs` → `pnpm build` | every phase, no exceptions |
+| Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm optimize:art:check` → `pnpm validate:content` → `pnpm check:docs` → `pnpm build` | every phase, no exceptions |
 | Track / PR gate | `pnpm verify:full` | `pnpm verify` + `pnpm test:e2e` + `pnpm test:visual` | UI, scene, audio or asset phases; primary runs it before opening the PR; reviewer relies on its results |
 
 - The fast phase gate is designed to finish in seconds on a small storybook. The heavier browser and visual layers are reserved for the phases that can break them and for the full track gate, so logic, tooling and documentation phases stay quick.
@@ -190,12 +190,12 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 
 - **Static:** `pnpm format:check`, `pnpm lint` (oxlint), `pnpm check` (svelte-check), `pnpm build`. Because oxlint does not lint Svelte templates, template correctness leans on svelte-check, axe and Playwright.
 - **Unit (Vitest):** manifest and Zod schema validation, cue/timing helpers, `AudioController` state logic, path/motion utilities, asset validators.
-- **Asset:** `pnpm validate:assets` checks design tokens, `--art-*` token groups and WCAG contrast pairs, reference plates/previews and token fallbacks, the production art kit (`art-kit` check: strict catalog, exact 32-part inventory, naming/layer/file consistency, no missing/extra/orphan SVGs, SVG safety/tokens/budgets, pivot/ground/expression cross-checks, layer bleed viewBox/`data-layer`/`data-parallax`/`data-lighting`, canonical optimizer form and generated gallery freshness), the manifest, icons, fonts and license files. It is pure Node and needs no Python environment. `pnpm optimize:assets` canonicalizes kit SVGs in place (all-or-nothing, idempotent, LF; `pnpm optimize:assets:check` is non-write), and `pnpm gallery:assets` regenerates the docs-only `docs/art/gallery/**` from `kit.json` + kit SVGs.
+- **Asset:** `pnpm validate:assets` runs 8 checks: design tokens, `--art-*` token groups and WCAG contrast pairs, static docs-only reference plates/previews and token fallbacks (`art-plates`), the painted art pipeline (`painted-art`: complete 11-scene manifest, Story Page 1–8 anchors, masters, runtime WebPs/dimensions, provenance external-link rejection, ≤450 KB per scene / ≤4.5 MB total budgets), the manifest, icons, fonts and license files. It is pure Node and needs no Python environment. `pnpm optimize:art` deterministically encodes painted runtime WebPs from `docs/art/masters/**` with dev-only `sharp` (all-or-nothing, idempotent); `pnpm optimize:art:check` is non-writing and wired into `pnpm verify`. The legacy SVG kit/scene/gallery validator checks were retired in Phase 3.
 - **Content:** `pnpm validate:content` checks `stories/*/book.json` against strict Zod book schemas, semantic rules and its sibling `manuscript.md`, and validates optional/explicit `narration.json` cross-checks including clip files under `public/audio/<story-id>/`. It is deterministic, offline, pure Node/TypeScript, and the contract is documented in [docs/content-schema.md](../docs/content-schema.md).
 - **Docs:** `pnpm check:docs` is a deterministic, offline Node/TypeScript checker under `tools/docs/` that scans in-scope repository Markdown (excluding `node_modules/`, `coverage/`, `dist/`, `.conductor/`, `conductor/archive/` and `conductor/tracks/`) for broken internal file links and `#fragment` heading anchors. It ignores external URLs and code blocks/spans; spelling and external-link checking are out of scope. Tool details are in [tools/docs/README.md](../tools/docs/README.md).
-- **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load. Asset specs also render the five docs-only reference plates and every art-kit SVG plus the offline `file://` docs gallery in both engines, checking clean consoles, no external requests or failed local loads, visible non-zero bounds, gallery coverage/metadata/expression controls/keyboard search-filters and non-shipping of kit/gallery assets from `dist/` and `sw.js`.
-- **Accessibility (axe-core inside Playwright):** cover, representative story pages and the end page; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior. Zero critical or serious violations.
-- **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every page and key interaction state.
+- **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load, painted views/hotspot/calm/fallback journeys for all 11 painted views, painted motion/calm/lifecycle journeys, and static docs-only reference-plate rendering in both engines (clean consoles, no external requests/failed loads, visible non-zero bounds, and non-shipping from `dist/`/`sw.js`). Deploy checks verify the 25-entry precache (shell + 11 painted WebPs), WebP budgets, absence of inline legacy production scenes and shell JS/CSS gzip caps.
+- **Accessibility (axe-core inside Playwright):** library, cover, all eight story pages, end, grown-ups and not-found views; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior; narration/hotspot states. Zero critical or serious violations.
+- **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every reader view and key interaction state (forty reader baselines capturing painted stages plus two static grown-ups baselines).
 
 Integration, contract and smoke are not separate layers: the app has no backend, and the E2E walkthrough plus unit tests cover module boundaries and startup. Real iPad Safari QA is a human-only exception.
 
@@ -203,9 +203,9 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 
 | Layer | Command | Required |
 | --- | --- | --- |
-| static | `pnpm verify` (runs format check, lint, typecheck, build) | yes — every phase |
+| static | `pnpm verify` (runs format check, lint, typecheck, validate:assets, optimize:art:check, validate:content, check:docs, build) | yes — every phase |
 | unit | `pnpm test:coverage` (inside `pnpm verify`) | yes — every phase |
-| asset | `pnpm validate:assets` (inside `pnpm verify`) | yes — every phase |
+| asset | `pnpm validate:assets` and `pnpm optimize:art:check` (inside `pnpm verify`) | yes — every phase |
 | content | `pnpm validate:content` (inside `pnpm verify`) | yes — every phase |
 | docs | `pnpm check:docs` (inside `pnpm verify`) | yes — every phase |
 | e2e | `pnpm test:e2e` | yes — UI/scene/audio/asset phases and `pnpm verify:full` before PR |

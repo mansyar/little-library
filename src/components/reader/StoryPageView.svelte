@@ -54,14 +54,9 @@
   import {
     UNAVAILABLE_NARRATION_CONTROLS,
     buildReadAlongTokens,
-    createProductionRigMotion,
-    deriveProductionRigPlacements,
-    deriveProductionRigResponse,
     formatPageIndicator,
     getPaintedArtScene,
     getPaintedHotspotAnchor,
-    getProductionHotspotAnchor,
-    getProductionStageScene,
     getStoryPageNavigation,
     resolveHotspot,
   } from '../../lib/reader/index.ts';
@@ -70,7 +65,6 @@
   import NarrationControls from './NarrationControls.svelte';
   import NarrationStatus from './NarrationStatus.svelte';
   import PaintedStage from './PaintedStage.svelte';
-  import ProductionStoryStage from './ProductionStoryStage.svelte';
   import ReaderCalmToggle from './ReaderCalmToggle.svelte';
   import ReaderStage from './ReaderStage.svelte';
   import TapHotspot from './TapHotspot.svelte';
@@ -107,7 +101,6 @@
   }: StoryPageViewProps = $props();
 
   let liveMessage = $state('');
-  let viewEl: HTMLElement | null = $state(null);
   const liveStatus = createStoryLiveStatus({
     setMessage: (message) => {
       liveMessage = message;
@@ -122,25 +115,7 @@
   const hotspot = $derived(resolveHotspot(page));
   const captionId = $derived(hotspot === null ? null : `story-tap-caption-${hotspot.pageId}`);
   const paintedScene = $derived(getPaintedArtScene(story.id, page.sceneKey));
-  const productionScene = $derived(
-    paintedScene === null ? getProductionStageScene(story.id, page.id) : null,
-  );
   const paintedHotspotAnchor = $derived(getPaintedHotspotAnchor(story.id, page.id));
-  const productionHotspotAnchor = $derived(
-    paintedScene === null ? getProductionHotspotAnchor(story.id, page.id) : null,
-  );
-  const activeHotspotAnchor = $derived(paintedHotspotAnchor ?? productionHotspotAnchor);
-  const productionRig = $derived.by(() => {
-    if (productionScene === null) {
-      return null;
-    }
-    const response = deriveProductionRigResponse(productionScene);
-    return createProductionRigMotion({
-      placements: deriveProductionRigPlacements(productionScene),
-      responses: response === null ? undefined : { [page.id]: response },
-      root: () => viewEl,
-    });
-  });
 
   $effect(() => {
     // Invalidate pending microtask announcements when the page changes.
@@ -149,29 +124,8 @@
   });
 
   $effect(() => {
-    const rig = productionRig;
-    if (rig === null) {
-      return;
-    }
-    rig.start();
-    return () => {
-      rig.dispose();
-    };
-  });
-
-  $effect(() => {
-    productionRig?.setCalm(calm);
-  });
-
-  $effect(() => {
-    const rig = productionRig;
     return subscribeDocumentVisibility((hidden) => {
       liveStatus.onVisibilityChange(hidden);
-      if (hidden) {
-        rig?.suspend();
-      } else {
-        rig?.resume();
-      }
     });
   });
 
@@ -182,22 +136,18 @@
 
 <section
   class="reader-view story-view"
-  class:story-view--production={paintedScene !== null || productionScene !== null}
+  class:story-view--painted={paintedScene !== null}
   aria-label={UI_STRINGS.storyPage.regionLabel(story.title, indicator)}
-  bind:this={viewEl}
 >
-  {#key paintedScene?.sceneKey ?? productionScene?.sceneKey ?? page.id}
+  {#key paintedScene?.sceneKey ?? page.id}
     <div
       class="reader-stage"
       data-reader-stage
-      data-production-stage={productionScene !== null ? 'true' : 'false'}
       data-painted-stage={paintedScene !== null ? 'true' : 'false'}
       use:stageParallax={{ calm }}
     >
       {#if paintedScene !== null}
         <PaintedStage scene={paintedScene} {calm} />
-      {:else if productionScene !== null}
-        <ProductionStoryStage storyId={story.id} pageId={page.id} />
       {:else}
         <ReaderStage variant={pageNumber} />
       {/if}
@@ -257,8 +207,7 @@
         {captionId}
         {calm}
         {soundEnabled}
-        motionAdapter={productionRig?.motion ?? null}
-        productionAnchor={activeHotspotAnchor}
+        productionAnchor={paintedHotspotAnchor}
         {getSharedAudioContext}
         onAnnounce={announceCaption}
       />

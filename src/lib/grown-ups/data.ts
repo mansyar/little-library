@@ -153,12 +153,23 @@ export const LICENCE_LEDGER: readonly LicenceLedgerCategory[] = [
     entries: [
       {
         id: 'story-art',
-        name: 'Story text and artwork',
-        scope: 'Bundled story assets',
-        licence: 'Original Little Library content based on a public-domain fable',
+        name: 'Story text',
+        scope: 'Bundled story text',
+        licence: 'Original Little Library adaptation based on a public-domain fable',
         provenance:
-          'Each story credit above names its source. The artwork is original material made for Little Library.',
+          'Each story credit above names its source. The story text is original material made for Little Library.',
         distributionStatus: 'Shipped as a story asset',
+      },
+      {
+        id: 'story-art-illustrations',
+        name: 'Story illustrations',
+        scope: 'Bundled painted illustration assets',
+        licence: 'Original Little Library content generated with AI at build time',
+        provenance:
+          'AI-generated at build time: Antigravity image-generator (Nano Banana Gemini image model) for the approved Story Page 3 and Story Page 7 anchors; local Qwen-Image 2.1 GGUF via ComfyUI for the recomposed Cover and remaining views. No runtime AI calls.',
+        distributionStatus: 'Shipped as a story asset',
+        notes:
+          'The app only loads optimised WebP derivatives; model weights stayed on the local build machine and are not bundled. Human final-art approval is pending at the merge gate.',
       },
     ],
   },

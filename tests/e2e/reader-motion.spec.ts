@@ -45,21 +45,6 @@ interface RouteSnapshot {
   readonly transform: string;
 }
 
-interface LayerMetric {
-  readonly running: number;
-  readonly transform: string;
-  readonly x: number;
-  readonly y: number;
-}
-
-interface AmbientSnapshot {
-  readonly nodeCount: number;
-  readonly properties: string[];
-  readonly runningCount: number;
-  readonly totalAnimations: number;
-  readonly transform: string;
-}
-
 async function installMotionProbe(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const listenerCounts: ListenerCounts = {};
@@ -348,80 +333,78 @@ async function waitForRouteSettled(page: Page): Promise<void> {
   );
 }
 
-async function readLayers(page: Page): Promise<Record<string, LayerMetric>> {
-  return page.evaluate(() => {
-    const result: Record<string, LayerMetric> = {};
-    for (const element of document.querySelectorAll<Element>('.reader-stage [data-parallax]')) {
-      const layer = element.getAttribute('data-parallax');
-      if (layer === null) {
-        continue;
-      }
-      const transform = getComputedStyle(element).transform;
-      let x = 0;
-      let y = 0;
-      const matrixMatch = /^matrix\((.+)\)$/.exec(transform);
-      if (matrixMatch?.[1] !== undefined) {
-        const parts = matrixMatch[1].split(',').map(Number);
-        x = parts[4] ?? 0;
-        y = parts[5] ?? 0;
-      } else {
-        const matrix3dMatch = /^matrix3d\((.+)\)$/.exec(transform);
-        if (matrix3dMatch?.[1] !== undefined) {
-          const parts = matrix3dMatch[1].split(',').map(Number);
-          x = parts[12] ?? 0;
-          y = parts[13] ?? 0;
-        }
-      }
-      result[layer] = {
-        running: element.getAnimations().filter((animation) => animation.playState === 'running')
-          .length,
-        transform,
-        x,
-        y,
-      };
-    }
-    return result;
-  });
+interface PaintedMotionSnapshot {
+  readonly allStages: number;
+  readonly activeStages: number;
+  readonly driftNodes: number;
+  readonly runningCount: number;
+  readonly totalAnimations: number;
+  readonly properties: string[];
+  readonly transform: string;
+  readonly driftInlineTransform: string;
+  readonly parallaxTransform: string;
+  readonly parallaxX: number;
+  readonly parallaxY: number;
 }
 
-async function readAmbient(page: Page): Promise<AmbientSnapshot> {
-  return page.evaluate(async () => {
-    const sample = () => {
-      const ignoredKeys = new Set(['offset', 'computedOffset', 'easing', 'composite']);
-      const nodes = [...document.querySelectorAll<Element>('.reader-stage [data-ambient-drift]')];
-      const allAnimations = nodes.flatMap((node) => Array.from(node.getAnimations()));
-      const running = allAnimations.filter((animation) => animation.playState === 'running');
-      const properties = new Set<string>();
-      for (const animation of running) {
-        const effect = animation.effect instanceof KeyframeEffect ? animation.effect : null;
-        for (const frame of effect?.getKeyframes() ?? []) {
-          for (const key of Object.keys(frame)) {
-            if (!ignoredKeys.has(key)) {
-              properties.add(key);
-            }
+async function readPaintedMotion(page: Page): Promise<PaintedMotionSnapshot> {
+  return page.evaluate(() => {
+    const allStages = [...document.querySelectorAll<HTMLElement>('.painted-stage')];
+    const activeStages = allStages.filter((stage) => stage.dataset.paintedCalm === 'false');
+    const driftNodes = allStages
+      .map((stage) => stage.querySelector<HTMLElement>('[data-painted-drift]'))
+      .filter((node): node is HTMLElement => node !== null);
+    const animations = driftNodes.flatMap((node) => Array.from(node.getAnimations()));
+    const running = animations.filter((animation) => animation.playState === 'running');
+    const ignoredKeys = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+    const properties = new Set<string>();
+    for (const animation of running) {
+      const effect = animation.effect instanceof KeyframeEffect ? animation.effect : null;
+      for (const frame of effect?.getKeyframes() ?? []) {
+        for (const key of Object.keys(frame)) {
+          if (!ignoredKeys.has(key)) {
+            properties.add(key);
           }
         }
       }
-      const first = nodes[0];
-      return {
-        nodeCount: nodes.length,
-        properties: [...properties],
-        runningCount: running.length,
-        totalAnimations: allAnimations.length,
-        transform: first === undefined ? 'none' : getComputedStyle(first).transform,
-      };
-    };
-    let result = sample();
-    if (result.runningCount === 0) {
-      // A single zero sample can land in a gap before intermittent ambient
-      // animations start; confirm the zero ~300ms later before reporting it.
-      await new Promise((resolvePromise) => setTimeout(resolvePromise, 300));
-      const resampled = sample();
-      if (resampled.runningCount > 0) {
-        result = resampled;
-      }
     }
-    return result;
+    const transform = (element: HTMLElement | undefined): string =>
+      element === undefined ? 'none' : getComputedStyle(element).transform;
+    const parseTranslation = (value: string): { x: number; y: number } => {
+      if (value === 'none' || value === '') {
+        return { x: 0, y: 0 };
+      }
+      const matrix3dMatch = /^matrix3d\((.+)\)$/.exec(value);
+      if (matrix3dMatch?.[1] !== undefined) {
+        const parts = matrix3dMatch[1].split(',').map(Number);
+        return { x: parts[12] ?? 0, y: parts[13] ?? 0 };
+      }
+      const matrixMatch = /^matrix\((.+)\)$/.exec(value);
+      if (matrixMatch?.[1] !== undefined) {
+        const parts = matrixMatch[1].split(',').map(Number);
+        return { x: parts[4] ?? 0, y: parts[5] ?? 0 };
+      }
+      return { x: Number.NaN, y: Number.NaN };
+    };
+    const firstDrift = driftNodes[0];
+    const parallaxNode = activeStages
+      .map((stage) => stage.querySelector<HTMLElement>('[data-painted-parallax]'))
+      .find((node): node is HTMLElement => node !== null);
+    const parallaxTransform = transform(parallaxNode);
+    const translation = parseTranslation(parallaxTransform);
+    return {
+      activeStages: activeStages.length,
+      allStages: allStages.length,
+      driftInlineTransform: firstDrift?.style.transform ?? '',
+      driftNodes: driftNodes.length,
+      parallaxTransform,
+      parallaxX: translation.x,
+      parallaxY: translation.y,
+      properties: [...properties],
+      runningCount: running.length,
+      totalAnimations: animations.length,
+      transform: transform(firstDrift),
+    };
   });
 }
 
@@ -509,7 +492,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     expect(health.thirdPartyRequests).toEqual([]);
   });
 
-  test('fine-pointer parallax moves decorative layers proportionally within bounds and leaves text and controls still', async ({
+  test('fine-pointer painted stage drifts and moves within clamped parallax bounds while text and controls stay still', async ({
     page,
     baseURL,
   }) => {
@@ -522,17 +505,18 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches),
     ).toBe(true);
 
-    const ambient = await readAmbient(page);
-    expect(ambient.nodeCount).toBeGreaterThan(0);
+    const initial = await readPaintedMotion(page);
+    expect(initial.allStages).toBe(1);
+    expect(initial.driftNodes).toBe(1);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
-    for (const property of ambient.properties) {
+    for (const property of (await readPaintedMotion(page)).properties) {
       expect(['opacity', 'transform']).toContain(property);
     }
-    const ambientFirst = (await readAmbient(page)).transform;
+    const driftFirst = (await readPaintedMotion(page)).transform;
     await expect
-      .poll(async () => (await readAmbient(page)).transform !== ambientFirst, {
+      .poll(async () => (await readPaintedMotion(page)).transform !== driftFirst, {
         intervals: [100],
         timeout: 15_000,
       })
@@ -543,64 +527,34 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       throw new Error('Viewport size is unavailable');
     }
     const target = { x: viewport.width * 0.95, y: viewport.height * 0.95 };
-    const depths: Readonly<Record<string, number>> = {
-      sky: 0.1,
-      far: 0.28,
-      mid: 0.55,
-      cast: 0.82,
-      foreground: 1.12,
-      'light-atmosphere': 0.2,
-    };
+    const midDepth = 0.55;
     const maxX = 14;
     const maxY = 9;
     const normalizedX = (target.x / viewport.width) * 2 - 1;
     const normalizedY = (target.y / viewport.height) * 2 - 1;
+    const expectedX = normalizedX * Math.min(midDepth * maxX, maxX);
+    const expectedY = normalizedY * Math.min(midDepth * maxY, maxY);
     await page.mouse.move(target.x, target.y, { steps: 4 });
     await expect
       .poll(
         async () => {
-          const snapshot = await readLayers(page);
-          return Object.entries(depths).every(([layer, depth]) => {
-            const metric = snapshot[layer];
-            if (metric === undefined) {
-              return false;
-            }
-            const expectedX = normalizedX * Math.min(depth * maxX, maxX);
-            const expectedY = normalizedY * Math.min(depth * maxY, maxY);
-            return Math.abs(metric.x - expectedX) < 0.75 && Math.abs(metric.y - expectedY) < 0.75;
-          });
+          const snapshot = await readPaintedMotion(page);
+          return (
+            Math.abs(snapshot.parallaxX - expectedX) < 0.75 &&
+            Math.abs(snapshot.parallaxY - expectedY) < 0.75
+          );
         },
         { timeout: 15_000 },
       )
       .toBe(true);
 
-    const layers = await readLayers(page);
-    for (const [layer, depth] of Object.entries(depths)) {
-      const metric = layers[layer];
-      if (metric === undefined) {
-        throw new Error(`Missing parallax layer ${layer}`);
-      }
-      const expectedX = normalizedX * Math.min(depth * maxX, maxX);
-      const expectedY = normalizedY * Math.min(depth * maxY, maxY);
-      expect(Math.abs(metric.x - expectedX), `${layer} x`).toBeLessThan(0.75);
-      expect(Math.abs(metric.y - expectedY), `${layer} y`).toBeLessThan(0.75);
-      expect(Math.abs(metric.x), `${layer} x bound`).toBeLessThanOrEqual(maxX + 0.01);
-      expect(Math.abs(metric.y), `${layer} y bound`).toBeLessThanOrEqual(maxY + 0.01);
-      expect(metric.x, `${layer} direction`).toBeGreaterThan(0);
-      expect(metric.y, `${layer} direction`).toBeGreaterThan(0);
-    }
-    const depthOrder = ['sky', 'far', 'mid', 'cast', 'foreground'];
-    for (let index = 1; index < depthOrder.length; index += 1) {
-      const previousName = depthOrder[index - 1];
-      const currentName = depthOrder[index];
-      const previous = previousName === undefined ? undefined : layers[previousName];
-      const current = currentName === undefined ? undefined : layers[currentName];
-      if (previous === undefined || current === undefined) {
-        throw new Error(`Missing ordered parallax layers at ${String(index)}`);
-      }
-      expect(current.x, `x depth order at ${String(currentName)}`).toBeGreaterThan(previous.x);
-      expect(current.y, `y depth order at ${String(currentName)}`).toBeGreaterThan(previous.y);
-    }
+    const moved = await readPaintedMotion(page);
+    expect(Math.abs(moved.parallaxX - expectedX)).toBeLessThan(0.75);
+    expect(Math.abs(moved.parallaxY - expectedY)).toBeLessThan(0.75);
+    expect(Math.abs(moved.parallaxX)).toBeLessThanOrEqual(midDepth * maxX + 0.01);
+    expect(Math.abs(moved.parallaxY)).toBeLessThanOrEqual(midDepth * maxY + 0.01);
+    expect(moved.parallaxX).toBeGreaterThan(0);
+    expect(moved.parallaxY).toBeGreaterThan(0);
 
     const still = await page.evaluate(() => {
       const selectors = [
@@ -625,7 +579,8 @@ test.describe('reader route transitions, parallax and calm motion', () => {
         expect(transform, entry.selector).toBe('none');
       }
     }
-    expect(await page.locator('.reader-overlay [data-parallax]').count()).toBe(0);
+    expect(await page.locator('.reader-overlay [data-painted-drift]').count()).toBe(0);
+    expect(await page.locator('.reader-overlay [data-painted-parallax]').count()).toBe(0);
 
     await page.evaluate(() => {
       window.dispatchEvent(new PointerEvent('pointerleave'));
@@ -633,19 +588,15 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect
       .poll(
         async () => {
-          const snapshot = await readLayers(page);
-          return Object.values(snapshot).every(
-            (metric) => Math.abs(metric.x) < 0.1 && Math.abs(metric.y) < 0.1,
-          );
+          const snapshot = await readPaintedMotion(page);
+          return Math.abs(snapshot.parallaxX) < 0.1 && Math.abs(snapshot.parallaxY) < 0.1;
         },
         { timeout: 15_000 },
       )
       .toBe(true);
-    const reset = await readLayers(page);
-    for (const [layer, metric] of Object.entries(reset)) {
-      expect(Math.abs(metric.x), `${layer} reset x`).toBeLessThan(0.1);
-      expect(Math.abs(metric.y), `${layer} reset y`).toBeLessThan(0.1);
-    }
+    const reset = await readPaintedMotion(page);
+    expect(Math.abs(reset.parallaxX)).toBeLessThan(0.1);
+    expect(Math.abs(reset.parallaxY)).toBeLessThan(0.1);
 
     const probe = await readMotionProbe(page);
     expect(probe.allCalls.length).toBeGreaterThan(0);
@@ -659,7 +610,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     expect(health.pageErrors).toEqual([]);
   });
 
-  test('coarse/no-hover pointer devices disable pointer parallax while ambient drift continues', async ({
+  test('coarse/no-hover pointer devices disable painted pointer parallax while ambient drift continues', async ({
     browser,
     baseURL,
   }) => {
@@ -684,7 +635,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       expect(capabilities.pointerCoarse).toBe(true);
 
       await expect
-        .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+        .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
         .toBeGreaterThan(0);
       await page.evaluate(() => {
         for (let index = 0; index < 3; index += 1) {
@@ -700,13 +651,11 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       await page.mouse.move(1180, 760);
       await page.waitForTimeout(350);
 
-      const layers = await readLayers(page);
-      expect(Object.keys(layers).length).toBeGreaterThan(0);
-      for (const [layer, metric] of Object.entries(layers)) {
-        expect(Math.abs(metric.x), `${layer} x`).toBeLessThan(0.05);
-        expect(Math.abs(metric.y), `${layer} y`).toBeLessThan(0.05);
-        expect(metric.running, `${layer} animations`).toBe(0);
-      }
+      const snapshot = await readPaintedMotion(page);
+      expect(snapshot.parallaxX).toBeLessThan(0.05);
+      expect(snapshot.parallaxY).toBeLessThan(0.05);
+      expect(snapshot.parallaxTransform).toBe('none');
+      expect(snapshot.runningCount).toBeGreaterThan(0);
       expect(health.consoleErrors).toEqual([]);
       expect(health.pageErrors).toEqual([]);
     } finally {
@@ -714,7 +663,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     }
   });
 
-  test('OS reduced-motion forces calm, communicates the system source and disables ambient, parallax and CSS loops', async ({
+  test('OS reduced-motion forces calm, communicates the system source and disables painted drift, parallax and CSS loops', async ({
     page,
     baseURL,
   }) => {
@@ -735,17 +684,17 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toContainText('Reduced motion from device settings');
 
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
     await page.mouse.move(1180, 760);
     await page.waitForTimeout(300);
-    const calmLayers = await readLayers(page);
-    expect(Object.keys(calmLayers).length).toBeGreaterThan(0);
-    for (const [layer, metric] of Object.entries(calmLayers)) {
-      expect(Math.abs(metric.x), `${layer} calm x`).toBeLessThan(0.05);
-      expect(Math.abs(metric.y), `${layer} calm y`).toBeLessThan(0.05);
-      expect(metric.running, `${layer} calm animations`).toBe(0);
-    }
+    const calmMotion = await readPaintedMotion(page);
+    expect(calmMotion.allStages).toBe(1);
+    expect(calmMotion.activeStages).toBe(0);
+    expect(calmMotion.runningCount).toBe(0);
+    expect(calmMotion.driftInlineTransform).toBe('');
+    expect(Math.abs(calmMotion.parallaxX)).toBeLessThan(0.05);
+    expect(Math.abs(calmMotion.parallaxY)).toBeLessThan(0.05);
 
     const snapshot = await clickAndSnapshotRoute(page, false);
     expect(snapshot.pathname).toBe(storyPagePath(4));
@@ -767,11 +716,11 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle).toContainText('Reduced motion from device settings');
-    // Production library ambient loop: stage drift on [data-ambient-drift]
-    // (the placeholder .library-nook__beam no longer renders on this view).
-    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    const calmLibrary = await readPaintedMotion(page);
+    expect(calmLibrary.allStages).toBe(2);
+    expect(calmLibrary.driftNodes).toBe(2);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
 
     await toggle.click();
@@ -799,14 +748,14 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toHaveAttribute('aria-label', 'Calm mode off');
     await expect(toggle).not.toContainText('Reduced motion from device settings');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });
 
-  test('calm toggle persists its versioned preference across reload and switches transitions, layers and CSS loops', async ({
+  test('calm toggle persists its versioned preference across reload and switches transitions, painted motion and CSS loops', async ({
     page,
     baseURL,
   }) => {
@@ -824,7 +773,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     const progressBefore = await page.evaluate((key) => localStorage.getItem(key), PROGRESS_KEY);
     expect(progressBefore).toContain('page-3');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     await toggle.click();
@@ -843,15 +792,15 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       progressBefore,
     );
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
     await page.mouse.move(1180, 760);
     await page.waitForTimeout(300);
-    for (const [layer, metric] of Object.entries(await readLayers(page))) {
-      expect(Math.abs(metric.x), `${layer} calm x`).toBeLessThan(0.05);
-      expect(Math.abs(metric.y), `${layer} calm y`).toBeLessThan(0.05);
-      expect(metric.running, `${layer} calm animations`).toBe(0);
-    }
+    const calmMotion = await readPaintedMotion(page);
+    expect(calmMotion.runningCount).toBe(0);
+    expect(calmMotion.driftInlineTransform).toBe('');
+    expect(Math.abs(calmMotion.parallaxX)).toBeLessThan(0.05);
+    expect(Math.abs(calmMotion.parallaxY)).toBeLessThan(0.05);
 
     const snapshot = await clickAndSnapshotRoute(page, false);
     expect(snapshot.pathname).toBe(storyPagePath(4));
@@ -883,11 +832,9 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    // Production library ambient loop: stage drift on [data-ambient-drift]
-    // (the placeholder .library-nook__beam no longer renders on this view).
-    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    expect((await readPaintedMotion(page)).allStages).toBe(2);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
 
     await toggle.click();
@@ -900,7 +847,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
       ) as unknown,
     ).toEqual({ calm: false, version: 1 });
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     await page.reload();
@@ -908,14 +855,14 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });
 
-  test('live OS reduced-motion changes update calm state, forced indication and motion loops', async ({
+  test('live OS reduced-motion changes update calm state, forced indication and painted motion loops', async ({
     page,
     baseURL,
   }) => {
@@ -928,7 +875,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(toggle).toHaveAttribute('data-forced-by-system', 'false');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -941,15 +888,15 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     );
     await expect(toggle).toContainText('Reduced motion from device settings');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
     await page.mouse.move(1180, 760);
     await page.waitForTimeout(300);
-    for (const [layer, metric] of Object.entries(await readLayers(page))) {
-      expect(Math.abs(metric.x), `${layer} calm x`).toBeLessThan(0.05);
-      expect(Math.abs(metric.y), `${layer} calm y`).toBeLessThan(0.05);
-      expect(metric.running, `${layer} calm animations`).toBe(0);
-    }
+    const calmMotion = await readPaintedMotion(page);
+    expect(calmMotion.runningCount).toBe(0);
+    expect(calmMotion.driftInlineTransform).toBe('');
+    expect(Math.abs(calmMotion.parallaxX)).toBeLessThan(0.05);
+    expect(Math.abs(calmMotion.parallaxY)).toBeLessThan(0.05);
 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
@@ -958,7 +905,7 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await expect(toggle).toHaveAttribute('aria-label', 'Calm mode off');
     await expect(toggle).not.toContainText('Reduced motion from device settings');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
     const viewport = page.viewportSize();
     if (viewport === null) {
@@ -966,28 +913,28 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     }
     await page.mouse.move(viewport.width * 0.95, viewport.height * 0.95);
     await expect
-      .poll(async () => (await readLayers(page)).foreground?.x ?? 0, { timeout: 15_000 })
-      .toBeGreaterThan(10);
+      .poll(async () => (await readPaintedMotion(page)).parallaxX, { timeout: 15_000 })
+      .toBeGreaterThan(3);
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Little Library' })).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'true');
-    expect((await readAmbient(page)).nodeCount).toBeGreaterThan(0);
+    expect((await readPaintedMotion(page)).allStages).toBe(2);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(page.locator('html')).toHaveAttribute('data-calm', 'false');
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
 
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
   });
 
-  test('hidden document suspends ambient, pointer and route motion and resumes safely', async ({
+  test('hidden document suspends painted drift, pointer parallax and route motion and resumes safely', async ({
     page,
     baseURL,
   }) => {
@@ -997,13 +944,13 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await page.goto(storyPagePath(3));
     await expect(page.getByText('Page 3 of 8', { exact: true })).toBeVisible();
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
     await waitForRouteSettled(page);
 
     await setDocumentHidden(page, true);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
     await page.waitForTimeout(100);
     const beforeHiddenEvents = await readMotionProbe(page);
@@ -1021,15 +968,15 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     await page.waitForTimeout(250);
     const afterHiddenEvents = await readMotionProbe(page);
     expect(afterHiddenEvents.rafCalls).toBe(beforeHiddenEvents.rafCalls);
-    for (const [layer, metric] of Object.entries(await readLayers(page))) {
-      expect(Math.abs(metric.x), `${layer} hidden x`).toBeLessThan(0.05);
-      expect(Math.abs(metric.y), `${layer} hidden y`).toBeLessThan(0.05);
-      expect(metric.running, `${layer} hidden animations`).toBe(0);
-    }
+    const hiddenMotion = await readPaintedMotion(page);
+    expect(hiddenMotion.runningCount).toBe(0);
+    expect(hiddenMotion.driftInlineTransform).toBe('');
+    expect(Math.abs(hiddenMotion.parallaxX)).toBeLessThan(0.05);
+    expect(Math.abs(hiddenMotion.parallaxY)).toBeLessThan(0.05);
 
     await setDocumentHidden(page, false);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
     const viewport = page.viewportSize();
     if (viewport === null) {
@@ -1037,8 +984,8 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     }
     await page.mouse.move(viewport.width * 0.9, viewport.height * 0.9);
     await expect
-      .poll(async () => (await readLayers(page)).foreground?.x ?? 0, { timeout: 15_000 })
-      .toBeGreaterThan(10);
+      .poll(async () => (await readPaintedMotion(page)).parallaxX, { timeout: 15_000 })
+      .toBeGreaterThan(3);
 
     const midHidden = await page.evaluate(async () => {
       const link = [...document.querySelectorAll<HTMLAnchorElement>('a')].find(
@@ -1091,12 +1038,12 @@ test.describe('reader route transitions, parallax and calm motion', () => {
     expect(Math.abs(hiddenTranslation.y)).toBeLessThan(0.1);
     expect(Number.parseFloat(midHidden.opacity)).toBeCloseTo(1, 3);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBe(0);
 
     await setDocumentHidden(page, false);
     await expect
-      .poll(async () => (await readAmbient(page)).runningCount, { timeout: 15_000 })
+      .poll(async () => (await readPaintedMotion(page)).runningCount, { timeout: 15_000 })
       .toBeGreaterThan(0);
     await waitForRouteSettled(page);
     const settled = await readRoute(page);
