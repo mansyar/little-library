@@ -2062,7 +2062,9 @@
   }
 
   .reader-view:has(.painted-stage__notice) .library-cards {
-    bottom: 7rem;
+    bottom: auto;
+    position: static;
+    width: 100%;
   }
 }
 

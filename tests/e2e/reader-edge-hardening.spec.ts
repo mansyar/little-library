@@ -158,10 +158,58 @@ async function expectNoticeUnoccluded(
       }
       return hits;
     });
+    const libraryCardsElement = document.querySelector('.library-cards');
+    const libraryWordmarkElement = document.querySelector('.library-wordmark');
+    const libraryCardElement = document.querySelector('.library-card');
+    let libraryLayout: {
+      readonly cardsInsideViewport: boolean;
+      readonly cardsWordmarkOverlap: boolean;
+      readonly visibleCardBox: Box | null;
+      readonly visibleCardInsideViewport: boolean;
+      readonly visibleCardTopUnclipped: boolean;
+      readonly visibleCardWordmarkOverlap: boolean;
+      readonly visibleCardNoticeOverlap: boolean;
+      readonly wordmarkInsideViewport: boolean;
+    } | null = null;
+    if (libraryCardsElement instanceof HTMLElement) {
+      const cardsBox = toBox(libraryCardsElement);
+      const wordmarkBox =
+        libraryWordmarkElement instanceof HTMLElement ? toBox(libraryWordmarkElement) : null;
+      let visibleCardBox: Box | null = null;
+      if (libraryCardElement instanceof HTMLElement) {
+        const cardBox = toBox(libraryCardElement);
+        const cardsStyle = getComputedStyle(libraryCardsElement);
+        const clips = ['auto', 'scroll', 'hidden', 'clip'].includes(cardsStyle.overflowY);
+        const left = clips ? Math.max(cardBox.left, cardsBox.left) : cardBox.left;
+        const right = clips ? Math.min(cardBox.right, cardsBox.right) : cardBox.right;
+        const top = clips ? Math.max(cardBox.top, cardsBox.top) : cardBox.top;
+        const bottom = clips ? Math.min(cardBox.bottom, cardsBox.bottom) : cardBox.bottom;
+        if (right - left > 0.5 && bottom - top > 0.5) {
+          visibleCardBox = { bottom, height: bottom - top, left, right, top, width: right - left };
+        }
+      }
+      libraryLayout = {
+        cardsInsideViewport: insideViewport(cardsBox),
+        cardsWordmarkOverlap: wordmarkBox !== null && intersects(cardsBox, wordmarkBox),
+        visibleCardBox,
+        visibleCardInsideViewport: visibleCardBox !== null && insideViewport(visibleCardBox),
+        visibleCardTopUnclipped:
+          libraryCardElement instanceof HTMLElement && visibleCardBox !== null
+            ? visibleCardBox.top >= toBox(libraryCardElement).top - 0.5
+            : false,
+        visibleCardWordmarkOverlap:
+          visibleCardBox !== null &&
+          wordmarkBox !== null &&
+          intersects(visibleCardBox, wordmarkBox),
+        visibleCardNoticeOverlap: visibleCardBox !== null && intersects(visibleCardBox, noticeBox),
+        wordmarkInsideViewport: wordmarkBox !== null && insideViewport(wordmarkBox),
+      };
+    }
     return {
       error: null,
       foreground,
       hotspotCount: document.querySelectorAll('[data-hotspot-button]').length,
+      libraryLayout,
       noticeBox,
       noticeInsideViewport: insideViewport(noticeBox),
       noticeHit: isNoticeHit(noticeBox),
@@ -179,6 +227,36 @@ async function expectNoticeUnoccluded(
   expect(result.noticeInsideViewport, `${context} notice in viewport`).toBe(true);
   expect(result.noticeHit, `${context} notice hit-test`).toBe(true);
   expect(result.overlaps, `${context} notice overlaps`).toEqual([]);
+  if (result.libraryLayout !== null) {
+    expect(
+      result.libraryLayout.wordmarkInsideViewport,
+      `${context} library wordmark in viewport`,
+    ).toBe(true);
+    expect(result.libraryLayout.cardsInsideViewport, `${context} library cards in viewport`).toBe(
+      true,
+    );
+    expect(
+      result.libraryLayout.cardsWordmarkOverlap,
+      `${context} library cards overlap wordmark`,
+    ).toBe(false);
+    expect(result.libraryLayout.visibleCardBox, `${context} visible library card`).not.toBeNull();
+    expect(
+      result.libraryLayout.visibleCardInsideViewport,
+      `${context} library card in viewport`,
+    ).toBe(true);
+    expect(
+      result.libraryLayout.visibleCardTopUnclipped,
+      `${context} library card not clipped above`,
+    ).toBe(true);
+    expect(
+      result.libraryLayout.visibleCardWordmarkOverlap,
+      `${context} library card overlaps wordmark`,
+    ).toBe(false);
+    expect(
+      result.libraryLayout.visibleCardNoticeOverlap,
+      `${context} library card overlaps notice`,
+    ).toBe(false);
+  }
   if (options.expectRetry) {
     expect(result.retryBox, `${context} retry box`).not.toBeNull();
     expect(result.retryInsideViewport, `${context} retry in viewport`).toBe(true);
