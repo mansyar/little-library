@@ -10,7 +10,7 @@
     "20261221-pwa-completion"
   ],
   "created_at": "2026-12-20T22:23:32Z",
-  "updated_at": "2026-12-20T23:25:20Z",
+  "updated_at": "2026-12-21T00:00:00Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "chore/20261221-launch-readiness-hardening",
@@ -18,11 +18,11 @@
   "base_sha": "146b7db4f098e73c053ab9c6400e8673c0e2329a",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 1,
+    "phases_verified": 2,
     "tasks_total": 31,
-    "tasks_done": 9
+    "tasks_done": 20
   },
-  "last_checkpoint": "a906ac2",
+  "last_checkpoint": "7e209ac",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",

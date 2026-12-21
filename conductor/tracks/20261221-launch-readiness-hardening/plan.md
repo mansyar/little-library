@@ -36,19 +36,22 @@
 - **Covers:** FR-3, FR-4, NFR-1, NFR-2, AC-3, AC-4
 - **Touches:** `package.json`, `playwright.performance.config.ts`, `tests/performance/**`, `.github/workflows/ci.yml`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7e209ac
+- **Evidence:** conductor/tracks/20261221-launch-readiness-hardening/verification/phase-2.md
 
-- [ ] **P2.T1: Build the runtime performance measurement harness** - covers: FR-3
-  - [ ] **P2.T1.1: Add the dedicated performance Playwright config** — target the built preview in Chromium at 1280×800, fresh browser context per measurement, fonts loaded, audio stubbed/muted, and no changes to the deterministic visual runner.
-  - [ ] **P2.T1.2: Enforce load, layout and navigation budgets** — measure cold library load and first library→story-page navigation: LCP ≤ 2500 ms, CLS ≤ 0.05, no long task > 200 ms; expose thresholds as clearly named committed constants and fail with readable budget names.
-  - [ ] **P2.T1.3: Enforce gentle painted-motion frame pacing** — measure rAF intervals during normal-motion painted stage motion with documented warm-up/fixed window and assert p95 ≤ 34 ms.
-- [ ] **P2.T2: Liquidate the initial-view resource and network budgets** - covers: FR-3
-  - [ ] **P2.T2.1: Assert initial-view bytes and request discipline** — initial library-view encoded bytes ≤ 800 KB excluding audio (shell, fonts, styles, scripts, library painted WebP); zero audio requests before a user gesture; zero external-origin requests.
-  - [ ] **P2.T2.2: Verify stability across repeated runs** — run the performance suite at least three consecutive times, record measured baselines and any CI-environment notes in phase evidence, and ensure no flake-driven retry masking is used.
-- [ ] **P2.T3: Wire commands and CI** - covers: FR-4
-  - [ ] **P2.T3.1: Add the performance command and full-gate integration** — add `test:perf` to `package.json` and include it in `verify:full`; ensure preview servers start/stop cleanly and no watch process remains.
-  - [ ] **P2.T3.2: Extend CI with Firefox and performance** — update `.github/workflows/ci.yml` so the E2E job installs Firefox alongside Chromium/WebKit, and add the performance suite on a Chromium-enabled CI job/step with the existing trigger policy preserved.
-  - [ ] **P2.T3.3: Verify the wired gate end-to-end** — run `pnpm verify:full`, confirm `test:e2e` executes all three engines and `test:perf` executes after the build, and record command evidence.
+- [x] **P2.T1: Build the runtime performance measurement harness** - covers: FR-3
+  - [x] **P2.T1.1: Add the dedicated performance Playwright config** — target the built preview in Chromium at 1280×800, fresh browser context per measurement, fonts loaded, audio stubbed/muted, and no changes to the deterministic visual runner.
+  - [x] **P2.T1.2: Enforce load, layout and navigation budgets** — measure cold library load and first library→story-page navigation: LCP ≤ 2500 ms, CLS ≤ 0.05, no long task > 200 ms; expose thresholds as clearly named committed constants and fail with readable budget names.
+  - [x] **P2.T1.3: Enforce gentle painted-motion frame pacing** — measure rAF intervals during normal-motion painted stage motion with documented warm-up/fixed window and assert p95 ≤ 34 ms.
+- [x] **P2.T2: Liquidate the initial-view resource and network budgets** - covers: FR-3
+  - [x] **P2.T2.1: Assert initial-view bytes and request discipline** — initial library-view encoded bytes ≤ 800 KB excluding audio (shell, fonts, styles, scripts, library painted WebP); zero audio requests before a user gesture; zero external-origin requests.
+  - [x] **P2.T2.2: Verify stability across repeated runs** — run the performance suite at least three consecutive times, record measured baselines and any CI-environment notes in phase evidence, and ensure no flake-driven retry masking is used.
+- [x] **P2.T3: Wire commands and CI** - covers: FR-4
+  - [x] **P2.T3.1: Add the performance command and full-gate integration** — add `test:perf` to `package.json` and include it in `verify:full`; ensure preview servers start/stop cleanly and no watch process remains.
+  - [x] **P2.T3.2: Extend CI with Firefox and performance** — update `.github/workflows/ci.yml` so the E2E job installs Firefox alongside Chromium/WebKit, and add the performance suite on a Chromium-enabled CI job/step with the existing trigger policy preserved.
+  - [x] **P2.T3.3: Verify the wired gate end-to-end** — run `pnpm verify:full`, confirm `test:e2e` executes all three engines and `test:perf` executes after the build, and record command evidence.
 
 ## Phase 3: Unified manual QA runbook, performance docs and truth sync
 
