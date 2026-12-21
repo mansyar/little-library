@@ -129,4 +129,4 @@
 
 ---
 
-**Plan summary:** 5 phases (4 delivery phases plus Phase R1 review fixes), 18 top-level tasks / 54 checkboxes total, disjoint phase scopes with dependencies `Phase 1 → Phase 2 → Phase 3 → Phase 4`. Phase 1 delivers landscape-only orientation and responsive layouts; Phase 2 adds guarded next-page warm-up and performance regression coverage; Phase 3 adds failure recovery and error handling; Phase 4 reconciles roadmap/metadata/docs and verifies the complete track.
+**Plan summary:** 5 phases (4 delivery phases plus Phase R1 review fixes), 18 top-level tasks / 55 checkboxes total, disjoint phase scopes with dependencies `Phase 1 → Phase 2 → Phase 3 → Phase 4`. Phase 1 delivers landscape-only orientation and responsive layouts; Phase 2 adds guarded next-page warm-up and performance regression coverage; Phase 3 adds failure recovery and error handling; Phase 4 reconciles roadmap/metadata/docs and verifies the complete track.
