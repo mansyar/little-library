@@ -30,13 +30,15 @@ commands:
   check_docs: "pnpm check:docs"
   build: "pnpm build"
   verify_phase: "pnpm verify"
+  test_perf: "pnpm test:perf"
+  verify_full: "pnpm verify:full"
 coverage:
   gate: 80
   scope: "new-code"
 verification:
-  layers: ["static", "unit", "asset", "content", "docs", "e2e", "a11y", "visual"]
+  layers: ["static", "unit", "asset", "content", "docs", "e2e", "a11y", "performance", "visual"]
   retry: 2
-  manual_exceptions: ["real iPad Safari QA", "Cloudflare Workers Builds project/domain dashboard setup", "final art and narration voice approval"]
+  manual_exceptions: ["real iPad Safari QA", "Android Chrome real-device QA", "real AT/hardware and zoom manual QA (docs/manual-qa.md)", "Cloudflare Workers Builds project/domain dashboard setup", "narration voice approval", "SFX/music listening approval"]
 git:
   base_branch: "main"
   fetch: true
@@ -118,8 +120,9 @@ pnpm validate:content
 # Check internal Markdown file links and heading anchors offline (excludes node_modules/, coverage/, dist/, .conductor/, conductor/archive/, conductor/tracks/)
 pnpm check:docs
 
-# Browser checks
-pnpm test:e2e        # Playwright E2E + axe on Chromium and WebKit
+# Browser and runtime budget checks
+pnpm test:e2e        # Playwright E2E + axe on Chromium, WebKit and Firefox (8 service-worker/offline/update tests skipped on WebKit/Firefox, run on Chromium)
+pnpm test:perf       # runtime performance budgets on Chromium (production preview, port 4175; see docs/performance.md)
 pnpm test:visual     # deterministic frame snapshots on Chromium
 
 # Preview and production build
@@ -145,12 +148,13 @@ pnpm verify
 | --- | --- | --- | --- |
 | Inner loop | targeted scripts (`pnpm test:watch`, filtered unit/E2E/visual runs) | only what is being edited | continuously while working |
 | Phase gate | `pnpm verify` | `pnpm format:check` → `pnpm lint` → `pnpm check` → `pnpm test:coverage` → `pnpm validate:assets` → `pnpm optimize:art:check` → `pnpm validate:content` → `pnpm check:docs` → `pnpm build` | every phase, no exceptions |
-| Track / PR gate | `pnpm verify:full` | `pnpm verify` + `pnpm test:e2e` + `pnpm test:visual` | UI, scene, audio or asset phases; primary runs it before opening the PR; reviewer relies on its results |
+| Track / PR gate | `pnpm verify:full` | `pnpm verify` + `pnpm test:perf` + `pnpm test:e2e` + `pnpm test:visual` | UI, scene, audio, asset or performance phases; primary runs it before opening the PR; reviewer relies on its results |
 
 - The fast phase gate is designed to finish in seconds on a small storybook. The heavier browser and visual layers are reserved for the phases that can break them and for the full track gate, so logic, tooling and documentation phases stay quick.
 - `pnpm verify` is the non-negotiable phase gate. If a UI/scene/audio/asset phase's `Verification` command in `plan.md` differs from it, that phase runs both.
 - Playwright starts and stops its own preview server; no long-running process is left behind.
-- Visual snapshots run on Chromium only to avoid cross-engine font and anti-aliasing drift. E2E and accessibility checks run on Chromium and WebKit.
+- Visual snapshots run on Chromium only to avoid cross-engine font and anti-aliasing drift. E2E and accessibility checks run on Chromium, WebKit and Firefox. Documented browser skip inventory: **8 Playwright service-worker/offline/update tests are skipped on WebKit and Firefox** (16 skips) with Chromium-only automation reasons and **run on Chromium** — `tests/e2e/csp.spec.ts:307`, `tests/e2e/grown-ups.spec.ts:407`, `tests/e2e/pwa-update.spec.ts:99` and `:161`, `tests/e2e/pwa.spec.ts:439`, `:482`, `:562`, `:861`.
+- Runtime performance budgets (`pnpm test:perf`) run on Chromium against the production preview on owned port 4175 with `retries: 0`; thresholds, methodology, baseline and governance live in [docs/performance.md](../docs/performance.md). Thresholds/waivers are never loosened silently.
 - `pnpm test:visual -- -u` rewrites baselines. It is a deliberate review action, never a way to make a failing check pass; snapshot diffs and refreshed renders are attached as evidence.
 - Hooks are kept light: formatting, linting and typechecking live in `pnpm verify` rather than slow pre-commit hooks, so commits stay instant.
 
@@ -193,11 +197,12 @@ The subagent does **not** edit `plan.md`. The primary marks tasks complete after
 - **Asset:** `pnpm validate:assets` runs 8 checks: design tokens, `--art-*` token groups and WCAG contrast pairs, static docs-only reference plates/previews and token fallbacks (`art-plates`), the painted art pipeline (`painted-art`: complete 11-scene manifest, Story Page 1–8 anchors, masters, runtime WebPs/dimensions, provenance external-link rejection, ≤450 KB per scene / ≤4.5 MB total budgets), the manifest, icons, fonts and license files. It is pure Node and needs no Python environment. `pnpm optimize:art` deterministically encodes painted runtime WebPs from `docs/art/masters/**` with dev-only `sharp` (all-or-nothing, idempotent); `pnpm optimize:art:check` is non-writing and wired into `pnpm verify`. The legacy SVG kit/scene/gallery validator checks were retired in Phase 3.
 - **Content:** `pnpm validate:content` checks `stories/*/book.json` against strict Zod book schemas, semantic rules and its sibling `manuscript.md`, and validates optional/explicit `narration.json` cross-checks including clip files under `public/audio/<story-id>/`. It is deterministic, offline, pure Node/TypeScript, and the contract is documented in [docs/content-schema.md](../docs/content-schema.md).
 - **Docs:** `pnpm check:docs` is a deterministic, offline Node/TypeScript checker under `tools/docs/` that scans in-scope repository Markdown (excluding `node_modules/`, `coverage/`, `dist/`, `.conductor/`, `conductor/archive/` and `conductor/tracks/`) for broken internal file links and `#fragment` heading anchors. It ignores external URLs and code blocks/spans; spelling and external-link checking are out of scope. Tool details are in [tools/docs/README.md](../tools/docs/README.md).
-- **E2E (Playwright, Chromium + WebKit):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load, painted views/hotspot/calm/fallback journeys for all 11 painted views, painted motion/calm/lifecycle journeys, and static docs-only reference-plate rendering in both engines (clean consoles, no external requests/failed loads, visible non-zero bounds, and non-shipping from `dist/`/`sw.js`). Deploy checks verify the 70-entry precache (shell, fonts, icons, 11 painted WebPs, and 45 audio MP3s), the 5.5 MiB budget guard, WebP budgets, absence of inline legacy production scenes and shell JS/CSS gzip caps.
-- **Accessibility (axe-core inside Playwright):** library, cover, all eight story pages, end, grown-ups and not-found views; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior; narration/hotspot states. Zero critical or serious violations.
+- **E2E (Playwright, Chromium + WebKit + Firefox):** cover → story → end walkthrough, page navigation, hotspot discoveries, pause/replay/sound controls, first-tap audio unlock, offline reload after first load (Chromium), painted views/hotspot/calm/fallback journeys for all 11 painted views, painted motion/calm/lifecycle journeys, and static docs-only reference-plate rendering in all three engines (clean consoles, no external requests/failed loads, visible non-zero bounds, and non-shipping from `dist/`/`sw.js`). Deploy checks verify the 70-entry precache (shell, fonts, icons, 11 painted WebPs, and 45 audio MP3s), the 5.5 MiB budget guard, WebP budgets, absence of inline legacy production scenes and shell JS/CSS gzip caps. Skip inventory: 8 service-worker/offline/update tests skip on WebKit and Firefox (16 skips) and run on Chromium — see Verification Tiers above.
+- **Accessibility (axe-core inside Playwright):** library, cover, all eight story pages, end, grown-ups and not-found views; keyboard-only path; focus visibility; 64 px+ hit areas; reduced-motion ("calm mode") behavior; narration/hotspot states, across Chromium, WebKit and Firefox. Zero critical or serious violations.
+- **Performance (Playwright, Chromium only):** `pnpm test:perf` asserts committed budgets at 1280×800 on the built production preview (LCP ≤2500 ms, CLS ≤0.05, longest long task ≤200 ms, painted-motion frame p95 ≤34 ms, initial library view ≤819,200 bytes), with fresh context per measurement, fonts loaded, audio stubbed, fixed warm-up/sampling windows, `retries: 0`, owned server port 4175 and zero audio-before-gesture / zero external requests. See [docs/performance.md](../docs/performance.md).
 - **Visual (Playwright, Chromium only):** deterministic frames with fonts loaded, animations paused at fixed times and audio stubbed; pixel baselines for every reader view and key interaction state (forty reader baselines capturing painted stages plus two static grown-ups baselines).
 
-Integration, contract and smoke are not separate layers: the app has no backend, and the E2E walkthrough plus unit tests cover module boundaries and startup. Real iPad Safari QA is a human-only exception.
+Integration, contract and smoke are not separate layers: the app has no backend, and the E2E walkthrough plus unit tests cover module boundaries and startup. Real iPad Safari, Android Chrome, real assistive-technology/hardware and zoom manual QA is a human-only exception consolidated in the single unified runbook [docs/manual-qa.md](../docs/manual-qa.md) (all items `pending — not yet executed`).
 
 ### Commands
 
@@ -210,6 +215,7 @@ Integration, contract and smoke are not separate layers: the app has no backend,
 | docs | `pnpm check:docs` (inside `pnpm verify`) | yes — every phase |
 | e2e | `pnpm test:e2e` | yes — UI/scene/audio/asset phases and `pnpm verify:full` before PR |
 | a11y | `pnpm test:e2e` (axe assertions included) | yes — same as E2E |
+| performance | `pnpm test:perf` | yes — runtime/asset/dependency changes and `pnpm verify:full` before PR |
 | visual | `pnpm test:visual` | yes — visual/scene phases and `pnpm verify:full` before PR |
 
 ### Services and Fixtures
@@ -245,7 +251,7 @@ Include: title; track, phase, date, branch, base and head commits; result (`veri
 1. Run the full configured layer.
 2. If a service is missing, start it with the documented command (`pnpm preview`).
 3. If a browser engine or tool cannot run, run the narrowest reliable subset (for example Chromium-only E2E) and mark the phase `partial` with the reason. A missing static, unit or asset check is never waived.
-4. Stop and ask the user (via the question tool) only for human-only exceptions: credentials/account setup, real hardware, or final art/voice approval.
+4. Stop and ask the user (via the question tool) only for human-only exceptions: credentials/account setup, real hardware, manual QA in [docs/manual-qa.md](../docs/manual-qa.md), or narration voice and SFX/music listening approval.
 
 ### Retry Policy
 
@@ -255,9 +261,9 @@ Include: title; track, phase, date, branch, base and head commits; result (`veri
 
 ### Human-Only Exceptions
 
-- **Real iPad Safari QA:** audio unlock, silent switch, PWA install/offline, touch feel and 60 fps smoothness on a physical tablet.
+- **Manual QA (real devices, real AT, hardware/zoom/calm):** all pending — not yet executed in the single unified runbook [docs/manual-qa.md](../docs/manual-qa.md): iPad Safari (real device), Android Chrome (real device), VoiceOver (macOS/iOS), NVDA, JAWS, TalkBack, keyboard/switch/touch navigation, 200%/400% zoom and OS/browser text size, hardware audio/pronunciation, and reduced motion/calm mode. The canonical handoff summary is [manual-qa-handoff.md](tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md); the track may complete and reach awaiting-merge with these results pending, but the PR/merge note must surface the gate without claiming a pass.
 - **Account setup:** creating the GitHub remote and connecting the Cloudflare Workers Builds Worker, custom domain and any rollback in the Cloudflare dashboard.
-- **Final art and narration approval:** auditioning Kokoro voice clips and signing off the finished story's art and sound as art director.
+- **Pending listening approvals:** auditioning Kokoro voice clips (narration voice approval) and listening approval of SFX/music beds ([narration](../docs/audio/narration.md), [listening review](../docs/audio/listening-review.md)). Final art approval was already granted by a human on 2026-12-21 ([approval record](archive/20261220-painted-book-art-rework/verification/final-art-approval.md)) and is no longer a pending human exception.
 
 ## Quality Gates
 
@@ -270,7 +276,8 @@ Before a phase is accepted:
 - [ ] `pnpm validate:content` passes
 - [ ] `pnpm check:docs` passes
 - [ ] Build passes
-- [ ] E2E + axe (Chromium + WebKit) and visual frames pass for UI/scene/audio/asset phases
+- [ ] E2E + axe (Chromium + WebKit + Firefox) and visual frames pass for UI/scene/audio/asset phases
+- [ ] `pnpm test:perf` runtime budgets pass for runtime/asset/dependency changes and the full track gate
 - [ ] Code follows the applicable `conductor/code_styleguides/`
 - [ ] Art, story and audio respect the non-restrictive guardrails in `conductor/product-guidelines.md`
 - [ ] No secrets, credentials, or PII are introduced
@@ -333,7 +340,7 @@ A track is complete when:
 ### Data Loss
 
 1. Stop edits and inspect `git status` / `git reflog`.
-2. Restore from the latest committed state; committed narration, manifests and SVG sources are the source of truth.
+2. Restore from the latest committed state; committed narration, manifests and painted art masters are the source of truth.
 3. Regenerate derived assets with the documented tools if needed and verify with `pnpm verify:full`.
 4. Document what was lost and update the recovery notes.
 
@@ -345,11 +352,11 @@ A track is complete when:
 
 ## Deployment
 
-Cloudflare Workers Builds is Git-connected to the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library) as the static-assets Worker `little-library` (no Worker script) and serves production from `main` at the authoritative custom domain <https://little-library.ansyar.dev/>. Root `wrangler.jsonc` configures `assets.directory: "./dist"` and `assets.not_found_handling: "single-page-application"`, plus the required top-level `"previews": {}` block for `wrangler preview` (empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level; asserted by the deploy-artifact test), with no `_redirects` file. GitHub Actions (`.github/workflows/ci.yml`) runs parallel `verify`, `e2e` and `visual` jobs on pull requests to `main`, pushes to `main`, and `workflow_dispatch`. The complete runbook — prerequisites, remote setup, Workers Builds dashboard settings, preview flow, branch protection, rollback and troubleshooting — lives in [docs/deployment.md](../docs/deployment.md). Production was originally uploaded manually as Worker versions before the repository was Git-connected, and the first Workers Build for PR #1 failed; the preview failure was fixed by adding the top-level `previews` block. Workers Builds production deploys and Worker Preview builds are now live and run on subsequent pushes.
+Cloudflare Workers Builds is Git-connected to the public GitHub repository [`mansyar/little-library`](https://github.com/mansyar/little-library) as the static-assets Worker `little-library` (no Worker script) and serves production from `main` at the authoritative custom domain <https://little-library.ansyar.dev/>. Root `wrangler.jsonc` configures `assets.directory: "./dist"` and `assets.not_found_handling: "single-page-application"`, plus the required top-level `"previews": {}` block for `wrangler preview` (empty for this static-assets Worker; `assets` and `compatibility_date` stay top-level; asserted by the deploy-artifact test), with no `_redirects` file. GitHub Actions (`.github/workflows/ci.yml`) runs parallel `verify`, `e2e` (Chromium, WebKit and Firefox), `performance` (`pnpm test:perf` on Chromium) and `visual` (Chromium) jobs on pull requests to `main`, pushes to `main`, and `workflow_dispatch`. The complete runbook — prerequisites, remote setup, Workers Builds dashboard settings, preview flow, branch protection, rollback and troubleshooting — lives in [docs/deployment.md](../docs/deployment.md). Production was originally uploaded manually as Worker versions before the repository was Git-connected, and the first Workers Build for PR #1 failed; the preview failure was fixed by adding the top-level `previews` block. Workers Builds production deploys and Worker Preview builds are now live and run on subsequent pushes.
 
 ### Pre-Deployment Checklist
 
-- [ ] PR is approved and `pnpm verify:full` passes locally; PR CI checks `verify`, `e2e` and `visual` are green
+- [ ] PR is approved and `pnpm verify:full` passes locally; PR CI checks `verify`, `e2e`, `performance` and `visual` are green
 - [ ] Coverage gate met
 - [ ] Offline Worker validation passes: `pnpm build && pnpm exec wrangler deploy --dry-run`; `wrangler.jsonc` has the required top-level `"previews": {}` block for `wrangler preview` (asserted by the deploy-artifact test)
 - [ ] PR Worker Preview deployment verified manually at the preview URL Cloudflare reports for the PR/branch: HTTP 200 start screen, assets 200, deep link returns app HTML, console clean
@@ -364,12 +371,12 @@ Cloudflare Workers Builds is Git-connected to the public GitHub repository [`man
 1. Merge the track PR into `main` with a merge commit once CI checks and review pass.
 2. Workers Builds runs `pnpm build` and deploys `main` with `pnpm exec wrangler deploy`. Pull requests get Worker Previews via `pnpm exec wrangler preview` when preview builds are enabled; `wrangler.jsonc` must keep the required top-level `"previews": {}` block (empty is valid; `assets` and `compatibility_date` stay top-level). Locate the real preview URL from the Cloudflare PR check/comment/log or dashboard (never guess a hostname).
 3. Verify the PR preview and production deployment against the post-merge checklist in [docs/deployment.md](../docs/deployment.md#post-merge-production-verification-checklist): production URL HTTP 200, Little Library start screen, asset responses 200, deep-link fallback returns app HTML, clean console.
-4. Check the production URL on desktop plus one quick physical-iPad smoke pass (cover → story → end, offline replay after first load).
+4. Check the production URL on desktop; the physical iPad Safari, Android Chrome, real AT/hardware and zoom checks follow the unified manual QA runbook [docs/manual-qa.md](../docs/manual-qa.md) and remain pending — not yet executed until a human records them.
 5. Share the URL; no tag or manual upload is required.
 
 ### Post-Deployment
 
-1. Ask the user to complete the real iPad Safari QA and family walkthrough.
+1. Ask the user to complete the pending manual QA in [docs/manual-qa.md](../docs/manual-qa.md) (including real iPad Safari QA) and the family walkthrough.
 2. Gather feedback in the walkthrough; record follow-ups as roadmap items or new tracks.
 3. No analytics or error-tracking service is used; observations are manual and private.
 

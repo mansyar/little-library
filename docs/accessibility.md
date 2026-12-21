@@ -5,8 +5,10 @@
 > **This document is not a legal conformance claim, certification, or
 > independent accessibility audit.** Automated, scripted, and manual browser
 > evidence covers the audited routes and states; real assistive-technology and
-> hardware checks remain pending under RM-19 (see
+> hardware checks remain pending — not yet executed under RM-19, now consolidated
+> in the unified manual QA runbook [manual-qa.md](manual-qa.md) (see
 > [limitations and manual handoff](#limitations-and-manual-handoff-rm-19)).
+> No manual check has been marked passed.
 
 Little Library is a Svelte single-page reader with a calm mode, optional
 page narration, and tap-to-discover story hotspots. This record covers the
@@ -27,12 +29,15 @@ and states listed below. Product contracts live in
 - **Record owner:** Little Library maintainers (accessibility track
   `20261221-wcag-22-aa-audit`)
 - **Methods:** automated `axe-core` scans on the production build; committed
-  unit and Playwright E2E regression tests in Chromium and WebKit; scripted and
+  unit and Playwright E2E regression tests in Chromium, WebKit and Firefox (8
+  service-worker/offline/update tests skip on WebKit and Firefox and run on
+  Chromium); scripted and
   manual browser audits for contrast, focus, reflow, text spacing, landmarks,
   and overlap; visual review of screenshots. No independent auditor or
-  real-device assistive-technology test was performed (RM-19).
+  real-device assistive-technology test was performed (RM-19; see
+  [manual-qa.md](manual-qa.md)).
 - **Tools:** `@axe-core/playwright` 4.14.1 / `axe-core` 4.14.1, Playwright
-  1.66.0 (Chromium and WebKit), Vitest 5.1.2, `pnpm check:docs`, and the
+  1.66.0 (Chromium, WebKit and Firefox), Vitest 5.1.2, `pnpm check:docs`, and the
   evidence scripts under `.conductor/evidence/` (gitignored local artifacts).
 - **Scope:** reader shell, calm mode, narration, interactive hotspots,
   overlays, For grown-ups panel, and service-worker offline fallback across the
@@ -58,8 +63,12 @@ and states listed below. Product contracts live in
 
 Unknown routes resolve to the not-found view in the SPA shell; the service
 worker precaches the shell and `/grown-ups` for offline deep links (verified in
-Chromium by `tests/e2e/grown-ups.spec.ts`; the equivalent WebKit offline test
-remains intentionally skipped by the existing suite).
+Chromium by `tests/e2e/grown-ups.spec.ts`; the equivalent WebKit and Firefox
+offline tests remain intentionally skipped by the existing suite as part of the
+documented Chromium-only service-worker/offline inventory: 8 tests skipped on
+WebKit and Firefox, 16 skips; real-device offline behaviour is verified manually
+under the unified [manual QA runbook](manual-qa.md) (QA-01 iPad Safari and QA-02 Android Chrome), pending — not yet
+executed).
 
 ### States, modes, and viewports audited
 
@@ -99,8 +108,8 @@ remains intentionally skipped by the existing suite).
 
 - Tool: `@axe-core/playwright` 4.14.1 / `axe-core` 4.14.1 against the production
   build served by `vite preview`.
-- Browsers: Chromium and WebKit (the two Playwright projects configured in
-  `playwright.config.ts`).
+- Browsers: Chromium, WebKit and Firefox (the three Playwright projects
+  configured in `playwright.config.ts`).
 - Rulesets: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`
   (WCAG 2.0, 2.1, and 2.2 Levels A and AA).
 - Impact policy: all reported violations are recorded and asserted empty, not
@@ -130,6 +139,16 @@ remains intentionally skipped by the existing suite).
   `reader-hotspots.spec.ts` = 85 passed; WebKit targeted new/loading tests = 5
   passed; Chromium visual baselines = 28 passed with no baseline changes;
   `.conductor/evidence/viewport-overlap-audit.json` now reports `results: []`.
+- Firefox parity (2026-12-21, `20261221-launch-readiness-hardening` Phase 1):
+  the Desktop Firefox project was added so E2E and axe WCAG A/AA checks run on
+  Chromium, WebKit and Firefox. Final E2E totals: 548 passed / 16 skipped /
+  0 failed (Chromium 188, WebKit 180 passed + 8 skipped, Firefox 180 passed + 8
+  skipped); 28 Chromium visual baselines passed. The 8 skipped tests are the
+  documented service-worker/offline/update tests: `tests/e2e/csp.spec.ts:307`,
+  `tests/e2e/grown-ups.spec.ts:407`, `tests/e2e/pwa-update.spec.ts:99` and
+  `:161`, `tests/e2e/pwa.spec.ts:439`, `:482`, `:562` and `:861`; Chromium runs
+  all of them. Evidence:
+  `conductor/tracks/20261221-launch-readiness-hardening/verification/phase-1.md`.
 
 Artifacts: `.conductor/evidence/axe-baseline.json`,
 `.conductor/evidence/axe-baseline.mjs`.
@@ -206,11 +225,15 @@ Artifacts: `.conductor/evidence/manual-browser-audit.json`,
   painted art (library wordmark and the hotspot cue ring) must be rechecked by
   a human on calibrated displays before any external conformance claim.
 - **RM-19 manual real-AT and hardware handoff (not yet executed).** Owner: the
-  maintainer responsible for the next device and assistive-technology QA pass
-  on track `20261221-wcag-22-aa-audit`, before any external conformance claim.
-  Next step: run the checklist below on real hardware and record results in
-  the track verification folder (`conductor/tracks/20261221-wcag-22-aa-audit/verification/`)
-  and update the affected rows of this record. Manual pass:
+  maintainer responsible for the next device and assistive-technology QA pass,
+  before any external conformance claim. Next step: execute the unified
+  actionable runbook in [docs/manual-qa.md](manual-qa.md) — every item is marked
+  `pending — not yet executed` (QA-01 iPad Safari, QA-02 Android Chrome,
+  QA-03–06 VoiceOver/NVDA/JAWS/TalkBack, QA-07 keyboard/switch/touch, QA-08
+  zoom/text size, QA-09 hardware audio/pronunciation, QA-10 reduced motion/calm)
+  — record date, tester, device/OS/browser/AT version, result and notes/artifact
+  link there, and update the affected rows of this record. The pending manual
+  checklist covers:
   - VoiceOver on macOS and iOS (Safari): rotor navigation, landmarks and
     headings, control and region names, narration loading/error `role="status"`
     announcements, hotspot `aria-live` updates, and focus movement after
@@ -229,8 +252,10 @@ Artifacts: `.conductor/evidence/manual-browser-audit.json`,
     display, or zoom aspect are marked **Partially Supports** below rather than
     claimed as fully verified.
 - **Offline verification.** Offline behavior was exercised in Chromium only;
-  WebKit offline behavior is intentionally outside the existing automated
-  suite and is part of the RM-19 manual handoff.
+  WebKit and Firefox offline behavior is intentionally outside the existing
+  automated suite (8 service-worker/offline/update tests skip on WebKit and
+  Firefox, 16 skips; Chromium runs them) and is covered by real-device offline
+  steps in [docs/manual-qa.md](manual-qa.md) (pending — not yet executed).
 - **Zoom emulation.** Zoom was emulated by CSS viewport sizing (640×400 for
   200% and 320×200 for 400% of 1280×800) rather than a browser UI zoom control
   or OS text-size setting; real browser zoom chrome and OS text-size settings
@@ -406,7 +431,7 @@ evidence tests under `tests/` plus the audit method above.
 | 1.4.11    | Non-text Contrast                                    | Partially Supports | Control text/borders and the focus ring meet 3:1 on solid surfaces (focus `#1f5fa8` is 5.84:1 on paper `#fbf3e4` and 6.19:1 on surface `#fffaf1`; sampled accent/surface/ink ratios checked); focus outline thickness/visibility is asserted in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts). Gap: the hotspot cue ring over painted art needs a human display check under RM-19.                                                                                                                                                                                                                                                                                                                                              |
 | 1.4.12    | Text Spacing                                         | Supports           | Committed E2E test in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts) injects line-height 1.5, letter/word spacing 0.12em/0.16em, and paragraph spacing 2em at 1280×800 and 390×844 across all reader views: no horizontal overflow or clipping; the scripted manual audit agrees. Real AT recheck remains in RM-19.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 1.4.13    | Content on Hover or Focus                            | Does Not Apply     | No hover-only or focus-only content exists; captions and controls remain visible and there are no dismissible hover popovers. Focus does not reveal additional content (covered by [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 2.1.1     | Keyboard                                             | Supports           | All controls are native links/buttons reachable by Tab with Enter/Space; story navigation also supports arrow keys; the compact E2E test Tabs to the stacked hotspot and activates with Enter; calm toggle, narration, hotspot, and grown-ups links are keyboard operable in Chromium and WebKit tests ([reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts), [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts), [reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts), [grown-ups.spec.ts](../tests/e2e/grown-ups.spec.ts)). Physical keyboard/switch hardware remains RM-19.                                                                                                                                       |
+| 2.1.1     | Keyboard                                             | Supports           | All controls are native links/buttons reachable by Tab with Enter/Space; story navigation also supports arrow keys; the compact E2E test Tabs to the stacked hotspot and activates with Enter; calm toggle, narration, hotspot, and grown-ups links are keyboard operable in Chromium, WebKit and Firefox tests ([reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts), [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts), [reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts), [grown-ups.spec.ts](../tests/e2e/grown-ups.spec.ts)). Physical keyboard/switch hardware remains RM-19 (see the unified [manual QA runbook](manual-qa.md), pending — not yet executed).                                              |
 | 2.1.2     | No Keyboard Trap                                     | Supports           | Scripted Tab walkthrough exits every view; no focus-trapping code; navigation regains main focus and Tab moves into page controls. Covered by the scripted focus audit and [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 2.1.4     | Character Key Shortcuts                              | Supports           | Arrow-key shortcuts are non-character keys limited to story pages; `resolveKeyboardNavigation` ignores Ctrl/Meta/Alt/Shift modifiers, prevented events, and editable targets (input/textarea/select/contenteditable), covered by [reader-input.test.ts](../tests/unit/reader-input.test.ts) and modifier/editable checks in [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts). No single-character letter/punctuation shortcuts.                                                                                                                                                                                                                                                                                                                    |
 | 2.2.1     | Timing Adjustable                                    | Supports           | No time limits or expiry on reading, hotspots, narration, or controls; the hotspot caption remains available after activation ([reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts), [reader-shell.spec.ts](../tests/e2e/reader-shell.spec.ts)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -439,7 +464,7 @@ evidence tests under `tests/` plus the audit method above.
 | 3.3.4     | Error Prevention (Legal, Financial, Data)            | Does Not Apply     | No legal, financial, or user-data transactions or destructive submissions exist in the app; the 13-route inventory in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts) contains no such flow.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 3.3.7     | Redundant Entry **(2.2)**                            | Does Not Apply     | No multi-step forms or data-entry flows exist; reading progress is stored automatically without re-entry ([reader-progress.test.ts](../tests/unit/reader-progress.test.ts)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 3.3.8     | Accessible Authentication (Minimum) **(2.2)**        | Does Not Apply     | No authentication or login exists; content is public and local-only, with no auth route in [reader-routes.test.ts](../tests/unit/reader-routes.test.ts) or the audited views in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 4.1.2     | Name, Role, Value                                    | Supports           | Native buttons/links with accessible names, pressed/disabled/busy states, named groups/regions/navigation (including F3-fixed library/not-found regions), described hotspots, and loading/error narration status roles. axe WCAG 2.2 A/AA tagged checks pass on all routes/states in Chromium and WebKit, and role/name/state contracts are asserted in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts), [reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts), [audio-ui.test.ts](../tests/unit/audio-ui.test.ts), and [motion-ui.test.ts](../tests/unit/motion-ui.test.ts). Real screen-reader spot-check remains in RM-19.                                                                                           |
+| 4.1.2     | Name, Role, Value                                    | Supports           | Native buttons/links with accessible names, pressed/disabled/busy states, named groups/regions/navigation (including F3-fixed library/not-found regions), described hotspots, and loading/error narration status roles. axe WCAG 2.2 A/AA tagged checks pass on all routes/states in Chromium, WebKit and Firefox, and role/name/state contracts are asserted in [reader-accessibility.spec.ts](../tests/e2e/reader-accessibility.spec.ts), [reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts), [audio-ui.test.ts](../tests/unit/audio-ui.test.ts), and [motion-ui.test.ts](../tests/unit/motion-ui.test.ts). Real screen-reader spot-check remains in RM-19.                                                                                  |
 | 4.1.3     | Status Messages                                      | Partially Supports | Narration loading and error each render a single polite atomic `role="status"` message (F2 fixed); hotspot updates use a separate polite atomic `aria-live` region without duplicating narration status; unit [audio-ui.test.ts](../tests/unit/audio-ui.test.ts) and E2E [reader-hotspots.spec.ts](../tests/e2e/reader-hotspots.spec.ts) ("activates during narration loading without pausing, restarting or ducking narration") assert the DOM/role contracts, and no other unannounced asynchronous status was found. Gap: real screen-reader announcement behaviour (VoiceOver, NVDA, JAWS, TalkBack) was not executed; RM-19 manual verification remains.                                                                                               |
 
 ## Verification history
@@ -468,7 +493,19 @@ evidence tests under `tests/` plus the audit method above.
   suites including WCAG 2.2 A/AA axe tags, and the 28 Chromium visual baselines
   — passed; exact sub-command results are recorded in
   `conductor/tracks/20261221-wcag-22-aa-audit/verification/phase-3.md`.
+- **Firefox parity and unified manual handoff (2026-12-21, launch-readiness
+  hardening):** E2E + axe were extended to Chromium, WebKit and Firefox (548
+  passed / 16 skipped / 0 failed; the 8 service-worker/offline/update tests skip
+  on WebKit and Firefox and run on Chromium), and runtime performance budgets
+  were committed in [performance.md](performance.md). The RM-19 manual handoff
+  is consolidated in the single unified runbook [docs/manual-qa.md](manual-qa.md),
+  linked from README, deployment and product guidelines; every item is
+  `pending — not yet executed`, and this record does not claim real
+  assistive-technology, hardware, zoom or real-device verification. The earlier
+  Phase 3 record above is preserved as the historical `20261221-wcag-22-aa-audit`
+  evidence.
 - **Outstanding manual handoff:** the RM-19 checks listed under
   [limitations and manual handoff](#limitations-and-manual-handoff-rm-19)
-  remain not yet executed; this record does not claim real assistive-technology
-  or hardware verification.
+  remain not yet executed; see the unified [docs/manual-qa.md](manual-qa.md)
+  runbook and [manual-qa-handoff.md](../conductor/tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md)
+  (human merge gate; no manual check is marked passed).

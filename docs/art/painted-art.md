@@ -70,7 +70,7 @@ The painted illustrations are **AI-generated at build time** under human art dir
 - Generation happened before the app was built. The app only loads static WebP derivatives: **there are no runtime AI calls**, no model weights ship, and the build does not contact an AI service.
 - The manifest records the build-time provenance per manifest and per scene; `/grown-ups` renders the structured ledger disclosure (with no external links) and [Dependency licences](../dependency-licenses.md) records the build-time tools.
 - The committed [art-generation method record](./painted-art-generation.md) inventories all 11 masters (path, dimensions, byte size, SHA-256), per-scene generator/model/date/style-reference usage, known settings and exact captured prompts (`painted-art-generation-prompts.json`), the ComfyUI workflow examples, unknown/not-captured items, a manual runbook for future masters and the upstream non-reproducibility vs downstream determinism statement.
-- **Final-art approval is pending human approval at the merge gate.** Automation and agent review do not self-approve the finished art.
+- **Final-art approval was approved on 2026-12-21** at the human merge gate (all 11 views approved, with the noted Story Page 2/6 4:3 right-edge crops and library card portrait crop accepted; see `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`). Automation and agent review do not self-approve the finished art.
 
 ## 4. Optimiser and validator
 
@@ -107,7 +107,7 @@ The deterministic painted review pack for the human final-art approval gate live
 - **Manifest:** `manifest.json` documenting deterministic ordering, routes, viewports, state, hotspot flag and totals.
 - **Ordering:** manifest scene order (`library`, `cover`, `page-1`..`page-8`, `end`) → viewport (`1280x800` then `1024x768`) → state (`normal` then `calm`) → hotspot (inactive then activated for Story Pages 1–8 only).
 - **Regenerate:** `pnpm build && pnpm review:art` (`pnpm review:art` invokes `node tools/assets/render-painted-review.ts`). Review artifacts never enter `dist/` or the PWA precache.
-- **Approval status:** pending human approval at the merge gate. Record approval or requested revisions in the track verification evidence; regenerate any rejected view before merge.
+- **Approval status:** approved on 2026-12-21 at the human merge gate for all 11 views (approved head `371d54a9`, PR #18; noted Story Page 2/6 4:3 right-edge crops and library card portrait crop accepted; Page 7 anchor rework `8816f48` accepted). The approval record is archived at `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`; requested revisions for any future view would be recorded in track verification evidence and regenerated before merge.
 
 Legacy SVG review renders from the earlier RM-13 track remain archived under `conductor/archive/20261218-production-book-art/verification/review-renders/` as historical evidence only; they are not part of the current pipeline and are never shipped or precached.
 
@@ -117,12 +117,12 @@ Legacy SVG review renders from the earlier RM-13 track remain archived under `co
 2. **Update the manifest:** edit `stories/<story-id>/art.json` — `sceneKey`, `image`, `master`, optional `overlay`, Story Page `hotspot` anchor inside the safe inset, and per-scene `provenance`.
 3. **Regenerate derivatives:** run `pnpm optimize:art`; confirm parity with `pnpm optimize:art:check`.
 4. **Validate:** run `pnpm validate:assets` — it fails closed on missing files, wrong dimensions, invalid schema, missing Story Page anchors, provenance external links and per-file/total size budgets.
-5. **Review and verify:** run `pnpm build && pnpm review:art` to refresh the review pack, then run `pnpm verify:full` (unit/coverage, validators, docs, build, Chromium + WebKit E2E/axe and Chromium visual baselines). Final art approval remains a human merge-gate decision.
+5. **Review and verify:** run `pnpm build && pnpm review:art` to refresh the review pack, then run `pnpm verify:full` (unit/coverage, validators, docs, build, runtime performance budgets via `pnpm test:perf`, Chromium + WebKit + Firefox E2E/axe and Chromium visual baselines). Final art approval was granted by a human at the merge gate on 2026-12-21 (see `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`).
 
 ## 8. Tests and offline behaviour
 
 - `tests/unit/painted-art-manifest.test.ts` covers valid/invalid manifests, missing scenes/anchors and loader behaviour.
 - `tests/unit/painted-art-assets.test.ts` covers deterministic encoding, check mode, missing/corrupt files, dimensions, provenance links and budgets.
 - `tests/unit/painted-stage.test.ts`, `tests/unit/painted-hotspot.test.ts`, `tests/unit/painted-views.test.ts` and `tests/unit/painted-review-plan.test.ts` cover staging, motion, anchors, SSR of all 11 views and review-plan determinism.
-- `tests/e2e/reader-painted-views.spec.ts` covers all 11 painted views, hotspot activation, calm freeze, image-error fallback, layout/focus and absence of legacy SVG production markup; `tests/e2e/pwa.spec.ts` verifies all 11 deep links render painted art offline from precache; `tests/e2e/deploy-artifacts.spec.ts` verifies the 70-entry precache (including all 45 audio MP3s), WebP budgets and bundle gzip caps; `tests/e2e/csp.spec.ts` verifies the production build under the emitted enforcing CSP/security headers with zero violations in Chromium and WebKit.
+- `tests/e2e/reader-painted-views.spec.ts` covers all 11 painted views, hotspot activation, calm freeze, image-error fallback, layout/focus and absence of legacy SVG production markup; `tests/e2e/pwa.spec.ts` verifies all 11 deep links render painted art offline from precache; `tests/e2e/deploy-artifacts.spec.ts` verifies the 70-entry precache (including all 45 audio MP3s), WebP budgets and bundle gzip caps; `tests/e2e/csp.spec.ts` verifies the production build under the emitted enforcing CSP/security headers with zero violations in Chromium, WebKit and Firefox (8 service-worker/offline/update tests skip on WebKit and Firefox and run on Chromium); runtime performance budgets live in [docs/performance.md](../performance.md).
 - `tests/unit/reader-shell-discipline.test.ts` forbids legacy kit/scene/gallery references and inline production-scene templates/metadata in `index.html`.

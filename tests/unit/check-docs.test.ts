@@ -842,7 +842,12 @@ describe('painted art pipeline and review documentation', () => {
       'conductor/product-guidelines.md',
       'conductor/tech-stack.md',
     ]) {
-      expect(readRepoFile(relativePath)).toContain(APPROVAL_PHRASE);
+      const content = readRepoFile(relativePath);
+      expect(content).toContain('2026-12-21');
+      expect(content).toContain(
+        '20261220-painted-book-art-rework/verification/final-art-approval.md',
+      );
+      expect(content).not.toContain(APPROVAL_PHRASE);
     }
 
     const fidelityReview = readRepoFile(

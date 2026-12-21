@@ -169,7 +169,7 @@ export const LICENCE_LEDGER: readonly LicenceLedgerCategory[] = [
           'AI-generated at build time: Antigravity image-generator (Nano Banana Gemini image model) for the approved Story Page 3 and Story Page 7 anchors; local Qwen-Image 2.1 GGUF via ComfyUI for the recomposed Cover and remaining views. No runtime AI calls.',
         distributionStatus: 'Shipped as a story asset',
         notes:
-          'The app only loads optimised WebP derivatives; model weights stayed on the local build machine and are not bundled. Human final-art approval is pending at the merge gate.',
+          'The app only loads optimised WebP derivatives; model weights stayed on the local build machine and are not bundled. Human final-art approval was granted at the merge gate on 2026-12-21.',
       },
     ],
   },
