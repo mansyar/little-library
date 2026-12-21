@@ -14,6 +14,9 @@
 - **Covers:** FR-4, FR-5, FR-6, NFR-2, NFR-4, AC-4, AC-5, AC-6
 - **Touches:** `tools/assets/manifest.json`, `src/main.ts`, `src/App.svelte`, `src/lib/pwa/**`, `src/components/reader/OrientationGate.svelte`, `src/lib/ui-strings.ts`, `src/styles/reader.css`, `tests/unit/**`, `tests/e2e/reader-orientation.spec.ts`, `tests/e2e/reader-shell.spec.ts`, `tests/e2e/reader-accessibility.spec.ts`, `tests/visual/**` (only intentional new states), `tests/e2e/pwa-install.spec.ts`
 - **Verification:** `pnpm verify:full`
+- **Result:** verified — Phase 1 gate passed (`pnpm verify:full`, exit 0)
+- **Checkpoint:** dd2b41cecc6034286e80950d2f6b613859f887c7
+- **Evidence:** `conductor/tracks/20261221-reader-edge-case-hardening/verification/phase-1.md`
 - **Status:** verified
 
 - [x] **P1.T1: Declare landscape manifest and add safe installed-lock attempt** — covers: FR-4
@@ -34,6 +37,9 @@
 - **Covers:** FR-1, NFR-1, NFR-3, AC-1
 - **Touches:** `src/lib/reader/prefetch.ts`, `src/App.svelte`, `src/lib/reader/**`, `tests/unit/**`, `tests/e2e/reader-prefetch.spec.ts`, `tests/performance/performance.spec.ts`
 - **Verification:** `pnpm verify:full`
+- **Result:** verified — Phase 2 gate passed (`pnpm verify:full`, exit 0)
+- **Checkpoint:** 3a413dd203cdd865c1334d9fc7a245a853cf64a8
+- **Evidence:** `conductor/tracks/20261221-reader-edge-case-hardening/verification/phase-2.md`
 - **Status:** verified
 
 - [x] **P2.T1: Implement next-page prefetch policy and app integration** — covers: FR-1
@@ -52,6 +58,9 @@
 - **Covers:** FR-2, FR-3, FR-7, FR-8, NFR-2, NFR-3, AC-2, AC-3, AC-7, AC-8
 - **Touches:** `src/components/reader/PaintedStage.svelte`, `src/components/reader/ErrorBoundary.svelte`, `src/App.svelte`, `src/main.ts`, `src/lib/reader/audio.ts`, `src/lib/reader/audio-mix.ts`, `src/lib/ui-strings.ts`, `src/styles/reader.css`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**` (only intentional new states)
 - **Verification:** `pnpm verify:full`
+- **Result:** verified — Phase 3 gate passed (`pnpm verify:full`, exit 0)
+- **Checkpoint:** 678cdc81894d6b53470398fb720aae7999178cfa
+- **Evidence:** `conductor/tracks/20261221-reader-edge-case-hardening/verification/phase-3.md`
 - **Status:** verified
 
 - [x] **P3.T1: Add painted-art loading and retry states** — covers: FR-2, NFR-2
@@ -72,6 +81,9 @@
 - **Covers:** FR-9, FR-10, FR-11, NFR-5, NFR-6, AC-9, AC-10, AC-11, AC-12
 - **Touches:** `conductor/roadmap.md`, `conductor/archive/20261218-audio-sfx-music-ducking/metadata.json`, `conductor/archive/20261215-scaffold-pwa-foundation/metadata.json`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `docs/reader-shell.md`, `docs/accessibility.md`, `docs/performance.md`, `docs/manual-qa.md`, `docs/deployment.md`, `README.md`, `conductor/tracks/20261221-reader-edge-case-hardening/verification/**`
 - **Verification:** `pnpm verify:full`
+- **Result:** verified — Phase 4 gate passed (`pnpm verify:full`, exit 0)
+- **Checkpoint:** 827f7a2512e0b04fc0c135a32c7a92f6ad0444a0
+- **Evidence:** `conductor/tracks/20261221-reader-edge-case-hardening/verification/phase-4.md`
 - **Status:** verified
 
 - [x] **P4.T1: Reconcile roadmap debt** — covers: FR-9, NFR-5
@@ -92,25 +104,28 @@
 - **Covers:** FR-1, FR-2, FR-5, FR-6, FR-7, FR-11, NFR-2, NFR-4, NFR-5, AC-1, AC-2, AC-5, AC-7, AC-11, AC-12
 - **Touches:** `src/components/reader/PaintedStage.svelte`, `src/lib/reader/prefetch.ts`, `src/App.svelte`, `src/styles/reader.css`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `docs/accessibility.md`, `docs/reader-shell.md`, `conductor/tech-stack.md`, `conductor/tracks/20261221-reader-edge-case-hardening/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Result:** verified — Phase R1 gate passed (`pnpm verify:full`, exit 0); all review round 1 findings F1–F7 and L1–L4 resolved
+- **Checkpoint:** 22313b66a0a944494628e566f6b738cd9a870372
+- **Evidence:** `conductor/tracks/20261221-reader-edge-case-hardening/verification/phase-R1.md`
+- **Status:** verified
 
-- [ ] **R1.T1: Fix F1 painted-stage notice layering and coverage** - covers: FR-2, FR-6, NFR-2, AC-2
-  - [ ] **R1.T1.1: Layer the notice above overlay in an unoccluded safe zone** - remove the stacking-context trap, reserve layout space conditionally so the notice/Retry never overlaps topbar, panel, caption, or hotspots across `667×375`, `844×390`, `1024×768`, `1280×800` on all painted views, and regenerate only the two loading/unavailable visual baselines.
-  - [ ] **R1.T1.2: Add non-overlap and hit-test E2E coverage** - assert bounding-box non-overlap against `.reader-panel`/`.reader-topbar`/hotspot and `elementFromPoint` hit-testing for the notice and Retry across compact/short landscape and cover/end/library views.
-- [ ] **R1.T2: Fix F2 portrait gate history and swipe guards** - covers: FR-5, AC-5
-  - [ ] **R1.T2.1: Guard popstate navigation, focus, route enter, and swipe while portrait** - stop beds/narration and return early in `syncNarrationForRoute` while portrait; skip focus-main and route enter in `completeNavigation` while portrait; reset `swipeStart` entering portrait and guard `handlePointerUp`.
-  - [ ] **R1.T2.2: Add portrait popstate E2E regression** - unlock audio in landscape, rotate to portrait, trigger `page.goBack()`/`popstate`, and assert no narration playback, focus remains on the gate, and state/route restoration is safe.
-- [ ] **R1.T3: Fix F4 prefetch cancellation bookkeeping** - covers: FR-1, AC-1
-  - [ ] **R1.T3.1: Record attempted URLs only when fetch starts** - move `attempted.add` to immediately before `fetcher` after the aborted guard (or clean up abort path) so cancellation during cache check never poisons future prefetches.
-  - [ ] **R1.T3.2: Add cancel-during-cache-check regression test** - verify a subsequent prefetch call can still warm previously cancelled un-fetched resources.
-- [ ] **R1.T4: Fix F3, L1, L2, L3, L4 lint, state helper, feature-detection, test, and CSS hygiene** - covers: FR-2, NFR-4, NFR-5
-  - [ ] **R1.T4.1: Remove dead PaintedStage helpers or drive live state, feature-detect `image.decode()`, rename lint identifiers, remove duplicate assertion, and tidy `.error-boundary` CSS** - keep JS gzip budget within 102,400 bytes.
-  - [ ] **R1.T4.2: Add missing state/decode tests and verify zero new lint warnings** - cover missing `image.decode` and live component transitions; confirm lint warnings in touched files are zero.
-- [ ] **R1.T5: Fix F5 and F7 route-delay test and doc-truth sync** - covers: FR-7, FR-11, AC-7, AC-11
-  - [ ] **R1.T5.1: Add delayed/aborted route-loading E2E and correct phase-3 evidence rows** - prove the app never blanks and navigation remains usable; fix swapped FR-7/FR-8 and AC-7/AC-8 rows in `phase-3.md`.
-  - [ ] **R1.T5.2: Correct doc truth inaccuracies** - fix baseline count in `conductor/tech-stack.md`, compact landscape/bottom scroll-padding description and test name in `docs/accessibility.md` and `docs/reader-shell.md`, loading/retry spec-file credit, and evidence links through Phase R1.
-- [ ] **R1.T6: Fix F6 plan compliance fields** - covers: Plan compliance
-  - [ ] **R1.T6.1: Record Result, Checkpoint, and Evidence for Phases 1–4 and Phase R1 in plan.md and align metadata last_checkpoint** - primary-owned state update after verification.
+- [x] **R1.T1: Fix F1 painted-stage notice layering and coverage** - covers: FR-2, FR-6, NFR-2, AC-2
+  - [x] **R1.T1.1: Layer the notice above overlay in an unoccluded safe zone** - remove the stacking-context trap, reserve layout space conditionally so the notice/Retry never overlaps topbar, panel, caption, or hotspots across `667×375`, `844×390`, `1024×768`, `1280×800` on all painted views, and regenerate only the two loading/unavailable visual baselines.
+  - [x] **R1.T1.2: Add non-overlap and hit-test E2E coverage** - assert bounding-box non-overlap against `.reader-panel`/`.reader-topbar`/hotspot and `elementFromPoint` hit-testing for the notice and Retry across compact/short landscape and cover/end/library views.
+- [x] **R1.T2: Fix F2 portrait gate history and swipe guards** - covers: FR-5, AC-5
+  - [x] **R1.T2.1: Guard popstate navigation, focus, route enter, and swipe while portrait** - stop beds/narration and return early in `syncNarrationForRoute` while portrait; skip focus-main and route enter in `completeNavigation` while portrait; reset `swipeStart` entering portrait and guard `handlePointerUp`.
+  - [x] **R1.T2.2: Add portrait popstate E2E regression** - unlock audio in landscape, rotate to portrait, trigger `page.goBack()`/`popstate`, and assert no narration playback, focus remains on the gate, and state/route restoration is safe.
+- [x] **R1.T3: Fix F4 prefetch cancellation bookkeeping** - covers: FR-1, AC-1
+  - [x] **R1.T3.1: Record attempted URLs only when fetch starts** - move `attempted.add` to immediately before `fetcher` after the aborted guard (or clean up abort path) so cancellation during cache check never poisons future prefetches.
+  - [x] **R1.T3.2: Add cancel-during-cache-check regression test** - verify a subsequent prefetch call can still warm previously cancelled un-fetched resources.
+- [x] **R1.T4: Fix F3, L1, L2, L3, L4 lint, state helper, feature-detection, test, and CSS hygiene** - covers: FR-2, NFR-4, NFR-5
+  - [x] **R1.T4.1: Remove dead PaintedStage helpers or drive live state, feature-detect `image.decode()`, rename lint identifiers, remove duplicate assertion, and tidy `.error-boundary` CSS** - keep JS gzip budget within 102,400 bytes.
+  - [x] **R1.T4.2: Add missing state/decode tests and verify zero new lint warnings** - cover missing `image.decode` and live component transitions; confirm lint warnings in touched files are zero.
+- [x] **R1.T5: Fix F5 and F7 route-delay test and doc-truth sync** - covers: FR-7, FR-11, AC-7, AC-11
+  - [x] **R1.T5.1: Add delayed/aborted route-loading E2E and correct phase-3 evidence rows** - prove the app never blanks and navigation remains usable; fix swapped FR-7/FR-8 and AC-7/AC-8 rows in `phase-3.md`.
+  - [x] **R1.T5.2: Correct doc truth inaccuracies** - fix baseline count in `conductor/tech-stack.md`, compact landscape/bottom scroll-padding description and test name in `docs/accessibility.md` and `docs/reader-shell.md`, loading/retry spec-file credit, and evidence links through Phase R1.
+- [x] **R1.T6: Fix F6 plan compliance fields** - covers: Plan compliance
+  - [x] **R1.T6.1: Record Result, Checkpoint, and Evidence for Phases 1–4 and Phase R1 in plan.md and align metadata last_checkpoint** - primary-owned state update after verification.
 
 ---
 
