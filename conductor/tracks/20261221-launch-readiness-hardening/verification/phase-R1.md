@@ -81,3 +81,12 @@ None. All edits are within the Phase R1 Touches list plus this evidence file; no
 
 - None of the performance budgets were changed. Cold-load LCP/long-task figures are lower than the Phase 2 baseline on this run; route-paint values now include Svelte mount, image decode and two animation frames as intended.
 - Full gate required no retries and exited 0 on the first run.
+
+## Primary Verification (post-delegate independent check)
+
+- Primary ran `pnpm verify:full` independently on R1 head `bbb04c7` with exit code 0; log: `.conductor/evidence/phase-R1-primary-verify-full.log`.
+- `pnpm verify`: format check clean; `oxlint` exit 0; `svelte-check` 0 errors / 0 warnings; Vitest 45 files / 617 tests passed; asset validation 8/8; optimize-art parity 11/11; content validation passed; docs check 37 files / 598 links / 0 issues; production build + PWA 70 precache entries passed.
+- `pnpm test:perf`: 4 passed (9.6s); cold LCP 236 ms, CLS 0.0008, longest long task 0 ms; navigation paint 34.1 ms, CLS delta 0, 0 long tasks; painted-motion p95 16.7 ms (121 frames, median 16.7 / max 16.8 ms); initial view 467,676 B / 456.71 KB (7 resources), 0 audio requests, 0 external requests in all four suites (`externalRequestCount: 0`).
+- `pnpm test:e2e`: 548 passed, 16 expected skips, 0 failed across Chromium/WebKit/Firefox (6.4m); `pnpm test:visual`: 28 passed Chromium-only (23.1s).
+- `pnpm check:docs`: 37 files / 598 links / 0 issues. Active-doc grep for `conductor/tracks/20261221-launch-readiness-hardening` returned no matches (exit 1). `git diff --name-only 387eea1..HEAD -- conductor/archive` empty.
+- `phase_guard.py --phase R1` before state commit: no secret/outside-touch violations; `conductor/tech-stack.md` and `conductor/workflow.md` flagged by the generic `conductor/**` state rule, but both are explicitly in Phase R1 Touches for F2/F5 — expected false positive.
