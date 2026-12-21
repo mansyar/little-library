@@ -148,7 +148,7 @@ executed).
   `tests/e2e/grown-ups.spec.ts:407`, `tests/e2e/pwa-update.spec.ts:99` and
   `:161`, `tests/e2e/pwa.spec.ts:439`, `:482`, `:562` and `:861`; Chromium runs
   all of them. Evidence:
-  `conductor/tracks/20261221-launch-readiness-hardening/verification/phase-1.md`.
+  `conductor/archive/20261221-launch-readiness-hardening/verification/phase-1.md`.
 
 Artifacts: `.conductor/evidence/axe-baseline.json`,
 `.conductor/evidence/axe-baseline.mjs`.
@@ -507,5 +507,6 @@ evidence tests under `tests/` plus the audit method above.
 - **Outstanding manual handoff:** the RM-19 checks listed under
   [limitations and manual handoff](#limitations-and-manual-handoff-rm-19)
   remain not yet executed; see the unified [docs/manual-qa.md](manual-qa.md)
-  runbook and [manual-qa-handoff.md](../conductor/tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md)
+  runbook and the handoff summary at
+  `conductor/archive/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md`
   (human merge gate; no manual check is marked passed).

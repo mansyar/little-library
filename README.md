@@ -164,6 +164,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── tests/
 │   ├── e2e/                 # Playwright E2E, narration/audio-stub, axe, painted views, motion, hotspots, offline PWA, enforced-CSP/headers, deploy artifacts and static reference-plate checks
 │   ├── fixtures/            # valid/invalid book fixtures and synthetic narration clips
+│   ├── performance/         # Chromium runtime performance budget suite (pnpm test:perf)
 │   ├── unit/                # Vitest unit tests (painted pipeline, reader shell discipline, motion, narration/audio, SSR views, validators)
 │   ├── visual/              # Chromium visual tests and forty-two Linux-canonical baselines (painted reader views/states + static grown-ups)
 ├── tools/
@@ -176,7 +177,7 @@ Cloudflare Workers Builds is connected to the GitHub repository and serves the p
 ├── pnpm-lock.yaml
 ├── wrangler.jsonc           # Workers static-assets config, SPA fallback, Previews block
 ├── vite.config.ts
-└── vitest.config.ts / playwright.config.ts / playwright.config.visual.ts
+└── vitest.config.ts / playwright.config.ts / playwright.config.visual.ts / playwright.performance.config.ts
 ```
 
 ## Design tokens

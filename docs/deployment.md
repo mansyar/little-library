@@ -65,7 +65,7 @@ Branch flow: work happens on feature/track branches, opens a pull request agains
 
 ### Jobs
 
-All four jobs run in parallel on `ubuntu-latest`. The `verify`, `e2e` and `visual` jobs have a 15-minute timeout; `performance` has a 20-minute timeout.
+All four jobs run in parallel on `ubuntu-latest`. The `verify` and `visual` jobs have a 15-minute timeout; `e2e` has a 30-minute timeout; `performance` has a 20-minute timeout.
 
 | Job           | What it runs                                                                                                                                                                                                                      | Failure artifacts                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

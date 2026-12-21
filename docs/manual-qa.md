@@ -11,9 +11,8 @@ size, audio listening and reduced-motion checks.
 evidence and sign off below before launch. Until then every item stays
 `pending — not yet executed`. The track can complete and reach `awaiting-merge` with
 these manual results still pending; the PR/merge note must surface this gate explicitly
-and **must not claim any manual check passed** (see
-[the manual QA handoff](../conductor/tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md)
-and [manual-qa-handoff.md](../conductor/tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md)).
+and **must not claim any manual check passed**; the canonical handoff summary is recorded at
+`conductor/archive/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md`.
 The automated accessibility record is in [docs/accessibility.md](./accessibility.md);
 its RM-19 limitations map onto the items below. The deployment runbook is in
 [docs/deployment.md](./deployment.md), and narration/SFX listening approvals are also

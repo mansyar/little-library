@@ -12,7 +12,7 @@
 2. **Render/capture** it in **Chromium** at the target tablet-landscape stage (1280×800 reference, plus 1024×768 check) and in **WebKit** and **Firefox**. For motion, capture rest, active and **calm-mode** states (`prefers-reduced-motion: reduce` or in-app calm). Static reference plates are rendered by `tests/e2e/art-plates.spec.ts`; painted story views are captured by `pnpm build && pnpm review:art` into the producing track's committed verification evidence (outside `dist/`/precache).
 3. **Critique** every dimension below. Write concrete gaps with the observed location and what must change — never "feels off".
 4. **Revise** the smallest set of changes that closes the gaps. Update the master, regenerate WebPs with `pnpm optimize:art`, and update `stories/<story-id>/art.json` anchors/provenance as needed. Do not rewrite approved areas.
-5. **Re-test** every affected dimension, including both engines and the automated gates (`pnpm verify`, and `pnpm verify:full` for visual tracks).
+5. **Re-test** every affected dimension, including all three engines (Chromium, WebKit and Firefox) and the automated gates (`pnpm verify`, and `pnpm verify:full` for visual tracks).
 6. **Approve / Revise / Reject** using the verdict rubric. Record evidence paths for each required category. Final approval is a human merge-gate decision.
 
 ### Verdicts
@@ -182,7 +182,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] No runtime AI calls, no model weights shipped, no external runtime URLs; no traced stock, copyrighted characters or unexplained third-party illustrations.
 - [ ] Fonts are limited to the self-hosted OFL families (Fredoka, Andika) in docs annotations and app overlays; licenses remain bundled.
 - [ ] Every asset has a clear source/provenance record in the manifest, track evidence and grown-ups ledger; reference plates are labeled as art-direction references, not final story spreads.
-- [x] Human final-art approval for all 11 views is recorded at the merge gate before merge — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).
+- [ ] Human final-art approval for all 11 views is recorded at the merge gate before merge — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).
 
 ### 2.12 Documentation and consistency
 
@@ -207,4 +207,4 @@ Use this short list when time is tight; full review still covers §2.
 5. [ ] Motion is calm with named calm-mode freeze; tap cue is visible, optional, repeatable, ≥ 64×64 px, accessible and captioned.
 6. [ ] WebP/asset/bundle budgets and precache pass; no legacy production SVG markup, scripts, external resources or embedded rasters.
 7. [ ] Captures and review record attached; provenance recorded; any deviation documented.
-8. [x] `pnpm verify` (and `pnpm verify:full` when applicable) green; final-art approval recorded by a human at the merge gate — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).
+8. [ ] `pnpm verify` (and `pnpm verify:full` when applicable) green; final-art approval recorded by a human at the merge gate — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).

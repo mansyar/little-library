@@ -115,10 +115,10 @@ The declared contrast pairs and their thresholds are enforced by `tools/assets/v
 Every asset moves through this loop before approval:
 
 1. **Generate:** generate or paint the 1600×1000 master (or a token-SVG docs sheet/hotspot/fallback asset) following this bible and the [fidelity checklist](./fidelity-checklist.md), then encode runtime WebPs with `pnpm optimize:art`.
-2. **Render/capture:** render in Chromium at the target tablet-landscape stage and in WebKit; capture rest, active and calm-mode states. Static reference plates are rendered in E2E by `tests/e2e/art-plates.spec.ts`; painted story views are captured for human review by `pnpm build && pnpm review:art` into the current track's committed verification evidence (never in `dist/`/precache).
+2. **Render/capture:** render in Chromium, WebKit and Firefox at the target tablet-landscape stage; capture rest, active and calm-mode states. Static reference plates are rendered in E2E by `tests/e2e/art-plates.spec.ts`; painted story views are captured for human review by `pnpm build && pnpm review:art` into the current track's committed verification evidence (never in `dist/`/precache).
 3. **Critique:** review against the [fidelity checklist](./fidelity-checklist.md) and the story's chapter notes. Name concrete gaps, not vibes.
 4. **Revise:** make the smallest change that closes the gaps; for painted views update the master, regenerate WebPs and update the manifest/provenance as needed.
-5. **Re-test:** re-render both engines, re-run `pnpm verify` (and `pnpm verify:full` for visual tracks), check console and external requests.
+5. **Re-test:** re-render all three engines, re-run `pnpm verify` (and `pnpm verify:full` for visual tracks), check console and external requests.
 6. **Approve:** record the verdict and evidence path. Approve only when every required check passes or a documented override exists. Final art approval remains a human merge-gate decision.
 
 The loop applies to static reference plates, painted masters and retained hotspot/fallback art. First-pass output is always treated as a draft.

@@ -118,6 +118,39 @@ function isAudioUrl(url: string, origin: string): boolean {
   }
 }
 
+function attachRequestTracker(page: Page): ObservedRequest[] {
+  const requests: ObservedRequest[] = [];
+  page.on('request', (request) => {
+    requests.push({ url: request.url(), resourceType: request.resourceType() });
+  });
+  return requests;
+}
+
+function externalOriginRequests(
+  requests: readonly ObservedRequest[],
+  origin: string,
+): ObservedRequest[] {
+  return requests.filter((request) => {
+    if (!request.url.startsWith('http://') && !request.url.startsWith('https://')) {
+      return false;
+    }
+    return new URL(request.url).origin !== origin;
+  });
+}
+
+function expectNoExternalRequests(
+  requests: readonly ObservedRequest[],
+  origin: string,
+  context: string,
+): ObservedRequest[] {
+  const externalRequests = externalOriginRequests(requests, origin);
+  expect(
+    externalRequests.map((request) => request.url),
+    `External-origin requests occurred during ${context}`,
+  ).toEqual([]);
+  return externalRequests;
+}
+
 /**
  * Installs buffered PerformanceObserver probes before app code runs so the
  * cold-load LCP, layout shift, long task and SPA route-change windows can be
@@ -152,41 +185,56 @@ async function installPerformanceProbe(page: Page): Promise<void> {
       nav: null,
     };
 
-    const observe = (type: string, callback: (entries: PerformanceEntryList) => void): void => {
+    type ObserverSpec = {
+      type: string;
+      callback: (entries: PerformanceEntryList) => void;
+    };
+    const observerSpecs: ObserverSpec[] = [
+      {
+        type: 'largest-contentful-paint',
+        callback: (entries) => {
+          for (const entry of entries) {
+            if (entry.startTime > state.lcp) {
+              state.lcp = entry.startTime;
+            }
+          }
+        },
+      },
+      {
+        type: 'layout-shift',
+        callback: (entries) => {
+          for (const entry of entries) {
+            const shift = entry as PerformanceEntry & {
+              value: number;
+              hadRecentInput: boolean;
+            };
+            if (!shift.hadRecentInput) {
+              state.cls += shift.value;
+            }
+          }
+        },
+      },
+      {
+        type: 'longtask',
+        callback: (entries) => {
+          for (const entry of entries) {
+            const task: TaskSample = { startTime: entry.startTime, duration: entry.duration };
+            state.longTasks.push(task);
+            if (state.nav !== null) {
+              state.nav.longTasks.push({ ...task });
+            }
+          }
+        },
+      },
+    ];
+    for (const spec of observerSpecs) {
       try {
-        const observer = new PerformanceObserver((list) => callback(list.getEntries()));
-        observer.observe({ type, buffered: true });
+        const observer = new PerformanceObserver((list) => spec.callback(list.getEntries()));
+        observer.observe({ type: spec.type, buffered: true });
       } catch {
         // Unsupported entry type: the snapshot keeps its zero baseline.
       }
-    };
-
-    observe('largest-contentful-paint', (entries) => {
-      for (const entry of entries) {
-        if (entry.startTime > state.lcp) {
-          state.lcp = entry.startTime;
-        }
-      }
-    });
-
-    observe('layout-shift', (entries) => {
-      for (const entry of entries) {
-        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
-        if (!shift.hadRecentInput) {
-          state.cls += shift.value;
-        }
-      }
-    });
-
-    observe('longtask', (entries) => {
-      for (const entry of entries) {
-        const task: TaskSample = { startTime: entry.startTime, duration: entry.duration };
-        state.longTasks.push(task);
-        if (state.nav !== null) {
-          state.nav.longTasks.push({ ...task });
-        }
-      }
-    });
+    }
 
     const api: {
       snapshot(): ProbeSnapshot;
@@ -226,7 +274,7 @@ async function installPerformanceProbe(page: Page): Promise<void> {
       },
     };
 
-    (window as unknown as { __perfProbe?: typeof api }).__perfProbe = api;
+    (window as unknown as { perfProbe?: typeof api }).perfProbe = api;
   });
 }
 
@@ -244,7 +292,7 @@ async function settleAfterLoad(page: Page): Promise<void> {
 
 async function readPerfProbe(page: Page): Promise<PerfProbeSnapshot> {
   return page.evaluate(() => {
-    const probe = (window as unknown as { __perfProbe?: PerfProbeApi }).__perfProbe;
+    const probe = (window as unknown as { perfProbe?: PerfProbeApi }).perfProbe;
     if (probe === undefined) {
       throw new Error('Performance probe was not installed');
     }
@@ -260,7 +308,7 @@ async function openLibrary(page: Page): Promise<void> {
 
 async function navigateToCoverAndPaint(page: Page, targetPath: string): Promise<void> {
   await page.evaluate(async (destination) => {
-    const probe = (window as unknown as { __perfProbe?: PerfProbeApi }).__perfProbe;
+    const probe = (window as unknown as { perfProbe?: PerfProbeApi }).perfProbe;
     if (probe === undefined) {
       throw new Error('Performance probe was not installed');
     }
@@ -272,18 +320,29 @@ async function navigateToCoverAndPaint(page: Page, targetPath: string): Promise<
     }
     probe.beginNavigation();
     link.click();
-    const deadline = performance.now() + 5000;
-    while (window.location.pathname !== destination) {
-      if (performance.now() > deadline) {
-        throw new Error(`Navigation to ${destination} did not commit within 5000 ms`);
-      }
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => resolve());
-      });
-    }
-    const image = document.querySelector('.cover-view .painted-stage__image');
-    if (image instanceof HTMLImageElement) {
-      await image.decode().catch(() => undefined);
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const deadline = performance.now() + 5000;
+      const poll = (): void => {
+        const candidate = document.querySelector('.cover-view .painted-stage__image');
+        if (window.location.pathname === destination && candidate instanceof HTMLImageElement) {
+          resolve(candidate);
+          return;
+        }
+        if (performance.now() > deadline) {
+          reject(
+            new Error(
+              `Navigation to ${destination} did not commit and mount .cover-view .painted-stage__image within 5000 ms`,
+            ),
+          );
+          return;
+        }
+        requestAnimationFrame(poll);
+      };
+      poll();
+    });
+    await image.decode();
+    if (!image.complete || image.naturalWidth <= 0) {
+      throw new Error(`Cover painted image for ${destination} did not load cleanly`);
     }
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {
@@ -301,8 +360,11 @@ test.describe('runtime performance budgets', () => {
   }, testInfo) => {
     await installPerformanceProbe(page);
     await installAudioStub(page);
+    const requests = attachRequestTracker(page);
 
     await openLibrary(page);
+    const origin = new URL(page.url()).origin;
+    const externalRequests = expectNoExternalRequests(requests, origin, 'the cold library load');
     const snapshot = await readPerfProbe(page);
     const lcpMs = round(snapshot.lcp, 2);
     const cls = round(snapshot.cls, 4);
@@ -321,6 +383,7 @@ test.describe('runtime performance budgets', () => {
 
     recordMetrics(testInfo, 'cold-library-load', {
       cls,
+      externalRequestCount: externalRequests.length,
       lcpMs,
       longestLongTaskMs: longestLongTask,
       longTaskCount: snapshot.longTasks.length,
@@ -333,10 +396,17 @@ test.describe('runtime performance budgets', () => {
   }, testInfo) => {
     await installPerformanceProbe(page);
     await installAudioStub(page);
+    const requests = attachRequestTracker(page);
 
     await openLibrary(page);
+    const origin = new URL(page.url()).origin;
     await navigateToCoverAndPaint(page, COVER_ROUTE);
     await expect(page.locator('.cover-view')).toBeVisible();
+    const externalRequests = expectNoExternalRequests(
+      requests,
+      origin,
+      'the first library-to-story navigation',
+    );
 
     const snapshot = await readPerfProbe(page);
     const navigation = snapshot.navigation;
@@ -374,6 +444,7 @@ test.describe('runtime performance budgets', () => {
 
     recordMetrics(testInfo, 'first-library-to-story-navigation', {
       clsDelta,
+      externalRequestCount: externalRequests.length,
       lcpMs: paintMs,
       longestLongTaskMs: longestLongTask,
       longTaskCount: navigation.longTasks.length,
@@ -385,7 +456,9 @@ test.describe('runtime performance budgets', () => {
     page,
   }, testInfo) => {
     await installAudioStub(page);
+    const requests = attachRequestTracker(page);
     await page.goto(STORY_PAGE_MOTION_ROUTE, { waitUntil: 'load' });
+    const origin = new URL(page.url()).origin;
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await settleAfterLoad(page);
 
@@ -443,7 +516,14 @@ test.describe('runtime performance budgets', () => {
       ' ms',
     );
 
+    const externalRequests = expectNoExternalRequests(
+      requests,
+      origin,
+      'the painted-motion measurement',
+    );
+
     recordMetrics(testInfo, 'painted-motion-frame-pacing', {
+      externalRequestCount: externalRequests.length,
       frameCount: intervals.length,
       maxMs: max,
       medianMs: round(median, 2),
@@ -458,10 +538,7 @@ test.describe('runtime performance budgets', () => {
     page,
   }, testInfo) => {
     await installAudioStub(page);
-    const requests: ObservedRequest[] = [];
-    page.on('request', (request) => {
-      requests.push({ url: request.url(), resourceType: request.resourceType() });
-    });
+    const requests = attachRequestTracker(page);
 
     await openLibrary(page);
     const origin = new URL(page.url()).origin;
@@ -507,12 +584,7 @@ test.describe('runtime performance budgets', () => {
     const nonAudio = entries.filter((entry) => !isAudioUrl(entry.name, origin));
     const encodedBytes = nonAudio.reduce((total, entry) => total + entry.encodedBodySize, 0);
     const audioNetworkRequests = requests.filter((request) => isAudioUrl(request.url, origin));
-    const externalRequests = requests.filter((request) => {
-      if (!request.url.startsWith('http://') && !request.url.startsWith('https://')) {
-        return false;
-      }
-      return new URL(request.url).origin !== origin;
-    });
+    const externalRequests = expectNoExternalRequests(requests, origin, 'the initial library view');
     const audioStubSnapshot = await getAudioSnapshot(page);
     const preGestureAudioSources = audioStubSnapshot.srcHistory.filter((src) =>
       isAudioUrl(src, origin),
@@ -532,10 +604,6 @@ test.describe('runtime performance budgets', () => {
     ).toEqual([]);
     expect(preGestureAudioSources, 'Audio sources were assigned before a user gesture').toEqual([]);
     expect(audioStubSnapshot.playCalls, 'Audio play() called before a user gesture').toBe(0);
-    expect(
-      externalRequests.map((request) => request.url),
-      'External-origin requests occurred during the initial library view',
-    ).toEqual([]);
 
     const resourceSummary = nonAudio
       .map((entry) => ({
