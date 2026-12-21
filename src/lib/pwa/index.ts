@@ -15,6 +15,14 @@ export {
   subscribePwaInstall,
 } from './install-runtime.ts';
 export {
+  attemptLandscapeOrientationLock,
+  isPortraitViewport,
+  startPwaOrientationLock,
+  type LandscapeOrientationLike,
+  type OrientationLockAttemptOptions,
+  type ViewportSize,
+} from './orientation-lock.ts';
+export {
   createPwaUpdateManager,
   type PwaUpdateManager,
   type PwaUpdateManagerOptions,

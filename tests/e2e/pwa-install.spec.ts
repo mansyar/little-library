@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
@@ -178,4 +180,66 @@ test('never renders the Install control on story, grown-ups or missing views', a
     await dispatchInstallPrompt(page);
     await expect(installButton(page)).toHaveCount(0);
   }
+});
+
+test('keeps the built manifest landscape-oriented with existing fields, icons, precache and CSP', () => {
+  const dist = join(process.cwd(), 'dist');
+  const manifest = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+  expect(manifest.name).toBe('Little Library');
+  expect(manifest.short_name).toBe('Little Library');
+  expect(typeof manifest.description).toBe('string');
+  expect(manifest.lang).toBe('en');
+  expect(manifest.start_url).toBe('/');
+  expect(manifest.scope).toBe('/');
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.orientation).toBe('landscape');
+  expect(manifest.theme_color).toBe('#a6432a');
+  expect(manifest.background_color).toBe('#fbf3e4');
+
+  const icons = manifest.icons as Array<Record<string, string>>;
+  expect(icons).toEqual([
+    {
+      purpose: 'any',
+      sizes: '192x192',
+      src: 'icons/icon-192.png',
+      type: 'image/png',
+    },
+    {
+      purpose: 'any',
+      sizes: '512x512',
+      src: 'icons/icon-512.png',
+      type: 'image/png',
+    },
+    {
+      purpose: 'maskable',
+      sizes: '512x512',
+      src: 'icons/icon-maskable-512.png',
+      type: 'image/png',
+    },
+  ]);
+  for (const icon of icons) {
+    expect(existsSync(join(dist, 'icons', icon.src.replace('icons/', '')))).toBe(true);
+  }
+
+  const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
+  const precacheUrls = [...sw.matchAll(/url:"([^"]+)"/g)].map((match) => match[1] ?? '');
+  expect(precacheUrls).toHaveLength(70);
+  expect(new Set(precacheUrls).size).toBe(precacheUrls.length);
+  expect(precacheUrls).toContain('index.html');
+  expect(precacheUrls).toContain('manifest.webmanifest');
+
+  const headers = readFileSync(join(dist, '_headers'), 'utf8');
+  const cspLine = headers
+    .split(/\r?\n/)
+    .find((line) => line.trimStart().startsWith('Content-Security-Policy:'));
+  expect(cspLine).toBeDefined();
+  expect(cspLine).toContain("default-src 'self'");
+  expect(cspLine).toContain("script-src 'self'");
+  expect(cspLine).toContain("img-src 'self'");
+  expect(cspLine).toContain("connect-src 'self'");
+  expect(cspLine).not.toMatch(/https?:/);
+  expect(cspLine).not.toContain("'unsafe-eval'");
 });

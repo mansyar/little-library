@@ -130,7 +130,8 @@ test.describe('reader accessibility and responsive layout', () => {
   for (const viewport of [
     { height: 800, width: 1280 },
     { height: 768, width: 1024 },
-    { height: 844, width: 390 },
+    { height: 390, width: 844 },
+    { height: 375, width: 667 },
   ]) {
     for (const mode of [
       { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
@@ -158,7 +159,8 @@ test.describe('reader accessibility and responsive layout', () => {
   for (const viewport of [
     { height: 800, width: 1280 },
     { height: 768, width: 1024 },
-    { height: 844, width: 390 },
+    { height: 390, width: 844 },
+    { height: 375, width: 667 },
   ]) {
     for (const mode of [
       { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
@@ -737,7 +739,8 @@ test.describe('reader accessibility and responsive layout', () => {
   for (const viewport of [
     { height: 800, width: 1280 },
     { height: 768, width: 1024 },
-    { height: 844, width: 390 },
+    { height: 390, width: 844 },
+    { height: 375, width: 667 },
   ]) {
     test(`aligns cue and response over the story stage safe zone, wraps captions and keeps focus order at ${viewport.width}x${viewport.height}`, async ({
       page,
@@ -1090,7 +1093,7 @@ test.describe('reader accessibility and responsive layout', () => {
     await stretchHotspotResponseTimers(page);
     const compactViewports = [
       { height: 400, width: 640 },
-      { height: 568, width: 320 },
+      { height: 375, width: 667 },
     ];
     const violations: Array<{
       state: string;
@@ -1258,10 +1261,10 @@ test.describe('reader accessibility and responsive layout', () => {
     expect(violations).toEqual([]);
   });
 
-  test('keeps compact phone calm-toggle semantics and the reading-chrome navigation pattern consistent', async ({
+  test('keeps compact landscape calm-toggle semantics and the reading-chrome navigation pattern consistent', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+    await page.setViewportSize({ width: 667, height: 375 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const forcedLabel = 'Calm mode on — Reduced motion from device settings';
     for (const view of readerViews) {
@@ -1297,8 +1300,8 @@ test.describe('reader accessibility and responsive layout', () => {
     test.setTimeout(300_000);
     const compactReflowViewports = [
       { height: 400, width: 640 },
-      { height: 568, width: 320 },
-      { height: 200, width: 320 },
+      { height: 375, width: 667 },
+      { height: 390, width: 844 },
     ];
     for (const viewport of compactReflowViewports) {
       await page.setViewportSize(viewport);
@@ -1313,7 +1316,7 @@ test.describe('reader accessibility and responsive layout', () => {
       '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
     for (const viewport of [
       { height: 800, width: 1280 },
-      { height: 844, width: 390 },
+      { height: 390, width: 844 },
     ]) {
       await page.setViewportSize(viewport);
       for (const view of readerViews) {
@@ -1324,4 +1327,65 @@ test.describe('reader accessibility and responsive layout', () => {
       }
     }
   });
+
+  for (const viewport of [
+    { height: 844, width: 390 },
+    { height: 1024, width: 768 },
+  ]) {
+    for (const mode of [
+      { calm: false, name: 'normal', reducedMotion: 'no-preference' as const },
+      { calm: true, name: 'calm', reducedMotion: 'reduce' as const },
+    ]) {
+      test(`keeps the portrait rotate gate axe-clean in ${mode.name} mode at ${viewport.width}x${viewport.height}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: mode.reducedMotion });
+        await page.setViewportSize(viewport);
+        const violations: Array<{
+          path: string;
+          id: string;
+          impact: string | null;
+          nodes: string[];
+        }> = [];
+        for (const route of [
+          '/',
+          storyPath,
+          `${storyPath}/page-3`,
+          `${storyPath}/end`,
+          '/grown-ups',
+          '/stories/unknown-story',
+        ]) {
+          await page.goto(route);
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-calm',
+            mode.calm ? 'true' : 'false',
+          );
+          const gate = page.getByRole('region', {
+            name: UI_STRINGS.orientationGate.regionLabel,
+            exact: true,
+          });
+          await expect(gate, route).toBeVisible();
+          await expect(
+            page.getByRole('heading', {
+              level: 1,
+              name: UI_STRINGS.orientationGate.heading,
+              exact: true,
+            }),
+            route,
+          ).toBeFocused();
+          await expect(page.locator('#reader-main'), route).toBeHidden();
+          const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();
+          for (const violation of results.violations) {
+            violations.push({
+              id: violation.id,
+              impact: violation.impact,
+              nodes: violation.nodes.map((node) => node.target.join(' ')),
+              path: route,
+            });
+          }
+        }
+        expect(violations).toEqual([]);
+      });
+    }
+  }
 });

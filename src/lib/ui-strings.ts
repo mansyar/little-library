@@ -100,6 +100,11 @@ export const UI_STRINGS = {
         ? `${calm ? 'Calm mode on' : 'Calm mode off'} — Reduced motion from device settings`
         : `Calm mode ${calm ? 'on' : 'off'}`,
   },
+  orientationGate: {
+    regionLabel: 'Landscape reading reminder',
+    heading: 'Turn your device sideways to keep reading',
+    body: 'Little Library is made for wide, cosy pages. Turn your device to landscape — your place in the story will be right here waiting.',
+  },
   install: {
     label: 'Install app',
     actionLabel: 'Install app — Little Library',

@@ -1572,6 +1572,101 @@
   }
 }
 
+/* Portrait rotate gate: calm, full-screen reminder that keeps reader state hidden but intact. */
+.reader-shell[data-orientation='portrait'] .reader-shell__content {
+  display: none;
+}
+
+.orientation-gate {
+  align-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 32%,
+      color-mix(in srgb, var(--art-meadow-buttercup) 24%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--art-meadow-paper);
+  color: var(--art-ui-ink);
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--layout-gutter);
+  position: relative;
+  width: 100%;
+}
+
+.orientation-gate__card {
+  align-items: center;
+  background-color: var(--art-ui-surface);
+  border: 0.1875rem solid var(--art-meadow-paper-deep);
+  border-radius: var(--radius-reader-panel);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-reader-md);
+  max-width: 28rem;
+  padding: var(--space-reader-lg) var(--space-reader-md);
+  text-align: center;
+  width: 100%;
+}
+
+.orientation-gate__emblem {
+  align-items: center;
+  background-color: var(--art-meadow-paper);
+  border-radius: var(--radius-pill);
+  display: flex;
+  height: 4.5rem;
+  justify-content: center;
+  width: 6.5rem;
+}
+
+.orientation-gate__device {
+  border: 0.1875rem solid var(--art-ui-ink);
+  border-radius: 0.55rem;
+  display: block;
+  height: 2.5rem;
+  position: relative;
+  width: 4rem;
+}
+
+.orientation-gate__device::after {
+  background-color: var(--art-ui-accent);
+  border-radius: var(--radius-pill);
+  content: '';
+  height: 0.35rem;
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.35rem;
+}
+
+.orientation-gate__heading {
+  color: var(--art-ui-ink);
+  font-family: var(--type-display-family);
+  font-size: var(--type-size-reader-title);
+  font-weight: var(--type-weight-display);
+  letter-spacing: var(--type-letter-spacing-display);
+  line-height: var(--type-line-height-reader-tight);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.orientation-gate__heading:focus {
+  outline: 0.25rem solid var(--art-ui-focus);
+  outline-offset: 0.5rem;
+}
+
+.orientation-gate__body {
+  color: var(--art-ui-ink-soft);
+  font-family: var(--type-body-family);
+  font-size: var(--type-size-reader-body);
+  line-height: var(--type-line-height-reader-body);
+  margin: 0;
+  max-width: var(--type-measure-reader-body);
+  text-wrap: pretty;
+}
+
 /* Quiet waiting-worker update notice; fixed above reader content without dimming it. */
 .pwa-update-notice {
   align-items: center;
@@ -1728,9 +1823,182 @@
   }
 }
 
-/* Short or narrow compact viewports stack the hotspot beneath the story panel
-   instead of over the caption, reserving scrollable room for cue, target and focus ring. */
-@media (max-height: 480px), (max-width: 360px) {
+/* Short landscape viewports keep the reading chrome and controls inside the
+   viewport while leaving room beside the panel for the hotspot cue and target. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .reader-overlay,
+  .library-overlay,
+  .not-found-overlay {
+    padding: calc(var(--space-reader-2xs) / 2) var(--layout-gutter);
+  }
+
+  .reader-overlay--story {
+    gap: var(--space-reader-2xs);
+  }
+
+  .story-view .reader-overlay--story {
+    padding-bottom: calc(var(--space-reader-2xs) / 2);
+  }
+
+  .reader-topbar {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--space-reader-2xs);
+    width: 100%;
+  }
+
+  .story-view .reader-topbar {
+    width: min(calc(100% - 6rem), 36rem);
+  }
+
+  .reader-topbar__cluster {
+    flex-wrap: nowrap;
+    gap: var(--space-reader-2xs);
+  }
+
+  .reader-topbar__controls {
+    flex-wrap: nowrap;
+    gap: var(--space-reader-2xs);
+  }
+
+  .reader-wordmark {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .reader-story-heading {
+    font-size: 1rem;
+  }
+
+  .reader-indicator {
+    padding: 0.2rem 0.65rem;
+  }
+
+  .reader-action {
+    padding: var(--space-reader-2xs) var(--space-reader-xs);
+  }
+
+  .reader-calm-toggle {
+    padding: var(--space-reader-2xs) var(--space-reader-xs);
+  }
+
+  .reader-calm-toggle__meta {
+    display: none;
+  }
+
+  .cover-overlay {
+    gap: var(--space-reader-2xs);
+  }
+
+  .cover-content {
+    padding-bottom: 0;
+  }
+
+  .cover-panel {
+    gap: var(--space-3xs);
+    max-width: 42rem;
+    padding: var(--space-reader-2xs) var(--space-reader-xs);
+    width: min(100%, 42rem);
+  }
+
+  .cover-panel__heading {
+    gap: var(--space-3xs);
+  }
+
+  .cover-title {
+    font-size: var(--type-size-reader-title);
+  }
+
+  .cover-tagline {
+    font-size: var(--type-size-reader-caption);
+    line-height: var(--type-line-height-base);
+  }
+
+  .cover-credit {
+    padding-top: var(--space-3xs);
+  }
+
+  .end-view .reader-wordmark {
+    display: none;
+  }
+
+  .end-panel {
+    column-gap: var(--space-reader-sm);
+    display: grid;
+    grid-template-areas:
+      'closing actions'
+      'moral narration'
+      'moral credit';
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    max-width: 48rem;
+    row-gap: var(--space-reader-2xs);
+    width: min(100%, 48rem);
+  }
+
+  .end-closing {
+    font-size: var(--type-size-reader-caption);
+    grid-area: closing;
+    line-height: var(--type-line-height-base);
+  }
+
+  .end-moral {
+    gap: var(--space-3xs);
+    grid-area: moral;
+    padding: var(--space-3xs) var(--space-2xs);
+  }
+
+  .end-moral__text {
+    font-size: var(--type-size-reader-caption);
+    line-height: var(--type-line-height-base);
+  }
+
+  .end-credit {
+    align-self: start;
+    grid-area: credit;
+    max-width: 100%;
+    padding-top: var(--space-3xs);
+  }
+
+  .end-panel .reader-actions {
+    align-self: start;
+    flex-wrap: nowrap;
+    grid-area: actions;
+  }
+
+  .end-panel .narration-controls {
+    align-self: start;
+    grid-area: narration;
+  }
+
+  .end-panel .narration-controls__actions {
+    flex-wrap: nowrap;
+  }
+
+  .narration-controls__actions {
+    gap: var(--space-reader-2xs);
+  }
+
+  .narration-action {
+    padding: var(--space-reader-2xs) var(--space-reader-xs);
+  }
+
+  .story-panel {
+    gap: var(--space-reader-2xs);
+    width: min(calc(100% - 6rem), 36rem);
+  }
+
+  .reader-panel {
+    padding: var(--space-reader-2xs) var(--space-reader-xs);
+  }
+
+  .story-read-aloud {
+    font-size: var(--type-size-reader-caption);
+    line-height: var(--type-line-height-base);
+  }
+}
+
+/* Narrow viewports keep scrollable room for cue, target and focus ring. */
+@media (max-width: 360px) {
   .story-view .reader-overlay--story {
     padding-bottom: calc(var(--space-reader-xl) + var(--layout-reader-action-min) + 12rem);
   }

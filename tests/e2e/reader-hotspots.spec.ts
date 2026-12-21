@@ -1441,7 +1441,8 @@ test.describe('tap-to-discover hotspots', () => {
     const viewports = [
       { height: 800, width: 1280 },
       { height: 768, width: 1024 },
-      { height: 844, width: 390 },
+      { height: 390, width: 844 },
+      { height: 375, width: 667 },
     ];
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
