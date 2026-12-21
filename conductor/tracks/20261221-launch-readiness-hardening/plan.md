@@ -60,19 +60,22 @@
 - **Covers:** FR-5, FR-6, FR-7, NFR-4, AC-5, AC-6, AC-7
 - **Touches:** `docs/**`, `README.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `conductor/workflow.md`, `conductor/tracks/20261221-launch-readiness-hardening/verification/manual-qa-handoff.md`
 - **Verification:** `pnpm verify`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 4298feb
+- **Evidence:** conductor/tracks/20261221-launch-readiness-hardening/verification/phase-3.md
 
-- [ ] **P3.T1: Author performance documentation and update workflow references** - covers: FR-5
-  - [ ] **P3.T1.1: Create `docs/performance.md`** — document budget table, measurement methodology, recorded baseline results from Phase 2, exclusions (deferred audio, headless CI variance, physical-device 60 fps manual target), commands, and the governance rule that thresholds/waivers are never loosened silently.
-  - [ ] **P3.T1.2: Update workflow and stack references** — update `conductor/workflow.md` and `conductor/tech-stack.md` (and related testing/commands sections) for Firefox E2E + axe coverage, the `test:perf` gate, the skip inventory, and the unified manual QA handoff.
-- [ ] **P3.T2: Create the unified manual QA runbook and pending handoff** - covers: FR-6
-  - [ ] **P3.T2.1: Create `docs/manual-qa.md`** — cover iPad Safari, Android Chrome, VoiceOver (macOS/iOS), NVDA/JAWS, TalkBack, keyboard/switch/touch, 200%/400% zoom and OS text size, hardware audio/pronunciation, and reduced-motion checks with preconditions, steps, expected pass criteria, evidence fields, and a sign-off table; mark every item `pending — not yet executed`.
-  - [ ] **P3.T2.2: Link and consolidate manual QA references** — update `README.md`, `docs/accessibility.md`, `docs/deployment.md` and `conductor/product-guidelines.md` to point at the unified runbook, remove the duplicate deployment checklist, and ensure no active doc claims manual QA has passed.
-  - [ ] **P3.T2.3: Record the merge-gate handoff** — commit `verification/manual-qa-handoff.md` listing the pending manual items, runbook link and explicit human-gate note for PR/merge, without marking any manual check passed.
-- [ ] **P3.T3: Reconcile stale active documentation claims** - covers: FR-7
-  - [ ] **P3.T3.1: Sync final-art approval status** — update README, `conductor/product.md`, `conductor/tech-stack.md`, `conductor/product-guidelines.md` and other active docs that still say final art approval is pending, pointing to the 2026-12-21 human approval in `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`; keep narration-voice and SFX/music listening approvals explicitly pending.
-  - [ ] **P3.T3.2: Fix PWA-icon and retired-SVG wording** — remove the README placeholder-icon claim, correct active current-state wording that implies the retired modular SVG production pipeline is still active, and record the audited file list plus remaining pending claims in phase evidence.
-  - [ ] **P3.T3.3: Verify docs integrity and archive immutability** — run `pnpm check:docs` and confirm `git diff --name-only -- conductor/archive` is empty; ensure no archived historical record was edited.
+- [x] **P3.T1: Author performance documentation and update workflow references** - covers: FR-5
+  - [x] **P3.T1.1: Create `docs/performance.md`** — document budget table, measurement methodology, recorded baseline results from Phase 2, exclusions (deferred audio, headless CI variance, physical-device 60 fps manual target), commands, and the governance rule that thresholds/waivers are never loosened silently.
+  - [x] **P3.T1.2: Update workflow and stack references** — update `conductor/workflow.md` and `conductor/tech-stack.md` (and related testing/commands sections) for Firefox E2E + axe coverage, the `test:perf` gate, the skip inventory, and the unified manual QA handoff.
+- [x] **P3.T2: Create the unified manual QA runbook and pending handoff** - covers: FR-6
+  - [x] **P3.T2.1: Create `docs/manual-qa.md`** — cover iPad Safari, Android Chrome, VoiceOver (macOS/iOS), NVDA/JAWS, TalkBack, keyboard/switch/touch, 200%/400% zoom and OS text size, hardware audio/pronunciation, and reduced-motion checks with preconditions, steps, expected pass criteria, evidence fields, and a sign-off table; mark every item `pending — not yet executed`.
+  - [x] **P3.T2.2: Link and consolidate manual QA references** — update `README.md`, `docs/accessibility.md`, `docs/deployment.md` and `conductor/product-guidelines.md` to point at the unified runbook, remove the duplicate deployment checklist, and ensure no active doc claims manual QA has passed.
+  - [x] **P3.T2.3: Record the merge-gate handoff** — commit `verification/manual-qa-handoff.md` listing the pending manual items, runbook link and explicit human-gate note for PR/merge, without marking any manual check passed.
+- [x] **P3.T3: Reconcile stale active documentation claims** - covers: FR-7
+  - [x] **P3.T3.1: Sync final-art approval status** — update README, `conductor/product.md`, `conductor/tech-stack.md`, `conductor/product-guidelines.md` and other active docs that still say final art approval is pending, pointing to the 2026-12-21 human approval in `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`; keep narration-voice and SFX/music listening approvals explicitly pending.
+  - [x] **P3.T3.2: Fix PWA-icon and retired-SVG wording** — remove the README placeholder-icon claim, correct active current-state wording that implies the retired modular SVG production pipeline is still active, and record the audited file list plus remaining pending claims in phase evidence.
+  - [x] **P3.T3.3: Verify docs integrity and archive immutability** — run `pnpm check:docs` and confirm `git diff --name-only -- conductor/archive` is empty; ensure no archived historical record was edited.
 
 <!--
 Review fixes are appended by `conductor-review` as Phase R1 etc. if needed.
