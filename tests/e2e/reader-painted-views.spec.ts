@@ -291,16 +291,20 @@ test.describe('painted reader views', () => {
         const alignment = await page.evaluate(() => {
           const layer = document.querySelector('.tap-hotspot-layer');
           const cue = document.querySelector('[data-hotspot-cue]');
+          const cueMark = cue?.querySelector('.hotspot-cue__mark') ?? null;
           const button = document.querySelector('[data-hotspot-button]');
           if (
             !(layer instanceof HTMLElement) ||
             !(cue instanceof SVGElement) ||
+            !(cueMark instanceof SVGElement) ||
             !(button instanceof HTMLElement)
           ) {
             throw new Error('Page 7 hotspot elements are missing');
           }
           const layerRect = layer.getBoundingClientRect();
-          const cueRect = cue.getBoundingClientRect();
+          // Firefox shifts a <g> rect when its children animate with
+          // transform-box: fill-box; the static centered mark reflects the cue.
+          const cueRect = cueMark.getBoundingClientRect();
           const buttonRect = button.getBoundingClientRect();
           const scale = Math.max(layerRect.width / 1600, layerRect.height / 1000);
           const offsetX = (layerRect.width - 1600 * scale) / 2;

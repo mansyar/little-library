@@ -145,7 +145,7 @@ pnpm optimize:art         # encode runtime WebPs from docs/art/masters/** (sharp
 pnpm optimize:art:check   # non-writing byte-parity check, wired into pnpm verify
 pnpm validate:assets      # validate tokens, plates, painted manifest/assets/provenance/budgets, manifest, icons, fonts, licenses
 pnpm build && pnpm review:art  # regenerate painted review pack (76 WebPs + contact sheet + manifest)
-pnpm verify:full          # verify + E2E/axe (Chromium/WebKit) + visual baselines (Chromium)
+pnpm verify:full          # verify + test:perf + E2E/axe (Chromium/WebKit/Firefox) + visual baselines (Chromium)
 ```
 
 - **Formatting and lint:** TypeScript tooling and tests use `oxlint`/`oxfmt`. SVG reference plates and previews are static docs; do not hand-edit generated review pack files. `docs/art/reference/**` stays untouched by tooling.
@@ -161,7 +161,7 @@ pnpm verify:full          # verify + E2E/axe (Chromium/WebKit) + visual baseline
 - `painted-art`: manifests valid and complete (all 11 scenes + Story Page 1–8 anchors), masters exist and are 1600×1000 PNGs, runtime WebPs exist/valid 1600×1000, per-scene ≤ 450 KB and total ≤ 4.5 MB budgets, and manifest/scene provenance contains no external links.
 - Web app manifest fields/token colours/icons, icon PNG dimensions, bundled WOFF2 fonts and OFL license texts.
 
-Negative/edge cases live in `tests/unit/validate-assets.test.ts` and `tests/unit/painted-art-assets.test.ts`. `tests/e2e/art-plates.spec.ts` renders each static reference plate in Chromium and WebKit, asserts clean console/no external requests and non-zero bounds, and proves plates/previews stay out of `dist/` and the service worker. `tests/e2e/deploy-artifacts.spec.ts` proves all 11 painted WebPs ship in `dist/art/tortoise-and-hare/`, are precached, and stay within the per-file/total budgets alongside the shell JS/CSS gzip caps (100 KB / 30 KB).
+Negative/edge cases live in `tests/unit/validate-assets.test.ts` and `tests/unit/painted-art-assets.test.ts`. `tests/e2e/art-plates.spec.ts` renders each static reference plate in Chromium, WebKit and Firefox, asserts clean console/no external requests and non-zero bounds, and proves plates/previews stay out of `dist/` and the service worker. `tests/e2e/deploy-artifacts.spec.ts` proves all 11 painted WebPs ship in `dist/art/tortoise-and-hare/`, are precached, and stay within the per-file/total budgets alongside the shell JS/CSS gzip caps (100 KB / 30 KB).
 
 ---
 
@@ -205,7 +205,7 @@ Rules:
 - **Global vs story-scoped separation:** reusable tokens, motion policy, contrast pairs and stage conventions stay global; story masters, WebPs, manifest entries and provenance stay under the story's id/folder.
 - **Docs vs production:** `docs/art/reference/**` and `docs/art/masters/**` are docs-only. Painted runtime art lives under `public/art/<story-id>/` and is validated before build. Masters, reference plates and review renders must never enter `dist/` or the PWA precache. Only the eleven runtime WebPs are precached alongside the shell.
 - **Source of truth:** masters (`docs/art/masters/**`) are the source of truth for WebP derivatives; `stories/<story-id>/art.json` is the source of truth for scene entries, anchors, overlays and provenance; `src/styles/art-tokens.css` is the source of truth for tokens. Regenerate WebPs with `pnpm optimize:art`, check with `pnpm optimize:art:check`, refresh the review pack with `pnpm build && pnpm review:art`, validate with `pnpm validate:assets`, and run the full gate with `pnpm verify:full`. See [Painted art pipeline](./painted-art.md).
-- **Review and approval:** every painted master goes through the visible render → critique → refine loop against the [style bible](./style-bible.md) and [fidelity checklist](./fidelity-checklist.md). Final art approval remains a human merge-gate decision, separate from passing automation.
+- **Review and approval:** every painted master goes through the visible render → critique → refine loop against the [style bible](./style-bible.md) and [fidelity checklist](./fidelity-checklist.md). Final art approval is a human merge-gate decision, separate from passing automation; the current 11 views were approved on 2026-12-21 (see `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`).
 
 ---
 
@@ -217,4 +217,4 @@ The delivered reader shell (`src/components/reader/**` and `src/styles/reader.cs
 - **Fallback compositions:** `ReaderStage`, `LibraryNook` and `BookCoverArt` are quiet token-SVG stages used only when a story/view has no valid painted scene. They are not painted masters and must not be treated as approved final art.
 - **Import discipline:** reader components use `src/lib/reader/index.ts` exports; `painted-art.ts` imports the schema validator from `src/lib/art/painted-art-schema.ts`. Legacy kit/scene/gallery modules and production rig/scene modules are removed; `tests/unit/reader-shell-discipline.test.ts` enforces the painted-stage allowlist and forbids legacy references.
 - **Token and safety discipline:** painted stages are decorative `<img alt="" aria-hidden="true">`; fallback/hotspot SVGs consume tokens only, contain no `<text>` and no rasters. All copy is accessible HTML above the stage.
-- **Motion/calm hooks:** painted stages implement drift/parallax/overlay motion and freeze under Calm/reduced motion; fallback stages retain the `data-layer`/`data-parallax`/`data-ambient-drift` hooks described in §4.1 (motion tokens/policy). Whole-book final art approval is pending human approval at the merge gate.
+- **Motion/calm hooks:** painted stages implement drift/parallax/overlay motion and freeze under Calm/reduced motion; fallback stages retain the `data-layer`/`data-parallax`/`data-ambient-drift` hooks described in §4.1 (motion tokens/policy). Whole-book final art approval was **approved on 2026-12-21** at the human merge gate for all 11 views (see `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`).

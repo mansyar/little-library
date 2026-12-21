@@ -65,27 +65,30 @@ Branch flow: work happens on feature/track branches, opens a pull request agains
 
 ### Jobs
 
-All three jobs run in parallel on `ubuntu-latest` with a 15-minute timeout.
+All four jobs run in parallel on `ubuntu-latest`. The `verify` and `visual` jobs have a 15-minute timeout; `e2e` has a 30-minute timeout; `performance` has a 20-minute timeout.
 
-| Job      | What it runs                                                                                                                                                                         | Failure artifacts                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `verify` | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, painted WebP parity, content validation, docs check, production build | None                                                                                                                           |
-| `e2e`    | `pnpm exec playwright install --with-deps chromium webkit`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium and WebKit)                                                       | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention    |
-| `visual` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                                                                              | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
+| Job           | What it runs                                                                                                                                                                                                                      | Failure artifacts                                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `verify`      | `pnpm verify` — format check, oxlint, `svelte-check`, unit tests with the 80% coverage gate, asset validation, painted WebP parity, content validation, docs check, production build                                              | None                                                                                                                                |
+| `e2e`         | `pnpm exec playwright install --with-deps chromium webkit firefox`, then `pnpm test:e2e` (Playwright E2E + axe on Chromium, WebKit and Firefox; 8 service-worker/offline/update tests skip on WebKit/Firefox and run on Chromium) | On failure, uploads `test-results/` as `playwright-e2e-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention         |
+| `performance` | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:perf` (Chromium runtime performance budgets on the built production preview; see [performance.md](performance.md))                                           | On failure, uploads `test-results/` as `playwright-performance-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention |
+| `visual`      | `pnpm exec playwright install --with-deps chromium`, then `pnpm test:visual` (Chromium visual baseline)                                                                                                                           | On failure, uploads `test-results/` as `playwright-visual-${{ github.run_id }}-${{ github.run_attempt }}` with 7-day retention      |
 
 Failure artifacts contain Playwright traces, screenshots and visual diff images. They live only in GitHub Actions artifacts for 7 days and are never committed.
 
 ### Local equivalents and deploy validation
 
-| CI step / check              | Local command                                                        |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `verify` job                 | `pnpm verify` (or `pnpm verify:full` to include both browser layers) |
-| `e2e` job browser install    | `pnpm exec playwright install --with-deps chromium webkit`           |
-| `e2e` job tests              | `pnpm test:e2e`                                                      |
-| `visual` job browser install | `pnpm exec playwright install --with-deps chromium`                  |
-| `visual` job tests           | `pnpm test:visual`                                                   |
-| Full track/PR gate           | `pnpm verify:full`                                                   |
-| Offline Worker config check  | `pnpm build && pnpm exec wrangler deploy --dry-run`                  |
+| CI step / check              | Local command                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `verify` job                 | `pnpm verify` (or `pnpm verify:full` to include performance, E2E and visual layers) |
+| `e2e` job browser install    | `pnpm exec playwright install --with-deps chromium webkit firefox`                  |
+| `e2e` job tests              | `pnpm test:e2e`                                                                     |
+| `performance` job browser    | `pnpm exec playwright install --with-deps chromium`                                 |
+| `performance` job tests      | `pnpm test:perf` (see [performance.md](performance.md))                             |
+| `visual` job browser install | `pnpm exec playwright install --with-deps chromium`                                 |
+| `visual` job tests           | `pnpm test:visual`                                                                  |
+| Full track/PR gate           | `pnpm verify:full` (`verify && test:perf && test:e2e && test:visual`)               |
+| Offline Worker config check  | `pnpm build && pnpm exec wrangler deploy --dry-run`                                 |
 
 `pnpm exec wrangler deploy --dry-run` validates `wrangler.jsonc` and the built `dist/` assets without uploading or deploying anything; it requires no Cloudflare login. It does not exercise `wrangler preview`, so the deploy-artifact E2E test additionally asserts the required top-level `previews` block. Do not run a real `wrangler deploy` from a PR task — Workers Builds performs deploys.
 
@@ -155,7 +158,7 @@ Rationale and bounds:
 
 ## PR preview flow
 
-1. Push a branch and open a pull request targeting `main` on `mansyar/little-library`. CI runs `verify`, `e2e` and `visual` on the PR.
+1. Push a branch and open a pull request targeting `main` on `mansyar/little-library`. CI runs `verify`, `e2e`, `performance` and `visual` on the PR.
 2. With **Preview builds** enabled in Workers Builds, Cloudflare builds the PR branch with `pnpm build` and runs `pnpm exec wrangler preview` to create a **Worker Preview** deployment.
 3. Locate the actual preview URL from a Cloudflare-reported source — never guess or construct a Worker preview hostname:
    - the Cloudflare Workers Builds PR check/comment or build log for the PR;
@@ -167,7 +170,7 @@ Rationale and bounds:
    - Hashed JS/CSS, `/manifest.webmanifest`, `/sw.js`, icons and fonts return 200.
    - Responses carry the `_headers` policy: enforcing `Content-Security-Policy` (no `'unsafe-eval'`, self-only sources), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options: DENY`.
    - An unknown deep-link path returns 200 app HTML via `assets.not_found_handling` (not a 404 or redirect loop).
-   - The PR's `verify`, `e2e` and `visual` checks are green, and the Workers Builds preview succeeded.
+   - The PR's `verify`, `e2e`, `performance` and `visual` checks are green, and the Workers Builds preview succeeded.
 
 Workers Builds preview status is verified manually at the merge gate alongside the preview URL check; it is not listed as a required status check in the branch-protection script below.
 
@@ -203,7 +206,7 @@ There is no `main` Worker script and no `_redirects` file. Cloudflare Workers St
 
 The same `/*` rule sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a deny-by-default `Permissions-Policy` for accelerometer/camera/geolocation/gyroscope/magnetometer/microphone/payment/USB, and `X-Frame-Options: DENY` alongside `frame-ancestors 'none'`.
 
-`vite.config.ts` parses and validates `_headers` at build time (`securityHeadersGuardPlugin`) and exports the same parser/validator used by `tests/unit/headers-policy.test.ts` and the E2E helper. Standard `vite preview` does not apply `_headers`, so `tests/e2e/csp.spec.ts` serves `dist/` with a self-contained Node static server that applies the emitted `dist/_headers` verbatim (plus exact MIME types and SPA fallback). It verifies the served headers match `public/_headers`, exercises fonts, painted images, audio, dynamic inline styles, motion, manifest and navigation with zero `securitypolicyviolation` events, console/page errors or third-party requests in Chromium and WebKit, checks that an injected inline script is blocked by the enforcing policy, and on Chromium confirms service-worker registration, the 70-entry precache and an offline painted deep link under the same policy. After deploying, verify headers on the live origin, for example:
+`vite.config.ts` parses and validates `_headers` at build time (`securityHeadersGuardPlugin`) and exports the same parser/validator used by `tests/unit/headers-policy.test.ts` and the E2E helper. Standard `vite preview` does not apply `_headers`, so `tests/e2e/csp.spec.ts` serves `dist/` with a self-contained Node static server that applies the emitted `dist/_headers` verbatim (plus exact MIME types and SPA fallback). It verifies the served headers match `public/_headers`, exercises fonts, painted images, audio, dynamic inline styles, motion, manifest and navigation with zero `securitypolicyviolation` events, console/page errors or third-party requests in Chromium, WebKit and Firefox, checks that an injected inline script is blocked by the enforcing policy, and on Chromium confirms service-worker registration, the 70-entry precache and an offline painted deep link under the same policy (8 service-worker/offline/update tests skip on WebKit and Firefox with documented Chromium-only automation reasons; skip inventory in [accessibility.md](accessibility.md)). After deploying, verify headers on the live origin, for example:
 
 ```bash
 curl.exe -sS -D - -o NUL https://little-library.ansyar.dev/ | Select-String -Pattern "content-security-policy|x-content-type-options|referrer-policy|permissions-policy|x-frame-options"
@@ -293,8 +296,8 @@ Run after a PR merges to `main` and Workers Builds reports the production build/
 - [ ] Production responses carry the `public/_headers` policy (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`).
 - [ ] Production browser check shows the library entry screen, a clean console (no errors) and zero CSP violations.
 - [ ] PR preview build and preview URL were verified before merge (Workers Builds preview check manually reviewed; preview URL recorded from Cloudflare's report; library screen, assets, deep link and clean console).
-- [ ] Quick physical-iPad Safari smoke pass through the library → cover → story pages → end flow and offline replay.
-- [ ] Branch protection on `main` is active and requires `verify`, `e2e`, `visual` (`gh api repos/mansyar/little-library/branches/main/protection`).
+- [ ] Real-device manual verification (iPad Safari, Android Chrome, real AT/hardware and zoom) was completed against the production URL as recorded in the unified manual QA runbook [docs/manual-qa.md](manual-qa.md) — **pending — not yet executed** until a human tester records the evidence; do not mark this box checked without recorded results.
+- [ ] Branch protection on `main` is active and requires `verify`, `e2e`, `visual` (`gh api repos/mansyar/little-library/branches/main/protection`). (The `performance` job runs in CI on every PR/push; branch-protection required checks remain unchanged unless the human/tower updates them.)
 
 Example read-only production check from PowerShell:
 
@@ -319,6 +322,8 @@ Get-Content "$env:TEMP\ll.html"
 ## Related documents
 
 - [README](../README.md)
+- [Manual QA runbook](manual-qa.md)
+- [Runtime performance budgets](performance.md)
 - [CI workflow](../.github/workflows/ci.yml)
 - [Worker configuration](../wrangler.jsonc)
 - [Visual test configuration](../playwright.config.visual.ts)

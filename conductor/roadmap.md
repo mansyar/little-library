@@ -33,7 +33,6 @@ roadmap.
 | RM-13 | Produce the remaining spreads, cover, and end page to production fidelity and approve the final art | feature | high | RM-12 | 20261218-production-book-art | user |
 | RM-17 | Audit and remediate accessibility to WCAG 2.2 AA across reader, calm mode, narration, and overlays | feature | high | RM-9, RM-10, RM-11, RM-13, RM-15 | - | user |
 | RM-18 | Build E2E journeys, deterministic visual baselines, and axe coverage across pages and states | chore | high | RM-13, RM-15, RM-16, RM-17 | — | user |
-| RM-19 | Enforce performance budgets, cross-browser checks, and real iPad/Android QA | chore | high | RM-13, RM-14, RM-16 | — | user |
 | RM-20 | Harden reader edge cases: preloading, blocked audio, slow/offline network, orientation, 404, and error boundaries | feature | high | RM-9, RM-16, RM-19 | — | user |
 | RM-21 | Run the child-and-family playtest and resolve calm-UX and comprehension findings | chore | high | RM-13, RM-17, RM-20 | — | user |
 | RM-22 | Package the public showcase: portfolio narrative, walkthrough video, social/OG previews, release notes, and v1 tag | chore | high | RM-2, RM-13, RM-19, RM-21 | - | user |

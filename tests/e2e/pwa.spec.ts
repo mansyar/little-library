@@ -440,7 +440,10 @@ test.describe('preview service worker registration', () => {
     page,
     browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'service-worker registration check is Chromium-only');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker registration automation is Chromium-only',
+    );
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -482,7 +485,10 @@ test.describe('preview service worker registration', () => {
     browserName,
   }) => {
     test.setTimeout(180_000);
-    test.skip(browserName !== 'chromium', 'offline service-worker check is Chromium-only');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker offline automation is Chromium-only',
+    );
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -559,7 +565,10 @@ test.describe('preview service worker registration', () => {
     browserName,
   }) => {
     test.setTimeout(180_000);
-    test.skip(browserName !== 'chromium', 'offline service-worker audio check is Chromium-only');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker offline audio automation is Chromium-only',
+    );
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
     await page.addInitScript(offlineAudioProbeInit);
@@ -851,7 +860,10 @@ test.describe('dev server service worker isolation', () => {
 
   test('does not register a service worker in dev', async ({ page, browserName }) => {
     test.setTimeout(120_000);
-    test.skip(browserName !== 'chromium', 'service-worker dev check is Chromium-only');
+    test.skip(
+      browserName !== 'chromium',
+      'Playwright service-worker dev-isolation automation is Chromium-only',
+    );
     const devHost = '127.0.0.1';
     const devPort = 5176;
     const devUrl = `http://${devHost}:${devPort}`;

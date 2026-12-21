@@ -9,17 +9,17 @@
 ## 1. How to review and record a verdict
 
 1. **Generate** the painted 1600×1000 master (or retained token-SVG hotspot/fallback asset) following the [style bible](./style-bible.md), [asset conventions](./asset-conventions.md) and [painted art guide](./painted-art.md).
-2. **Render/capture** it in **Chromium** at the target tablet-landscape stage (1280×800 reference, plus 1024×768 check) and in **WebKit**. For motion, capture rest, active and **calm-mode** states (`prefers-reduced-motion: reduce` or in-app calm). Static reference plates are rendered by `tests/e2e/art-plates.spec.ts`; painted story views are captured by `pnpm build && pnpm review:art` into the producing track's committed verification evidence (outside `dist/`/precache).
+2. **Render/capture** it in **Chromium** at the target tablet-landscape stage (1280×800 reference, plus 1024×768 check) and in **WebKit** and **Firefox**. For motion, capture rest, active and **calm-mode** states (`prefers-reduced-motion: reduce` or in-app calm). Static reference plates are rendered by `tests/e2e/art-plates.spec.ts`; painted story views are captured by `pnpm build && pnpm review:art` into the producing track's committed verification evidence (outside `dist/`/precache).
 3. **Critique** every dimension below. Write concrete gaps with the observed location and what must change — never "feels off".
 4. **Revise** the smallest set of changes that closes the gaps. Update the master, regenerate WebPs with `pnpm optimize:art`, and update `stories/<story-id>/art.json` anchors/provenance as needed. Do not rewrite approved areas.
-5. **Re-test** every affected dimension, including both engines and the automated gates (`pnpm verify`, and `pnpm verify:full` for visual tracks).
+5. **Re-test** every affected dimension, including all three engines (Chromium, WebKit and Firefox) and the automated gates (`pnpm verify`, and `pnpm verify:full` for visual tracks).
 6. **Approve / Revise / Reject** using the verdict rubric. Record evidence paths for each required category. Final approval is a human merge-gate decision.
 
 ### Verdicts
 
 | Verdict     | Meaning                                                                                                                                                       | Required next action                                  |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| **Approve** | Every required check passes in Chromium and WebKit; evidence is attached; no unresolved blocker or unrecorded deviation.                                      | Move on.                                              |
+| **Approve** | Every required check passes in Chromium, WebKit and Firefox; evidence is attached; no unresolved blocker or unrecorded deviation.                             | Move on.                                              |
 | **Revise**  | Direction and structure are sound, but one or more checks fail with a fixable gap (contrast, consistency, occlusion, cue visibility, motion, budget, naming). | Fix the named gaps, re-capture and re-review.         |
 | **Reject**  | The piece breaks the story promise, house style, safety/accessibility baseline or provenance rules; requires a structural redraw or re-concept, not a patch.  | Stop, document why, and rebuild from the right brief. |
 
@@ -27,14 +27,14 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 
 ### Required evidence
 
-| Evidence                   | What it must show                                                                                                                                                                          | Where it lives                                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Rendered captures          | Full-stage Chromium capture at 1280×800 and a WebKit capture; optional 1024×768 check for crowded scenes. Reference plates: static committed PNG previews plus Playwright review captures. | `.conductor/evidence/` (gitignored) or committed `docs/art/reference/previews/`; Playwright art-plate captures under `.conductor/evidence/art-plates/` or `test-results/art-plates/` |
-| Calm-mode capture          | Rest/active state replaced with its still calm-mode equivalent; cues remain visible and captions readable.                                                                                 | `.conductor/evidence/` or the committed painted review pack                                                                                                                          |
-| Page/size legibility check | State the view, viewport size and cue target size (CSS px); confirm body text ≥ 4.5:1, large text/UI cues ≥ 3:1, hit target ≥ 64×64 px.                                                    | Review record                                                                                                                                                                        |
-| Automated output           | Exit code and summary from `pnpm verify` (and `pnpm verify:full`), plus painted review-pack regeneration, plate render/console/external-request result.                                    | Phase evidence file                                                                                                                                                                  |
+| Evidence                   | What it must show                                                                                                                                                                                   | Where it lives                                                                                                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rendered captures          | Full-stage Chromium capture at 1280×800 and WebKit + Firefox captures; optional 1024×768 check for crowded scenes. Reference plates: static committed PNG previews plus Playwright review captures. | `.conductor/evidence/` (gitignored) or committed `docs/art/reference/previews/`; Playwright art-plate captures under `.conductor/evidence/art-plates/` or `test-results/art-plates/` |
+| Calm-mode capture          | Rest/active state replaced with its still calm-mode equivalent; cues remain visible and captions readable.                                                                                          | `.conductor/evidence/` or the committed painted review pack                                                                                                                          |
+| Page/size legibility check | State the view, viewport size and cue target size (CSS px); confirm body text ≥ 4.5:1, large text/UI cues ≥ 3:1, hit target ≥ 64×64 px.                                                             | Review record                                                                                                                                                                        |
+| Automated output           | Exit code and summary from `pnpm verify` (and `pnpm verify:full`), plus painted review-pack regeneration, plate render/console/external-request result.                                             | Phase evidence file                                                                                                                                                                  |
 
-**Current painted review record:** the committed painted review pack for the human final-art approval gate lives under [`conductor/archive/20261220-painted-book-art-rework/verification/review-renders/`](../../conductor/archive/20261220-painted-book-art-rework/verification/review-renders/) (76 WebP renders, `contact-sheet.html`/`.png`, `manifest.json`; regenerate with `pnpm build && pnpm review:art`; never in `dist/`/precache). The upstream generation method, master hashes and reproducibility limits are recorded in the [painted art generation method record](./painted-art-generation.md). The earlier archived RM-13 production book art record lives at [`conductor/archive/20261218-production-book-art/verification/fidelity-review.md`](../../conductor/archive/20261218-production-book-art/verification/fidelity-review.md) as historical evidence. Whole-book final art approval is **pending human approval at the merge gate**; passing automation does not merge or approve the track.
+**Current painted review record:** the committed painted review pack for the human final-art approval gate lives under [`conductor/archive/20261220-painted-book-art-rework/verification/review-renders/`](../../conductor/archive/20261220-painted-book-art-rework/verification/review-renders/) (76 WebP renders, `contact-sheet.html`/`.png`, `manifest.json`; regenerate with `pnpm build && pnpm review:art`; never in `dist/`/precache). The upstream generation method, master hashes and reproducibility limits are recorded in the [painted art generation method record](./painted-art-generation.md). The earlier archived RM-13 production book art record lives at [`conductor/archive/20261218-production-book-art/verification/fidelity-review.md`](../../conductor/archive/20261218-production-book-art/verification/fidelity-review.md) as historical evidence. Whole-book final art approval was **approved on 2026-12-21** at the human merge gate for all 11 views (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)); passing automation does not merge or approve the track.
 
 ### Review record template
 
@@ -43,7 +43,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 
 - Reviewer:
 - Commit / branch:
-- Viewports and engines: Chromium 1280×800 (or render size), WebKit 1280×800
+- Viewports and engines: Chromium 1280×800 (or render size), WebKit 1280×800 and Firefox 1280×800
 - Captures: <paths>
 - Calm-mode capture: <path>
 - Token / contrast pairs checked: <pairs and ratios>
@@ -169,7 +169,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] Painted runtime WebPs: **≤ 450 KB per scene**, **≤ 4.5 MB total** for all 11 views, explicit `1600×1000` dimensions/aspect in the manifest and image attributes; current total **1,819,264 bytes** (largest 189,494 bytes). Masters are docs-only PNGs and never shipped or precached.
 - [ ] Static reference plates: each SVG is self-contained, valid XML and deterministic; combined SVG master size ≤ **1 MB** (target ~500 KB or less). Previews are committed static derivatives; masters remain docs source.
 - [ ] `index.html` contains no inline scripts or production-scene templates/metadata (shell is ~0.74 kB); all 11 painted WebPs are emitted to `dist/art/tortoise-and-hare/` and included in the Workbox precache (70 entries total: 14 shell/font/license/manifest/icon entries + 11 WebPs + 45 audio MP3s, 5,250,006 bytes, ~5,126.96 KiB); all 45 narration and ambience/music MP3s are precached (RM-16 delivered).
-- [ ] Shell production bundles stay within **100 KB gzip JS** and **30 KB gzip CSS**; current build measures 98,711 bytes gzip JS (≈99.34 KB) and 7,560 bytes gzip CSS (≈7.58 KB), and production `_headers` enforces a self-only CSP (no `'unsafe-eval'` or inline scripts) plus security headers with zero CSP violations in Chromium and WebKit.
+- [ ] Shell production bundles stay within **100 KB gzip JS** and **30 KB gzip CSS**; current build measures 98,711 bytes gzip JS (≈99.34 KB) and 7,560 bytes gzip CSS (≈7.58 KB), and production `_headers` enforces a self-only CSP (no `'unsafe-eval'` or inline scripts) plus security headers with zero CSP violations in Chromium, WebKit and Firefox (8 service-worker/offline/update tests skip on WebKit and Firefox and run on Chromium).
 - [ ] No external fonts/resources or network requests in app art; no `<script>` or inline event handlers; fallback/hotspot SVGs have no embedded raster `<image>` or data-URI bitmaps.
 - [ ] Legacy kit SVGs/`kit.json`/gallery/scene scripts are absent from `dist/`, `sw.js` and the app bundle.
 - [ ] Reader-shell visual baselines pass in Chromium; dusk theme overrides remain intact.
@@ -182,7 +182,7 @@ A single failed **must-pass** check (contrast, accessible cue, calm-mode equival
 - [ ] No runtime AI calls, no model weights shipped, no external runtime URLs; no traced stock, copyrighted characters or unexplained third-party illustrations.
 - [ ] Fonts are limited to the self-hosted OFL families (Fredoka, Andika) in docs annotations and app overlays; licenses remain bundled.
 - [ ] Every asset has a clear source/provenance record in the manifest, track evidence and grown-ups ledger; reference plates are labeled as art-direction references, not final story spreads.
-- [ ] Human final-art approval for all 11 views is recorded at the merge gate before merge.
+- [ ] Human final-art approval for all 11 views is recorded at the merge gate before merge — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).
 
 ### 2.12 Documentation and consistency
 
@@ -207,4 +207,4 @@ Use this short list when time is tight; full review still covers §2.
 5. [ ] Motion is calm with named calm-mode freeze; tap cue is visible, optional, repeatable, ≥ 64×64 px, accessible and captioned.
 6. [ ] WebP/asset/bundle budgets and precache pass; no legacy production SVG markup, scripts, external resources or embedded rasters.
 7. [ ] Captures and review record attached; provenance recorded; any deviation documented.
-8. [ ] `pnpm verify` (and `pnpm verify:full` when applicable) green; final-art approval recorded by a human at the merge gate.
+8. [ ] `pnpm verify` (and `pnpm verify:full` when applicable) green; final-art approval recorded by a human at the merge gate — approved on 2026-12-21 (see [`final-art-approval.md`](../../conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md)).

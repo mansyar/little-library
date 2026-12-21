@@ -56,7 +56,10 @@ The painted story illustrations are original Little Library content, AI-generate
 - Provenance is recorded in `stories/tortoise-and-hare/art.json` (manifest and
   per-scene entries, validated to reject external URLs) and in the
   `story-art-illustrations` entry of the grown-ups ledger.
-- **Human final-art approval is pending at the merge gate.** The 11 painted
+- **Human final-art approval was granted on 2026-12-21** at the Tower human
+  merge gate (all 11 painted views approved; see the archived approval record
+  `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`).
+  The 11 painted
   WebPs (`public/art/tortoise-and-hare/*.webp`, 1,819,264 bytes total) ship as
   story assets and are precached; the 1600×1000 PNG masters under
   `docs/art/masters/` are docs-only and never shipped. See the

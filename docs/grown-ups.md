@@ -63,8 +63,11 @@ external links. The [Accessibility conformance record](./accessibility.md)
 holds the per-criterion WCAG 2.2 A/AA statuses, evidence tests and the
 outstanding RM-19 manual assistive-technology/hardware handoff. It is a
 docs-only self-assessment, not a certification: automated axe/unit/E2E checks
-cover Chromium and WebKit, while real VoiceOver/NVDA/JAWS/TalkBack and hardware
-checks are not yet executed.
+cover Chromium, WebKit and Firefox (8 service-worker/offline/update tests skip
+on WebKit and Firefox and run on Chromium), while real
+VoiceOver/NVDA/JAWS/TalkBack and hardware checks are not yet executed and are
+tracked in the unified [manual QA runbook](./manual-qa.md) (all items pending —
+not yet executed).
 
 ## What the page shows
 
@@ -113,9 +116,12 @@ art direction; the app only loads static optimised WebP derivatives and makes
 - Model weights and generation services are never bundled or called at
   runtime. The manifest `stories/tortoise-and-hare/art.json` records per-scene
   provenance, and `pnpm validate:assets` rejects external links in provenance.
-- **Human final-art approval is pending at the merge gate**; see the
+- **Human final-art approval was granted on 2026-12-21** at the Tower human
+  merge gate (all 11 painted views approved; see the archived approval record
+  `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`);
+  see the
   [painted art pipeline](./art/painted-art.md) and the committed review pack
-  under the track verification evidence.
+  under the archived track verification evidence.
 
 ### Add to Home Screen
 
@@ -156,8 +162,8 @@ with licence texts kept beside the font files), story text and artwork
 (`story-art` for the original public-domain-based story text and
 `story-art-illustrations` for the AI-generated painted illustrations, naming
 Antigravity image-generator / Nano Banana Gemini and Qwen-Image 2.1 via local
-ComfyUI, no runtime AI calls, and pending human final-art approval at the merge
-gate), narration and audio (Apache-2.0 Kokoro model, local only; generated
+ComfyUI, no runtime AI calls, and final-art approval approved by the human merge
+gate on 2026-12-21), narration and audio (Apache-2.0 Kokoro model, local only; generated
 clips shipped as story assets), and local-only build tools (never
 redistributed: `kokoro-onnx` and `onnxruntime` under MIT, `ffmpeg`/`ffprobe`,
 `phonemizer` and eSpeak NG under GPL terms).
@@ -185,7 +191,8 @@ within the shell budgets enforced by `tests/e2e/deploy-artifacts.spec.ts`:
   Production responses carry the `public/_headers` enforcing CSP/security policy
   (self-only sources, no `'unsafe-eval'` or inline scripts, minimal documented
   `style-src 'unsafe-inline'` allowance); `tests/e2e/csp.spec.ts` verifies zero
-  CSP violations in Chromium and WebKit.
+  CSP violations in Chromium, WebKit and Firefox (8 service-worker/offline/update
+  tests skip on WebKit and Firefox and run on Chromium).
 - install/update chrome adds no dependency and no storage key: the Library
   Install control is in memory only, and the update notice's Dismiss lasts for
   the page session only (see [Reader shell reference](./reader-shell.md)).

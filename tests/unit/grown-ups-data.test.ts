@@ -196,7 +196,9 @@ describe('grown-ups licence ledger sync', () => {
     expect(illustrations.provenance).toContain('Nano Banana Gemini image model');
     expect(illustrations.provenance).toContain('Qwen-Image 2.1');
     expect(illustrations.provenance).toContain('No runtime AI calls');
-    expect(illustrations.notes).toContain('pending at the merge gate');
+    expect(illustrations.notes).toContain(
+      'final-art approval was granted at the merge gate on 2026-12-21',
+    );
     expect(JSON.stringify(illustrations)).not.toMatch(/https?:\/\/|www\./);
 
     expect(artManifest.provenance.generator).toContain('Antigravity image-generator');
@@ -524,7 +526,7 @@ describe('grown-ups documentation sync', () => {
       expect(doc).toContain('no runtime AI calls');
       expect(doc).not.toMatch(/https?:\/\//);
     }
-    expect(grownUpsDoc).toContain('pending at the merge gate');
-    expect(entry.notes).toContain('pending at the merge gate');
+    expect(grownUpsDoc).toContain('Human final-art approval was granted on 2026-12-21');
+    expect(entry.notes).toContain('final-art approval was granted at the merge gate on 2026-12-21');
   });
 });

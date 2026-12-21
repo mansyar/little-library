@@ -720,6 +720,28 @@ test.describe('keyboard, focus and swipe behavior', () => {
     await dragFromStage(page, 0.8, 0.78, -120, 90);
     await expectPathname(page, storyPagePath(3));
 
+    // A drag released outside the viewport can lose pointerup; a stale press
+    // must not turn the next short drag into a swipe.
+    await page.evaluate(() => {
+      const stage = document.querySelector('.reader-stage');
+      if (stage === null) {
+        throw new Error('Stage is missing');
+      }
+      stage.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          button: 0,
+          clientX: 200,
+          clientY: 200,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: 'mouse',
+        }),
+      );
+    });
+    await dragFromStage(page, 0.8, 0.78, -30, 2);
+    await expectPathname(page, storyPagePath(3));
+
     await swipeStageLeft(page);
     await expectStoryPage(page, 4);
 

@@ -17,7 +17,7 @@ This document records how the eleven committed 1600×1000 painted PNG masters we
   - The manifest schema/loader and `pnpm validate:assets` validate the complete 11-scene manifest, 1600×1000 dimensions, masters, runtime WebPs, hotspot anchors, link-free provenance and size budgets (`≤ 450 KB` per WebP, `≤ 4.5 MB` total; committed total 1,819,264 bytes) deterministically and fail closed.
   - `pnpm build` produces the app shell, WebPs, 45 audio MP3s and the 70-entry Workbox precache (5,250,006 bytes) deterministically from committed inputs.
   - `pnpm build && pnpm review:art` deterministically plans, orders and writes the 79-artifact review pack (76 WebP renders + `contact-sheet.html` + `contact-sheet.png` + `manifest.json`) from the committed app and masters. Known caveat: hotspot-activated captures can vary slightly in pixel timing due to pointer-parallax motion after programmatic clicks (documented in the archived Phase R1 evidence); rest/normal/calm captures and the pack structure/ordering are stable. The committed review pack is regenerated from the committed code and masters, never used as the source of truth for art.
-  - `pnpm verify:full` (`pnpm verify` + Playwright E2E/axe on Chromium and WebKit + Chromium visual baselines) is the deterministic repository verification gate for code, manifest, assets, accessibility and layout. Its two approved visual exclusions remain the pre-existing timing-sensitive review-art capture note above and Linux-canonical visual baseline tolerance documented in `docs/deployment.md`.
+  - `pnpm verify:full` (`pnpm verify` + `pnpm test:perf` runtime performance budgets + Playwright E2E/axe on Chromium, WebKit and Firefox + Chromium visual baselines) is the deterministic repository verification gate for code, manifest, assets, accessibility and layout. Its two approved visual exclusions remain the pre-existing timing-sensitive review-art capture note above and Linux-canonical visual baseline tolerance documented in `docs/deployment.md`.
 
 ## 2. Master inventory (all 11 views)
 
@@ -126,7 +126,7 @@ This is a manual build-time procedure; it is not run by the app, tests, or CI, a
    pnpm build && pnpm review:art  # regenerate review pack + contact sheet for human review
    pnpm verify:full           # full static/unit/asset/content/docs/build/E2E/axe/visual gate
    ```
-   Record the updated master/WebP hashes and human approval status in the track evidence. Final art approval remains a human merge-gate decision.
+   Record the updated master/WebP hashes and human approval status in the track evidence. Final art approval is a human merge-gate decision; the current 11 views were approved on 2026-12-21 (see `conductor/archive/20261220-painted-book-art-rework/verification/final-art-approval.md`).
 
 ## 7. Unknown / not captured items (explicit)
 
