@@ -2,7 +2,7 @@
   "id": "20261221-launch-readiness-hardening",
   "title": "Enforce performance budgets, cross-browser checks, and real iPad/Android QA",
   "type": "chore",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261218-production-book-art",
@@ -10,7 +10,7 @@
     "20261221-pwa-completion"
   ],
   "created_at": "2026-12-20T22:23:32Z",
-  "updated_at": "2026-12-21T01:00:00Z",
+  "updated_at": "2026-12-21T00:57:57Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "chore/20261221-launch-readiness-hardening",
@@ -26,10 +26,10 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/little-library/pull/21",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-21T00:57:57Z",
+  "archive_path": "conductor/archive/20261221-launch-readiness-hardening"
 }
