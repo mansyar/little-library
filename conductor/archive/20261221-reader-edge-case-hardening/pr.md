@@ -20,6 +20,7 @@ Hardens the Little Library reader for real-device edge cases: landscape-only ori
 | 4: Roadmap, archived metadata, and documentation truth sync | Retire stale roadmap rows, reconcile metadata drift, sync docs | verified | `827f7a2` | RM-20 row retired in the completion commit; archived scaffold/audio metadata corrected per FR-10 |
 | R1: Review fixes | Resolve review round 1 findings F1-F7 and L1-L4 | verified | `22313b6` | Notice layering, portrait history guards, prefetch cancellation fix, route-delay E2E, doc truth, cleanup |
 | R2: Post-review rework (R2-F1) | Fix compact-landscape library card flow above painted-state notice and add clipping/overlap E2E assertions | verified | `5f6eea2` | Tower-directed rework after round 2; fresh `pnpm verify:full` exit 0; existing baselines unchanged |
+| R2-F2: Post-review rework (layout + media) | Fix default and notice compact/short/phone-landscape library layout, extend cross-viewport E2E, refresh PR media | verified | `88b29ff` | Tower-directed rework after user cut-off report; fresh `pnpm verify:full` exit 0; screenshots recaptured from final build |
 
 ## Requirements
 
@@ -46,37 +47,37 @@ Hardens the Little Library reader for real-device edge cases: landscape-only ori
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| Primary gate | `pnpm verify:full` | pass (exit 0) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F1.md`; `verification/integrated.md` |
-| unit + coverage | `pnpm test:coverage` | pass (50 files / 669 tests; 91.09% statements) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F1.md` |
-| lint | `pnpm lint` | pass (0 errors; zero new warnings in touched files) | `verification/rework-R2F1.md` |
-| format + typecheck | `pnpm format:check`, `pnpm check` | pass | `verification/rework-R2F1.md` |
-| assets + docs | `pnpm validate:assets`, `pnpm optimize:art:check`, `pnpm validate:content`, `pnpm check:docs` | pass (8/8 assets, 37 docs / 601 links / 0 issues) | `verification/rework-R2F1.md`; R2-F1 evidence sync `pnpm check:docs` |
-| build | `pnpm build` | pass (70-entry precache; JS 102,400 / 102,400 bytes gzip budget; CSS 8.63 kB; zero JS gzip headroom noted below) | `verification/rework-R2F1.md` |
-| performance | `pnpm test:perf` | pass (5/5) | `verification/rework-R2F1.md` |
-| e2e | `pnpm test:e2e` | pass (653 passed / 16 documented Chromium-only skips; Chromium/WebKit/Firefox) | `verification/rework-R2F1.md` |
-| visual | `pnpm test:visual` | pass (30/30, 44 snapshots; existing baselines unchanged) | `verification/rework-R2F1.md` |
+| Primary gate | `pnpm verify:full` | pass (exit 0) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F2.md`; `verification/integrated.md` |
+| unit + coverage | `pnpm test:coverage` | pass (50 files / 669 tests; 91.09% statements) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F2.md` |
+| lint | `pnpm lint` | pass (0 errors; zero new warnings in touched files) | `verification/rework-R2F2.md` |
+| format + typecheck | `pnpm format:check`, `pnpm check` | pass | `verification/rework-R2F2.md` |
+| assets + docs | `pnpm validate:assets`, `pnpm optimize:art:check`, `pnpm validate:content`, `pnpm check:docs` | pass (8/8 assets, 37 docs / 601 links / 0 issues) | `verification/rework-R2F2.md`; R2-F2 evidence doc sync `pnpm check:docs` |
+| build | `pnpm build` | pass (70-entry precache / 5125.48 KiB; JS 102,400 / 102,400 bytes gzip budget; CSS 50.68 kB / 8.87 kB gzip; zero JS gzip headroom noted below) | `verification/rework-R2F2.md` |
+| performance | `pnpm test:perf` | pass (5/5) | `verification/rework-R2F2.md` |
+| e2e | `pnpm test:e2e` | pass (656 passed / 16 documented Chromium-only skips; Chromium/WebKit/Firefox) | `verification/rework-R2F2.md` |
+| visual | `pnpm test:visual` | pass (30/30, 44 snapshots; existing baselines unchanged) | `verification/rework-R2F2.md` |
 
 ## Media
 
-Captured against this branch at `06bfcd2`; the R2-F1 rework (`5f6eea2`) changes only compact-landscape library notice CSS/tests and does not alter the captured states.
+Captured from the final R2-F2 build at `88b29ff` (fresh layout, clean screenshots; no stale capture claim):
 
 - Portrait rotate gate at `390×844` — calm heading, focused, underlying reader inert:
 
-  ![Portrait rotate gate at 390x844](https://github.com/user-attachments/assets/d19c0d4b-1fee-4377-bcba-446b70c8d1d5)
+  ![Portrait rotate gate at 390x844](https://github.com/user-attachments/assets/2b543302-ae8c-46db-af59-95bb6f00e1b0)
 
-- Compact landscape library at `844×390`:
+- Compact landscape library at `844×390` — full `Little Library` heading and clean unclipped card/Open action:
 
-  ![Compact landscape library at 844x390](https://github.com/user-attachments/assets/2e000797-5e85-4a56-9e40-7f2f7ee538c0)
+  ![Compact landscape library at 844x390](https://github.com/user-attachments/assets/e2237fbd-5aee-4818-90ab-3a339c35a82c)
 
-- Painted loading notice at `844×390` after review fix F1 (unoccluded safe zone):
+- Painted loading notice at `844×390` — clean End-view controls (`Read again`/`Back to library` and `Listen`/`Replay`/`Sound On`) with unoccluded loading notice:
 
-  ![Calm painted loading notice at 844x390](https://github.com/user-attachments/assets/760d7818-1882-463d-9b56-c6bfd16f2ec5)
+  ![Calm painted loading notice at 844x390](https://github.com/user-attachments/assets/519fb487-1c38-44e9-acbf-e7da6e8a5e58)
 
 ## Review
 
 - **Verdict:** `PASS WITH FINDINGS`
 - **Rounds:** 2
-- **Fixed:** 11 Round 1 findings (F1-F7, L1-L4); R2-L1-R2-L3 resolved in post-review doc/state sync; R2-F1 resolved in tower-directed rework `5f6eea2`
+- **Fixed:** 11 Round 1 findings (F1-F7, L1-L4); R2-L1-R2-L3 resolved in post-review doc/state sync; R2-F1 resolved in tower-directed rework `5f6eea2`; R2-F2 layout/media rework resolved in `88b29ff`
 - **Accepted/deferred:** None open
 
 ## Deviations and risks
@@ -90,6 +91,7 @@ Captured against this branch at `06bfcd2`; the R2-F1 rework (`5f6eea2`) changes 
 ## Follow-ups
 
 - `R2-F1` (Medium, non-blocking) is resolved in rework commit `5f6eea2` with fresh `pnpm verify:full` exit 0; see `verification/rework-R2F1.md`.
+- `R2-F2` (compact/short landscape library layout overlap/clipping found during tower media review) is resolved in rework commit `88b29ff` with cross-viewport E2E coverage, refreshed PR media, and fresh `pnpm verify:full` exit 0; see `verification/rework-R2F2.md`.
 - Zero JS gzip headroom (102,400 / 102,400 bytes) — plan any additional reader JS with bundle trimming or explicit budget review.
 - Human gates remain tracked in `docs/manual-qa.md` and `review.md` Debt.
 
@@ -104,3 +106,4 @@ git revert --no-edit <squash-commit>
 ```
 
 No migration or feature flag; this is a static PWA deploy. Reverting restores previous manifest orientation, reader behavior, docs, roadmap, and archived metadata.
+

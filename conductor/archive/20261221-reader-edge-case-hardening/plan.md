@@ -144,3 +144,17 @@
 - **Status:** verified
 
 At `844x390` with the painted-state notice shown, `.library-cards` now participates in the compact-landscape flex column (`bottom: auto; position: static; width: 100%`) and the E2E helper asserts the card/wordmark stay unclipped and do not overlap the notice or heading.
+
+## Post-Review Rework: R2-F2
+
+- **Goal:** Resolve the compact/short landscape library layout bug found after R2-F1 (default and painted-notice states overlapping/clipping wordmark and card; phone-landscape cards forcing long scroll), extend cross-viewport E2E coverage, and refresh all PR #22 media from the final build, while keeping manual QA and listening gates explicitly pending.
+- **Depends on:** Post-Review Rework R2-F1 and tower `CONDUCTOR_DECISION action=rework`
+- **Covers:** FR-2, FR-6, FR-11, AC-2, AC-6, NFR-6
+- **Touches:** `src/styles/reader.css`, `tests/e2e/reader-edge-hardening.spec.ts`, `docs/reader-shell.md`, `conductor/tech-stack.md`, `conductor/archive/20261221-reader-edge-case-hardening/**`
+- **Verification:** `pnpm verify:full`
+- **Result:** verified - `pnpm verify:full` exit 0; R2-F2 fixed in `88b29ff500509e3bca120f1b79a4fca9ebc2c34d`
+- **Checkpoint:** 88b29ff500509e3bca120f1b79a4fca9ebc2c34d
+- **Evidence:** `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F2.md`
+- **Status:** verified
+
+Compact/short landscape (`(orientation: landscape) and (max-height: 760px)`) library layouts now use integer `0.25rem` overlay padding/gap, a static flex-column card scroller, viewport-scaled card typography/actions, and a compact loading safe zone; E2E asserts non-overlap, visibility, actionability and no horizontal overflow across default, failed-notice and loading-notice states at desktop-short and phone-landscape sizes; PR media refreshed from `88b29ff` (portrait gate, default compact library, clean End-view loading notice).

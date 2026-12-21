@@ -11,7 +11,7 @@
 
 Round 1 independent read-only review returned `BLOCK` (0 Critical, 2 High, 5 Medium, 4 Low). Phase R1 fixed F1–F7 and L1–L4 in commit `22313b66a0a944494628e566f6b738cd9a870372`; the plan Compliance fields (F6) were completed in `f67dc46`, and integrated verification was updated at `da03d09`.
 
-A fresh read-only round 2 delta re-review confirmed every blocking Round 1 defect is fixed and the delta introduces no Critical or High defects. Verdict for round 2 is **PASS WITH FINDINGS**: 0 Critical, 0 High, 1 Medium (R2-F1: `.library-cards` stays absolute at `844×390` while the notice is shown and can clip above the viewport/overlap the wordmark), 3 Low (R2-L1 residual tech-stack parenthetical/spec attribution, R2-L2 residual AC-7/AC-8 evidence wording, R2-L3 checkbox count 54 vs 55). R2-L1-L3 are resolved in the post-review doc/state sync; R2-F1 was non-blocking and recorded as follow-up debt, then resolved after round 2 in the tower-directed rework commit `5f6eea22228cfabda0fcc662de7def3bc35179a3`, verified by a fresh `pnpm verify:full` exit 0 (see `verification/rework-R2F1.md`). Freshness was confirmed: non-`conductor/` diff `22313b6..HEAD` is empty and `verification/phase-R1.md` records `pnpm verify:full` exit 0 on tree `22313b6`.
+A fresh read-only round 2 delta re-review confirmed every blocking Round 1 defect is fixed and the delta introduces no Critical or High defects. Verdict for round 2 is **PASS WITH FINDINGS**: 0 Critical, 0 High, 1 Medium (R2-F1: `.library-cards` stays absolute at `844×390` while the notice is shown and can clip above the viewport/overlap the wordmark), 3 Low (R2-L1 residual tech-stack parenthetical/spec attribution, R2-L2 residual AC-7/AC-8 evidence wording, R2-L3 checkbox count 54 vs 55). R2-L1-L3 are resolved in the post-review doc/state sync; R2-F1 was non-blocking and recorded as follow-up debt, then resolved after round 2 in the tower-directed rework commit `5f6eea22228cfabda0fcc662de7def3bc35179a3`, verified by a fresh `pnpm verify:full` exit 0 (see `verification/rework-R2F1.md`). A second tower-directed layout rework (`R2-F2`, commit `88b29ff500509e3bca120f1b79a4fca9ebc2c34d`) subsequently fixed default and painted-notice compact/short landscape library overlap/clipping, added cross-viewport layout/actionability E2E coverage, and refreshed PR media from the final build, verified by a fresh `pnpm verify:full` exit 0 (see `verification/rework-R2F2.md`). Freshness was confirmed: non-`conductor/` diff `22313b6..HEAD` is empty and `verification/phase-R1.md` records `pnpm verify:full` exit 0 on tree `22313b6`.
 
 ## Verification
 
@@ -24,10 +24,10 @@ A fresh read-only round 2 delta re-review confirmed every blocking Round 1 defec
 | typecheck | `pnpm check` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (0 errors, 0 warnings) |
 | validate_assets | `pnpm validate:assets` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (8/8) |
 | check_docs | `pnpm check:docs` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (37 files / 601 links / 0 issues); re-run after post-review doc sync |
-| build | `pnpm build` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (70 precache entries; JS 102,400 / 102,400 bytes gzip budget; CSS 8.62 kB) |
-| perf | `pnpm test:perf` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (5/5) |
-| e2e | `pnpm test:e2e` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (653 passed / 16 documented skips) |
-| visual | `pnpm test:visual` (via `pnpm verify:full`) | pass | `verification/phase-R1.md` (30/30, 44 snapshots; only two painted-edge baselines refreshed) |
+| build | `pnpm build` (via `pnpm verify:full`) | pass | `verification/rework-R2F2.md` (70 precache entries / 5125.48 KiB; JS 102,400 / 102,400 bytes gzip budget; CSS 8.87 kB) |
+| perf | `pnpm test:perf` (via `pnpm verify:full`) | pass | `verification/rework-R2F2.md` (5/5) |
+| e2e | `pnpm test:e2e` (via `pnpm verify:full`) | pass | `verification/rework-R2F2.md` (656 passed / 16 documented skips) |
+| visual | `pnpm test:visual` (via `pnpm verify:full`) | pass | `verification/rework-R2F2.md` (30/30, 44 snapshots; baselines unchanged) |
 
 ## Requirements
 
@@ -124,7 +124,7 @@ A fresh read-only round 2 delta re-review confirmed every blocking Round 1 defec
 
 ## Plan compliance
 
-Compliant. All 5 phases (Phases 1-4 and Phase R1) have `Result`, verified commit `Checkpoint`, and `Evidence`; all 55 plan checkboxes are checked and implemented; `metadata.json` progress/last_checkpoint updated. The post-review R2-F1 rework is recorded in a separate plan section and verification file without changing the tracked phase/task counts. Phase R1 guard note: `conductor/tech-stack.md` and `verification/phase-3.md` are explicitly listed in Phase R1 `Touches` and required by F5/F7, not lifecycle-state violations (primary owns plan/metadata). R2-L3 count corrected in post-review state sync; R2-F1 resolved in rework `5f6eea2`.
+Compliant. All 5 phases (Phases 1-4 and Phase R1) have `Result`, verified commit `Checkpoint`, and `Evidence`; all 55 plan checkboxes are checked and implemented; `metadata.json` progress/last_checkpoint updated. The post-review R2-F1 rework is recorded in a separate plan section and verification file without changing the tracked phase/task counts. Phase R1 guard note: `conductor/tech-stack.md` and `verification/phase-3.md` are explicitly listed in Phase R1 `Touches` and required by F5/F7, not lifecycle-state violations (primary owns plan/metadata). R2-L3 count corrected in post-review state sync; R2-F1 resolved in rework `5f6eea2`; R2-F2 recorded in its own post-review plan section and verification file (`verification/rework-R2F2.md`, checkpoint `88b29ff`) without changing the tracked phase/task counts.
 
 ## Out of scope
 
@@ -132,13 +132,13 @@ Compliant. All 5 phases (Phases 1-4 and Phase R1) have `Result`, verified commit
 
 ## Debt
 
-- **No open review findings remain.** R2-F1 was resolved in post-archival rework commit `5f6eea22228cfabda0fcc662de7def3bc35179a3`, with fresh `pnpm verify:full` exit 0 (`verification/rework-R2F1.md`).
+- **No open review findings remain.** R2-F1 was resolved in post-archival rework commit `5f6eea22228cfabda0fcc662de7def3bc35179a3`, with fresh `pnpm verify:full` exit 0 (`verification/rework-R2F1.md`). R2-F2 (default compact/short landscape library overlap/clipping found during tower media review) was resolved in rework commit `88b29ff500509e3bca120f1b79a4fca9ebc2c34d` with cross-viewport E2E coverage and fresh `pnpm verify:full` exit 0 (`verification/rework-R2F2.md`).
 - **Zero JS gzip headroom:** production JS test-encoded gzip is `102,400` / `102,400` bytes (0 bytes headroom); any JS addition will need trimming or documented budget review.
 - Pending human gates remain truthfully unclaimed: real-device/AT manual QA, narration voice approval, SFX/music listening approval, and the single documented scaffold no-PR direct-merge doctor drift.
 
 ## Doc sync
 
-`updated` - R2-L1/R2-L2/R2-L3 fixed and active docs/state refreshed in post-review sync; R2-F1 fixed and plan/verification/review/metadata evidence refreshed in post-archival rework (commit `5f6eea2`, full gate exit 0), with manual QA and listening gates still explicitly pending.
+`updated` - R2-L1/R2-L2/R2-L3 fixed and active docs/state refreshed in post-review sync; R2-F1 fixed and plan/verification/review/metadata evidence refreshed in post-archival rework (commit `5f6eea2`, full gate exit 0); R2-F2 fixed compact/short landscape default and notice library layout, refreshed E2E/doc truth/PR media and archive evidence (commit `88b29ff`, full gate exit 0), with manual QA and listening gates still explicitly pending.
 
 ## History
 
