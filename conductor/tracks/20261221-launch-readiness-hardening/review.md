@@ -3,13 +3,13 @@
 - **Track:** `20261221-launch-readiness-hardening`
 - **Type:** `chore`
 - **Branch:** `chore/20261221-launch-readiness-hardening`
-- **Range:** `146b7db4f098e73c053ab9c6400e8673c0e2329a..a6ad84f`
+- **Range:** `146b7db4f098e73c053ab9c6400e8673c0e2329a..cf0e566` (round 1 reviewed `..a6ad84f`; round 2 fix delta `387eea1..cf0e566`)
 - **Date:** `2026-12-21`
-- **Verdict:** `BLOCK`
+- **Verdict:** `PASS`
 
 ## Summary
 
-Phase 1 Firefox E2E/axe parity, Phase 2 performance budgets/CI wiring, and Phase 3 manual QA/performance/truth-sync docs are largely solid and integrated verification passes, but two High issues block: (F1) `navigateToCoverAndPaint` in `tests/performance/performance.spec.ts` exits its wait loop synchronously after `pushState` before Svelte 5 mounts `.cover-view`, so `image.decode()` is never awaited during route-paint measurement; and (F2) five live Markdown links in four active docs point into `conductor/tracks/20261221-launch-readiness-hardening/verification/` (with a duplicate link in `docs/manual-qa.md:15-16`), which will break `pnpm check:docs` once the track is archived. Medium findings cover CI E2E timeout headroom (F3) and external-origin request coverage only in one of four performance tests (F4); Low findings cover residual two-engine wording (F5), README project tree omission (F6), new lint warnings (F7), and reusable checklist checkbox state (F8). Volume strategy: Large diff — per-phase checkpoint diffs (Phase 1 `5815937..a906ac2`, Phase 2 `17c5119..7e209ac`, Phase 3 `2eb5e69..4298feb`) plus cross-phase integration reviewed.
+Round 1 (reviewed through `a6ad84f`) found two High blockers (F1 route-paint measurement not awaiting Svelte mount/image decode; F2 live active-doc links into `conductor/tracks/` that would break on archival), two Medium findings (F3 E2E CI timeout headroom; F4 external-origin tracking in only one performance test), and four Low findings (F5 residual two-engine wording; F6 README project tree; F7 new performance spec lint warnings; F8 reusable fidelity checklist boxes). All eight findings were resolved at root cause in Phase R1 (`bbb04c7`) with refreshed 3-run performance baselines in `docs/performance.md`. Round 2 delta re-review against `antigravity:gemini-4-neon` confirmed F1–F8 resolved, introduced no new defects, and returned **PASS** with zero Critical/High/Medium/Low findings. Volume strategy: Large diff — per-phase checkpoint diffs (Phase 1 `5815937..a906ac2`, Phase 2 `17c5119..7e209ac`, Phase 3 `2eb5e69..4298feb`), R1 fix delta (`387eea1..bbb04c7`), plus cross-phase integration reviewed.
 
 ## Verification
 
@@ -24,6 +24,7 @@ Phase 1 Firefox E2E/axe parity, Phase 2 performance budgets/CI wiring, and Phase
 | e2e + a11y | `pnpm test:e2e` | pass (548 passed / 16 skipped across chromium/webkit/firefox) | `verification/integrated.md` |
 | performance | `pnpm test:perf` | pass (4/4) | `verification/integrated.md`; `verification/phase-2.md` |
 | visual | `pnpm test:visual` | pass (28) | `verification/integrated.md` |
+| R1 gate | `pnpm verify:full` on `bbb04c7` | pass (617 unit; 4/4 perf; 548 E2E passed / 16 skipped across 3 engines; 28 visual; docs 37/598/0) | `verification/phase-R1.md`; `.conductor/evidence/phase-R1-primary-verify-full.log` |
 
 ## Requirements
 
@@ -31,21 +32,21 @@ Phase 1 Firefox E2E/axe parity, Phase 2 performance budgets/CI wiring, and Phase
 | --- | --- | --- | --- |
 | FR-1 | P1.T1 | `playwright.config.ts`; E2E counts | covered |
 | FR-2 | P1.T2 | `src/App.svelte`; `tests/e2e/reader-shell.spec.ts`; skip inventory | covered |
-| FR-3 | P2.T1, P2.T2 | `tests/performance/**` | partial (F1, F4) |
-| FR-4 | P2.T3 | `package.json`, `.github/workflows/ci.yml` | covered (F3 risk) |
-| FR-5 | P3.T1 | `docs/performance.md`, updated docs | covered (F2, F6) |
-| FR-6 | P3.T2 | `docs/manual-qa.md`, `verification/manual-qa-handoff.md` | covered (F2) |
-| FR-7 | P3.T3 | audited table in `phase-3.md`; `check:docs`; empty archive diff | covered (F2, F5, F8) |
+| FR-3 | P2.T1, P2.T2 | `tests/performance/**` | covered (F1, F4 resolved in R1) |
+| FR-4 | P2.T3 | `package.json`, `.github/workflows/ci.yml` | covered (F3 resolved in R1) |
+| FR-5 | P3.T1 | `docs/performance.md`, updated docs | covered (F2, F6 resolved in R1) |
+| FR-6 | P3.T2 | `docs/manual-qa.md`, `verification/manual-qa-handoff.md` | covered (F2 resolved in R1) |
+| FR-7 | P3.T3 | audited table in `phase-3.md`; `check:docs`; empty archive diff | covered (F2, F5, F8 resolved in R1) |
 | NFR-1 | P1–P2 | `package.json`, lockfile untouched, static budgets passing | covered |
-| NFR-2 | P2.T1, P2.T2 | `playwright.performance.config.ts`, `performance.spec.ts` | partial (F1, F7) |
+| NFR-2 | P2.T1, P2.T2 | `playwright.performance.config.ts`, `performance.spec.ts` | covered (F1, F7 resolved in R1) |
 | NFR-3 | P1 | three-engine axe E2E run; calm/64px tests | covered |
-| NFR-4 | P2–P3 | evidence, handoff, archive diff empty, `check:docs` | partial (F2, F4) |
+| NFR-4 | P2–P3 | evidence, handoff, archive diff empty, `check:docs` | covered (F2, F4 resolved in R1) |
 | AC-1 | P1.T1 | `playwright.config.ts`; E2E/visual results | covered |
 | AC-2 | P1.T2 | `phase-1.md` triage/skip inventory; regression test | covered |
-| AC-3 | P2.T1, P2.T2 | `budgets.ts`, `performance.spec.ts`, `phase-2.md` | partial (F1) |
-| AC-4 | P2.T3 | `ci.yml`, `package.json`, `integrated.md` | covered (F3 risk) |
-| AC-5 | P3.T1 | `docs/performance.md`, README/workflow/tech-stack refs | covered (F2, F6) |
-| AC-6 | P3.T2 | `docs/manual-qa.md`, req docs links, handoff | covered (F2) |
+| AC-3 | P2.T1, P2.T2 | `budgets.ts`, `performance.spec.ts`, `phase-2.md` | covered (F1 resolved in R1) |
+| AC-4 | P2.T3 | `ci.yml`, `package.json`, `integrated.md` | covered (F3 resolved in R1) |
+| AC-5 | P3.T1 | `docs/performance.md`, README/workflow/tech-stack refs | covered (F2, F6 resolved in R1) |
+| AC-6 | P3.T2 | `docs/manual-qa.md`, req docs links, handoff | covered (F2 resolved in R1) |
 | AC-7 | P3.T3 | `phase-3.md` audit table, docs diff, `check:docs` | partial (F2) |
 
 ## Findings
@@ -120,13 +121,26 @@ Phase 1 Firefox E2E/axe parity, Phase 2 performance budgets/CI wiring, and Phase
   - **Requirement:** FR-7 / AC-7
   - **Test gap:** none.
 
+### Resolution (Round 2 delta re-review)
+
+All round-1 findings are resolved at root cause in `bbb04c7`; round 2 confirmed each with no new findings:
+
+- **F1 — resolved:** `navigateToCoverAndPaint` now polls a bounded 5000 ms rAF loop until both pathname and `.cover-view .painted-stage__image` `HTMLImageElement` exist, awaits `image.decode()` without swallowing, asserts `image.complete && naturalWidth > 0`, waits two rAFs, then ends timing; `docs/performance.md` refreshed baseline matches the 3 R1 perf runs.
+- **F2 — resolved:** duplicate link removed and live track links replaced with backticked `conductor/archive/20261221-launch-readiness-hardening/verification/...` paths in `docs/manual-qa.md`, `docs/performance.md`, `docs/accessibility.md`, `conductor/workflow.md`; active-doc track-path grep clean; `pnpm check:docs` 37 files / 598 links / 0 issues; archive diff empty.
+- **F3 — resolved:** `.github/workflows/ci.yml` E2E job timeout raised to 30 minutes; `docs/deployment.md` updated in sync.
+- **F4 — resolved:** shared `attachRequestTracker` / `externalOriginRequests` / `expectNoExternalRequests` assert zero external-origin requests in all four performance tests; every run logs `externalRequestCount: 0`.
+- **F5 — resolved:** residual two-engine wording corrected to Chromium, WebKit and Firefox in `conductor/tech-stack.md`, `docs/art/fidelity-checklist.md`, `docs/art/style-bible.md`.
+- **F6 — resolved:** README project tree now lists `tests/performance/` and `playwright.performance.config.ts`.
+- **F7 — resolved:** performance spec probe renamed `perfProbe` and observer helper refactored; oxlint 0 warnings/0 errors on the file.
+- **F8 — resolved:** reusable checklist boxes at `docs/art/fidelity-checklist.md:185,210` restored to `[ ]` while preserving the 2026-12-21 approval note/link.
+
 ## Overrides
 
 - None.
 
 ## Plan compliance
 
-All 3 phases are marked verified with checkpoints (`a906ac2`, `7e209ac`, `4298feb`), all 31 plan checkboxes are `[x]` and match `metadata.json`; integrated verification passed on an identical non-conductor tree (`f856a6c` → `a6ad84f`). Recorded deviations — Phase 1's 5-line stale-swipe reset in `src/App.svelte` and Phase 3's ledger/test sync in `src/lib/grown-ups/data.ts`, `tests/unit/grown-ups-data.test.ts`, and `tests/unit/check-docs.test.ts` — are minimal, documented in phase evidence, and acceptable.
+All 3 phases plus Phase R1 are marked verified with checkpoints (`a906ac2`, `7e209ac`, `4298feb`, `bbb04c7`), all 31 numbered plan checkboxes and R1.T1 are `[x]` and match `metadata.json`; integrated verification passed (`a6ad84f`) and R1 full verification passed on `bbb04c7` (`verification/phase-R1.md`). Recorded deviations — Phase 1's 5-line stale-swipe reset in `src/App.svelte` and Phase 3's ledger/test sync in `src/lib/grown-ups/data.ts`, `tests/unit/grown-ups-data.test.ts`, and `tests/unit/check-docs.test.ts` — are minimal, documented in phase evidence, and acceptable.
 
 ## Out of scope
 
@@ -149,3 +163,4 @@ All 3 phases are marked verified with checkpoints (`a906ac2`, `7e209ac`, `4298fe
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 2 | 2 | 4 | 0 |
+| 2 (delta) | PASS | 0 | 0 | 0 | 0 | 8 (F1–F8 resolved in `bbb04c7`) |
