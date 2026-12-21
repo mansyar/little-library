@@ -85,6 +85,33 @@
   - [x] **P4.T3.2: Audit active docs for stale claims and verify docs integrity** — grep for and eliminate active claims of portrait reading support, no orientation lock, or passed manual QA/listening; record the audit in `verification/phase-4.md`; run `pnpm check:docs` and require zero issues.
   - [x] **P4.T3.3: Run the full integrated gate and record final evidence** — run `pnpm verify:full`, confirm coverage, all existing/new tests, performance, visual, axe, build, and docs checks pass; record final evidence and explicitly list pending human QA, voice, and listening gates without claiming they passed.
 
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve all findings from review round 1 (F1–F7, L1–L4) without widening scope, restore clean lint/visual/a11y evidence, and re-run the full verification gate.
+- **Depends on:** Phase 4
+- **Covers:** FR-1, FR-2, FR-5, FR-6, FR-7, FR-11, NFR-2, NFR-4, NFR-5, AC-1, AC-2, AC-5, AC-7, AC-11, AC-12
+- **Touches:** `src/components/reader/PaintedStage.svelte`, `src/lib/reader/prefetch.ts`, `src/App.svelte`, `src/styles/reader.css`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**`, `docs/accessibility.md`, `docs/reader-shell.md`, `conductor/tech-stack.md`, `conductor/tracks/20261221-reader-edge-case-hardening/verification/**`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Fix F1 painted-stage notice layering and coverage** - covers: FR-2, FR-6, NFR-2, AC-2
+  - [ ] **R1.T1.1: Layer the notice above overlay in an unoccluded safe zone** - remove the stacking-context trap, reserve layout space conditionally so the notice/Retry never overlaps topbar, panel, caption, or hotspots across `667×375`, `844×390`, `1024×768`, `1280×800` on all painted views, and regenerate only the two loading/unavailable visual baselines.
+  - [ ] **R1.T1.2: Add non-overlap and hit-test E2E coverage** - assert bounding-box non-overlap against `.reader-panel`/`.reader-topbar`/hotspot and `elementFromPoint` hit-testing for the notice and Retry across compact/short landscape and cover/end/library views.
+- [ ] **R1.T2: Fix F2 portrait gate history and swipe guards** - covers: FR-5, AC-5
+  - [ ] **R1.T2.1: Guard popstate navigation, focus, route enter, and swipe while portrait** - stop beds/narration and return early in `syncNarrationForRoute` while portrait; skip focus-main and route enter in `completeNavigation` while portrait; reset `swipeStart` entering portrait and guard `handlePointerUp`.
+  - [ ] **R1.T2.2: Add portrait popstate E2E regression** - unlock audio in landscape, rotate to portrait, trigger `page.goBack()`/`popstate`, and assert no narration playback, focus remains on the gate, and state/route restoration is safe.
+- [ ] **R1.T3: Fix F4 prefetch cancellation bookkeeping** - covers: FR-1, AC-1
+  - [ ] **R1.T3.1: Record attempted URLs only when fetch starts** - move `attempted.add` to immediately before `fetcher` after the aborted guard (or clean up abort path) so cancellation during cache check never poisons future prefetches.
+  - [ ] **R1.T3.2: Add cancel-during-cache-check regression test** - verify a subsequent prefetch call can still warm previously cancelled un-fetched resources.
+- [ ] **R1.T4: Fix F3, L1, L2, L3, L4 lint, state helper, feature-detection, test, and CSS hygiene** - covers: FR-2, NFR-4, NFR-5
+  - [ ] **R1.T4.1: Remove dead PaintedStage helpers or drive live state, feature-detect `image.decode()`, rename lint identifiers, remove duplicate assertion, and tidy `.error-boundary` CSS** - keep JS gzip budget within 102,400 bytes.
+  - [ ] **R1.T4.2: Add missing state/decode tests and verify zero new lint warnings** - cover missing `image.decode` and live component transitions; confirm lint warnings in touched files are zero.
+- [ ] **R1.T5: Fix F5 and F7 route-delay test and doc-truth sync** - covers: FR-7, FR-11, AC-7, AC-11
+  - [ ] **R1.T5.1: Add delayed/aborted route-loading E2E and correct phase-3 evidence rows** - prove the app never blanks and navigation remains usable; fix swapped FR-7/FR-8 and AC-7/AC-8 rows in `phase-3.md`.
+  - [ ] **R1.T5.2: Correct doc truth inaccuracies** - fix baseline count in `conductor/tech-stack.md`, compact landscape/bottom scroll-padding description and test name in `docs/accessibility.md` and `docs/reader-shell.md`, loading/retry spec-file credit, and evidence links through Phase R1.
+- [ ] **R1.T6: Fix F6 plan compliance fields** - covers: Plan compliance
+  - [ ] **R1.T6.1: Record Result, Checkpoint, and Evidence for Phases 1–4 and Phase R1 in plan.md and align metadata last_checkpoint** - primary-owned state update after verification.
+
 ---
 
-**Plan summary:** 4 phases, 12 top-level tasks / 38 checkboxes total, disjoint phase scopes with dependencies `Phase 1 → Phase 2 → Phase 3 → Phase 4`. Phase 1 delivers landscape-only orientation and responsive layouts; Phase 2 adds guarded next-page warm-up and performance regression coverage; Phase 3 adds failure recovery and error handling; Phase 4 reconciles roadmap/metadata/docs and verifies the complete track.
+**Plan summary:** 5 phases (4 delivery phases plus Phase R1 review fixes), 18 top-level tasks / 54 checkboxes total, disjoint phase scopes with dependencies `Phase 1 → Phase 2 → Phase 3 → Phase 4`. Phase 1 delivers landscape-only orientation and responsive layouts; Phase 2 adds guarded next-page warm-up and performance regression coverage; Phase 3 adds failure recovery and error handling; Phase 4 reconciles roadmap/metadata/docs and verifies the complete track.
