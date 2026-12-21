@@ -23,6 +23,8 @@
   "review_rounds": 1,
   "doc_sync": "none",
   "pr_url": null,
+  "direct_merge_commit": "9466ed3cc6542802a3977bab07acd3fba440504e",
+  "direct_merge_note": "Merged directly to main without a pull request under the documented no-PR exception; pr_url stays null because no PR exists.",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,

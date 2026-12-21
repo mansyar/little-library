@@ -72,18 +72,18 @@
 - **Covers:** FR-9, FR-10, FR-11, NFR-5, NFR-6, AC-9, AC-10, AC-11, AC-12
 - **Touches:** `conductor/roadmap.md`, `conductor/archive/20261218-audio-sfx-music-ducking/metadata.json`, `conductor/archive/20261215-scaffold-pwa-foundation/metadata.json`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, `docs/reader-shell.md`, `docs/accessibility.md`, `docs/performance.md`, `docs/manual-qa.md`, `docs/deployment.md`, `README.md`, `conductor/tracks/20261221-reader-edge-case-hardening/verification/**`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Reconcile roadmap debt** — covers: FR-9, NFR-5
-  - [ ] **P4.T1.1: Retire stale rows and repaint wording** — remove RM-13, RM-17, and RM-18 from Next; rewrite the V1 intro from modular SVG art to painted/hybrid illustration wording; retitle RM-24 and RM-33 to remove kit-gallery/SVG-source references while preserving intent; leave all other rows and `next-rm-id` intact.
-  - [ ] **P4.T1.2: Respect RM-20 lifecycle ordering** — verify the materialization link commit exists, keep the RM-20 row intact during implementation, and confirm retirement happens only in the completion commit; record diff evidence.
-- [ ] **P4.T2: Reconcile archived metadata drift honestly** — covers: FR-10, NFR-5
-  - [ ] **P4.T2.1: Fix the audio track status** — change `20261218-audio-sfx-music-ducking` archived metadata `status` from `"completed"` to `"complete"` while preserving all other fields, and validate the JSON.
-  - [ ] **P4.T2.2: Document the scaffold direct-merge exception** — add additive `direct_merge_commit` (`9466ed3cc6542802a3977bab07acd3fba440504e`) and `direct_merge_note` fields to the scaffold archived metadata while keeping `pr_url: null`; run `conductor-status --doctor` before/after and record that audio drift is cleared and only the documented scaffold drift remains.
-- [ ] **P4.T3: Sync documentation and close the full gate** — covers: FR-11, NFR-5, NFR-6, AC-11, AC-12
-  - [ ] **P4.T3.1: Update delivered-behavior and orientation documentation** — revise `docs/accessibility.md` (landscape essential-orientation rationale for WCAG 1.3.4), `docs/reader-shell.md`, `docs/performance.md`, `docs/manual-qa.md`, `docs/deployment.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, and `README.md` for landscape gate/lock, responsive landscape, post-gesture prefetch, loading/retry/error-boundary behavior, cleanup outcomes, and pending manual QA/listening approvals.
-  - [ ] **P4.T3.2: Audit active docs for stale claims and verify docs integrity** — grep for and eliminate active claims of portrait reading support, no orientation lock, or passed manual QA/listening; record the audit in `verification/phase-4.md`; run `pnpm check:docs` and require zero issues.
-  - [ ] **P4.T3.3: Run the full integrated gate and record final evidence** — run `pnpm verify:full`, confirm coverage, all existing/new tests, performance, visual, axe, build, and docs checks pass; record final evidence and explicitly list pending human QA, voice, and listening gates without claiming they passed.
+- [x] **P4.T1: Reconcile roadmap debt** — covers: FR-9, NFR-5
+  - [x] **P4.T1.1: Retire stale rows and repaint wording** — remove RM-13, RM-17, and RM-18 from Next; rewrite the V1 intro from modular SVG art to painted/hybrid illustration wording; retitle RM-24 and RM-33 to remove kit-gallery/SVG-source references while preserving intent; leave all other rows and `next-rm-id` intact.
+  - [x] **P4.T1.2: Respect RM-20 lifecycle ordering** — verify the materialization link commit exists, keep the RM-20 row intact during implementation, and confirm retirement happens only in the completion commit; record diff evidence.
+- [x] **P4.T2: Reconcile archived metadata drift honestly** — covers: FR-10, NFR-5
+  - [x] **P4.T2.1: Fix the audio track status** — change `20261218-audio-sfx-music-ducking` archived metadata `status` from `"completed"` to `"complete"` while preserving all other fields, and validate the JSON.
+  - [x] **P4.T2.2: Document the scaffold direct-merge exception** — add additive `direct_merge_commit` (`9466ed3cc6542802a3977bab07acd3fba440504e`) and `direct_merge_note` fields to the scaffold archived metadata while keeping `pr_url: null`; run `conductor-status --doctor` before/after and record that audio drift is cleared and only the documented scaffold drift remains.
+- [x] **P4.T3: Sync documentation and close the full gate** — covers: FR-11, NFR-5, NFR-6, AC-11, AC-12
+  - [x] **P4.T3.1: Update delivered-behavior and orientation documentation** — revise `docs/accessibility.md` (landscape essential-orientation rationale for WCAG 1.3.4), `docs/reader-shell.md`, `docs/performance.md`, `docs/manual-qa.md`, `docs/deployment.md`, `conductor/product.md`, `conductor/product-guidelines.md`, `conductor/tech-stack.md`, and `README.md` for landscape gate/lock, responsive landscape, post-gesture prefetch, loading/retry/error-boundary behavior, cleanup outcomes, and pending manual QA/listening approvals.
+  - [x] **P4.T3.2: Audit active docs for stale claims and verify docs integrity** — grep for and eliminate active claims of portrait reading support, no orientation lock, or passed manual QA/listening; record the audit in `verification/phase-4.md`; run `pnpm check:docs` and require zero issues.
+  - [x] **P4.T3.3: Run the full integrated gate and record final evidence** — run `pnpm verify:full`, confirm coverage, all existing/new tests, performance, visual, axe, build, and docs checks pass; record final evidence and explicitly list pending human QA, voice, and listening gates without claiming they passed.
 
 ---
 

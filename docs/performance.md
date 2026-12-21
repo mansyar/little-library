@@ -1,7 +1,9 @@
 # Runtime performance budgets and measurement
 
 **Status:** committed and enforced in CI since the `20261221-launch-readiness-hardening`
-track (Phase 2). The thresholds below are the single source of truth in
+track (Phase 2), and extended in `20261221-reader-edge-case-hardening` (Phase 2) with
+post-gesture next-page prefetch assertions without changing any threshold or budget.
+The thresholds below are the single source of truth in
 [`tests/performance/budgets.ts`](../tests/performance/budgets.ts); this page records the
 methodology, the committed local baseline and the governance rule for changes.
 
@@ -35,6 +37,14 @@ The same suite also enforces invariants that never relax into thresholds:
 
 - **No audio before a user gesture:** zero audio requests before the first user gesture
   (the audio stub records an empty `srcHistory` and zero `play()` calls).
+- **No prefetch before a user gesture:** zero next-page prefetch requests before the first
+  audio-unlocking gesture. After a story page has painted and a gesture has unlocked audio,
+  the reader warms at most two same-origin resources — the next page's painted WebP and its
+  first narration clip — one fetch per resource, skipped on the final page, Save-Data,
+  cached/in-flight resources or missing/unknown pages, cancelled on route change/unmount,
+  and failures are swallowed silently. `tests/e2e/reader-prefetch.spec.ts` covers the full
+  gating matrix; the performance suite asserts the cold-library zero-request state and the
+  two-request post-gesture warm-up.
 - **Self-only network:** zero external-origin requests during any measurement.
 - **No retries:** Playwright `retries: 0` for deterministic budget failures.
 - **Owned server:** the harness starts its own production preview build on port `4175`
@@ -94,6 +104,13 @@ These numbers are a recorded local baseline, not a new budget or a reason to loo
 Painted-motion sampling across the three runs: median `16.7` ms, maximum `16.8` ms,
 `121`–`122` frames in the fixed sampling window.
 
+`20261221-reader-edge-case-hardening` Phase 2 re-ran the unchanged thresholds across
+three consecutive passes (5/5 tests each): zero audio requests and zero prefetch requests
+before a gesture on the cold library, two warm requests (next page painted WebP + first
+narration clip) after a painted story page and audio-unlocking gesture, and initial
+library-view bytes of `470,828 B` (~459.79 KiB, within the 800 KiB budget). The earlier
+R1 table above remains as the recorded historical baseline; no threshold was loosened.
+
 ### Initial-view resource breakdown (467,676 bytes, 7 resources)
 
 | Resource            | Encoded bytes |
@@ -111,10 +128,12 @@ before a user gesture, and the audio-stub assertions prove it.
 
 ## Exclusions
 
-- **Deferred audio:** narration clips and ambience/music beds are intentionally deferred
-  until the first user gesture (`Start story` or Listen), so they are outside the
-  initial-view byte budget by design. Precache and per-asset audio budgets are enforced
-  separately in E2E/deploy-artifacts.
+- **Deferred audio and post-gesture prefetch:** narration clips and ambience/music beds are
+  intentionally deferred until the first user gesture (`Start story` or Listen), and the
+  next page's painted WebP plus first narration clip are prefetched only after a story page
+  has painted and audio has been unlocked by a gesture. Neither pre-gesture audio nor
+  post-gesture prefetch is part of the initial-view byte budget; precache and per-asset
+  audio budgets are enforced separately in E2E/deploy-artifacts.
 - **Headless CI variance:** local baseline numbers (Windows workstation, Chromium
   headless) are informational. CI runs the same conservative thresholds on
   `ubuntu-latest`; small run-to-run variation is expected and never a reason to widen a
