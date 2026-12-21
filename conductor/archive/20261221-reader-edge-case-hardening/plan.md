@@ -130,3 +130,17 @@
 ---
 
 **Plan summary:** 5 phases (4 delivery phases plus Phase R1 review fixes), 18 top-level tasks / 55 checkboxes total, disjoint phase scopes with dependencies `Phase 1 → Phase 2 → Phase 3 → Phase 4`. Phase 1 delivers landscape-only orientation and responsive layouts; Phase 2 adds guarded next-page warm-up and performance regression coverage; Phase 3 adds failure recovery and error handling; Phase 4 reconciles roadmap/metadata/docs and verifies the complete track.
+
+## Post-Review Rework: R2-F1
+
+- **Goal:** Resolve the remaining non-blocking round 2 finding R2-F1 after the tower `CONDUCTOR_DECISION action=rework`, keeping manual QA and listening gates explicitly pending.
+- **Depends on:** Phase R1 and round 2 delta review
+- **Covers:** FR-2, FR-6, AC-2, AC-6
+- **Touches:** `src/styles/reader.css`, `tests/e2e/reader-edge-hardening.spec.ts`, `conductor/archive/20261221-reader-edge-case-hardening/verification/**`
+- **Verification:** `pnpm verify:full`
+- **Result:** verified - `pnpm verify:full` exit 0; R2-F1 fixed in `5f6eea22228cfabda0fcc662de7def3bc35179a3`
+- **Checkpoint:** 5f6eea22228cfabda0fcc662de7def3bc35179a3
+- **Evidence:** `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F1.md`
+- **Status:** verified
+
+At `844x390` with the painted-state notice shown, `.library-cards` now participates in the compact-landscape flex column (`bottom: auto; position: static; width: 100%`) and the E2E helper asserts the card/wordmark stay unclipped and do not overlap the notice or heading.

@@ -18,7 +18,8 @@ Hardens the Little Library reader for real-device edge cases: landscape-only ori
 | 2: Next-page warm-up and performance discipline | Post-gesture next-page prefetch with guards and performance regression coverage | verified | `3a413dd` | No new pre-gesture requests; thresholds unchanged |
 | 3: Failure recovery, error boundary, and silent audio degradation | Painted loading/retry, calm error boundary, audio rejection guards | verified | `678cdc8` | One-line `LibraryView.svelte` `decorative` prop deviation; two intentional visual baselines |
 | 4: Roadmap, archived metadata, and documentation truth sync | Retire stale roadmap rows, reconcile metadata drift, sync docs | verified | `827f7a2` | RM-20 row retired in the completion commit; archived scaffold/audio metadata corrected per FR-10 |
-| R1: Review fixes | Resolve review round 1 findings F1–F7 and L1–L4 | verified | `22313b6` | Notice layering, portrait history guards, prefetch cancellation fix, route-delay E2E, doc truth, cleanup |
+| R1: Review fixes | Resolve review round 1 findings F1-F7 and L1-L4 | verified | `22313b6` | Notice layering, portrait history guards, prefetch cancellation fix, route-delay E2E, doc truth, cleanup |
+| R2: Post-review rework (R2-F1) | Fix compact-landscape library card flow above painted-state notice and add clipping/overlap E2E assertions | verified | `5f6eea2` | Tower-directed rework after round 2; fresh `pnpm verify:full` exit 0; existing baselines unchanged |
 
 ## Requirements
 
@@ -45,19 +46,19 @@ Hardens the Little Library reader for real-device edge cases: landscape-only ori
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| Primary gate | `pnpm verify:full` | pass (exit 0) | `conductor/archive/20261221-reader-edge-case-hardening/verification/integrated.md` |
-| unit + coverage | `pnpm test:coverage` | pass (50 files / 669 tests; 91.09% statements) | `conductor/archive/20261221-reader-edge-case-hardening/verification/phase-R1.md` |
-| lint | `pnpm lint` | pass (0 errors; zero warnings in touched files) | `verification/phase-R1.md` |
-| format + typecheck | `pnpm format:check`, `pnpm check` | pass | `verification/phase-R1.md` |
-| assets + docs | `pnpm validate:assets`, `pnpm optimize:art:check`, `pnpm validate:content`, `pnpm check:docs` | pass (8/8 assets, 37 docs / 601 links / 0 issues after sync) | `verification/phase-R1.md`; post-review `pnpm check:docs` |
-| build | `pnpm build` | pass (70-entry precache; JS 102,400 / 102,400 bytes gzip budget; CSS 8.62 kB; zero JS gzip headroom noted below) | `verification/phase-R1.md` |
-| performance | `pnpm test:perf` | pass (5/5) | `verification/phase-R1.md` |
-| e2e | `pnpm test:e2e` | pass (653 passed / 16 documented Chromium-only skips; Chromium/WebKit/Firefox) | `verification/phase-R1.md` |
-| visual | `pnpm test:visual` | pass (30/30, 44 snapshots; two intentional edge-state baselines) | `verification/phase-R1.md` |
+| Primary gate | `pnpm verify:full` | pass (exit 0) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F1.md`; `verification/integrated.md` |
+| unit + coverage | `pnpm test:coverage` | pass (50 files / 669 tests; 91.09% statements) | `conductor/archive/20261221-reader-edge-case-hardening/verification/rework-R2F1.md` |
+| lint | `pnpm lint` | pass (0 errors; zero new warnings in touched files) | `verification/rework-R2F1.md` |
+| format + typecheck | `pnpm format:check`, `pnpm check` | pass | `verification/rework-R2F1.md` |
+| assets + docs | `pnpm validate:assets`, `pnpm optimize:art:check`, `pnpm validate:content`, `pnpm check:docs` | pass (8/8 assets, 37 docs / 601 links / 0 issues) | `verification/rework-R2F1.md`; R2-F1 evidence sync `pnpm check:docs` |
+| build | `pnpm build` | pass (70-entry precache; JS 102,400 / 102,400 bytes gzip budget; CSS 8.63 kB; zero JS gzip headroom noted below) | `verification/rework-R2F1.md` |
+| performance | `pnpm test:perf` | pass (5/5) | `verification/rework-R2F1.md` |
+| e2e | `pnpm test:e2e` | pass (653 passed / 16 documented Chromium-only skips; Chromium/WebKit/Firefox) | `verification/rework-R2F1.md` |
+| visual | `pnpm test:visual` | pass (30/30, 44 snapshots; existing baselines unchanged) | `verification/rework-R2F1.md` |
 
 ## Media
 
-Captured against this branch at `06bfcd2` (final code tree unchanged from review-fix checkpoint `22313b6`).
+Captured against this branch at `06bfcd2`; the R2-F1 rework (`5f6eea2`) changes only compact-landscape library notice CSS/tests and does not alter the captured states.
 
 - Portrait rotate gate at `390×844` — calm heading, focused, underlying reader inert:
 
@@ -75,8 +76,8 @@ Captured against this branch at `06bfcd2` (final code tree unchanged from review
 
 - **Verdict:** `PASS WITH FINDINGS`
 - **Rounds:** 2
-- **Fixed:** 11 Round 1 findings (F1–F7, L1–L4); R2-L1–R2-L3 resolved in post-review doc/state sync
-- **Accepted/deferred:** 1 non-blocking Medium (`R2-F1`, see `review.md` and Follow-ups)
+- **Fixed:** 11 Round 1 findings (F1-F7, L1-L4); R2-L1-R2-L3 resolved in post-review doc/state sync; R2-F1 resolved in tower-directed rework `5f6eea2`
+- **Accepted/deferred:** None open
 
 ## Deviations and risks
 
@@ -88,7 +89,7 @@ Captured against this branch at `06bfcd2` (final code tree unchanged from review
 
 ## Follow-ups
 
-- `R2-F1` (Medium, non-blocking): inside compact landscape, make `.library-cards` static in flow when `.painted-stage__notice` is shown so cards do not clip above the viewport at `844×390`; add a clipping assertion in `expectNoticeUnoccluded`. No issue opened automatically.
+- `R2-F1` (Medium, non-blocking) is resolved in rework commit `5f6eea2` with fresh `pnpm verify:full` exit 0; see `verification/rework-R2F1.md`.
 - Zero JS gzip headroom (102,400 / 102,400 bytes) — plan any additional reader JS with bundle trimming or explicit budget review.
 - Human gates remain tracked in `docs/manual-qa.md` and `review.md` Debt.
 

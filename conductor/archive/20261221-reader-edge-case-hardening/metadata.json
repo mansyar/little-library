@@ -10,7 +10,7 @@
     "20261221-launch-readiness-hardening"
   ],
   "created_at": "2026-12-21T01:48:25Z",
-  "updated_at": "2026-12-21T05:30:00Z",
+  "updated_at": "2026-12-21T06:10:00Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-reader-edge-case-hardening",
@@ -22,7 +22,7 @@
     "tasks_total": 55,
     "tasks_done": 55
   },
-  "last_checkpoint": "22313b66a0a944494628e566f6b738cd9a870372",
+  "last_checkpoint": "5f6eea22228cfabda0fcc662de7def3bc35179a3",
   "review_verdict": "PASS WITH FINDINGS",
   "review_rounds": 2,
   "doc_sync": "updated",
