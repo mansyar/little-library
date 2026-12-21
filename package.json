@@ -21,9 +21,10 @@
     "optimize:art:check": "node tools/assets/optimize-painted-art.ts --check",
     "review:art": "node tools/assets/render-painted-review.ts",
     "test:e2e": "node tests/e2e/run.ts",
+    "test:perf": "node tests/performance/run.ts",
     "test:visual": "node tests/visual/run.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm validate:assets && pnpm optimize:art:check && pnpm validate:content && pnpm check:docs && pnpm build",
-    "verify:full": "pnpm verify && pnpm test:e2e && pnpm test:visual"
+    "verify:full": "pnpm verify && pnpm test:perf && pnpm test:e2e && pnpm test:visual"
   },
   "dependencies": {
     "motion": "15.0.3",
