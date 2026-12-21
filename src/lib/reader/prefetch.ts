@@ -319,7 +319,6 @@ export function createNextPagePrefetcher(
     const candidates = preliminary.resources;
     for (const resource of candidates) {
       inFlight.add(resource.url);
-      attempted.add(resource.url);
     }
 
     const cachedUrls = new Set<string>();
@@ -393,6 +392,7 @@ export function createNextPagePrefetcher(
     const failed: NextPagePrefetchResource[] = [];
     await Promise.all(
       toFetch.map(async (resource) => {
+        attempted.add(resource.url);
         try {
           const response = await fetcher(resource.url, {
             cache: 'default',

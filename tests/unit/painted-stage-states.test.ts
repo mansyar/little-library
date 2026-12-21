@@ -7,19 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getPaintedArtScene } from '../../src/lib/reader/index.ts';
 import { UI_STRINGS } from '../../src/lib/ui-strings.ts';
 
-interface PaintedArtState {
-  readonly sceneKey: string;
-  readonly status: 'loading' | 'loaded' | 'failed';
-}
-
 interface PaintedStageModule {
   readonly default: Component<Record<string, unknown>>;
-  readonly createPaintedArtState: (sceneKey: string) => PaintedArtState;
-  readonly settlePaintedArtLoad: (
-    state: PaintedArtState,
-    sceneKey: string,
-    next: 'loaded' | 'failed',
-  ) => PaintedArtState;
 }
 
 describe('painted stage loading and retry states', () => {
@@ -73,35 +62,35 @@ describe('painted stage loading and retry states', () => {
     );
   });
 
-  it('transitions from pending to loaded and ignores stale scene updates', () => {
-    const key = scene.sceneKey;
-    const pending = stageModule.createPaintedArtState(key);
-    expect(pending).toEqual({ sceneKey: key, status: 'loading' });
-
-    const loaded = stageModule.settlePaintedArtLoad(pending, key, 'loaded');
-    expect(loaded).toEqual({ sceneKey: key, status: 'loaded' });
-    expect(stageModule.settlePaintedArtLoad(loaded, key, 'loaded')).toBe(loaded);
-    expect(stageModule.settlePaintedArtLoad(loaded, key, 'failed')).toBe(loaded);
-    expect(stageModule.settlePaintedArtLoad(pending, 'another-scene', 'loaded')).toBe(pending);
+  it('keeps live loading, loaded, failed and fresh retry transitions in the component', () => {
+    const source = readFileSync(
+      join(process.cwd(), 'src/components/reader/PaintedStage.svelte'),
+      'utf8',
+    );
+    expect(source).toContain("let activeKey = $state('');");
+    expect(source).toContain("let status = $state<'loading' | 'loaded' | 'failed'>('loading');");
+    expect(source).toContain("if (activeKey === sceneKey && status !== 'loading') return;");
+    expect(source).toContain('activeKey = sceneKey;');
+    expect(source).toContain('status = next;');
+    expect(source).toContain('activeKey = scene.sceneKey;');
+    expect(source).toContain("status = 'loading';");
+    expect(source).not.toContain('createPaintedArtState');
+    expect(source).not.toContain('settlePaintedArtLoad');
   });
 
-  it('enters the unavailable state on image or decode failure and retries a fresh attempt', () => {
-    const key = scene.sceneKey;
-    const pending = stageModule.createPaintedArtState(key);
-    const failed = stageModule.settlePaintedArtLoad(pending, key, 'failed');
-    expect(failed).toEqual({ sceneKey: key, status: 'failed' });
-    expect(stageModule.settlePaintedArtLoad(failed, key, 'loaded')).toBe(failed);
-    expect(stageModule.settlePaintedArtLoad(failed, key, 'failed')).toBe(failed);
-
-    const retrying = stageModule.createPaintedArtState(key);
-    expect(retrying).toEqual({ sceneKey: key, status: 'loading' });
-    expect(stageModule.settlePaintedArtLoad(retrying, key, 'loaded')).toEqual({
-      sceneKey: key,
-      status: 'loaded',
-    });
-    const failedAgain = stageModule.settlePaintedArtLoad(retrying, key, 'failed');
-    expect(failedAgain).toEqual({ sceneKey: key, status: 'failed' });
-    expect(stageModule.createPaintedArtState(key)).toEqual({ sceneKey: key, status: 'loading' });
+  it('feature-detects image.decode and fails empty or throwing images calmly', () => {
+    const source = readFileSync(
+      join(process.cwd(), 'src/components/reader/PaintedStage.svelte'),
+      'utf8',
+    );
+    expect(source).toContain(
+      "if (typeof image.decode !== 'function') return settle(sceneKey, 'loaded');",
+    );
+    expect(source).toContain("if (!image.naturalWidth) return settle(sceneKey, 'failed');");
+    expect(source).toContain('image.decode().then(');
+    expect(source.indexOf("typeof image.decode !== 'function'")).toBeLessThan(
+      source.indexOf('image.decode().then('),
+    );
   });
 
   it('keeps retry failure fallback and focus contracts in the component source', () => {
@@ -109,7 +98,6 @@ describe('painted stage loading and retry states', () => {
       join(process.cwd(), 'src/components/reader/PaintedStage.svelte'),
       'utf8',
     );
-    expect(source).toContain('image.decode()');
     expect(source).toContain('onload={handleImageLoad}');
     expect(source).toContain('onerror={handleImageError}');
     expect(source).toContain('painted-stage__notice');

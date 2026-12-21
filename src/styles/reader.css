@@ -48,7 +48,6 @@
   position: absolute;
   touch-action: pan-y;
   user-select: none;
-  z-index: 0;
 }
 
 .reader-stage > svg {
@@ -2011,6 +2010,7 @@
   background-color: color-mix(in srgb, var(--art-ui-surface) 94%, transparent);
   border: 0.1875rem solid var(--art-ui-accent);
   border-radius: var(--radius-reader-panel);
+  bottom: var(--space-reader-md);
   box-shadow: var(--shadow-soft);
   color: var(--art-ui-ink);
   display: flex;
@@ -2019,15 +2019,51 @@
   justify-content: center;
   left: 50%;
   margin: 0;
-  max-width: min(34rem, calc(100% - (var(--layout-gutter) * 2)));
+  max-width: min(34rem, calc(100vw - (var(--layout-gutter) * 2)));
   padding: var(--space-reader-sm) var(--space-reader-md);
   pointer-events: auto;
-  position: absolute;
+  position: fixed;
   text-align: center;
-  top: clamp(5.5rem, 16vh, 9rem);
   transform: translateX(-50%);
   width: max-content;
-  z-index: 4;
+  z-index: 5;
+}
+
+.reader-view:has(.painted-stage__notice) .reader-overlay {
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: 8.5rem;
+}
+
+.reader-view:has(.painted-stage__notice) .reader-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.reader-view:has(.painted-stage__notice) .cover-content {
+  min-height: 0;
+}
+
+.reader-view:has(.painted-stage__notice) .cover-content .cover-panel {
+  max-height: 100%;
+}
+
+.reader-view:has(.painted-stage__notice) .library-cards {
+  bottom: 8.5rem;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .reader-view:has(.painted-stage__notice) .reader-overlay {
+    padding-bottom: 7rem;
+  }
+
+  .reader-view:has(.painted-stage__notice) .library-cards {
+    bottom: 7rem;
+  }
 }
 
 .painted-stage__notice p {
@@ -2036,6 +2072,26 @@
   line-height: var(--type-line-height-base);
   margin: 0;
   max-width: 26rem;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .painted-stage__notice {
+    bottom: var(--space-reader-2xs);
+    flex-wrap: nowrap;
+    gap: var(--space-reader-xs);
+    padding: var(--space-reader-2xs) var(--space-reader-sm);
+  }
+
+  .story-view:has(.painted-stage__notice) .painted-stage__notice {
+    left: calc(
+      var(--layout-gutter) + min(calc(100vw - (var(--layout-gutter) * 2) - 6rem), 36rem) / 2
+    );
+  }
+
+  .painted-stage__notice p {
+    max-width: none;
+    min-width: 0;
+  }
 }
 
 .painted-stage:not([data-painted-state='failed']) .painted-stage__notice button {
@@ -2084,11 +2140,12 @@
   color: var(--art-ui-ink);
   font-family: var(--type-body-family);
   font-size: var(--type-size-reader-caption);
-  max-width: 34rem;
-  margin-inline: auto;
   line-height: var(--type-line-height-base);
   margin-block: 0;
+  margin-inline: auto;
+  max-width: 34rem;
 }
+
 .error-boundary > div {
   align-items: center;
   display: flex;

@@ -181,8 +181,8 @@
     // their bed only after a gesture unlock; cover and every other route
     // stay silent. `playView` crossfades from any previous bed.
     const mix = audioMix;
-    if (next.kind === 'story' || next.kind === 'end') {
-      const controller = audioController;
+    const controller = audioController;
+    if (!portrait && (next.kind === 'story' || next.kind === 'end')) {
       if (controller !== null && controller.unlocked && !controller.muted) {
         mix?.playView(next.kind === 'end' ? END_PAGE_ID : next.pageId);
       } else {
@@ -191,12 +191,11 @@
     } else {
       mix?.stopAll();
     }
-    const controller = audioController;
     if (controller === null) {
       return;
     }
     controller.stop();
-    if (next.kind !== 'story') {
+    if (portrait || next.kind !== 'story') {
       return;
     }
     const target = narrationTargetForRoute(next);
@@ -405,6 +404,7 @@
     const wasPortrait = portrait;
     portrait = next;
     if (next) {
+      swipeStart = null;
       audioController?.pause();
       audioMix?.setSuspended(true);
       return;
@@ -436,15 +436,19 @@
     route = next;
     committedHref = hrefForRoute(next);
     saveProgressForRoute(next);
-    if (focus) {
+    if (focus && !portrait) {
       window.scrollTo(0, 0);
       focusMainContent();
     }
     syncNarrationForRoute(next);
+    if (portrait) {
+      return;
+    }
     const version = navigationVersion;
     void tick().then(() => {
       if (
         version !== navigationVersion ||
+        portrait ||
         !hasMountedRoute ||
         routeViewEl === null ||
         calmController === null ||
@@ -552,6 +556,7 @@
   }
 
   function handlePointerUp(event: PointerEvent): void {
+    if (portrait) return;
     if (swipeStart === null || event.pointerId !== swipeStart.pointerId) {
       return;
     }

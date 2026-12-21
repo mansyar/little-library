@@ -190,7 +190,6 @@ describe('reader art and token discipline', () => {
     expect(paintedStage.content).toContain('data-painted-overlay');
     expect(paintedStage.content).toContain('use:paintedStageMotion={{ calm: calm || failed }}');
     expect(paintedStage.content).toContain('type="button"');
-    expect(paintedStage.content).toContain('type="button"');
     expect(paintedStage.content).toContain('UI_STRINGS.painted.retry');
     expect(paintedStage.content).not.toContain('<a ');
   });

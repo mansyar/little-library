@@ -5,8 +5,11 @@ import {
   SOUND_KEY,
   advanceAudio,
   clipUrlForSentence,
+  getAudioContextSnapshot,
   getAudioSnapshot,
+  installAudioContextStub,
   installAudioStub,
+  installBedRouteStub,
   midWordMs,
   sentencesForPage,
   triggerAudioEnded,
@@ -401,6 +404,94 @@ test.describe('portrait rotate gate', () => {
       }
     }
 
+    expect(health.consoleErrors).toEqual([]);
+    expect(health.pageErrors).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('stops narration and bed playback when history navigates in portrait', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    const health = trackPageHealth(page, baseURL);
+    await installAudioStub(page);
+    await installAudioContextStub(page);
+    await installBedRouteStub(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-4"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Pause narration', exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await getAudioSnapshot(page)).playCalls)
+      .toBeGreaterThanOrEqual(1);
+    await expect
+      .poll(async () =>
+        (await getAudioContextSnapshot(page)).bufferSources.reduce(
+          (total, source) => total + source.startCalls,
+          0,
+        ),
+      )
+      .toBeGreaterThanOrEqual(1);
+
+    const beforePortrait = await getAudioSnapshot(page);
+    const portrait = { width: 390, height: 844 };
+    await page.setViewportSize(portrait);
+    await expectRotateGate(page, portrait);
+    const duringGate = await getAudioSnapshot(page);
+    expect(duringGate.paused).toBe(true);
+    const startsDuringGate = (await getAudioContextSnapshot(page)).bufferSources.reduce(
+      (total, source) => total + source.startCalls,
+      0,
+    );
+
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
+    await expectRotateGate(page, portrait);
+    const afterBack = await getAudioSnapshot(page);
+    expect(afterBack.playCalls).toBe(beforePortrait.playCalls);
+    expect(afterBack.paused).toBe(true);
+    const startsAfterBack = (await getAudioContextSnapshot(page)).bufferSources.reduce(
+      (total, source) => total + source.startCalls,
+      0,
+    );
+    expect(startsAfterBack).toBe(startsDuringGate);
+
+    await page.goForward();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expectRotateGate(page, portrait);
+    const afterForward = await getAudioSnapshot(page);
+    expect(afterForward.playCalls).toBe(beforePortrait.playCalls);
+    expect(afterForward.paused).toBe(true);
+    const startsAfterForward = (await getAudioContextSnapshot(page)).bufferSources.reduce(
+      (total, source) => total + source.startCalls,
+      0,
+    );
+    expect(startsAfterForward).toBe(startsDuringGate);
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.locator('[data-orientation-gate]')).toHaveCount(0);
+    await expect(page.locator('#reader-main')).toBeVisible();
+    await expect(page.locator('#reader-main')).toBeFocused();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-4"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    const afterLandscape = await getAudioSnapshot(page);
+    expect(afterLandscape.playCalls).toBe(beforePortrait.playCalls);
     expect(health.consoleErrors).toEqual([]);
     expect(health.pageErrors).toEqual([]);
     expect(health.thirdPartyRequests).toEqual([]);

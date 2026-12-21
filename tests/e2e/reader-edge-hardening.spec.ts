@@ -42,6 +42,160 @@ async function triggerReaderFailureOnNextPage(page: Page): Promise<void> {
   await expect(page.locator('.error-boundary')).toBeVisible();
 }
 
+const paintedEdgeViews = [
+  {
+    name: 'story',
+    path: `${storyPath}/page-3`,
+    sceneKey: 'tortoise-and-hare-page-3',
+    artFile: 'page-3',
+    hasHotspot: true,
+  },
+  {
+    name: 'cover',
+    path: storyPath,
+    sceneKey: 'tortoise-and-hare-cover',
+    artFile: 'cover',
+    hasHotspot: false,
+  },
+  {
+    name: 'end',
+    path: `${storyPath}/end`,
+    sceneKey: 'tortoise-and-hare-end',
+    artFile: 'end',
+    hasHotspot: false,
+  },
+  {
+    name: 'library',
+    path: '/',
+    sceneKey: 'tortoise-and-hare-library',
+    artFile: 'library',
+    hasHotspot: false,
+  },
+] as const;
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+async function expectNoticeUnoccluded(
+  page: Page,
+  context: string,
+  options: { readonly expectRetry: boolean; readonly expectHotspot: boolean },
+): Promise<void> {
+  const result = await page.evaluate(() => {
+    const notice = document.querySelector('.painted-stage__notice');
+    if (!(notice instanceof HTMLElement)) {
+      return { error: 'missing notice' };
+    }
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const toBox = (element: Element): Box => {
+      const rect = element.getBoundingClientRect();
+      return {
+        bottom: rect.bottom,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        width: rect.width,
+      };
+    };
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const intersects = (first: Box, second: Box): boolean =>
+      first.left < second.right - 0.5 &&
+      first.right > second.left + 0.5 &&
+      first.top < second.bottom - 0.5 &&
+      first.bottom > second.top + 0.5;
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const isVisible = (element: Element): boolean => {
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') {
+        return false;
+      }
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    };
+    const selectors = [
+      '.reader-topbar',
+      '.library-topbar',
+      '.reader-panel',
+      '.story-tap-caption',
+      '.library-cards',
+      '.library-wordmark',
+      '[data-hotspot-button]',
+    ];
+    const foreground = Array.from(document.querySelectorAll(selectors.join(',')))
+      .filter(isVisible)
+      .map((element) => ({
+        box: toBox(element),
+        selector:
+          selectors.find((candidate) => element.matches(candidate)) ?? element.className.toString(),
+      }));
+    const noticeBox = toBox(notice);
+    const retry = notice.querySelector('button');
+    const retryBox = retry instanceof HTMLElement && isVisible(retry) ? toBox(retry) : null;
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const insideViewport = (box: Box): boolean =>
+      box.left >= -0.5 &&
+      box.top >= -0.5 &&
+      box.right <= window.innerWidth + 0.5 &&
+      box.bottom <= window.innerHeight + 0.5;
+    const isNoticeHit = (box: Box): boolean => {
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return top instanceof Element && (top === notice || notice.contains(top));
+    };
+    const overlaps = foreground.flatMap((entry) => {
+      const hits: string[] = [];
+      if (intersects(noticeBox, entry.box)) {
+        hits.push(`notice:${entry.selector}`);
+      }
+      if (retryBox !== null && intersects(retryBox, entry.box)) {
+        hits.push(`retry:${entry.selector}`);
+      }
+      return hits;
+    });
+    return {
+      error: null,
+      foreground,
+      hotspotCount: document.querySelectorAll('[data-hotspot-button]').length,
+      noticeBox,
+      noticeInsideViewport: insideViewport(noticeBox),
+      noticeHit: isNoticeHit(noticeBox),
+      overlaps,
+      retryBox,
+      retryHit: retryBox === null ? null : isNoticeHit(retryBox),
+      retryInsideViewport: retryBox === null ? null : insideViewport(retryBox),
+    };
+  });
+
+  expect(result.error, context).toBeNull();
+  if (result.error !== null) {
+    return;
+  }
+  expect(result.noticeInsideViewport, `${context} notice in viewport`).toBe(true);
+  expect(result.noticeHit, `${context} notice hit-test`).toBe(true);
+  expect(result.overlaps, `${context} notice overlaps`).toEqual([]);
+  if (options.expectRetry) {
+    expect(result.retryBox, `${context} retry box`).not.toBeNull();
+    expect(result.retryInsideViewport, `${context} retry in viewport`).toBe(true);
+    expect(result.retryHit, `${context} retry hit-test`).toBe(true);
+  }
+  if (options.expectHotspot) {
+    expect(result.hotspotCount, `${context} hotspot present`).toBe(1);
+  }
+}
+
+const edgeViewports = [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+] as const;
+
 test.describe('reader edge-case hardening', () => {
   test('shows a calm accessible loading state for slow painted art and resolves cleanly', async ({
     page,
@@ -318,10 +472,10 @@ test.describe('reader edge-case hardening', () => {
       if (contextPrototype === undefined) {
         return;
       }
-      const host = window as unknown as { __decodeFailureAttempts?: number };
-      host.__decodeFailureAttempts = 0;
+      const host = window as unknown as { decodeFailureAttempts?: number };
+      host.decodeFailureAttempts = 0;
       contextPrototype.decodeAudioData = () => {
-        host.__decodeFailureAttempts = (host.__decodeFailureAttempts ?? 0) + 1;
+        host.decodeFailureAttempts = (host.decodeFailureAttempts ?? 0) + 1;
         return Promise.reject(new DOMException('Simulated decode failure', 'EncodingError'));
       };
     });
@@ -340,8 +494,7 @@ test.describe('reader edge-case hardening', () => {
       .poll(() =>
         page.evaluate(
           () =>
-            (window as unknown as { __decodeFailureAttempts?: number }).__decodeFailureAttempts ??
-            0,
+            (window as unknown as { decodeFailureAttempts?: number }).decodeFailureAttempts ?? 0,
         ),
       )
       .toBeGreaterThanOrEqual(1);
@@ -401,6 +554,171 @@ test.describe('reader edge-case hardening', () => {
     );
     expect(health.pageErrors).toEqual([]);
     expect(health.consoleErrors).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('keeps painted-art loading and failure notices unoccluded across views and viewports', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(240_000);
+    const health = trackPageHealth(page, baseURL);
+
+    for (const viewport of edgeViewports) {
+      await page.setViewportSize(viewport);
+      for (const view of paintedEdgeViews) {
+        const pattern = `**/art/tortoise-and-hare/${view.artFile}.webp`;
+        await page.route(pattern, async (route) => {
+          await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing art' });
+        });
+        await page.goto(view.path);
+        const stage = page.locator(`[data-painted-stage="${view.sceneKey}"]`);
+        await expect(stage).toHaveAttribute('data-painted-state', 'failed');
+        const context = `${view.name} failure ${viewport.width}x${viewport.height}`;
+        await expectNoticeUnoccluded(page, context, {
+          expectHotspot: view.hasHotspot,
+          expectRetry: true,
+        });
+        await expectZeroSeriousAxe(page, context);
+        await page.unroute(pattern);
+      }
+    }
+
+    for (const viewport of edgeViewports) {
+      await page.setViewportSize(viewport);
+      for (const view of paintedEdgeViews) {
+        const pattern = `**/art/tortoise-and-hare/${view.artFile}.webp`;
+        let releaseArtwork: (() => void) | undefined;
+        const heldArtwork = new Promise<void>((resolve) => {
+          releaseArtwork = resolve;
+        });
+        let markRequestSeen: (() => void) | undefined;
+        const artworkSeen = new Promise<void>((resolve) => {
+          markRequestSeen = resolve;
+        });
+        await page.route(pattern, async (route) => {
+          markRequestSeen?.();
+          await heldArtwork;
+          await route.continue().catch(() => undefined);
+        });
+        await page.goto(view.path, { waitUntil: 'domcontentloaded' });
+        await artworkSeen;
+        const stage = page.locator(`[data-painted-stage="${view.sceneKey}"]`);
+        await expect(stage).toHaveAttribute('data-painted-state', 'loading');
+        const context = `${view.name} loading ${viewport.width}x${viewport.height}`;
+        await expect(stage.locator('.painted-stage__notice')).toBeVisible();
+        await expectNoticeUnoccluded(page, context, {
+          expectHotspot: view.hasHotspot,
+          expectRetry: false,
+        });
+        releaseArtwork?.();
+        await expect(stage).toHaveAttribute('data-painted-state', 'loaded');
+        await page.unroute(pattern);
+      }
+    }
+
+    expect(health.pageErrors).toEqual([]);
+    expect(
+      health.consoleErrors.filter(
+        (message) =>
+          !/Failed to load resource|net::|ERR_|404|Image corrupt or truncated/i.test(message),
+      ),
+    ).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('delayed and interrupted route transitions never blank and keep controls usable', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(60_000);
+    const health = trackPageHealth(page, baseURL);
+    await installAudioStub(page);
+    let releasePageFour: (() => void) | undefined;
+    const heldPageFour = new Promise<void>((resolve) => {
+      releasePageFour = resolve;
+    });
+    let markPageFourSeen: (() => void) | undefined;
+    const pageFourSeen = new Promise<void>((resolve) => {
+      markPageFourSeen = resolve;
+    });
+    const pageFourPattern = '**/art/tortoise-and-hare/page-4.webp';
+    await page.route(pageFourPattern, async (route) => {
+      markPageFourSeen?.();
+      await heldPageFour;
+      await route.abort('failed').catch(() => undefined);
+    });
+
+    await page.goto(`${storyPath}/page-3`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await pageFourSeen;
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-4"]')).toHaveAttribute(
+      'data-painted-state',
+      'loading',
+    );
+    await expect(page.locator('.reader-shell')).toBeVisible();
+    await expect(page.locator('#reader-main')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.error-boundary')).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    await expect(page.locator('#reader-main')).toBeVisible();
+    await expect(page.locator('.error-boundary')).toHaveCount(0);
+
+    releasePageFour?.();
+    await page.unroute(pageFourPattern);
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-4"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-3`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-3"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    await page.goForward();
+    await expect(page).toHaveURL((url) => url.pathname === `${storyPath}/page-4`);
+    await expect(page.locator('[data-painted-stage="tortoise-and-hare-page-4"]')).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    await expect(page.locator('#reader-main')).toBeVisible();
+    await expect(page.locator('.error-boundary')).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const route = document.querySelector('[data-reader-route]');
+          if (!(route instanceof HTMLElement)) {
+            return 'missing';
+          }
+          const style = getComputedStyle(route);
+          return `${style.opacity}|${style.transform}`;
+        }),
+      )
+      .toBe('1|none');
+    await expectZeroSeriousAxe(page, 'route transitions settled');
+    expect(health.pageErrors).toEqual([]);
+    expect(
+      health.consoleErrors.filter(
+        (message) =>
+          !/Failed to load resource|net::|ERR_|404|Image corrupt or truncated/i.test(message),
+      ),
+    ).toEqual([]);
     expect(health.thirdPartyRequests).toEqual([]);
   });
 

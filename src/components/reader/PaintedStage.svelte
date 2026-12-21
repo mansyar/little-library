@@ -1,24 +1,3 @@
-<script module lang="ts">
-  export interface PaintedArtState {
-    readonly sceneKey: string;
-    readonly status: 'loading' | 'loaded' | 'failed';
-  }
-
-  export function createPaintedArtState(sceneKey: string): PaintedArtState {
-    return { sceneKey, status: 'loading' };
-  }
-
-  export function settlePaintedArtLoad(
-    state: PaintedArtState,
-    sceneKey: string,
-    next: 'loaded' | 'failed',
-  ): PaintedArtState {
-    return state.sceneKey === sceneKey && state.status === 'loading'
-      ? { ...state, status: next }
-      : state;
-  }
-</script>
-
 <script lang="ts">
   import type { PaintedArtScene } from '../../lib/reader/index.ts';
   import { UI_STRINGS } from '../../lib/ui-strings.ts';
@@ -47,7 +26,8 @@
   function handleImageLoad(event: Event): void {
     const image = event.currentTarget as HTMLImageElement;
     const sceneKey = scene.sceneKey;
-    if (image.naturalWidth === 0) return settle(sceneKey, 'failed');
+    if (!image.naturalWidth) return settle(sceneKey, 'failed');
+    if (typeof image.decode !== 'function') return settle(sceneKey, 'loaded');
     try {
       image.decode().then(
         () => settle(sceneKey, 'loaded'),

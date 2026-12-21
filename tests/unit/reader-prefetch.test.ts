@@ -430,6 +430,51 @@ describe('createNextPagePrefetcher', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('prefetches un-fetched URLs after cancel during cache checks', async () => {
+    const cacheResolvers: Array<(cached: boolean) => void> = [];
+    const isCached = vi.fn<(url: string) => Promise<boolean>>(() => {
+      if (cacheResolvers.length < 2) {
+        return new Promise<boolean>((resolve) => {
+          cacheResolvers.push(resolve);
+        }) as Promise<boolean>;
+      }
+      return Promise.resolve(false);
+    });
+    const fetcher = vi.fn<Fetcher>(() => Promise.resolve(new Response('ok')));
+    const prefetcher = createNextPagePrefetcher({
+      fetcher,
+      isSaveDataEnabled: () => false,
+      isCached,
+    });
+
+    const pending = prefetcher.prefetchNextPage({
+      route: PAGE_ONE_ROUTE,
+      pagePainted: true,
+      gestureOccurred: true,
+    });
+    await vi.waitFor(() => {
+      expect(cacheResolvers).toHaveLength(2);
+    });
+    prefetcher.cancel();
+    for (const resolve of cacheResolvers) {
+      resolve(false);
+    }
+    const aborted = await pending;
+    expect(aborted.aborted).toBe(true);
+    expect(aborted.fetched).toEqual([]);
+    expect(fetcher).not.toHaveBeenCalled();
+
+    const retried = await prefetcher.prefetchNextPage({
+      route: PAGE_ONE_ROUTE,
+      pagePainted: true,
+      gestureOccurred: true,
+    });
+    expect(retried.aborted).toBe(false);
+    expect(retried.fetched).toHaveLength(2);
+    expect(retried.failed).toEqual([]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('does nothing after dispose', async () => {
     const fetcher = vi.fn<Fetcher>(() => Promise.resolve(new Response('ok')));
     const prefetcher = createNextPagePrefetcher({
