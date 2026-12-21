@@ -84,9 +84,12 @@
 - **Covers:** F1, F2, F3, F4, F5, F6, F7, F8 (FR-3, FR-4, FR-5, FR-7, NFR-2, NFR-4, AC-3, AC-4, AC-5, AC-7)
 - **Touches:** `tests/performance/performance.spec.ts`, `docs/manual-qa.md`, `docs/performance.md`, `docs/accessibility.md`, `conductor/workflow.md`, `.github/workflows/ci.yml`, `docs/deployment.md`, `conductor/tech-stack.md`, `docs/art/fidelity-checklist.md`, `docs/art/style-bible.md`, `README.md`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** bbb04c7
+- **Evidence:** conductor/tracks/20261221-launch-readiness-hardening/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve review findings F1-F8** - covers: F1, F2, F3, F4, F5, F6, F7, F8
+- [x] **R1.T1: Resolve review findings F1-F8** - covers: F1, F2, F3, F4, F5, F6, F7, F8
 
 <!--
 Review fixes are appended by `conductor-review` as Phase R1 etc. if needed.
