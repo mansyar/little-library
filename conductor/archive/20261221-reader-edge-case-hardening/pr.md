@@ -1,0 +1,105 @@
+## Summary
+
+Hardens the Little Library reader for real-device edge cases: landscape-only orientation with a safe installed lock and a calm, state-preserving portrait rotate gate; responsive compact-landscape layouts; guarded post-gesture next-page prefetch; painted-art loading/retry states, a calm top-level error boundary, and silent bed/cue audio degradation. It also retires stale roadmap rows, reconciles archived metadata drift, and syncs active docs with delivered behavior while keeping human QA and listening gates explicitly pending.
+
+## Track
+
+- **ID:** `20261221-reader-edge-case-hardening`
+- **Type:** `feature`
+- **Spec:** [`conductor/archive/20261221-reader-edge-case-hardening/spec.md`](conductor/archive/20261221-reader-edge-case-hardening/spec.md)
+- **Plan:** [`conductor/archive/20261221-reader-edge-case-hardening/plan.md`](conductor/archive/20261221-reader-edge-case-hardening/plan.md)
+- **Review:** [`conductor/archive/20261221-reader-edge-case-hardening/review.md`](conductor/archive/20261221-reader-edge-case-hardening/review.md)
+
+## What happened
+
+| Phase | Goal | Result | Checkpoint | Notes |
+| --- | --- | --- | --- | --- |
+| 1: Landscape-only orientation and responsive layouts | Manifest declaration, safe lock, portrait gate, compact landscape layouts | verified | `dd2b41c` | Four E2E specs updated outside original Touches because portrait now shows the gate |
+| 2: Next-page warm-up and performance discipline | Post-gesture next-page prefetch with guards and performance regression coverage | verified | `3a413dd` | No new pre-gesture requests; thresholds unchanged |
+| 3: Failure recovery, error boundary, and silent audio degradation | Painted loading/retry, calm error boundary, audio rejection guards | verified | `678cdc8` | One-line `LibraryView.svelte` `decorative` prop deviation; two intentional visual baselines |
+| 4: Roadmap, archived metadata, and documentation truth sync | Retire stale roadmap rows, reconcile metadata drift, sync docs | verified | `827f7a2` | RM-20 row retired in the completion commit; archived scaffold/audio metadata corrected per FR-10 |
+| R1: Review fixes | Resolve review round 1 findings F1–F7 and L1–L4 | verified | `22313b6` | Notice layering, portrait history guards, prefetch cancellation fix, route-delay E2E, doc truth, cleanup |
+
+## Requirements
+
+- [x] `FR-1` — Guarded next-page prefetch after first gesture, max one warm request per resource (test: `tests/unit/reader-prefetch.test.ts`, `tests/e2e/reader-prefetch.spec.ts`)
+- [x] `FR-2` — Calm painted-art loading and Retry recovery states (test: `tests/e2e/reader-edge-hardening.spec.ts`)
+- [x] `FR-3` — Top-level calm recoverable error boundary (test: `tests/unit/error-boundary.test.ts`)
+- [x] `FR-4` — Landscape PWA manifest and safe installed orientation-lock attempt (test: `tests/unit/pwa-orientation-lock.test.ts`, `tests/e2e/pwa-install.spec.ts`)
+- [x] `FR-5` — Accessible portrait rotate gate preserving reader state (test: `tests/e2e/reader-orientation.spec.ts`)
+- [x] `FR-6` — Responsive landscape layouts across 667×375, 844×390, 1024×768, 1280×800 (test: `tests/e2e/reader-accessibility.spec.ts`)
+- [x] `FR-7` — Preserved routes/not-found/delayed-interrupted route handling, offline deep links, and self-only CSP (test: `tests/e2e/reader-edge-hardening.spec.ts`)
+- [x] `FR-8` — Narration failures stay retryable; beds/cues fail silently (test: `tests/unit/audio-mix.test.ts`, `tests/e2e/reader-edge-hardening.spec.ts`)
+- [x] `FR-9` — Roadmap debt reconciliation (RM-13/RM-17/RM-18 removed, stale wording retitled)
+- [x] `FR-10` — Archived metadata drift corrected honestly with additive direct-merge note
+- [x] `FR-11` — Active docs and README synced with delivered behavior and pending human gates
+- [x] `NFR-1` — Existing performance budgets and thresholds unchanged
+- [x] `NFR-2` — Axe zero serious/critical, visible focus, ≥64 px targets, calm equivalence
+- [x] `NFR-3` — No new dependencies, origins, storage keys, or telemetry
+- [x] `NFR-4` — Defensive browser-API feature detection (orientation lock, `image.decode`)
+- [x] `NFR-5` — Full verification gate passes with clean lint on touched files
+- [x] `NFR-6` — Docs truthfully keep manual QA and listening approvals pending
+- [x] `AC-1` through `AC-12` — Verified by the automated suite and documented in `verification/phase-R1.md`, `verification/integrated.md`, and `review.md`
+
+## Verification
+
+| Layer | Command | Result | Evidence |
+| --- | --- | --- | --- |
+| Primary gate | `pnpm verify:full` | pass (exit 0) | `conductor/archive/20261221-reader-edge-case-hardening/verification/integrated.md` |
+| unit + coverage | `pnpm test:coverage` | pass (50 files / 669 tests; 91.09% statements) | `conductor/archive/20261221-reader-edge-case-hardening/verification/phase-R1.md` |
+| lint | `pnpm lint` | pass (0 errors; zero warnings in touched files) | `verification/phase-R1.md` |
+| format + typecheck | `pnpm format:check`, `pnpm check` | pass | `verification/phase-R1.md` |
+| assets + docs | `pnpm validate:assets`, `pnpm optimize:art:check`, `pnpm validate:content`, `pnpm check:docs` | pass (8/8 assets, 37 docs / 601 links / 0 issues after sync) | `verification/phase-R1.md`; post-review `pnpm check:docs` |
+| build | `pnpm build` | pass (70-entry precache; JS 102,400 / 102,400 bytes gzip budget; CSS 8.62 kB; zero JS gzip headroom noted below) | `verification/phase-R1.md` |
+| performance | `pnpm test:perf` | pass (5/5) | `verification/phase-R1.md` |
+| e2e | `pnpm test:e2e` | pass (653 passed / 16 documented Chromium-only skips; Chromium/WebKit/Firefox) | `verification/phase-R1.md` |
+| visual | `pnpm test:visual` | pass (30/30, 44 snapshots; two intentional edge-state baselines) | `verification/phase-R1.md` |
+
+## Media
+
+Captured against this branch at `06bfcd2` (final code tree unchanged from review-fix checkpoint `22313b6`).
+
+- Portrait rotate gate at `390×844` — calm heading, focused, underlying reader inert:
+
+  ![Portrait rotate gate at 390x844](https://github.com/user-attachments/assets/d19c0d4b-1fee-4377-bcba-446b70c8d1d5)
+
+- Compact landscape library at `844×390`:
+
+  ![Compact landscape library at 844x390](https://github.com/user-attachments/assets/2e000797-5e85-4a56-9e40-7f2f7ee538c0)
+
+- Painted loading notice at `844×390` after review fix F1 (unoccluded safe zone):
+
+  ![Calm painted loading notice at 844x390](https://github.com/user-attachments/assets/760d7818-1882-463d-9b56-c6bfd16f2ec5)
+
+## Review
+
+- **Verdict:** `PASS WITH FINDINGS`
+- **Rounds:** 2
+- **Fixed:** 11 Round 1 findings (F1–F7, L1–L4); R2-L1–R2-L3 resolved in post-review doc/state sync
+- **Accepted/deferred:** 1 non-blocking Medium (`R2-F1`, see `review.md` and Follow-ups)
+
+## Deviations and risks
+
+- Phase 1 updated four E2E specs outside its original Touches (`grown-ups`, `painted-cover`, `reader-hotspots`, `reader-painted-views`) because portrait now intentionally shows the rotate gate.
+- Phase 3 changed `LibraryView.svelte` one line outside Touches to pass `decorative` to the embedded library-card `PaintedStage`.
+- Phase R1's generic phase guard flagged `conductor/tech-stack.md` and `verification/phase-3.md`; both were explicitly listed in Phase R1 Touches and required by review findings F5/F7. No lifecycle state files were touched by subagents.
+- Production JS gzip is exactly at budget (`102,400 / 102,400` bytes, 0 bytes headroom); any future JS addition needs trimming or an explicit budget review.
+- Pending human gates remain unclaimed: real-device/AT manual QA, narration voice approval, SFX/music listening approval, and the documented scaffold no-PR direct-merge doctor drift.
+
+## Follow-ups
+
+- `R2-F1` (Medium, non-blocking): inside compact landscape, make `.library-cards` static in flow when `.painted-stage__notice` is shown so cards do not clip above the viewport at `844×390`; add a clipping assertion in `expectNoticeUnoccluded`. No issue opened automatically.
+- Zero JS gzip headroom (102,400 / 102,400 bytes) — plan any additional reader JS with bundle trimming or explicit budget review.
+- Human gates remain tracked in `docs/manual-qa.md` and `review.md` Debt.
+
+## Rollback
+
+```bash
+# Merge commit
+git revert --no-edit -m 1 <merge-commit>
+
+# Squash commit
+git revert --no-edit <squash-commit>
+```
+
+No migration or feature flag; this is a static PWA deploy. Reverting restores previous manifest orientation, reader behavior, docs, roadmap, and archived metadata.

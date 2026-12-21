@@ -30,7 +30,6 @@ roadmap.
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-20 | Harden reader edge cases: preloading, blocked audio, slow/offline network, orientation, 404, and error boundaries | feature | high | RM-9, RM-16, RM-19 | 20261221-reader-edge-case-hardening | user |
 | RM-21 | Run the child-and-family playtest and resolve calm-UX and comprehension findings | chore | high | RM-13, RM-17, RM-20 | — | user |
 | RM-22 | Package the public showcase: portfolio narrative, walkthrough video, social/OG previews, release notes, and v1 tag | chore | high | RM-2, RM-13, RM-19, RM-21 | - | user |
 | RM-23 | Complete final documentation and runbooks: README, art-kit guide, style bible, narration regeneration, and deploy/rollback | chore | medium | RM-13, RM-15, RM-16, RM-22 | - | user |
