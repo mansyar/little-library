@@ -9,7 +9,12 @@ import {
   installAudioStub,
   installBedRouteStub,
 } from './audio-fixtures';
-import { expectMinimumTargetSizes, storyPath, trackPageHealth } from './reader-fixtures';
+import {
+  expectMinimumTargetSizes,
+  expectNoHorizontalOverflow,
+  storyPath,
+  trackPageHealth,
+} from './reader-fixtures';
 import { UI_STRINGS } from '../../src/lib/ui-strings';
 
 const WCAG_2_2_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
@@ -265,6 +270,279 @@ async function expectNoticeUnoccluded(
   if (options.expectHotspot) {
     expect(result.hotspotCount, `${context} hotspot present`).toBe(1);
   }
+}
+
+type LibraryNoticeState = 'failed' | 'loading' | 'none';
+
+async function expectLibraryLayoutClean(
+  page: Page,
+  context: string,
+  noticeState: LibraryNoticeState,
+): Promise<void> {
+  const result = await page.evaluate((expectedNotice) => {
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const toBox = (element: Element): Box => {
+      const rect = element.getBoundingClientRect();
+      return {
+        bottom: rect.bottom,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        width: rect.width,
+      };
+    };
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const intersects = (first: Box, second: Box): boolean =>
+      first.left < second.right - 0.5 &&
+      first.right > second.left + 0.5 &&
+      first.top < second.bottom - 0.5 &&
+      first.bottom > second.top + 0.5;
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const insideViewport = (box: Box): boolean =>
+      box.left >= -0.5 &&
+      box.top >= -0.5 &&
+      box.right <= window.innerWidth + 0.5 &&
+      box.bottom <= window.innerHeight + 0.5;
+    // oxlint-disable-next-line unicorn/consistent-function-scoping
+    const isVisible = (element: Element): boolean => {
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') {
+        return false;
+      }
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    };
+    const selectors = {
+      action: '.library-card__action',
+      card: '.library-card',
+      cards: '.library-cards',
+      cover: '.library-card__cover',
+      label: '.library-card__label',
+      notice: '.painted-stage__notice',
+      subtitle: '.library-card__subtitle',
+      title: '.library-card__title',
+      topbar: '.library-topbar',
+      wordmark: '.library-wordmark',
+    } as const;
+    const elements = Object.fromEntries(
+      Object.entries(selectors).map(([name, selector]) => [name, document.querySelector(selector)]),
+    ) as Record<keyof typeof selectors, Element | null>;
+    const missing = Object.entries(elements)
+      .filter(([name, element]) => (name === 'notice' ? false : element === null))
+      .map(([name]) => name);
+    if (missing.length > 0) {
+      return { error: `missing ${missing.join(', ')}` };
+    }
+    const topbar = elements.topbar;
+    const wordmark = elements.wordmark;
+    const cards = elements.cards;
+    const card = elements.card;
+    const cover = elements.cover;
+    const label = elements.label;
+    const title = elements.title;
+    const subtitle = elements.subtitle;
+    const action = elements.action;
+    const notice = elements.notice;
+    if (
+      !(topbar instanceof HTMLElement) ||
+      !(wordmark instanceof HTMLElement) ||
+      !(cards instanceof HTMLElement) ||
+      !(card instanceof HTMLElement) ||
+      !(cover instanceof HTMLElement) ||
+      !(label instanceof HTMLElement) ||
+      !(title instanceof HTMLElement) ||
+      !(subtitle instanceof HTMLElement) ||
+      !(action instanceof HTMLElement)
+    ) {
+      return { error: 'library layout elements are not visible' };
+    }
+    if (![topbar, wordmark, cards, card, cover, label, title, subtitle, action].every(isVisible)) {
+      return { error: 'library layout element is not visible' };
+    }
+    const noticeBox =
+      expectedNotice !== 'none' && notice instanceof HTMLElement && isVisible(notice)
+        ? toBox(notice)
+        : null;
+    if (expectedNotice !== 'none' && noticeBox === null) {
+      return { error: `missing visible ${expectedNotice} notice` };
+    }
+    const noticeUnexpected =
+      expectedNotice === 'none' && notice instanceof HTMLElement && isVisible(notice);
+    const topbarBox = toBox(topbar);
+    const wordmarkBox = toBox(wordmark);
+    const cardsBox = toBox(cards);
+    const cardBox = toBox(card);
+    const coverBox = toBox(cover);
+    const labelBox = toBox(label);
+    const titleBox = toBox(title);
+    const subtitleBox = toBox(subtitle);
+    const actionBox = toBox(action);
+    const visibleCardTop = Math.max(cardBox.top, cardsBox.top);
+    const visibleCardBottom = Math.min(cardBox.bottom, cardsBox.bottom);
+    const actionInsideVisibleCard =
+      actionBox.top >= visibleCardTop - 0.5 && actionBox.bottom <= visibleCardBottom + 0.5;
+    const actionHit =
+      actionInsideVisibleCard && insideViewport(actionBox)
+        ? (() => {
+            const hit = document.elementFromPoint(
+              actionBox.left + actionBox.width / 2,
+              actionBox.top + actionBox.height / 2,
+            );
+            return hit instanceof Element && card.contains(hit);
+          })()
+        : null;
+    return {
+      actionInsideVisibleCard,
+      actionHit,
+      cardFullyInsideCards:
+        cardBox.top >= cardsBox.top - 0.5 && cardBox.bottom <= cardsBox.bottom + 0.5,
+      cardsScrollable: cards.scrollHeight > cards.clientHeight + 1,
+      error: null,
+      checks: {
+        actionInsideCard:
+          actionBox.left >= cardBox.left - 0.5 &&
+          actionBox.right <= cardBox.right + 0.5 &&
+          actionBox.top >= cardBox.top - 0.5 &&
+          actionBox.bottom <= cardBox.bottom + 0.5,
+        actionInsideViewport: insideViewport(actionBox),
+        actionOverlapsCover: !intersects(actionBox, coverBox),
+        actionOverlapsLabel: !intersects(actionBox, labelBox),
+        cardInsideViewport: insideViewport(cardBox),
+        cardsInsideViewport: insideViewport(cardsBox),
+        cardsWordmarkSeparate: !intersects(cardsBox, wordmarkBox),
+        coverActionSeparate: !intersects(coverBox, actionBox),
+        docNoOverflow: document.documentElement.scrollWidth <= window.innerWidth + 0.5,
+        labelClipped: !(
+          labelBox.top < coverBox.top - 0.5 ||
+          labelBox.bottom > coverBox.bottom + 0.5 ||
+          label.scrollHeight > label.clientHeight + 1
+        ),
+        labelInsideCover:
+          labelBox.top >= coverBox.top - 0.5 && labelBox.bottom <= coverBox.bottom + 0.5,
+        labelOverlapsAction: !intersects(labelBox, actionBox),
+        noticeOverlapsCards: noticeBox === null || !intersects(cardsBox, noticeBox),
+        noticeOverlapsTopbar: noticeBox === null || !intersects(topbarBox, noticeBox),
+        noticeOverlapsVisibleCard:
+          noticeBox === null ||
+          !(
+            visibleCardBottom > noticeBox.top + 0.5 &&
+            cardBox.left < noticeBox.right - 0.5 &&
+            cardBox.right > noticeBox.left + 0.5
+          ),
+        noticeOverlapsWordmark: noticeBox === null || !intersects(wordmarkBox, noticeBox),
+        noticeUnexpected: !noticeUnexpected,
+        subtitleInsideLabel:
+          subtitleBox.top >= labelBox.top - 0.5 && subtitleBox.bottom <= labelBox.bottom + 0.5,
+        titleInsideLabel:
+          titleBox.top >= labelBox.top - 0.5 && titleBox.bottom <= labelBox.bottom + 0.5,
+        topbarCardSeparate: !intersects(topbarBox, cardBox),
+        topbarCardsSeparate: !intersects(topbarBox, cardsBox),
+        topbarInsideViewport: insideViewport(topbarBox),
+        topbarWordmarkSeparate: !intersects(topbarBox, wordmarkBox),
+        visibleCardHasLabel: visibleCardBottom >= labelBox.bottom - 0.5,
+        visibleCardTopUnclipped: cardBox.top >= cardsBox.top - 0.5,
+        wordmarkCardSeparate: !intersects(wordmarkBox, cardBox),
+        wordmarkInsideViewport: insideViewport(wordmarkBox),
+      },
+      needsScrollForAction: expectedNotice !== 'none' && !actionInsideVisibleCard,
+      overflowY: getComputedStyle(cards).overflowY,
+    };
+  }, noticeState);
+
+  expect(result.error, context).toBeNull();
+  if (result.error !== null) {
+    return;
+  }
+  for (const [name, passed] of Object.entries(result.checks)) {
+    expect(passed, `${context} ${name}`).toBe(true);
+  }
+  expect(result.cardFullyInsideCards, `${context} card fits within scroller`).toBe(
+    !result.needsScrollForAction,
+  );
+  expect(result.cardsScrollable, `${context} card scroller overflow state`).toBe(
+    noticeState !== 'none' && result.needsScrollForAction,
+  );
+  expect(result.overflowY, `${context} library card scroller`).toBe('auto');
+
+  expect(result.actionInsideVisibleCard, `${context} Open action visible without scroll`).toBe(
+    !result.needsScrollForAction,
+  );
+  if (result.actionHit !== null) {
+    expect(result.actionHit, `${context} visible Open action hit-test`).toBe(true);
+  }
+  if (!result.needsScrollForAction) {
+    return;
+  }
+
+  await page.locator('.library-cards').evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  const afterScroll = await page.evaluate(() => {
+    const cards = document.querySelector('.library-cards');
+    const card = document.querySelector('.library-card');
+    const action = document.querySelector('.library-card__action');
+    const notice = document.querySelector('.painted-stage__notice');
+    const topbar = document.querySelector('.library-topbar');
+    const wordmark = document.querySelector('.library-wordmark');
+    if (
+      !(cards instanceof HTMLElement) ||
+      !(card instanceof HTMLElement) ||
+      !(action instanceof HTMLElement) ||
+      !(notice instanceof HTMLElement) ||
+      !(topbar instanceof HTMLElement) ||
+      !(wordmark instanceof HTMLElement)
+    ) {
+      return { error: 'missing scrolled library layout elements' };
+    }
+    const cardsRect = cards.getBoundingClientRect();
+    const actionRect = action.getBoundingClientRect();
+    const noticeRect = notice.getBoundingClientRect();
+    const topbarRect = topbar.getBoundingClientRect();
+    const wordmarkRect = wordmark.getBoundingClientRect();
+    const centerX = actionRect.left + actionRect.width / 2;
+    const centerY = actionRect.top + actionRect.height / 2;
+    const hit = document.elementFromPoint(centerX, centerY);
+    return {
+      error: null,
+      actionHit: hit instanceof Element && card.contains(hit),
+      actionInsideCards:
+        actionRect.left >= cardsRect.left - 1 &&
+        actionRect.right <= cardsRect.right + 1 &&
+        actionRect.top >= cardsRect.top - 1 &&
+        actionRect.bottom <= cardsRect.bottom + 1,
+      actionInsideViewport:
+        actionRect.left >= -0.5 &&
+        actionRect.top >= -0.5 &&
+        actionRect.right <= window.innerWidth + 0.5 &&
+        actionRect.bottom <= window.innerHeight + 0.5,
+      actionNoticeSeparate: actionRect.bottom <= noticeRect.top + 0.5,
+      actionTopbarSeparate: actionRect.top >= topbarRect.bottom - 0.5,
+      actionWordmarkSeparate: actionRect.top >= wordmarkRect.bottom - 0.5,
+      scrolled: cards.scrollTop > 0,
+    };
+  });
+  expect(afterScroll.error, `${context} after scrolling to Open`).toBeNull();
+  if (afterScroll.error !== null) {
+    return;
+  }
+  expect(afterScroll.scrolled, `${context} cards scrolled`).toBe(true);
+  expect(afterScroll.actionHit, `${context} scrolled Open action hit-test`).toBe(true);
+  expect(afterScroll.actionInsideCards, `${context} scrolled Open action inside scroller`).toBe(
+    true,
+  );
+  expect(afterScroll.actionInsideViewport, `${context} scrolled Open action inside viewport`).toBe(
+    true,
+  );
+  expect(afterScroll.actionNoticeSeparate, `${context} scrolled Open action above notice`).toBe(
+    true,
+  );
+  expect(afterScroll.actionTopbarSeparate, `${context} scrolled Open action below topbar`).toBe(
+    true,
+  );
+  expect(afterScroll.actionWordmarkSeparate, `${context} scrolled Open action below wordmark`).toBe(
+    true,
+  );
 }
 
 const edgeViewports = [
@@ -693,6 +971,125 @@ test.describe('reader edge-case hardening', () => {
         await expect(stage).toHaveAttribute('data-painted-state', 'loaded');
         await page.unroute(pattern);
       }
+    }
+
+    expect(health.pageErrors).toEqual([]);
+    expect(
+      health.consoleErrors.filter(
+        (message) =>
+          !/Failed to load resource|net::|ERR_|404|Image corrupt or truncated/i.test(message),
+      ),
+    ).toEqual([]);
+    expect(health.thirdPartyRequests).toEqual([]);
+  });
+
+  test('keeps default and painted-notice library layouts unclipped across compact and short landscape viewports', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(240_000);
+    const health = trackPageHealth(page, baseURL);
+    const libraryStageSelector = '[data-painted-stage="tortoise-and-hare-library"]';
+    const defaultViewports = [
+      { width: 844, height: 390 },
+      { width: 1024, height: 600 },
+      { width: 1280, height: 600 },
+      { width: 1280, height: 720 },
+      { width: 667, height: 375 },
+      { width: 640, height: 400 },
+      { width: 568, height: 320 },
+      { width: 480, height: 320 },
+    ] as const;
+
+    for (const viewport of defaultViewports) {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await expect(page.locator(libraryStageSelector)).toHaveAttribute(
+        'data-painted-state',
+        'loaded',
+      );
+      const context = `library default ${viewport.width}x${viewport.height}`;
+      await expectNoHorizontalOverflow(page);
+      await expectMinimumTargetSizes(page);
+      await expectLibraryLayoutClean(page, context, 'none');
+      await expectZeroSeriousAxe(page, context);
+    }
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/');
+    await expect(page.locator(libraryStageSelector)).toHaveAttribute(
+      'data-painted-state',
+      'loaded',
+    );
+    const cardLink = page.locator('.library-card');
+    await cardLink.focus();
+    await expect(cardLink).toBeFocused();
+    await cardLink.press('Enter');
+    await expect(page).toHaveURL((url) => url.pathname === storyPath);
+
+    const noticeViewports = [
+      { width: 844, height: 390 },
+      { width: 1024, height: 600 },
+      { width: 1280, height: 600 },
+      { width: 667, height: 375 },
+      { width: 640, height: 400 },
+      { width: 568, height: 320 },
+      { width: 480, height: 320 },
+    ] as const;
+    const pattern = '**/art/tortoise-and-hare/library.webp';
+
+    for (const viewport of noticeViewports) {
+      await page.setViewportSize(viewport);
+      await page.route(pattern, async (route) => {
+        await route.fulfill({ status: 404, contentType: 'text/plain', body: 'missing art' });
+      });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator(libraryStageSelector)).toHaveAttribute(
+        'data-painted-state',
+        'failed',
+      );
+      const context = `library failed notice ${viewport.width}x${viewport.height}`;
+      await expectNoHorizontalOverflow(page);
+      await expectMinimumTargetSizes(page);
+      await expectNoticeUnoccluded(page, context, { expectHotspot: false, expectRetry: true });
+      await expectLibraryLayoutClean(page, context, 'failed');
+      await expectZeroSeriousAxe(page, context);
+      await page.unroute(pattern);
+    }
+
+    for (const viewport of [
+      { width: 844, height: 390 },
+      { width: 1024, height: 600 },
+      { width: 1280, height: 600 },
+      { width: 480, height: 320 },
+    ] as const) {
+      await page.setViewportSize(viewport);
+      let releaseArtwork: (() => void) | undefined;
+      const heldArtwork = new Promise<void>((resolve) => {
+        releaseArtwork = resolve;
+      });
+      let markRequestSeen: (() => void) | undefined;
+      const artworkSeen = new Promise<void>((resolve) => {
+        markRequestSeen = resolve;
+      });
+      await page.route(pattern, async (route) => {
+        markRequestSeen?.();
+        await heldArtwork;
+        await route.continue().catch(() => undefined);
+      });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await artworkSeen;
+      const stage = page.locator(libraryStageSelector);
+      await expect(stage).toHaveAttribute('data-painted-state', 'loading');
+      const context = `library loading notice ${viewport.width}x${viewport.height}`;
+      await expect(stage.locator('.painted-stage__notice')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectMinimumTargetSizes(page);
+      await expectNoticeUnoccluded(page, context, { expectHotspot: false, expectRetry: false });
+      await expectLibraryLayoutClean(page, context, 'loading');
+      releaseArtwork?.();
+      await expect(stage).toHaveAttribute('data-painted-state', 'loaded');
+      await page.unroute(pattern);
     }
 
     expect(health.pageErrors).toEqual([]);
