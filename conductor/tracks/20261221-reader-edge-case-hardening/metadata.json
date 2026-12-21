@@ -2,7 +2,7 @@
   "id": "20261221-reader-edge-case-hardening",
   "title": "Harden reader edge cases and reconcile roadmap debt",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "high",
   "depends_on": [
     "20261216-audio-controller-readaloud",
@@ -10,7 +10,7 @@
     "20261221-launch-readiness-hardening"
   ],
   "created_at": "2026-12-21T01:48:25Z",
-  "updated_at": "2026-12-21T01:48:25Z",
+  "updated_at": "2026-12-21T01:49:48Z",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-reader-edge-case-hardening",
