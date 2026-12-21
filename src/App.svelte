@@ -26,6 +26,7 @@
     AudioMixController,
     LibraryStory,
     NarrationControlsView,
+    NextPagePrefetcher,
     ProgressStorage,
     ReaderRoute,
     SoundStorage,
@@ -36,6 +37,7 @@
     clearReaderProgress,
     createAudioController,
     createAudioMixController,
+    createNextPagePrefetcher,
     findLibraryStory,
     findStoryNarration,
     formatPageIndicator,
@@ -56,6 +58,7 @@
     replaceRoute,
     resolveKeyboardNavigation,
     resolveSwipeDirection,
+    waitForStoryPagePainted,
     writeSoundPreference,
   } from './lib/reader/index.ts';
   import { UI_STRINGS } from './lib/ui-strings.ts';
@@ -279,10 +282,14 @@
   let audioController: AudioController | null = null;
   let audioMix: AudioMixController | null = null;
   let soundStorage: SoundStorage | null = null;
+  let gestureOccurred = $state(false);
+  let nextPagePrefetcher: NextPagePrefetcher | null = null;
+  let prefetchVersion = 0;
 
   const grownUpsContent = buildGrownUpsContent(LIBRARY_STORIES.map((story) => story.manifest));
 
   const soundEnabled = $derived(!audioSnapshot.muted);
+  const audioUnlocked = $derived(audioSnapshot.unlocked);
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
     activeRoute.kind === 'cover' || activeRoute.kind === 'story' || activeRoute.kind === 'end'
@@ -328,6 +335,57 @@
       return;
     }
     document.title = titleForRoute(activeRoute, activeStory);
+  });
+
+  $effect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') {
+      return;
+    }
+    const routeForPrefetch = activeRoute;
+    const viewElement = routeViewEl;
+    const currentPage = storyPage;
+    const canWarmNextPage = gestureOccurred && audioUnlocked;
+    const version = prefetchVersion + 1;
+    prefetchVersion = version;
+    if (nextPagePrefetcher === null) {
+      nextPagePrefetcher = createNextPagePrefetcher();
+    }
+    const prefetcher = nextPagePrefetcher;
+    const abortController = new AbortController();
+
+    if (
+      routeForPrefetch.kind !== 'story' ||
+      currentPage === undefined ||
+      viewElement === null ||
+      !canWarmNextPage
+    ) {
+      return () => {
+        abortController.abort();
+      };
+    }
+
+    void tick()
+      .then(() => {
+        if (version !== prefetchVersion || abortController.signal.aborted) {
+          return undefined;
+        }
+        return waitForStoryPagePainted(viewElement, abortController.signal).then((painted) => {
+          if (!painted || version !== prefetchVersion || abortController.signal.aborted) {
+            return undefined;
+          }
+          return prefetcher.prefetchNextPage({
+            route: routeForPrefetch,
+            pagePainted: true,
+            gestureOccurred: canWarmNextPage,
+          });
+        });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      abortController.abort();
+      prefetcher.cancel();
+    };
   });
 
   function focusMainContent(): void {
@@ -571,6 +629,8 @@
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      nextPagePrefetcher?.dispose();
+      nextPagePrefetcher = null;
       unsubscribe();
       audioMix?.dispose();
       audioMix = null;
@@ -613,6 +673,27 @@
       window.removeEventListener('resize', syncViewportOrientation);
       window.removeEventListener('orientationchange', syncViewportOrientation);
       screenOrientation?.removeEventListener('change', syncViewportOrientation);
+    };
+  });
+
+  onMount(() => {
+    function removeGestureListeners(): void {
+      window.removeEventListener('pointerdown', markGesture);
+      window.removeEventListener('keydown', markGesture);
+      window.removeEventListener('click', markGesture);
+    }
+    function markGesture(): void {
+      if (gestureOccurred) {
+        return;
+      }
+      gestureOccurred = true;
+      removeGestureListeners();
+    }
+    window.addEventListener('pointerdown', markGesture, { passive: true });
+    window.addEventListener('keydown', markGesture);
+    window.addEventListener('click', markGesture);
+    return () => {
+      removeGestureListeners();
     };
   });
 </script>

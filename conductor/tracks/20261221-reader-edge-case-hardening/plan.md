@@ -34,16 +34,16 @@
 - **Covers:** FR-1, NFR-1, NFR-3, AC-1
 - **Touches:** `src/lib/reader/prefetch.ts`, `src/App.svelte`, `src/lib/reader/**`, `tests/unit/**`, `tests/e2e/reader-prefetch.spec.ts`, `tests/performance/performance.spec.ts`
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Implement next-page prefetch policy and app integration** — covers: FR-1
-  - [ ] **P2.T1.1: Add a pure prefetch planner/helper with full guard coverage** — resolve only the next story page's painted WebP and first narration clip for the current story; skip the cold library route, pre-gesture state, final story page, Save-Data enabled, already cached, and in-flight resources; return details needed for deterministic tests.
-  - [ ] **P2.T1.2: Wire post-gesture prefetch into the reader lifecycle** — start warm-up only after the current story page has painted and a user gesture has occurred; cancel or ignore work on unmount/navigation; swallow failures without console/page errors; keep service-worker precache and CSP behavior intact.
-- [ ] **P2.T2: Add prefetch E2E and performance regression coverage** — covers: FR-1, NFR-1, NFR-3, AC-1
-  - [ ] **P2.T2.1: Test prefetch behavior in fresh browser contexts** — assert at most one warm request per next-page resource, no prefetch on cold `/` or before gesture, final-page guard, Save-Data suppression, cache/in-flight deduplication, abort silence, and usable navigation/playback after prefetch failure.
-  - [ ] **P2.T2.2: Extend performance checks without changing thresholds** — assert zero prefetch/audio requests before a gesture and unchanged LCP, CLS, long-task, animation frame-p95, and initial encoded-byte results; run repeated passes and record measurements and any environment notes in evidence.
-- [ ] **P2.T3: Close the phase gate** — covers: FR-1, NFR-1, NFR-3, AC-1
-  - [ ] **P2.T3.1: Run `pnpm verify:full` on all engines** — confirm all existing and new tests, visual baselines, performance checks, and docs checks pass cleanly; record prefetch/network/performance evidence in `verification/phase-2.md`.
+- [x] **P2.T1: Implement next-page prefetch policy and app integration** — covers: FR-1
+  - [x] **P2.T1.1: Add a pure prefetch planner/helper with full guard coverage** — resolve only the next story page's painted WebP and first narration clip for the current story; skip the cold library route, pre-gesture state, final story page, Save-Data enabled, already cached, and in-flight resources; return details needed for deterministic tests.
+  - [x] **P2.T1.2: Wire post-gesture prefetch into the reader lifecycle** — start warm-up only after the current story page has painted and a user gesture has occurred; cancel or ignore work on unmount/navigation; swallow failures without console/page errors; keep service-worker precache and CSP behavior intact.
+- [x] **P2.T2: Add prefetch E2E and performance regression coverage** — covers: FR-1, NFR-1, NFR-3, AC-1
+  - [x] **P2.T2.1: Test prefetch behavior in fresh browser contexts** — assert at most one warm request per next-page resource, no prefetch on cold `/` or before gesture, final-page guard, Save-Data suppression, cache/in-flight deduplication, abort silence, and usable navigation/playback after prefetch failure.
+  - [x] **P2.T2.2: Extend performance checks without changing thresholds** — assert zero prefetch/audio requests before a gesture and unchanged LCP, CLS, long-task, animation frame-p95, and initial encoded-byte results; run repeated passes and record measurements and any environment notes in evidence.
+- [x] **P2.T3: Close the phase gate** — covers: FR-1, NFR-1, NFR-3, AC-1
+  - [x] **P2.T3.1: Run `pnpm verify:full` on all engines** — confirm all existing and new tests, visual baselines, performance checks, and docs checks pass cleanly; record prefetch/network/performance evidence in `verification/phase-2.md`.
 
 ## Phase 3: Failure recovery, error boundary, and silent audio degradation
 
