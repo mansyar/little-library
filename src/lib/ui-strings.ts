@@ -31,6 +31,16 @@ export const UI_STRINGS = {
     loading: 'Getting the narration ready…',
     error: 'Narration could not play right now. Tap Listen to try again.',
   },
+  painted: {
+    loading: 'Loading picture.',
+    unavailable: 'Picture unavailable. Try again or keep reading.',
+    retry: 'Retry',
+  },
+  error: {
+    heading: 'Something went wrong',
+    body: 'Reload, or return to the library.',
+    reload: 'Reload',
+  },
   storyPage: {
     back: 'Back',
     next: 'Next',

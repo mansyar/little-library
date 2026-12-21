@@ -18,6 +18,7 @@ async function expectPaintedStage(page: Page, sceneKey: string): Promise<void> {
   const stage = page.locator(`[data-painted-stage="${sceneKey}"]`);
   await expect(stage).toHaveCount(1);
   await expect(stage).toBeVisible();
+  await expect(stage).toHaveAttribute('data-painted-state', 'loaded');
   const image = stage.locator('.painted-stage__image');
   await expect(image).toHaveCount(1);
   await expect(image).toHaveAttribute('alt', '');

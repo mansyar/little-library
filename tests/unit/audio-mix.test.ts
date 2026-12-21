@@ -1140,4 +1140,36 @@ describe('AudioMixController', () => {
     expect(controller.getSnapshot().status).toBe('error');
     expect(controller.getSnapshot().errorCode).toBe('decode');
   });
+
+  it('keeps playView silent when the context state getter throws or resume rejects', async () => {
+    const base = new FakeContext();
+    base.state = 'suspended';
+    base.resume = () => {
+      base.resumeCalls += 1;
+      return Promise.reject(new Error('gesture blocked'));
+    };
+    const guarded = new Proxy(base, {
+      get(target, prop, receiver) {
+        if (prop === 'state') {
+          throw new Error('state getter failed');
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    }) as AudioMixContextLike;
+    const timers = createFakeTimers();
+    const controller = createAudioMixController({
+      manifest: makeManifest(),
+      createAudioContext: () => guarded,
+      timers: timers.timers,
+      fetchArrayBuffer: async (url: string) => encodeBytes(url),
+      decodeAudioData: async () => ({ buffer: 'decoded' }),
+    });
+
+    await expect(controller.unlock()).resolves.toBeUndefined();
+    controller.playView('page-1');
+    await flushMicrotasks();
+    expect(controller.getSnapshot().status).toBe('playing');
+    expect(base.sources.every((source) => source.starts.length === 1)).toBe(true);
+    controller.dispose();
+  });
 });

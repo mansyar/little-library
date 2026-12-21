@@ -1,6 +1,6 @@
 import './lib/zod-config.ts';
 import { mount } from 'svelte';
-import App from './App.svelte';
+import ErrorBoundary from './components/reader/ErrorBoundary.svelte';
 import {
   startPwaInstallRuntime,
   startPwaOrientationLock,
@@ -20,5 +20,5 @@ if (import.meta.env.PROD) {
 }
 
 if (target) {
-  mount(App, { target });
+  mount(ErrorBoundary, { target });
 }

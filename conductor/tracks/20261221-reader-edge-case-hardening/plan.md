@@ -52,18 +52,18 @@
 - **Covers:** FR-2, FR-3, FR-7, FR-8, NFR-2, NFR-3, AC-2, AC-3, AC-7, AC-8
 - **Touches:** `src/components/reader/PaintedStage.svelte`, `src/components/reader/ErrorBoundary.svelte`, `src/App.svelte`, `src/main.ts`, `src/lib/reader/audio.ts`, `src/lib/reader/audio-mix.ts`, `src/lib/ui-strings.ts`, `src/styles/reader.css`, `tests/unit/**`, `tests/e2e/**`, `tests/visual/**` (only intentional new states)
 - **Verification:** `pnpm verify:full`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Add painted-art loading and retry states** — covers: FR-2, NFR-2
-  - [ ] **P3.T1.1: Implement calm image loading and retryable failure UI** — track image load/decode state in `PaintedStage.svelte`, show a calm accessible loading state while pending, show a friendly accessible unavailable state with Retry on load/abort/decode failure, and retain token fallback behavior; unit-test pending, success, error, decode failure, retry success, and retry failure without blank stages or focus traps.
-  - [ ] **P3.T1.2: Add E2E, axe, and visual coverage for art failure recovery** — simulate slow, aborted, missing, and decode-failing art; verify Retry recovery and persistent-failure messaging; check axe, focus, and clean consoles; add/update baselines only for new loading/retry states with evidence.
-- [ ] **P3.T2: Add the top-level Svelte error boundary** — covers: FR-3, NFR-2, NFR-3
-  - [ ] **P3.T2.1: Implement the recoverable top-level fallback** — create an error boundary with calm heading/message, Reload action, Back to library link, fallback focus management, loop-safe local-only logging, and no network/telemetry reporting; wrap the mounted app and unit/component-test a throwing child plus both recovery links.
-  - [ ] **P3.T2.2: Cover the boundary with E2E/axe checks using a safe deterministic trigger** — verify fallback rendering from a deep route, Reload and Back to library recovery, focus placement, clean local-only logging, zero telemetry/external requests, and zero serious/critical axe issues.
-- [ ] **P3.T3: Verify audio degradation and preserved route/offline contracts** — covers: FR-7, FR-8, NFR-2, NFR-3
-  - [ ] **P3.T3.1: Harden silent bed/cue failure handling and narration retry** — audit narration and audio-mix error paths; ensure ambience, music, and hotspot-cue load/play/decode failures are caught silently with no console errors, unhandled rejections, stuck controls, or blocked navigation; keep narration retryable and add unit tests for each failure mode.
-  - [ ] **P3.T3.2: Add E2E regression coverage for audio, 404, route failure, and offline behavior** — test simulated bed/cue failures, blocked/missing narration retry, unknown story/page/path not-found with Back to library, delayed/aborted route handling, Chromium offline deep-link/audio replay within the 70-entry ≤5.5 MiB precache, self-only CSP, zero external-origin requests, and explicit intentional service-worker skips.
-  - [ ] **P3.T3.3: Close the phase gate** — run `pnpm verify:full`, audit all engines/visual baselines/console logs, and record failure-recovery evidence in `verification/phase-3.md`.
+- [x] **P3.T1: Add painted-art loading and retry states** — covers: FR-2, NFR-2
+  - [x] **P3.T1.1: Implement calm image loading and retryable failure UI** — track image load/decode state in `PaintedStage.svelte`, show a calm accessible loading state while pending, show a friendly accessible unavailable state with Retry on load/abort/decode failure, and retain token fallback behavior; unit-test pending, success, error, decode failure, retry success, and retry failure without blank stages or focus traps.
+  - [x] **P3.T1.2: Add E2E, axe, and visual coverage for art failure recovery** — simulate slow, aborted, missing, and decode-failing art; verify Retry recovery and persistent-failure messaging; check axe, focus, and clean consoles; add/update baselines only for new loading/retry states with evidence.
+- [x] **P3.T2: Add the top-level Svelte error boundary** — covers: FR-3, NFR-2, NFR-3
+  - [x] **P3.T2.1: Implement the recoverable top-level fallback** — create an error boundary with calm heading/message, Reload action, Back to library link, fallback focus management, loop-safe local-only logging, and no network/telemetry reporting; wrap the mounted app and unit/component-test a throwing child plus both recovery links.
+  - [x] **P3.T2.2: Cover the boundary with E2E/axe checks using a safe deterministic trigger** — verify fallback rendering from a deep route, Reload and Back to library recovery, focus placement, clean local-only logging, zero telemetry/external requests, and zero serious/critical axe issues.
+- [x] **P3.T3: Verify audio degradation and preserved route/offline contracts** — covers: FR-7, FR-8, NFR-2, NFR-3
+  - [x] **P3.T3.1: Harden silent bed/cue failure handling and narration retry** — audit narration and audio-mix error paths; ensure ambience, music, and hotspot-cue load/play/decode failures are caught silently with no console errors, unhandled rejections, stuck controls, or blocked navigation; keep narration retryable and add unit tests for each failure mode.
+  - [x] **P3.T3.2: Add E2E regression coverage for audio, 404, route failure, and offline behavior** — test simulated bed/cue failures, blocked/missing narration retry, unknown story/page/path not-found with Back to library, delayed/aborted route handling, Chromium offline deep-link/audio replay within the 70-entry ≤5.5 MiB precache, self-only CSP, zero external-origin requests, and explicit intentional service-worker skips.
+  - [x] **P3.T3.3: Close the phase gate** — run `pnpm verify:full`, audit all engines/visual baselines/console logs, and record failure-recovery evidence in `verification/phase-3.md`.
 
 ## Phase 4: Roadmap, archived metadata, and documentation truth sync
 

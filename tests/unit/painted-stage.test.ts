@@ -570,7 +570,7 @@ describe('painted stage component and CSS contracts', () => {
     expect(body).toContain('class="painted-stage"');
     expect(body).toContain('data-painted-stage="tortoise-and-hare-page-3"');
     expect(body).toContain('data-painted-calm="false"');
-    expect(body).toContain('data-painted-overlay-preset="petals"');
+    expect(body).toContain('painted-stage__overlay--petals');
     expect(body).toContain('data-painted-parallax');
     expect(body).toContain('data-painted-drift');
     expect(body).toMatch(
@@ -586,14 +586,13 @@ describe('painted stage component and CSS contracts', () => {
     expect(body).toContain('fetchpriority="high"');
     expect(body).toContain('data-painted-overlay="petals"');
     expect(body).not.toContain('data-painted-fallback');
-    expect(body).not.toContain('<button');
+    expect(body).toContain('<button');
     expect(body).not.toContain('<a ');
     expect(body).not.toContain('data-hotspot-button');
 
     const calmBody = renderView(PaintedStage, {
       props: { scene, calm: true },
     }).body;
-    expect(calmBody).toContain('painted-stage--calm');
     expect(calmBody).toContain('data-painted-calm="true"');
   });
 
@@ -610,7 +609,7 @@ describe('painted stage component and CSS contracts', () => {
     const page3Body = renderView(StoryPageView, {
       props: { calm: true, page: page3, pageNumber: 3, story },
     }).body;
-    expect(page3Body).toContain('class="painted-stage painted-stage--calm');
+    expect(page3Body).toContain('class="painted-stage"');
     expect(page3Body).toContain('data-painted-stage="tortoise-and-hare-page-3"');
     expect(page3Body).toContain('data-painted-calm="true"');
     expect(page3Body).not.toContain('data-painted-stage="true"');

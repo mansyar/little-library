@@ -66,7 +66,7 @@
           <a class="library-card" href={hrefForRoute(createCoverRoute(story.id))} tabindex="0">
             <div class="library-card__cover">
               {#if paintedCoverScene !== null}
-                <PaintedStage scene={paintedCoverScene} calm={true} />
+                <PaintedStage scene={paintedCoverScene} calm={true} decorative />
               {:else}
                 <BookCoverArt />
               {/if}
