@@ -77,6 +77,17 @@
   - [x] **P3.T3.2: Fix PWA-icon and retired-SVG wording** — remove the README placeholder-icon claim, correct active current-state wording that implies the retired modular SVG production pipeline is still active, and record the audited file list plus remaining pending claims in phase evidence.
   - [x] **P3.T3.3: Verify docs integrity and archive immutability** — run `pnpm check:docs` and confirm `git diff --name-only -- conductor/archive` is empty; ensure no archived historical record was edited.
 
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4, F5, F6, F7, F8.
+- **Depends on:** Phase 3
+- **Covers:** F1, F2, F3, F4, F5, F6, F7, F8 (FR-3, FR-4, FR-5, FR-7, NFR-2, NFR-4, AC-3, AC-4, AC-5, AC-7)
+- **Touches:** `tests/performance/performance.spec.ts`, `docs/manual-qa.md`, `docs/performance.md`, `docs/accessibility.md`, `conductor/workflow.md`, `.github/workflows/ci.yml`, `docs/deployment.md`, `conductor/tech-stack.md`, `docs/art/fidelity-checklist.md`, `docs/art/style-bible.md`, `README.md`
+- **Verification:** `pnpm verify:full`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve review findings F1-F8** - covers: F1, F2, F3, F4, F5, F6, F7, F8
+
 <!--
 Review fixes are appended by `conductor-review` as Phase R1 etc. if needed.
 -->
