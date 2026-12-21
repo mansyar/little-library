@@ -10,6 +10,7 @@ export * from './narration-ui.ts';
 export * from './page-copy.ts';
 export * from './painted-art.ts';
 export * from './painted-motion.ts';
+export * from './prefetch.ts';
 export * from './progress.ts';
 export * from './routes.ts';
 export * from './sound-preference.ts';

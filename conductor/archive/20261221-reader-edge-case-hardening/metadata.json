@@ -1,0 +1,35 @@
+{
+  "id": "20261221-reader-edge-case-hardening",
+  "title": "Harden reader edge cases and reconcile roadmap debt",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261216-audio-controller-readaloud",
+    "20261221-pwa-completion",
+    "20261221-launch-readiness-hardening"
+  ],
+  "created_at": "2026-12-21T01:48:25Z",
+  "updated_at": "2026-12-21T07:30:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261221-reader-edge-case-hardening",
+  "base_branch": "main",
+  "base_sha": "fda1f4bb2dbb0bf252b204bb5cb864cc72ec4ee9",
+  "progress": {
+    "phases_total": 5,
+    "phases_verified": 5,
+    "tasks_total": 55,
+    "tasks_done": 55
+  },
+  "last_checkpoint": "88b29ff500509e3bca120f1b79a4fca9ebc2c34d",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/little-library/pull/22",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-21T05:30:00Z",
+  "archive_path": "conductor/archive/20261221-reader-edge-case-hardening"
+}

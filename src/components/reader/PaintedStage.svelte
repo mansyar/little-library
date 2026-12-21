@@ -1,34 +1,60 @@
 <script lang="ts">
   import type { PaintedArtScene } from '../../lib/reader/index.ts';
+  import { UI_STRINGS } from '../../lib/ui-strings.ts';
   import { paintedStageMotion } from './painted-stage-motion.ts';
 
   interface PaintedStageProps {
     readonly scene: PaintedArtScene;
     readonly calm?: boolean;
+    readonly decorative?: boolean;
   }
 
-  let { scene, calm = false }: PaintedStageProps = $props();
+  let { scene, calm = false, decorative = false }: PaintedStageProps = $props();
 
-  let failedSceneKey = $state<string | null>(null);
-  const failed = $derived(failedSceneKey === scene.sceneKey);
+  let activeKey = $state('');
+  let status = $state<'loading' | 'loaded' | 'failed'>('loading');
+  const current = $derived(activeKey === scene.sceneKey ? status : 'loading');
+  const failed = $derived(current === 'failed');
+
+  function settle(sceneKey: string, next: 'loaded' | 'failed'): void {
+    if (scene.sceneKey !== sceneKey) return;
+    if (activeKey === sceneKey && status !== 'loading') return;
+    activeKey = sceneKey;
+    status = next;
+  }
+
+  function handleImageLoad(event: Event): void {
+    const image = event.currentTarget as HTMLImageElement;
+    const sceneKey = scene.sceneKey;
+    if (!image.naturalWidth) return settle(sceneKey, 'failed');
+    if (typeof image.decode !== 'function') return settle(sceneKey, 'loaded');
+    try {
+      image.decode().then(
+        () => settle(sceneKey, 'loaded'),
+        () => settle(sceneKey, 'failed'),
+      );
+    } catch {
+      settle(sceneKey, 'failed');
+    }
+  }
 
   function handleImageError(): void {
-    failedSceneKey = scene.sceneKey;
+    settle(scene.sceneKey, 'failed');
   }
 </script>
 
 <!-- Painted stage art for a manifest scene. The decorative image uses
      slice-equivalent cover mapping with explicit dimensions, eager loading and
-     an aria-hidden empty alt; a calm token/paper fallback replaces it only on a
-     real image error. Motion and overlays are frozen under calm/reduced motion. -->
+     an aria-hidden empty alt. Calm loading and unavailable notices stay readable
+     over the token/paper fallback; Retry starts a fresh image attempt. Embedded
+     decorative cards skip notices so an enclosing link keeps its own name.
+     Motion and overlays are frozen under calm/reduced motion. -->
 {#key scene.sceneKey}
   <div
     class="painted-stage"
-    class:painted-stage--calm={calm}
-    class:painted-stage--failed={failed}
     data-painted-stage={scene.sceneKey}
     data-painted-calm={calm || failed ? 'true' : 'false'}
-    data-painted-overlay-preset={scene.overlay ?? 'none'}
+    data-painted-state={current}
     use:paintedStageMotion={{ calm: calm || failed }}
   >
     {#if failed}
@@ -47,9 +73,27 @@
             loading="eager"
             decoding="async"
             fetchpriority="high"
+            onload={handleImageLoad}
             onerror={handleImageError}
           />
         </div>
+      </div>
+    {/if}
+    {#if !decorative && current !== 'loaded'}
+      <div class="painted-stage__notice">
+        <p role="status">
+          {failed ? UI_STRINGS.painted.unavailable : UI_STRINGS.painted.loading}
+        </p>
+        <button
+          type="button"
+          class="reader-action reader-action--secondary"
+          onclick={() => {
+            activeKey = scene.sceneKey;
+            status = 'loading';
+          }}
+        >
+          {UI_STRINGS.painted.retry}
+        </button>
       </div>
     {/if}
     {#if scene.overlay === 'petals'}

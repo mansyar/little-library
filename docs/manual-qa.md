@@ -53,7 +53,7 @@ still pending ([narration voice](./audio/narration.md),
 
 ## QA-01 — iPad Safari (real iPad)
 
-**Preconditions / device / AT:** Physical iPad (tablet landscape primary; note model and
+**Preconditions / device / AT:** Physical iPad (landscape required reading orientation; note model and
 iPadOS version), Safari, built preview or production URL on the local network/HTTPS.
 Clean or documented Safari state; note whether installed to Home Screen. No assistive
 technology required for this item (VoiceOver is QA-03).
@@ -62,9 +62,13 @@ technology required for this item (VoiceOver is QA-03).
 
 1. Open the URL in iPad Safari, rotate to **landscape tablet**, and confirm the library
    entry screen renders without clipping, overlap or console errors.
-2. Check **safe areas** (notch/home-indicator and rounded corners): the top bar, calm
-   toggle, `For grown-ups` link, reading panel, Back/Next controls and hotspot cue stay
-   inside visible, tappable areas in both orientations.
+2. Check **safe areas** (notch/home-indicator and rounded corners): in landscape, the top
+   bar, calm toggle, `For grown-ups` link, reading panel, Back/Next controls and hotspot
+   cue stay inside visible, tappable areas. Rotate to portrait and confirm every route
+   shows the calm rotate-to-landscape gate (no clipped gate, no horizontal scroll), the
+   underlying reader is inert/unfocusable, narration pauses, and rotating back restores
+   route, progress, calm/sound preferences, hotspot response and narration position without
+   a reload (playback remains under the explicit Listen control).
 3. Open a story with **touch** (`Open` / `Start story`), turn pages with **tap and
    horizontal swipe** (swipe left = Next, swipe right = Back); confirm swipes starting
    on buttons/panels do not navigate and vertical scrolling is not hijacked.
@@ -85,11 +89,19 @@ technology required for this item (VoiceOver is QA-03).
    explicit Listen tap; Sound off silences everything; hidden-tab switch pauses audio.
 9. Open the screen with the iPad's **muted/silent switch** in both positions and note
    whether audio plays; record the behaviour in notes.
+10. Check **recovery states**: simulate a slow/failed image (network throttling or blocked
+    WebP) and confirm the polite loading status, token fallback, "Picture unavailable. Try
+    again or keep reading." message and `Retry` recovery; confirm an unexpected render error
+    would show the focused fallback with `Reload` and `Back to library`; confirm no audio
+    or next-page prefetch request fires before a gesture, and after `Start story` the next
+    painted WebP and first narration clip warm quietly without blocking reading.
 
-**Expected pass criteria:** All views fit the landscape tablet safe area; touch targets
-and swipe/Back/Next work as specified; PWA installs and launches standalone; offline
-replay and deep links work after first load; update notice behaves calmly and never
-auto-reloads mid-story; audio unlocks only after gesture and stops when off/hidden.
+**Expected pass criteria:** All views fit the landscape tablet safe area and portrait shows
+the calm rotate gate with state preserved; touch targets and swipe/Back/Next work as
+specified; PWA installs and launches standalone; offline replay and deep links work after
+first load; update notice behaves calmly and never auto-reloads mid-story; audio unlocks
+only after gesture and stops when off/hidden; loading/retry and error-boundary recovery are
+usable and prefetch never fires before a gesture.
 
 **Evidence:** Date: ____ · Tester: ____ · Device/iPadOS/Safari version: ____ ·
 Installed (Home Screen yes/no): ____ · Result (pending — not yet executed): ____ ·
@@ -105,9 +117,12 @@ Chrome profile; note installed/standalone or browser tab.
 
 **Numbered steps:**
 
-1. Open the URL in Android Chrome in portrait and landscape; confirm the library,
-   cover, Story Pages 1–8, end and `/grown-ups` lay out without clipping or horizontal
-   scroll (phone portrait is a best-effort fallback; check the compact layout).
+1. Open the URL in Android Chrome in portrait; confirm every route shows the calm
+   rotate-to-landscape gate with no horizontal scroll and no portrait reading layout.
+   Rotate to landscape and confirm the library, cover, Story Pages 1–8, end and
+   `/grown-ups` lay out cleanly on the compact phone landscape screen (and tablet landscape
+   if applicable) without clipping or horizontal scroll; check the compact landscape
+   layout and state preservation across rotation.
 2. Navigate with **touch**: tap Open/Start story/Back/Next and horizontal swipes;
    confirm panels/controls are reachable and the hotspot target is comfortably tappable.
 3. Exercise **PWA install** (Chrome menu → Install app / Add to Home screen): confirm the
@@ -124,12 +139,16 @@ Chrome profile; note installed/standalone or browser tab.
    and stops on navigation; note any Chrome autoplay/silent-mode behaviour.
 7. Check the Android hardware/gesture **Back** button/gesture retraces routes cleanly and
    does not trap the reader.
+8. Check a **failed painted image** shows the polite status/fallback and `Retry` recovery;
+   confirm no audio or prefetch before the first gesture, and confirm next-page prefetch
+   stays quiet and non-blocking after `Start story`.
 
-**Expected pass criteria:** Layout is usable and free of clipping/horizontal scroll on
-the device; touch and system Back navigation work; install/standalone launch succeeds
-when offered; offline replay and deep links work after first load; update notice is calm
-and correct; audio unlocks only after gesture and respects Sound/hidden-tab/navigation
-rules.
+**Expected pass criteria:** Portrait shows the rotate gate; landscape layout is usable and
+free of clipping/horizontal scroll on the device with state preserved across rotation;
+touch and system Back navigation work; install/standalone launch succeeds when offered;
+offline replay and deep links work after first load; update notice is calm and correct;
+audio unlocks only after gesture and respects Sound/hidden-tab/navigation rules; loading
+and retry recovery are usable and prefetch stays post-gesture.
 
 **Evidence:** Date: ____ · Tester: ____ · Device/Android/Chrome version: ____ ·
 Installed or browser tab: ____ · Result (pending — not yet executed): ____ ·

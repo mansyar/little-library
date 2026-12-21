@@ -318,9 +318,9 @@ export class AudioMixController {
       return;
     }
     this.resetBusGains();
-    void this.resumeContext();
+    void this.resumeContext().catch(() => {});
     const fadeInMs = hadCurrentVoices ? CROSSFADE_MS : FADE_IN_MS;
-    void this.loadAndStart(view, generation, fadeInMs);
+    void this.loadAndStart(view, generation, fadeInMs).catch(() => {});
   }
 
   /** Stops all beds and any pending load; a later `playView()` may restart. */
@@ -540,13 +540,16 @@ export class AudioMixController {
 
   private async resumeContext(): Promise<void> {
     const context = this.context;
-    if (context === null || context.state !== 'suspended') {
-      return;
-    }
-    if (typeof context.resume !== 'function') {
+    if (context === null) {
       return;
     }
     try {
+      if (context.state !== 'suspended') {
+        return;
+      }
+      if (typeof context.resume !== 'function') {
+        return;
+      }
       await context.resume();
     } catch {
       // Resume failures stay silent; the next gesture may retry unlock().

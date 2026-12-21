@@ -243,7 +243,7 @@ describe('hotspot reader UI rendering', () => {
       expect(textContent(body)).toContain(hotspot.caption);
       expect(body).toContain('aria-live="polite"');
       expect(body).toContain('aria-atomic="true"');
-      expect(body).not.toContain('role="status"');
+      expect(body).not.toMatch(/<[^>]*story-tap-status[^>]*role="status"/);
       expect(body).toContain(`data-hotspot-page="${hotspot.pageId}"`);
       expect(body).toContain(`data-hotspot-visual="${preset.visualKey}"`);
       expect(body).toContain('data-hotspot-cue');

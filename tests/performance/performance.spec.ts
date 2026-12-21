@@ -118,6 +118,26 @@ function isAudioUrl(url: string, origin: string): boolean {
   }
 }
 
+function isReaderResourceUrl(url: string, origin: string): boolean {
+  try {
+    const pathname = new URL(url, origin).pathname;
+    if (pathname.startsWith('/art/')) {
+      return true;
+    }
+    return (
+      isAudioUrl(url, origin) && !pathname.includes('/ambience/') && !pathname.includes('/music/')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function prefetchRequests(requests: readonly ObservedRequest[], origin: string): ObservedRequest[] {
+  return requests.filter(
+    (request) => request.resourceType === 'fetch' && isReaderResourceUrl(request.url, origin),
+  );
+}
+
 function attachRequestTracker(page: Page): ObservedRequest[] {
   const requests: ObservedRequest[] = [];
   page.on('request', (request) => {
@@ -369,8 +389,18 @@ test.describe('runtime performance budgets', () => {
     const lcpMs = round(snapshot.lcp, 2);
     const cls = round(snapshot.cls, 4);
     const longestLongTask = round(longestLongTaskMs(snapshot.longTasks), 2);
+    const preGesturePrefetch = prefetchRequests(requests, origin);
+    const preGestureAudio = requests.filter((request) => isAudioUrl(request.url, origin));
 
     expect(snapshot.lcp, 'LCP probe did not report a cold library load entry').toBeGreaterThan(0);
+    expect(
+      preGesturePrefetch.map((request) => request.url),
+      'Next-page prefetch requests occurred before a user gesture',
+    ).toEqual([]);
+    expect(
+      preGestureAudio.map((request) => request.url),
+      'Audio network requests occurred before a user gesture',
+    ).toEqual([]);
     expectWithinBudget('LCP_BUDGET_MS', 'cold library load LCP', lcpMs, LCP_BUDGET_MS, ' ms');
     expectWithinBudget('CLS_BUDGET', 'cold library load CLS', cls, CLS_BUDGET, '');
     expectWithinBudget(
@@ -388,6 +418,7 @@ test.describe('runtime performance budgets', () => {
       longestLongTaskMs: longestLongTask,
       longTaskCount: snapshot.longTasks.length,
       passed: true,
+      preGesturePrefetchRequestCount: preGesturePrefetch.length,
     });
   });
 
@@ -407,6 +438,11 @@ test.describe('runtime performance budgets', () => {
       origin,
       'the first library-to-story navigation',
     );
+    const preGesturePrefetch = prefetchRequests(requests, origin);
+    expect(
+      preGesturePrefetch.map((request) => request.url),
+      'Next-page prefetch requests occurred before a story-page gesture',
+    ).toEqual([]);
 
     const snapshot = await readPerfProbe(page);
     const navigation = snapshot.navigation;
@@ -521,6 +557,15 @@ test.describe('runtime performance budgets', () => {
       origin,
       'the painted-motion measurement',
     );
+    const preGesturePrefetch = prefetchRequests(requests, origin);
+    expect(
+      preGesturePrefetch.map((request) => request.url),
+      'Next-page prefetch requests occurred before a user gesture',
+    ).toEqual([]);
+    expect(
+      requests.filter((request) => isAudioUrl(request.url, origin)).map((request) => request.url),
+      'Audio network requests occurred before a user gesture',
+    ).toEqual([]);
 
     recordMetrics(testInfo, 'painted-motion-frame-pacing', {
       externalRequestCount: externalRequests.length,
@@ -529,6 +574,7 @@ test.describe('runtime performance budgets', () => {
       medianMs: round(median, 2),
       p95Ms: p95,
       passed: true,
+      preGesturePrefetchRequestCount: preGesturePrefetch.length,
       samplingWindowMs: FRAME_PACING_WINDOW_MS,
       warmupMs: FRAME_PACING_WARMUP_MS,
     });
@@ -589,6 +635,7 @@ test.describe('runtime performance budgets', () => {
     const preGestureAudioSources = audioStubSnapshot.srcHistory.filter((src) =>
       isAudioUrl(src, origin),
     );
+    const preGesturePrefetch = prefetchRequests(requests, origin);
 
     expect(encodedBytes, 'Encoded initial-view byte measurement was empty').toBeGreaterThan(0);
     expectWithinBudget(
@@ -601,6 +648,10 @@ test.describe('runtime performance budgets', () => {
     expect(
       audioNetworkRequests.map((request) => request.url),
       'Audio network requests occurred before a user gesture',
+    ).toEqual([]);
+    expect(
+      preGesturePrefetch.map((request) => request.url),
+      'Next-page prefetch requests occurred before a user gesture',
     ).toEqual([]);
     expect(preGestureAudioSources, 'Audio sources were assigned before a user gesture').toEqual([]);
     expect(audioStubSnapshot.playCalls, 'Audio play() called before a user gesture').toBe(0);
@@ -619,8 +670,86 @@ test.describe('runtime performance budgets', () => {
       encodedKilobytes: round(encodedBytes / 1024, 2),
       externalRequestCount: externalRequests.length,
       passed: true,
+      preGesturePrefetchRequestCount: preGesturePrefetch.length,
       requestCount: nonAudio.length,
     });
     console.log(`[performance-resources] ${JSON.stringify(resourceSummary)}`);
+  });
+
+  test('story page next-page warm-up starts only after a gesture and stays within load budgets', async ({
+    page,
+  }, testInfo) => {
+    await installPerformanceProbe(page);
+    await installAudioStub(page);
+    const requests = attachRequestTracker(page);
+    await page.goto(STORY_PAGE_MOTION_ROUTE, { waitUntil: 'load' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await settleAfterLoad(page);
+    await page.waitForFunction(() => {
+      const image = document.querySelector('.story-view .painted-stage__image');
+      return (
+        image instanceof HTMLImageElement &&
+        image.complete &&
+        image.naturalWidth > 0 &&
+        image.getAttribute('src') === '/art/tortoise-and-hare/page-3.webp'
+      );
+    });
+    const origin = new URL(page.url()).origin;
+
+    const preGesturePrefetch = prefetchRequests(requests, origin);
+    expect(
+      preGesturePrefetch.map((request) => request.url),
+      'Next-page prefetch requests occurred before a user gesture',
+    ).toEqual([]);
+    expect(
+      requests.filter((request) => isAudioUrl(request.url, origin)).map((request) => request.url),
+      'Audio network requests occurred before a user gesture',
+    ).toEqual([]);
+    const preGestureAudio = await getAudioSnapshot(page);
+    expect(preGestureAudio.playCalls).toBe(0);
+
+    await page.getByRole('button', { name: 'Listen to this page', exact: true }).click();
+    await expect.poll(() => prefetchRequests(requests, origin).length, { timeout: 5_000 }).toBe(2);
+    await page.waitForTimeout(METRICS_SETTLE_MS);
+    const warmRequests = prefetchRequests(requests, origin);
+    const warmUrls = warmRequests.map((request) => new URL(request.url).pathname);
+    expect(warmUrls).toHaveLength(2);
+    expect(new Set(warmUrls).size).toBe(2);
+    expect(warmUrls).toContain('/art/tortoise-and-hare/page-4.webp');
+    expect(warmUrls.some((pathname) => pathname.startsWith('/audio/tortoise-and-hare/'))).toBe(
+      true,
+    );
+    expect(warmRequests.filter((request) => request.url.endsWith('.webp'))).toHaveLength(1);
+
+    const externalRequests = expectNoExternalRequests(
+      requests,
+      origin,
+      'the story-page next-page warm-up',
+    );
+    const snapshot = await readPerfProbe(page);
+    const lcpMs = round(snapshot.lcp, 2);
+    const cls = round(snapshot.cls, 4);
+    const longestLongTask = round(longestLongTaskMs(snapshot.longTasks), 2);
+    expect(snapshot.lcp, 'LCP probe did not report a story-page load entry').toBeGreaterThan(0);
+    expectWithinBudget('LCP_BUDGET_MS', 'story page load LCP', lcpMs, LCP_BUDGET_MS, ' ms');
+    expectWithinBudget('CLS_BUDGET', 'story page load CLS', cls, CLS_BUDGET, '');
+    expectWithinBudget(
+      'LONG_TASK_BUDGET_MS',
+      'story page load longest long task',
+      longestLongTask,
+      LONG_TASK_BUDGET_MS,
+      ' ms',
+    );
+
+    recordMetrics(testInfo, 'story-page-prefetch-warm-up', {
+      cls,
+      externalRequestCount: externalRequests.length,
+      lcpMs,
+      longestLongTaskMs: longestLongTask,
+      longTaskCount: snapshot.longTasks.length,
+      passed: true,
+      preGesturePrefetchRequestCount: preGesturePrefetch.length,
+      prefetchRequestCount: warmRequests.length,
+    });
   });
 });

@@ -215,11 +215,9 @@ test.describe('painted cover safe zone, panel and accessibility', () => {
     }
   }
 
-  test('keeps the phone portrait cover best-effort layout scrollable and unclipped in calm mode', async ({
-    page,
-  }) => {
+  test('keeps the compact landscape cover layout unclipped in calm mode', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ height: 844, width: 390 });
+    await page.setViewportSize({ height: 375, width: 667 });
     await page.goto(storyPath, { waitUntil: 'load' });
     await expect(page.locator('[data-painted-stage="tortoise-and-hare-cover"]')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1, name: coverTitle })).toBeVisible();
@@ -228,14 +226,14 @@ test.describe('painted cover safe zone, panel and accessibility', () => {
     await expectNoHorizontalOverflow(page);
 
     const layout = await measureCoverLayout(page);
-    expect(layout.scrollWidth).toBeLessThanOrEqual(390);
+    expect(layout.scrollWidth).toBeLessThanOrEqual(667);
     expect(layout.panel.left).toBeGreaterThanOrEqual(0);
-    expect(layout.panel.right).toBeLessThanOrEqual(390);
+    expect(layout.panel.right).toBeLessThanOrEqual(667);
     expect(layout.panel.bottom).toBeLessThanOrEqual(layout.scrollHeight);
     for (const control of layout.controls) {
       expect(control.rect.left, control.label).toBeGreaterThanOrEqual(0);
-      expect(control.rect.right, control.label).toBeLessThanOrEqual(390);
-      expect(control.rect.bottom, control.label).toBeLessThanOrEqual(844);
+      expect(control.rect.right, control.label).toBeLessThanOrEqual(667);
+      expect(control.rect.bottom, control.label).toBeLessThanOrEqual(375);
     }
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_2_2_AA_TAGS).analyze();

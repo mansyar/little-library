@@ -33,6 +33,14 @@ describe('reader UI strings', () => {
     expect(UI_STRINGS.hotspot.regionLabel.length).toBeGreaterThan(0);
     expect(UI_STRINGS.hotspot.statusLabel.length).toBeGreaterThan(0);
     expect(Object.keys(UI_STRINGS.hotspot).toSorted()).toEqual(['regionLabel', 'statusLabel']);
+    expect(UI_STRINGS.orientationGate.regionLabel).toBe('Landscape reading reminder');
+    expect(UI_STRINGS.orientationGate.heading.length).toBeGreaterThan(0);
+    expect(UI_STRINGS.orientationGate.body.length).toBeGreaterThan(0);
+    expect(Object.keys(UI_STRINGS.orientationGate).toSorted()).toEqual([
+      'body',
+      'heading',
+      'regionLabel',
+    ]);
   });
 
   it('keeps story-specific hotspot copy in the story manifest, not UI strings', () => {

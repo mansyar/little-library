@@ -548,7 +548,7 @@ test.describe('painted reader views', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('keeps tablet and phone layouts overflow-free with clear controls, 64px targets, logical focus order and swipe-ignore', async ({
+  test('keeps tablet and phone landscape layouts overflow-free with clear controls, 64px targets, logical focus order and swipe-ignore', async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -563,8 +563,8 @@ test.describe('painted reader views', () => {
     ];
     const viewports = [
       { width: 1024, height: 768 },
-      { width: 768, height: 1024 },
-      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+      { width: 667, height: 375 },
     ];
 
     for (const viewport of viewports) {

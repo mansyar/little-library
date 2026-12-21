@@ -345,7 +345,7 @@ describe('reader narration UI rendering', () => {
     expect(textContent(body)).toContain(page.readAloud);
     expect(body).not.toContain('story-read-aloud__word--active');
     expect(body).not.toContain('narration-controls');
-    expect(body).not.toContain('role="status"');
+    expect(body).not.toContain('narration-status');
   });
 
   it('renders cover and end controls only when narration is available', () => {

@@ -302,9 +302,9 @@ test.describe('For grown-ups panel', () => {
     const viewports = [
       { width: 1280, height: 800 },
       { width: 1024, height: 768 },
-      { width: 390, height: 844 },
+      { width: 844, height: 390 },
       { width: 640, height: 400 },
-      { width: 320, height: 568 },
+      { width: 667, height: 375 },
     ];
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -316,9 +316,9 @@ test.describe('For grown-ups panel', () => {
       await expectMinimumTargetSizes(page);
     }
 
-    // The library topbar must stay usable at the narrowest viewport too:
+    // The library topbar must stay usable at the narrowest landscape viewport too:
     // the grown-ups link and calm toggle wrap instead of clipping off-screen.
-    await page.setViewportSize({ width: 320, height: 568 });
+    await page.setViewportSize({ width: 667, height: 375 });
     await page.goto('/');
     await expectNoHorizontalOverflow(page);
     const topbarControls = [grownUpsLink(page), page.getByRole('button', { name: /Calm mode/ })];
@@ -329,7 +329,7 @@ test.describe('For grown-ups panel', () => {
       expect(box?.width ?? 0).toBeGreaterThanOrEqual(64);
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);
       expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(321);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(668);
     }
   });
 

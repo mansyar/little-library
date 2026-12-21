@@ -7,6 +7,7 @@
   import GrownUpsView from './components/reader/GrownUpsView.svelte';
   import LibraryView from './components/reader/LibraryView.svelte';
   import NotFoundView from './components/reader/NotFoundView.svelte';
+  import OrientationGate from './components/reader/OrientationGate.svelte';
   import PwaUpdateNotice from './components/reader/PwaUpdateNotice.svelte';
   import StoryPageView from './components/reader/StoryPageView.svelte';
   import {
@@ -18,12 +19,14 @@
   import { buildGrownUpsContent } from './lib/grown-ups/index.ts';
   import { createCalmMode, createMotionLifecycle } from './lib/motion/index.ts';
   import type { CalmState } from './lib/motion/index.ts';
+  import { isPortraitViewport } from './lib/pwa/index.ts';
   import type {
     AudioController,
     AudioControllerSnapshot,
     AudioMixController,
     LibraryStory,
     NarrationControlsView,
+    NextPagePrefetcher,
     ProgressStorage,
     ReaderRoute,
     SoundStorage,
@@ -34,6 +37,7 @@
     clearReaderProgress,
     createAudioController,
     createAudioMixController,
+    createNextPagePrefetcher,
     findLibraryStory,
     findStoryNarration,
     formatPageIndicator,
@@ -54,6 +58,7 @@
     replaceRoute,
     resolveKeyboardNavigation,
     resolveSwipeDirection,
+    waitForStoryPagePainted,
     writeSoundPreference,
   } from './lib/reader/index.ts';
   import { UI_STRINGS } from './lib/ui-strings.ts';
@@ -176,8 +181,8 @@
     // their bed only after a gesture unlock; cover and every other route
     // stay silent. `playView` crossfades from any previous bed.
     const mix = audioMix;
-    if (next.kind === 'story' || next.kind === 'end') {
-      const controller = audioController;
+    const controller = audioController;
+    if (!portrait && (next.kind === 'story' || next.kind === 'end')) {
       if (controller !== null && controller.unlocked && !controller.muted) {
         mix?.playView(next.kind === 'end' ? END_PAGE_ID : next.pageId);
       } else {
@@ -186,12 +191,11 @@
     } else {
       mix?.stopAll();
     }
-    const controller = audioController;
     if (controller === null) {
       return;
     }
     controller.stop();
-    if (next.kind !== 'story') {
+    if (portrait || next.kind !== 'story') {
       return;
     }
     const target = narrationTargetForRoute(next);
@@ -265,6 +269,7 @@
   const initialRoute = resolveInitialRoute();
   let route = $state<ReaderRoute>(initialRoute);
   let committedHref = hrefForRoute(initialRoute);
+  let portrait = $state(false);
   let swipeStart: SwipeStart | null = null;
   let routeViewEl = $state<HTMLElement | null>(null);
   let calmState = $state<CalmState>(DEFAULT_CALM_STATE);
@@ -276,10 +281,14 @@
   let audioController: AudioController | null = null;
   let audioMix: AudioMixController | null = null;
   let soundStorage: SoundStorage | null = null;
+  let gestureOccurred = $state(false);
+  let nextPagePrefetcher: NextPagePrefetcher | null = null;
+  let prefetchVersion = 0;
 
   const grownUpsContent = buildGrownUpsContent(LIBRARY_STORIES.map((story) => story.manifest));
 
   const soundEnabled = $derived(!audioSnapshot.muted);
+  const audioUnlocked = $derived(audioSnapshot.unlocked);
   const activeRoute = $derived(matchRouteInLibrary(route, LIBRARY_STORIES));
   const activeStory = $derived(
     activeRoute.kind === 'cover' || activeRoute.kind === 'story' || activeRoute.kind === 'end'
@@ -327,6 +336,57 @@
     document.title = titleForRoute(activeRoute, activeStory);
   });
 
+  $effect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') {
+      return;
+    }
+    const routeForPrefetch = activeRoute;
+    const viewElement = routeViewEl;
+    const currentPage = storyPage;
+    const canWarmNextPage = gestureOccurred && audioUnlocked;
+    const version = prefetchVersion + 1;
+    prefetchVersion = version;
+    if (nextPagePrefetcher === null) {
+      nextPagePrefetcher = createNextPagePrefetcher();
+    }
+    const prefetcher = nextPagePrefetcher;
+    const abortController = new AbortController();
+
+    if (
+      routeForPrefetch.kind !== 'story' ||
+      currentPage === undefined ||
+      viewElement === null ||
+      !canWarmNextPage
+    ) {
+      return () => {
+        abortController.abort();
+      };
+    }
+
+    void tick()
+      .then(() => {
+        if (version !== prefetchVersion || abortController.signal.aborted) {
+          return undefined;
+        }
+        return waitForStoryPagePainted(viewElement, abortController.signal).then((painted) => {
+          if (!painted || version !== prefetchVersion || abortController.signal.aborted) {
+            return undefined;
+          }
+          return prefetcher.prefetchNextPage({
+            route: routeForPrefetch,
+            pagePainted: true,
+            gestureOccurred: canWarmNextPage,
+          });
+        });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      abortController.abort();
+      prefetcher.cancel();
+    };
+  });
+
   function focusMainContent(): void {
     void tick().then(() => {
       const main = document.getElementById('reader-main');
@@ -334,6 +394,27 @@
         main.focus({ preventScroll: true });
       }
     });
+  }
+
+  function syncViewportOrientation(): void {
+    const next = isPortraitViewport({ height: window.innerHeight, width: window.innerWidth });
+    if (next === portrait) {
+      return;
+    }
+    const wasPortrait = portrait;
+    portrait = next;
+    if (next) {
+      swipeStart = null;
+      audioController?.pause();
+      audioMix?.setSuspended(true);
+      return;
+    }
+    if (wasPortrait) {
+      if (document.visibilityState !== 'hidden') {
+        audioMix?.setSuspended(false);
+      }
+      focusMainContent();
+    }
   }
 
   function handleToggleCalm(): void {
@@ -355,15 +436,19 @@
     route = next;
     committedHref = hrefForRoute(next);
     saveProgressForRoute(next);
-    if (focus) {
+    if (focus && !portrait) {
       window.scrollTo(0, 0);
       focusMainContent();
     }
     syncNarrationForRoute(next);
+    if (portrait) {
+      return;
+    }
     const version = navigationVersion;
     void tick().then(() => {
       if (
         version !== navigationVersion ||
+        portrait ||
         !hasMountedRoute ||
         routeViewEl === null ||
         calmController === null ||
@@ -386,6 +471,7 @@
 
   function handleDocumentClick(event: MouseEvent): void {
     if (
+      portrait ||
       event.defaultPrevented ||
       event.button !== 0 ||
       event.metaKey ||
@@ -438,7 +524,7 @@
   }
 
   function handleKeydown(event: KeyboardEvent): void {
-    if (activeRoute.kind !== 'story') {
+    if (portrait || activeRoute.kind !== 'story') {
       return;
     }
     const direction = resolveKeyboardNavigation(event);
@@ -456,7 +542,7 @@
       // viewport. A fresh primary press starts a new gesture.
       swipeStart = null;
     }
-    if (activeRoute.kind !== 'story' || event.defaultPrevented || swipeStart !== null) {
+    if (portrait || activeRoute.kind !== 'story' || event.defaultPrevented || swipeStart !== null) {
       return;
     }
     if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -470,6 +556,7 @@
   }
 
   function handlePointerUp(event: PointerEvent): void {
+    if (portrait) return;
     if (swipeStart === null || event.pointerId !== swipeStart.pointerId) {
       return;
     }
@@ -529,7 +616,7 @@
       if (document.visibilityState === 'hidden') {
         controller.pause();
         audioMix?.setSuspended(true);
-      } else {
+      } else if (!portrait) {
         audioMix?.setSuspended(false);
       }
     };
@@ -547,6 +634,8 @@
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      nextPagePrefetcher?.dispose();
+      nextPagePrefetcher = null;
       unsubscribe();
       audioMix?.dispose();
       audioMix = null;
@@ -578,6 +667,40 @@
       document.documentElement.removeAttribute('data-calm');
     };
   });
+
+  onMount(() => {
+    syncViewportOrientation();
+    window.addEventListener('resize', syncViewportOrientation);
+    window.addEventListener('orientationchange', syncViewportOrientation);
+    const screenOrientation = window.screen?.orientation;
+    screenOrientation?.addEventListener('change', syncViewportOrientation);
+    return () => {
+      window.removeEventListener('resize', syncViewportOrientation);
+      window.removeEventListener('orientationchange', syncViewportOrientation);
+      screenOrientation?.removeEventListener('change', syncViewportOrientation);
+    };
+  });
+
+  onMount(() => {
+    function removeGestureListeners(): void {
+      window.removeEventListener('pointerdown', markGesture);
+      window.removeEventListener('keydown', markGesture);
+      window.removeEventListener('click', markGesture);
+    }
+    function markGesture(): void {
+      if (gestureOccurred) {
+        return;
+      }
+      gestureOccurred = true;
+      removeGestureListeners();
+    }
+    window.addEventListener('pointerdown', markGesture, { passive: true });
+    window.addEventListener('keydown', markGesture);
+    window.addEventListener('click', markGesture);
+    return () => {
+      removeGestureListeners();
+    };
+  });
 </script>
 
 <svelte:window
@@ -590,56 +713,61 @@
   onpointercancel={handlePointerCancel}
 />
 
-<div class="reader-shell">
-  <main id="reader-main" class="reader-main" tabindex="-1">
-    <div class="reader-route" data-reader-route bind:this={routeViewEl}>
-      {#if activeRoute.kind === 'library'}
-        <LibraryView
-          stories={LIBRARY_STORIES}
-          calm={calmState.calm}
-          {calmState}
-          onToggleCalm={handleToggleCalm}
-        />
-      {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
-        <CoverView
-          story={activeStory}
-          {continueTarget}
-          calm={calmState.calm}
-          {calmState}
-          onToggleCalm={handleToggleCalm}
-          narration={narrationView}
-          onStartStory={handleStartStory}
-        />
-      {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
-        <StoryPageView
-          story={activeStory}
-          pageNumber={activeRoute.pageNumber}
-          page={storyPage}
-          calm={calmState.calm}
-          {calmState}
-          onToggleCalm={handleToggleCalm}
-          narration={narrationView}
-          narrationSentences={activeNarrationSentences}
-          currentSentenceId={activeCurrentSentenceId}
-          currentWordIndex={activeCurrentWordIndex}
-          {soundEnabled}
-          getSharedAudioContext={() => audioMix?.getSharedAudioContext() ?? null}
-        />
-      {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
-        <EndView
-          story={activeStory}
-          {endPage}
-          calm={calmState.calm}
-          {calmState}
-          onToggleCalm={handleToggleCalm}
-          narration={narrationView}
-        />
-      {:else if activeRoute.kind === 'grown-ups'}
-        <GrownUpsView content={grownUpsContent} />
-      {:else}
-        <NotFoundView calm={calmState.calm} {calmState} onToggleCalm={handleToggleCalm} />
-      {/if}
-    </div>
-  </main>
-  <PwaUpdateNotice />
+<div class="reader-shell" data-orientation={portrait ? 'portrait' : 'landscape'}>
+  {#if portrait}
+    <OrientationGate />
+  {/if}
+  <div class="reader-shell__content" inert={portrait} aria-hidden={portrait ? 'true' : undefined}>
+    <main id="reader-main" class="reader-main" tabindex="-1">
+      <div class="reader-route" data-reader-route bind:this={routeViewEl}>
+        {#if activeRoute.kind === 'library'}
+          <LibraryView
+            stories={LIBRARY_STORIES}
+            calm={calmState.calm}
+            {calmState}
+            onToggleCalm={handleToggleCalm}
+          />
+        {:else if activeRoute.kind === 'cover' && activeStory !== undefined}
+          <CoverView
+            story={activeStory}
+            {continueTarget}
+            calm={calmState.calm}
+            {calmState}
+            onToggleCalm={handleToggleCalm}
+            narration={narrationView}
+            onStartStory={handleStartStory}
+          />
+        {:else if activeRoute.kind === 'story' && activeStory !== undefined && storyPage !== undefined}
+          <StoryPageView
+            story={activeStory}
+            pageNumber={activeRoute.pageNumber}
+            page={storyPage}
+            calm={calmState.calm}
+            {calmState}
+            onToggleCalm={handleToggleCalm}
+            narration={narrationView}
+            narrationSentences={activeNarrationSentences}
+            currentSentenceId={activeCurrentSentenceId}
+            currentWordIndex={activeCurrentWordIndex}
+            {soundEnabled}
+            getSharedAudioContext={() => audioMix?.getSharedAudioContext() ?? null}
+          />
+        {:else if activeRoute.kind === 'end' && activeStory !== undefined && endPage !== undefined}
+          <EndView
+            story={activeStory}
+            {endPage}
+            calm={calmState.calm}
+            {calmState}
+            onToggleCalm={handleToggleCalm}
+            narration={narrationView}
+          />
+        {:else if activeRoute.kind === 'grown-ups'}
+          <GrownUpsView content={grownUpsContent} />
+        {:else}
+          <NotFoundView calm={calmState.calm} {calmState} onToggleCalm={handleToggleCalm} />
+        {/if}
+      </div>
+    </main>
+    <PwaUpdateNotice />
+  </div>
 </div>
